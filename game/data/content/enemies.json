@@ -1,0 +1,57 @@
+{
+  "enemy_rotting_guard": {
+	"id": "enemy_rotting_guard",
+	"name": "Гнилий Сторож",
+	"hp": 22,
+	"actions": {
+	  "A": { "effects": [ { "type": "damage", "target": "player", "amount": 6 } ] },
+	  "B": {
+		"effects": [
+		  { "type": "damage", "target": "player", "amount": 4 },
+		  { "type": "block", "target": "enemy", "amount": 2 }
+		]
+	  }
+	}
+  },
+
+  "enemy_bone_hound": {
+	"id": "enemy_bone_hound",
+	"name": "Кістяний Пес",
+	"hp": 16,
+	"actions": {
+	  "A": {
+		"effects": [
+		  { "type": "repeat", "times": 2, "effects": [
+			{ "type": "damage", "target": "player", "amount": 5 }
+		  ]}
+		]
+	  },
+	  "B": { "effects": [ { "type": "damage", "target": "player", "amount": 8 } ] }
+	}
+  },
+
+  "enemy_seal_warden": {
+	"id": "enemy_seal_warden",
+	"name": "Вартовий Печаті",
+	"hp": 30,
+	"passives": [
+	  {
+		"timing": "on_lethal_damage",
+		"once": true,
+		"effects": [
+		  { "type": "set_hp", "target": "enemy", "amount": 1 },
+		  { "type": "add_card", "card_id": "corruption", "count": 1, "to": "player_discard" }
+		]
+	  }
+	],
+	"actions": {
+	  "A": { "effects": [ { "type": "damage", "target": "player", "amount": 8 } ] },
+	  "B": {
+		"effects": [
+		  { "type": "damage", "target": "player", "amount": 6 },
+		  { "type": "block", "target": "enemy", "amount": 3 }
+		]
+	  }
+	}
+  }
+}

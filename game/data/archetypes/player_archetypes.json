@@ -1,0 +1,32 @@
+{
+  "schema": "player_archetypes.v1",
+  "archetypes": [
+	{
+	  "id": "oathbearer",
+	  "name": "Носій Клятви",
+	  "description": "Воін, що зв’язав себе древньою клятвою. Його сила — в обмеженні та дисципліні.",
+
+	  "base_stats": {
+		"hp": 40,
+		"energy_per_turn": 3,
+		"corruption": 0
+	  },
+
+	  "starting_resources": {
+		"gold": 0
+	  },
+
+	  "starting_deck": [
+		{ "card_id": "strike", "count": 5 },
+		{ "card_id": "defend", "count": 5 },
+		{ "card_id": "corrupt_touch", "count": 1 }
+	  ],
+
+	  "starting_oath": "oath_of_blood",
+
+	  "starting_statuses": {},
+
+	  "starting_flags": {}
+	}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "event_silent_temple": {
+	"id": "event_silent_temple",
+	"name": "Мовчазний Храм",
+	"choices": [
+	  {
+		"id": "pray",
+		"text": "Помолитися",
+		"effects": [
+		  { "type": "remove_card", "from": "player_deck", "filter": { "card_type": "corruption" }, "count": 1, "mode": "player_choice_if_possible" },
+		  { "type": "lose_hp", "target": "player", "amount": 5 }
+		]
+	  },
+	  { "id": "leave", "text": "Піти", "effects": [] }
+	],
+	"risky": { "forced_choice_id": "pray" }
+  },
+
+  "event_dark_corridor": {
+	"id": "event_dark_corridor",
+	"name": "Темний Коридор",
+	"choices": [
+	  {
+		"id": "fast",
+		"text": "Йти швидко",
+		"effects": [
+		  { "type": "add_card", "card_id": "corruption", "count": 1, "to": "player_discard" },
+		  { "type": "set_flag", "flag": "start_immediate_battle", "value": true },
+		  { "type": "set_flag", "flag": "battle_bonus_energy", "value": 1 }
+		]
+	  },
+	  {
+		"id": "careful",
+		"text": "Йти обережно",
+		"effects": [
+		  { "type": "set_flag", "flag": "next_battle_energy_modifier", "value": -1 }
+		]
+	  }
+	],
+	"risky": { "forced_choice_id": "fast" }
+  }
+}

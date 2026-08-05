@@ -1,0 +1,168 @@
+{
+  "dungeon_id": "cursed_dungeon",
+  "version": "demo_v1",
+  "schema": "dungeon_schema_v1",
+  "levels": {
+	"level_1": {
+	  "meta": {
+		"id": "level_1",
+		"name": "Забуті Катакомби",
+		"depth": 1,
+		"theme": "rot_decay",
+		"description": "Перші зали під горами. Тут ще тримаються старі печаті, але скверна вже просочується крізь камінь."
+	  },
+
+	  "conditions": {
+		"max_rooms": 5,
+		"starting_hp": 70,
+		"starting_energy": 3,
+		"hand_size": 5,
+
+		"allow_escape": true,
+		"escape_penalty": {
+		  "type": "add_corruption_cards",
+		  "count": 2,
+		  "to": "discard"
+		},
+
+		"oath_id": "oath_fortitude",
+		"oath_apply_timing": "battle_start"
+	  },
+
+	  "room_generation": {
+		"mode": "dice_d6",
+		"mapping": {
+		  "1-3": "enemy",
+		  "4-5": "event",
+		  "6": "risky_event"
+		}
+	  },
+
+	  "decks": {
+		"player": {
+		  "starting_deck": [
+			{ "card_id": "strike", "count": 5 },
+			{ "card_id": "defend", "count": 5 },
+			{ "card_id": "vow", "count": 2 },
+			{ "card_id": "guarded_step", "count": 2 }
+		  ],
+		  "shuffle_on_battle_start": true
+		},
+
+		"enemies": {
+		  "pool": [
+			"enemy_rotting_guard",
+			"enemy_forgotten_slave",
+			"enemy_bone_hound",
+			"enemy_catacomb_whisper",
+			"enemy_fallen_acolyte"
+		  ],
+		  "boss": "enemy_seal_warden",
+		  "boss_room_index": 5,
+		  "rules": {
+			"enemy_action_roll": "d6",
+			"enemy_action_mapping": {
+			  "1-3": "A",
+			  "4-6": "B"
+			},
+			"enemy_block_resets_on_enemy_turn_start": true
+		  }
+		},
+
+		"events": {
+		  "pool": [
+			"event_oath_hall",
+			"event_bone_altar",
+			"event_forgotten_journal",
+			"event_broken_seals",
+			"event_silent_temple",
+			"event_dark_corridor",
+			"event_dim_stream"
+		  ],
+		  "risky_event_rule": {
+			"trigger": "room_type_risky_event",
+			"behavior": "force_risky_line_if_present_else_normal"
+		  }
+		},
+
+		"rewards": {
+		  "after_battle": {
+			"draw": 3,
+			"choose": 1,
+			"add_to": "player_deck"
+		  },
+		  "pool": {
+			"core": [
+			  "reward_empowered_strike",
+			  "reward_empowered_defend",
+			  "reward_oathbound_strike",
+			  "reward_measured_step",
+			  "reward_endurance_sign",
+			  "reward_step_back"
+			],
+			"risky": [
+			  "reward_dark_resolve",
+			  "reward_forbidden_technique",
+			  "reward_purified_oath"
+			],
+			"bad": [
+			  "reward_empty_gaze"
+			],
+			"consumables_core": [
+			  "reward_blood_potion",
+			  "reward_purification_scroll"
+			],
+			"consumables_risky": [
+			  "reward_bitter_potion",
+			  "reward_forbidden_ritual"
+			]
+		  }
+		},
+
+		"corruption": {
+		  "card_id": "corruption",
+		  "initial_pile_size": 10,
+		  "pile_is_separate": true,
+		  "gain_default_destination": "discard"
+		}
+	  },
+
+	  "battle_rules": {
+		"turn_order": ["player", "enemy"],
+		"player_start_mulligan": {
+		  "free_discard_up_to": 2,
+		  "cannot_free_discard_types": ["corruption"],
+		  "paid_discard": {
+			"hp_cost_percent_of_max": 5,
+			"rounding": "floor"
+		  }
+		}
+	  },
+
+	  "progression": {
+		"exit_conditions": {
+		  "type": "defeat_boss",
+		  "boss_id": "enemy_seal_warden"
+		},
+		"next_levels": {
+		  "on_success": "level_end_demo",
+		  "on_failure": "game_over"
+		},
+		"endings": {
+		  "level_end_demo": {
+			"type": "end_screen",
+			"title": "Печаті тріснули…",
+			"text": "Ти вистояв у перших залах катакомб, але справжня глибина ще попереду. Скверна памʼятає твоє імʼя.",
+			"cta": "wishlist"
+		  },
+		  "game_over": {
+			"type": "end_screen",
+			"title": "Ти згнив у темряві",
+			"text": "Катакомби не відпускають. Скверна поверне тебе іншим.",
+			"cta": "restart"
+		  }
+		}
+	  }
+	}
+  }
+}

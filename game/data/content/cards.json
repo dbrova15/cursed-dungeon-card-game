@@ -1,0 +1,95 @@
+{
+  "strike": {
+    "id": "strike",
+    "name": "Удар",
+    "kind": "player_card",
+    "card_type": "attack",
+    "rarity": "starter",
+    "cost": 1,
+    "play": {
+      "effects": [
+        { "type": "damage", "target": "enemy", "amount": 6 }
+      ]
+    }
+  },
+
+  "empowered_strike": {
+    "id": "empowered_strike",
+    "name": "Посилений Удар",
+    "kind": "player_card",
+    "card_type": "attack",
+    "rarity": "reward",
+    "cost": 1,
+    "play": {
+      "effects": [
+        { "type": "damage", "target": "enemy", "amount": 9 }
+      ]
+    }
+  },
+
+  "defend": {
+    "id": "defend",
+    "name": "Захист",
+    "kind": "player_card",
+    "card_type": "skill",
+    "rarity": "starter",
+    "cost": 1,
+    "play": {
+      "effects": [
+        { "type": "block", "target": "player", "amount": 5 }
+      ]
+    }
+  },
+
+  "vow": {
+    "id": "vow",
+    "name": "Обітниця",
+    "kind": "player_card",
+    "card_type": "skill",
+    "rarity": "starter",
+    "cost": 1,
+    "play": {
+      "effects": [
+        { "type": "block", "target": "player", "amount": 8 }
+      ]
+    }
+  },
+
+  "guarded_step": {
+    "id": "guarded_step",
+    "name": "Вартовий Крок",
+    "kind": "player_card",
+    "card_type": "skill",
+    "rarity": "starter",
+    "cost": 1,
+    "play": {
+      "effects": [
+        { "type": "block", "target": "player", "amount": 6 },
+        {
+          "type": "if",
+          "condition": {
+            "cond": "played_type_this_turn",
+            "card_type": "attack",
+            "op": "==",
+            "value": 0
+          },
+          "then": [
+            { "type": "add_flag", "flag": "gain_energy_next_turn", "amount": 1 }
+          ],
+          "else": []
+        }
+      ]
+    }
+  },
+
+  "corruption": {
+    "id": "corruption",
+    "name": "Скверна",
+    "kind": "player_card",
+    "card_type": "corruption",
+    "rarity": "bad",
+    "cost": 0,
+    "play": { "effects": [] },
+    "tags": ["dead_draw"]
+  }
+}

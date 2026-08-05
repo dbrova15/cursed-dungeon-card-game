@@ -1,0 +1,34 @@
+{
+  "reward_empowered_strike": {
+	"id": "reward_empowered_strike",
+	"name": "Посилений Удар",
+	"reward_type": "active_card",
+	"card_ref": "empowered_strike"
+  },
+
+  "reward_endurance_sign": {
+	"id": "reward_endurance_sign",
+	"name": "Знак Витримки",
+	"reward_type": "passive_equipment",
+	"equip_slot": "amulet",
+	"passives": [
+	  {
+		"timing": "on_enemy_first_hit_each_battle",
+		"effects": [
+		  { "type": "modify_incoming_damage", "target": "player", "amount": -2 }
+		]
+	  }
+	]
+  },
+
+  "reward_blood_potion": {
+	"id": "reward_blood_potion",
+	"name": "Зілля Крові",
+	"reward_type": "consumable",
+	"consume": {
+	  "effects": [
+		{ "type": "heal", "target": "player", "amount": 5 }
+	  ]
+	}
+  }
+}
