@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://game/ui/ArenaPlay.gd" id="arena_play"]
 [ext_resource type="PackedScene" path="res://game/ui/HudBrazier.tscn" id="hud_brazier"]
 [ext_resource type="PackedScene" path="res://game/ui/CardView.tscn" id="intent_card"]
+[ext_resource type="PackedScene" path="res://game/ui/BattleJournal.tscn" id="battle_journal"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="AtlasTexture" id="dungeon"]
@@ -626,6 +627,10 @@ offset_right = 936.0
 offset_bottom = 398.0
 mouse_filter = 1
 script = ExtResource("arena_play")
+arrival_seconds = 0.45
+
+[node name="PreparedRow" type="Marker2D" parent="ArenaPlay"]
+position = Vector2(296, 107)
 
 [node name="Impact" type="Marker2D" parent="ArenaPlay"]
 position = Vector2(296, 145)
@@ -636,12 +641,15 @@ position = Vector2(-286, 76)
 [node name="DropHint" type="Label" parent="ArenaPlay"]
 visible = false
 offset_left = 110.0
-offset_top = 226.0
+offset_top = 61.0
 offset_right = 514.0
-offset_bottom = 260.0
+offset_bottom = 95.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.99,0.88,0.56,1)
 text = "Відпустіть карту, щоб підготувати"
 horizontal_alignment = 1
+
+[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label") instance=ExtResource("battle_journal")]
+info_label = NodePath("../Info")
 
 [editable path="RightHearth"]

@@ -22,6 +22,7 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 		hud.display_battle(run)
 		hud.get_node("Vital").text = "HP\n%d/%d" % [run.hero.hp, run.hero.hp_max]
 		hud.get_node("Blight").text = "Скверна · %d" % run.cards.count("corruption")
+		hud.show_turn_result(run)
 		await hud.arena.settled
 		resolving = false
 	else:

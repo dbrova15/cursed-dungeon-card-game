@@ -9,6 +9,7 @@ const Phase := DungeonRun.Phase
 @onready var hand := $Hand
 @onready var info := $Info
 @onready var intent_card := $Intent
+@onready var journal := $BattleJournal
 const ART := "res://game/assets/art/catacombs/overgrown/%s.webp"
 var choice_mode := false
 @onready var arena := $ArenaPlay
@@ -19,6 +20,7 @@ func _ready() -> void:
 	arena.returned.connect(func(index: int, version: int): action.emit("undo", index, version))
 
 func render(run: DungeonRun) -> void:
+	journal.sync_battle(run.battle, run.phase != Phase.ESCAPE)
 	for container in [hand, actions, choices]:
 		for child in container.get_children():
 			container.remove_child(child)
@@ -144,13 +146,20 @@ func display_hand(run: DungeonRun) -> void:
 			button.toggled.connect(select_card.bind(i,button))
 		else:
 			button.drag_payload = {"source": arena, "index": i, "revision": run.revision}
-			button.pressed.connect(action.emit.bind("card",i,run.revision))
+			button.pressed.connect(prepare_from_hand.bind(i, run.revision, button))
 	if changing:
 		option("Підтвердити руку","keep",selected,run)
 	else:
 		if run.room != 4:
 			option("Втекти","escape",null,run)
 		option("Кінець ходу","end",null,run)
+
+func prepare_from_hand(index: int, version: int, button: Button) -> void:
+	var origin := button.global_position
+	var staged_count: int = arena.staged.size()
+	action.emit("card", index, version)
+	if arena.revision != version and arena.staged.size() == staged_count + 1:
+		arena.fly_from_hand(origin)
 
 func select_card(on: bool, index: int, button: Button) -> void:
 	if not on:
@@ -175,8 +184,17 @@ func option(title: String, key: String, value: Variant, run: DungeonRun) -> Butt
 
 
 func show_exchange(run: DungeonRun) -> void:
+	journal.clear_summary()
 	info.text = "Зіткнення карт"
 	var origin: Vector2 = arena.get_global_transform().affine_inverse() * intent_card.global_position
 	intent_card.hide()
 	var battle := run.battle
 	arena.resolve(intent_art_id(battle), battle.intent.name, battle.intent_description(), origin)
+
+func show_turn_result(run: DungeonRun) -> void:
+	var outcome := ""
+	if run.phase in [Phase.REWARD, Phase.WON]:
+		outcome = "Перемога"
+	elif run.phase == Phase.LOST:
+		outcome = "Поразка"
+	journal.announce(run.battle, outcome, run.hero.hp)

@@ -1,6 +1,14 @@
 class_name DungeonBattle
 extends RefCounted
 
+class TurnResult:
+	var number: int
+	var enemy_hp_lost: int
+	var hero_hp_lost: int
+	var enemy_block_used: int
+	var hero_block_used: int
+	var seal_broken: bool
+
 var player: PlayerState
 var deck := DeckState.new()
 var prepared: Array[String] = []
@@ -19,6 +27,7 @@ var reserve := 0
 var attacked := false
 var rng: RandomNumberGenerator
 var collection: Array[String]
+var turn_history: Array[TurnResult] = []
 
 func _init(hero: PlayerState, cards: Array[String], foe: Dictionary, generator: RandomNumberGenerator, rules: Dictionary, carry_limit: int, modifier: int):
 	player = hero
@@ -136,18 +145,31 @@ func intent_description() -> String:
 	return text
 
 func end_turn() -> void:
+	var result := TurnResult.new()
+	result.number = round_number
+	var enemy_hp_before := hp
+	var enemy_block_before := block
 	for id in prepared:
 		apply_effects(Registry.get_card(id).effects)
 		deck.discard_pile.append(id)
+	result.enemy_hp_lost = enemy_hp_before - hp
+	result.enemy_block_used = enemy_block_before - block
+	result.seal_broken = seal_broken_this_round
 	prepared.clear()
 	deck.discard_pile.append_array(deck.hand)
 	deck.hand.clear()
 	block = 0
 	var hp_before := player.hp
+	var block_before := player.block
 	for hit in int(intent.hits):
 		player.take_damage(intent.damage)
 		if player.hp == 0:
-			return
+			break
+	result.hero_hp_lost = hp_before - player.hp
+	result.hero_block_used = block_before - player.block
+	turn_history.append(result)
+	if player.hp == 0:
+		return
 	block = intent.block
 	player.block = mini(carry,player.block) if player.energy > 0 else 0
 	next_energy = 0 if attacked else reserve

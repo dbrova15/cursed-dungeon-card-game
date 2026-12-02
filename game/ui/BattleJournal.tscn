@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/BattleJournal.gd" id="journal"]
+
+[node name="BattleJournal" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("journal")
+
+[node name="Toggle" type="Button" parent="."]
+visible = false
+offset_left = 867.0
+offset_top = 503.0
+offset_right = 970.0
+offset_bottom = 538.0
+text = "Журнал"
+tooltip_text = "Історія поточного бою"
+
+[node name="HistoryPanel" type="PanelContainer" parent="."]
+visible = false
+z_index = 1
+offset_left = 688.0
+offset_top = 139.0
+offset_right = 1065.0
+offset_bottom = 401.0
+mouse_filter = 0
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Column" type="VBoxContainer" parent="HistoryPanel"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="HistoryPanel/Column"]
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="HistoryPanel/Column/Header"]
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text = "Журнал бою"
+
+[node name="Close" type="Button" parent="HistoryPanel/Column/Header"]
+text = "Закрити"
+
+[node name="History" type="RichTextLabel" parent="HistoryPanel/Column"]
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.94, 0.91, 0.81, 1)
+scroll_following = true
+
+[node name="Summary" type="Label" parent="."]
+visible = false
+offset_left = 322.0
+offset_top = 414.0
+offset_right = 958.0
+offset_bottom = 454.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SummaryTimer" type="Timer" parent="."]
+wait_time = 2.6
+one_shot = true
+
+[node name="Floats" type="Control" parent="."]
+visible = false
+mouse_filter = 2
+
+[node name="Enemy" type="Label" parent="Floats"]
+offset_left = 892.0
+offset_top = 112.0
+offset_right = 1082.0
+offset_bottom = 147.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.76, 0.44, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 7
+horizontal_alignment = 1
+
+[node name="EnemyBlock" type="Label" parent="Floats"]
+offset_left = 892.0
+offset_top = 149.0
+offset_right = 1082.0
+offset_bottom = 179.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.81, 0.87, 0.63, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 7
+horizontal_alignment = 1
+
+[node name="Hero" type="Label" parent="Floats"]
+offset_left = 177.0
+offset_top = 479.0
+offset_right = 373.0
+offset_bottom = 514.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.55, 0.46, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 7
+horizontal_alignment = 1
+
+[node name="HeroBlock" type="Label" parent="Floats"]
+offset_left = 177.0
+offset_top = 516.0
+offset_right = 373.0
+offset_bottom = 546.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.81, 0.87, 0.63, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 7
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Toggle" to="." method="toggle_history"]
+[connection signal="pressed" from="HistoryPanel/Column/Header/Close" to="." method="toggle_history"]
+[connection signal="timeout" from="SummaryTimer" to="." method="clear_summary"]

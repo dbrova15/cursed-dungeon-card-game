@@ -39,6 +39,9 @@ func _ready() -> void:
 	b.intent = {"damage":6,"hits":1,"block":0}
 	b.end_turn()
 	check(b.hp == 13 and b.block == 0 and b.player.hp == 32 and b.prepared.is_empty(), "Дві Обітниці, Випад і відповідь ворога")
+	var first_result := b.turn_history[0]
+	check(first_result.enemy_hp_lost == 12 and first_result.enemy_block_used == 2
+		and first_result.hero_hp_lost == 0 and first_result.hero_block_used == 6, "Журнал розділяє втрати HP і поглинутий блок")
 	b.player.energy = 0
 	b.deck.hand.assign(["strike"])
 	check(not b.prepare(0) and b.deck.hand == ["strike"],"Брак енергії")
@@ -46,6 +49,7 @@ func _ready() -> void:
 	b.player.block = 7
 	b.end_turn()
 	check(b.player.hp == 25,"Подвійний удар")
+	check(b.turn_history[1].hero_hp_lost == 7 and b.turn_history[1].hero_block_used == 7, "Журнал підсумовує подвійний удар")
 	b.player.block = 8
 	b.player.energy = 1
 	b.intent = {"damage":6,"hits":1,"block":0}
@@ -106,6 +110,17 @@ func check_boundaries() -> void:
 	send(clash, "card", 0)
 	send(clash, "end")
 	check(clash.hero.hp == 0 and clash.battle.hp == 0 and clash.phase == P.LOST, "Одночасна смертельна шкода")
+	check(clash.battle.turn_history.size() == 1 and clash.battle.turn_history[0].hero_hp_lost == 1
+		and clash.battle.turn_history[0].enemy_hp_lost == 1, "Журнал фіксує обидві втрати фінального ходу")
+	var seal_probe := DungeonRun.new()
+	seal_probe.start(77)
+	seal_probe.encounter("enemy_seal_warden")
+	seal_probe.finish_roll(seal_probe.roll_id)
+	seal_probe.battle.hp = 10
+	seal_probe.battle.prepared.assign(["empowered_strike","strike","strike"])
+	seal_probe.battle.end_turn()
+	var seal_result := seal_probe.battle.turn_history[0]
+	check(seal_result.enemy_hp_lost == 9 and seal_result.seal_broken and seal_probe.battle.hp == 1, "Журнал рахує втрати з урахуванням Печаті")
 	var r := DungeonRun.new()
 	r.start(11)
 	var pack := {"cards":Registry.cards_by_id, "enemies":Registry.enemies_by_id,
@@ -238,6 +253,10 @@ func check_ui() -> void:
 	check(main.run.battle.intent_description() in intent.tooltip_text, "Ефект наміру в підказці")
 	await click(hud.actions.get_child(0))
 	check(main.run.phase == P.PLAY,"Клік підтвердження руки")
+	main.run.battle.deck.hand.assign(["strike","defend","vow","strike","defend"])
+	main.run.battle.block = 2
+	main.refresh()
+	await get_tree().process_frame
 	var original_hp: int = main.run.battle.hp
 	var card: Button = hud.hand.get_child(0)
 	var model := Registry.get_card(main.run.battle.deck.hand[0])
@@ -248,26 +267,97 @@ func check_ui() -> void:
 	check(main.run.battle.prepared.is_empty(), "Відпускання поза ареною")
 	await drag(card, hud.arena.get_global_rect().get_center())
 	check(main.run.hero.energy==2 and hud.hand.get_child_count()==4 and hud.arena.staged.size()==1,"Перетягування на арену")
+	var row: Marker2D = hud.arena.get_node("PreparedRow")
+	var dragged: Button = hud.arena.staged[0]
+	var card_height := dragged.size.y * dragged.scale.y
+	check(dragged.position.y == row.position.y and row.position.y + card_height <= hud.arena.size.y
+		and row.position.y + card_height / 2.0 > hud.arena.size.y / 2.0, "Ряд карт ближче до гравця і в межах арени")
 	check(main.run.battle.hp == original_hp, "Шкода відкладена до зіткнення")
 	check(hud.get_node("Vital").text == "HP\n32/32","Живий індикатор HP")
 	check(hud.get_node("Blight").text == "Скверна · 0","Лічильник Скверни в колоді")
 	check(hud.get_node("Energy").text.ends_with("2"),"Енергія після розіграшу")
 	check(hud.get_node("Slot5").visible and hud.hand.get_child_count() == 4,"Порожнє заглиблення після розіграшу")
+	var clicked: Button = hud.hand.get_child(0)
+	var origin := clicked.global_position
+	clicked.pressed.connect(func():
+		var launched: Button = hud.arena.staged[1]
+		check(launched.global_position.is_equal_approx(origin) and hud.arena.arrivals.has(launched), "Клік запускає карту з руки")
+	, CONNECT_ONE_SHOT)
+	await click(clicked)
+	var landing: Button = hud.arena.staged[1]
+	await get_tree().create_timer(0.12).timeout
+	check(landing.global_position.y < origin.y - 30.0 and hud.arena.arrivals.has(landing), "Карта проходить проміжну позицію")
+	await click(hud.hand.get_child(0))
+	check(hud.arena.arrivals.has(landing) and hud.arena.arrivals.size() == 2, "Наступний клік зберігає попередній політ")
+	await get_tree().create_timer(hud.arena.arrival_seconds + 0.08).timeout
+	check(hud.arena.arrivals.is_empty() and landing.position.y == row.position.y
+		and landing.position.x > hud.arena.staged[0].position.x, "Карти приземляються в підготовлений ряд")
+	await click(landing)
+	check(main.run.battle.prepared.size() == 2 and main.run.hero.energy == 1, "Після приземлення карту можна повернути")
+	await click(hud.hand.get_child(0))
+	check(hud.arena.arrivals.size() == 1, "Остання карта ще летить перед завершенням ходу")
 	var turn_version: int = main.run.revision
 	var intent_position := intent.global_position
 	await click(hud.actions.get_child(1))
 	check(main.resolving and main.run.revision == turn_version, "Початок зіткнення")
+	check(hud.arena.arrivals.is_empty(), "Зіткнення підхоплює карту в польоті")
 	var flying: Button = hud.arena.get_child(-1)
 	check(not intent.visible and flying.get_node("Name").text == intent_title, "На арену летить оголошена карта")
 	check(flying.global_position.distance_to(intent_position) < 8.0, "Карта летить з-під портрета ворога")
 	main._on_action("end", null, turn_version)
 	await get_tree().create_timer(0.85).timeout
 	check(not main.resolving and main.run.revision == turn_version+1 and main.run.battle.prepared.is_empty(), "Рівно один розрахунок після анімації")
+	await check_journal(main, hud)
 	main.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	print("Перевірок %d · помилок %d" % [checks,errors.size()])
 	get_tree().quit(int(not errors.is_empty()))
+
+func check_journal(main: Node, hud: Control) -> void:
+	var journal = hud.get_node("BattleJournal")
+	check(journal.summary.visible and "Хід 1" in journal.summary.text and not hud.info.visible, "Підсумок в інформаційній рамці")
+	var hero_block: Label = journal.get_node("Floats/HeroBlock")
+	var enemy_block: Label = journal.get_node("Floats/EnemyBlock")
+	check(hero_block.text == "3 заблоковано" and enemy_block.text == "2 заблоковано", "Спливають цифри блоку обох сторін")
+	var midpoint := hud.size / 2.0
+	check(hero_block.global_position.x < midpoint.x and hero_block.global_position.y > midpoint.y
+		and enemy_block.global_position.x > midpoint.x and enemy_block.global_position.y < midpoint.y, "Цифри прив’язані до кутів сторін")
+	check("Ворог заблокував 2" in journal.summary.text
+		and journal.summary.get_visible_line_count() == journal.summary.get_line_count(), "Підсумок вміщує блок обох сторін")
+	await click(journal.button)
+	check(journal.panel.visible and "Хід 1" in journal.history.text and "Ворог заблокував 2" in journal.history.text, "Журнал зберігає блок ворога")
+	await click(journal.get_node("HistoryPanel/Column/Header/Close"))
+	check(not journal.panel.visible, "Журнал закривається")
+	await get_tree().create_timer(journal.summary_timer.time_left + 0.1).timeout
+	check(not journal.summary.visible and hud.info.visible and "Перетягніть" in hud.info.text, "Підказка повертається після підсумку")
+	main.run.hero.hp = 1
+	main.run.hero.block = 0
+	await click(hud.actions.get_child(1))
+	await get_tree().create_timer(0.87).timeout
+	await click(journal.button)
+	check(main.run.phase == P.LOST and "Поразка · Ходів 2 · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
+	await click(hud.actions.get_child(0))
+	check(not journal.panel.visible and journal.battle.turn_history.is_empty(), "Новий забіг очищає журнал і закриває панель")
+	var absorbed := DungeonBattle.TurnResult.new()
+	absorbed.enemy_block_used = 6
+	journal.show_floats(absorbed)
+	check(enemy_block.text == "6 заблоковано" and journal.get_node("Floats/Enemy").text.is_empty(), "Повний блок ворога видно без втрати HP")
+	await get_tree().create_timer(0.8).timeout
+	main.run.room = 4
+	main.run.encounter("enemy_seal_warden")
+	main.run.face = 1
+	main.run.finish_roll(main.run.roll_id)
+	main.run.command("keep", [], main.run.revision)
+	main.run.battle.seal = false
+	main.run.battle.hp = 1
+	main.run.battle.deck.hand.assign(["strike"])
+	main.refresh()
+	await click(hud.hand.get_child(0))
+	await click(hud.actions.get_child(0))
+	await get_tree().create_timer(0.87).timeout
+	await click(journal.button)
+	check(main.run.phase == P.WON and "Перемога · Ходів 1 · HP героя 16" in journal.history.text, "Журнал зберігає підсумок перемоги")
 
 func click(button: Button) -> void:
 	await get_tree().process_frame
