@@ -51,43 +51,47 @@ anchor_bottom = 1.0
 theme = ExtResource("theme")
 script = ExtResource("script")
 
-[node name="PhaseStone" type="Panel" parent="."]
+[node name="TopStrip" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
 offset_left = 204.0
 offset_top = 20.0
-offset_right = 446.0
+offset_right = -214.0
 offset_bottom = 63.0
 mouse_filter = 2
+theme_override_constants/separation = 8
 
+[node name="PhaseStone" type="PanelContainer" parent="TopStrip"]
+custom_minimum_size = Vector2(242, 43)
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
 
-[node name="Title" type="Label" parent="."]
-offset_left = 214.0
-offset_top = 25.0
-offset_right = 436.0
-offset_bottom = 58.0
-text = ""
+[node name="Title" type="Label" parent="TopStrip/PhaseStone"]
+layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 22
 theme_type_variation = &"Heading"
 
-[node name="NoticeStone" type="Panel" parent="."]
+[node name="JournalToggle" type="Button" parent="TopStrip"]
 visible = false
-offset_left = 454.0
-offset_top = 20.0
-offset_right = 900.0
-offset_bottom = 94.0
-mouse_filter = 2
+custom_minimum_size = Vector2(116, 43)
+size_flags_vertical = 0
+text = "Журнал"
+tooltip_text = "Історія поточного бою"
 
-[node name="Notice" type="Label" parent="NoticeStone"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 4.0
-offset_right = -10.0
-offset_bottom = -4.0
+[node name="NoticeStone" type="PanelContainer" parent="TopStrip"]
+visible = false
+custom_minimum_size = Vector2(0, 74)
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Notice" type="Label" parent="TopStrip/NoticeStone"]
+layout_mode = 2
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -717,8 +721,9 @@ script = ExtResource("deck_motion")
 draw_top = NodePath("../DrawIcon")
 discard_top = NodePath("../DiscardIcon")
 
-[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label") instance=ExtResource("battle_journal")]
+[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
 info_label = NodePath("../Info")
+button = NodePath("../TopStrip/JournalToggle")
 
 [node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
 layout_mode = 1
@@ -728,6 +733,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[connection signal="pressed" from="TopStrip/JournalToggle" to="BattleJournal" method="toggle_history"]
 [connection signal="mouse_entered" from="StatusStone" to="." method="show_status_help"]
 [connection signal="mouse_exited" from="StatusStone" to="StatusStone/StatusHelp" method="hide"]
 

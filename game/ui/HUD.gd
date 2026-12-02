@@ -13,6 +13,9 @@ const Phase := DungeonRun.Phase
 @onready var difficulty_picker: OptionButton = $Difficulty
 @onready var hand := $Hand
 @onready var info := $Info
+@onready var title: Label = $TopStrip/PhaseStone/Title
+@onready var notice_stone: PanelContainer = $TopStrip/NoticeStone
+@onready var notice: Label = $TopStrip/NoticeStone/Notice
 @onready var status_help: PanelContainer = $StatusStone/StatusHelp
 @onready var intent_card := $Intent
 @onready var journal := $BattleJournal
@@ -57,10 +60,10 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	render_decisions(run)
 	battle_actions.render(run)
 	difficulty_picker.visible = GameRoot.ready_to_play and run.phase in [Phase.START, Phase.WON, Phase.LOST]
-	$Title.text = "Забуті Катакомби"
+	title.text = "Забуті Катакомби"
 	show_dungeon_stack(run)
-	$NoticeStone.visible = not run.notice.is_empty() and not decision_popup.visible
-	$NoticeStone/Notice.text = run.notice
+	notice_stone.visible = not run.notice.is_empty() and not decision_popup.visible
+	notice.text = run.notice
 	$Draw.text = "Колода гравця"
 	if run.battle == null:
 		show_draw_stack(3)
@@ -94,7 +97,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		return
 	var phases := ["", "Намір ворога", "Стартова рука", "Хід героя", "Втеча", "Нагорода",
 		"Подія", "Вибір карти", "Перемога", "Поразка"]
-	$Title.text = phases[run.phase]
+	title.text = phases[run.phase]
 	update_vitality(run.hero.hp, run.hero.hp_max)
 	$Blight.text = "Скверна · %d" % run.cards.count("corruption")
 	if run.battle != null:

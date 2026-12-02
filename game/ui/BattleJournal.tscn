@@ -8,15 +8,6 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("journal")
 
-[node name="Toggle" type="Button" parent="."]
-visible = false
-offset_left = 867.0
-offset_top = 503.0
-offset_right = 970.0
-offset_bottom = 538.0
-text = "Журнал"
-tooltip_text = "Історія поточного бою"
-
 [node name="HistoryPanel" type="PanelContainer" parent="."]
 visible = false
 z_index = 1
@@ -115,6 +106,5 @@ theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
 theme_override_constants/outline_size = 7
 horizontal_alignment = 1
 
-[connection signal="pressed" from="Toggle" to="." method="toggle_history"]
 [connection signal="pressed" from="HistoryPanel/Column/Header/Close" to="." method="toggle_history"]
 [connection signal="timeout" from="SummaryTimer" to="." method="clear_summary"]

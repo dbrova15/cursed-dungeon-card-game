@@ -9,15 +9,11 @@ func clear_cards() -> void:
 		remove_child(column)
 		column.queue_free()
 
-func render(run: DungeonRun) -> Button:
-	var first: Button
+func render(run: DungeonRun) -> void:
 	for id in run.reward_ids:
-		var card := add_reward(run, id)
-		if first == null and not card.disabled:
-			first = card
-	return first
+		add_reward(run, id)
 
-func add_reward(run: DungeonRun, id: String) -> Button:
+func add_reward(run: DungeonRun, id: String) -> void:
 	var reward := Registry.get_reward(id)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -48,4 +44,3 @@ func add_reward(run: DungeonRun, id: String) -> Button:
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(summary)
-	return card

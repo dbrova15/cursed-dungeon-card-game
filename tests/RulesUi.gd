@@ -46,6 +46,7 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	run.command("keep", [], run.revision)
 	main.refresh()
 	await tree.process_frame
+	await verify_top_strip(main, hud)
 	var foe: Label = hud.get_node("Foe")
 	var portrait: Rect2 = hud.get_node("EnemyNiche").get_global_rect()
 	var health: Rect2 = hud.get_node("HealthFrame").get_global_rect()
@@ -110,6 +111,25 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	await tree.process_frame
 	check.call(not escape.is_visible_in_tree() and finish.is_visible_in_tree(),
 		"У бою з Вартовим Печаті доступна лише кнопка кінця ходу")
+
+func verify_top_strip(main: Node, hud: Control) -> void:
+	var run: DungeonRun = main.run
+	run.notice = "Мовчазний Храм · Помолитися обов’язково. Скверна відступила. Довге повідомлення лишається поруч із журналом."
+	main.refresh()
+	await tree.process_frame
+	await tree.process_frame
+	var strip: Control = hud.get_node("TopStrip")
+	var phase: Rect2 = hud.get_node("TopStrip/PhaseStone").get_global_rect()
+	var journal: Rect2 = hud.journal.button.get_global_rect()
+	var notice: Rect2 = hud.notice_stone.get_global_rect()
+	check.call(strip.get_global_rect().encloses(phase.merge(journal).merge(notice))
+		and phase.end.x < journal.position.x and journal.end.x < notice.position.x
+		and is_equal_approx(phase.position.y, journal.position.y)
+		and hud.notice.get_visible_line_count() == hud.notice.get_line_count(),
+		"Фаза, журнал і довге повідомлення вміщуються у верхньому ряду")
+	run.notice = ""
+	main.refresh()
+	await tree.process_frame
 
 func verify_expanded_hand(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -246,7 +266,8 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Обрана карта підсвічена, підтвердження доступне")
 	await click.call(popup.back)
 	check.call(run.phase == P.REWARD and popup.visible and run.reward_ids == before and run.hero.hp == 32
-		and run.cards == deck and run.rng.state == rng_state, "Назад зберігає нагороди, HP, колоду й RNG")
+		and run.cards == deck and run.rng.state == rng_state and hud.get_viewport().gui_get_focus_owner() == popup,
+		"Назад зберігає нагороди, HP, колоду й RNG та повертає нейтральний фокус")
 	await click.call(popup.rewards.get_child(0).get_child(0))
 	await click.call(popup.target_grid.get_child(0))
 	await click.call(popup.confirm)
@@ -265,8 +286,9 @@ func verify_forced_diary(main: Node, hud: Control) -> void:
 	await tree.process_frame
 	var popup = hud.decision_popup
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible
-		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text,
-		"Примусове читання одразу відкриває модальні нагороди")
+		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text
+		and hud.get_viewport().gui_get_focus_owner() == popup,
+		"Примусове читання відкриває модальні нагороди без фокуса на карті")
 
 func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run
@@ -293,6 +315,12 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Перемога відкриває великий попап нагород із заблокованим бойовим HUD")
 	if run.phase != P.REWARD or not popup.visible:
 		return
+	var revision := run.revision
+	var viewport := hud.get_viewport()
+	var initial_focus := viewport.gui_get_focus_owner()
+	await press_key(viewport, KEY_ENTER)
+	check.call(initial_focus == popup and run.phase == P.REWARD and run.revision == revision,
+		"Початковий Enter у попапі не обирає нагороду")
 	check.call(await modal_blocks_input(hud, run), "Післябойові нагороди блокують фоновий ввід")
 	run.hero.hp = run.hero.hp_max
 	await verify_reward_art(main, popup)
@@ -302,7 +330,10 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	var offers := run.reward_ids.duplicate()
 	var deck := run.cards.duplicate()
 	var hp := run.hero.hp
-	await click.call(popup.rewards.get_child(0).get_child(0))
+	await press_key(viewport, KEY_TAB)
+	check.call(viewport.gui_get_focus_owner() == popup.rewards.get_child(0).get_child(0),
+		"Tab переводить фокус із рамки попапа на першу нагороду")
+	await press_key(viewport, KEY_ENTER)
 	check.call(run.phase == P.TARGET and popup.visible and "Очищений Обіт" == popup.heading.text,
 		"Післябойова нагорода відкриває вибір карти в тому самому попапі")
 	await click.call(popup.back)

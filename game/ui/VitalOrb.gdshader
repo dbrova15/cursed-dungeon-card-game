@@ -2,6 +2,8 @@ shader_type canvas_item;
 
 uniform float fill_ratio : hint_range(0.0, 1.0) = 1.0;
 uniform vec4 liquid_tint : source_color = vec4(0.91, 0.045, 0.065, 1.0);
+uniform float wave_speed : hint_range(0.0, 2.0) = 0.55;
+uniform float wave_amplitude : hint_range(0.0, 0.08) = 0.045;
 
 float reflection(vec2 position, vec2 center, vec2 radius) {
 	vec2 distance_from_center = (position - center) / radius;
@@ -17,11 +19,13 @@ void fragment() {
 	vec3 normal = normalize(vec3(interior, depth));
 	float light = clamp(dot(normal, normalize(vec3(-0.45, -0.58, 0.90))), 0.0, 1.0);
 
-	float surface_y = mix(0.94, -0.94, fill_ratio) - 0.085 * p.x * p.x;
+	float near_surface = smoothstep(0.0, 0.04, fill_ratio) * (1.0 - smoothstep(0.96, 1.0, fill_ratio));
+	float phase = TIME * wave_speed;
+	float crest = 0.75 * sin(5.0 * p.x - phase) + 0.25 * sin(8.0 * p.x + phase * 0.7);
+	float surface_y = mix(0.94, -0.94, fill_ratio) - 0.085 * p.x * p.x + crest * wave_amplitude * near_surface;
 	float filled = smoothstep(surface_y - 0.012, surface_y + 0.015, p.y);
 	float surface_line = reflection(vec2(0.0, p.y), vec2(0.0, surface_y), vec2(1.0, 0.035));
-	float near_surface = smoothstep(0.0, 0.04, fill_ratio) * (1.0 - smoothstep(0.96, 1.0, fill_ratio));
-	float texture_ripple = sin(14.0 * p.x + 29.0 * p.y + sin(17.0 * p.x)) * 0.016;
+	float texture_ripple = sin(14.0 * p.x + 29.0 * p.y + sin(17.0 * p.x - phase)) * 0.016;
 	float glow = reflection(p, vec2(0.05, 0.33), vec2(0.62, 0.66));
 	vec3 liquid = liquid_tint.rgb * (0.12 + 0.49 * light + 0.22 * glow + texture_ripple);
 	liquid += vec3(0.32, 0.055, 0.030) * surface_line * near_surface;

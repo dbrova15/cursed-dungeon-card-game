@@ -1,9 +1,9 @@
 extends Control
 
 @export var info_label: Label
+@export var button: Button
 @export_range(0.3, 3.0) var float_seconds := 1.0
 
-@onready var button: Button = $Toggle
 @onready var panel: PanelContainer = $HistoryPanel
 @onready var heading: Label = $HistoryPanel/Column/Header/Heading
 @onready var history: RichTextLabel = $HistoryPanel/Column/History

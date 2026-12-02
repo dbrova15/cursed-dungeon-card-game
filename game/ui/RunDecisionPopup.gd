@@ -62,7 +62,7 @@ func render(run: DungeonRun) -> void:
 		Phase.EVENT: first = render_event(run)
 		Phase.REWARD:
 			heading.text = Registry.get_event(run.current_room().id).name if diary_step else "Нагорода"
-			first = rewards.render(run)
+			rewards.render(run)
 		Phase.TARGET: first = render_targets(run, diary_step)
 	focus_mode = Control.FOCUS_CLICK if first == null else Control.FOCUS_NONE
 	if first == null:

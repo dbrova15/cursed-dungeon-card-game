@@ -3,6 +3,10 @@ extends RefCounted
 
 enum Phase { START, ROLL_INTENT, MULLIGAN, PLAY, ESCAPE, REWARD, EVENT, TARGET, WON, LOST }
 
+const DICE_FACE_COUNT := 6
+const INTENT_FACES_PER_ACTION := 2
+const MAX_INTENT_STREAK := 2
+
 var phase := Phase.START
 var hero: PlayerState
 var cards: Array[String] = []
@@ -17,6 +21,8 @@ var profile: Dictionary
 var rng := RandomNumberGenerator.new()
 var face := 1
 var roll_id := 0
+var last_intent_action := -1
+var intent_streak := 0
 var revision := 0
 var modifiers: Dictionary
 var equipment: Array[String] = []
@@ -74,17 +80,25 @@ func encounter(id: String) -> void:
 		reduction += int(Registry.get_reward(reward_id).effects.first_hit_reduction)
 	battle = DungeonBattle.new(hero, cards, Registry.get_enemy(id), rng, rules, oath.carry, profile, modifiers, reduction)
 	modifiers = {}
+	last_intent_action = -1
+	intent_streak = 0
 	roll_intent()
 
 func roll_intent() -> void:
 	phase = Phase.ROLL_INTENT
 	roll_id += 1
-	face = rng.randi_range(1, 6)
+	var capped := intent_streak >= MAX_INTENT_STREAK
+	face = rng.randi_range(1, DICE_FACE_COUNT - INTENT_FACES_PER_ACTION if capped else DICE_FACE_COUNT)
+	if capped and face > last_intent_action * INTENT_FACES_PER_ACTION:
+		face += INTENT_FACES_PER_ACTION
 
 func finish_roll(token: int) -> void:
 	if token != roll_id or phase != Phase.ROLL_INTENT:
 		return
-	battle.begin_turn((face - 1) >> 1)
+	var action := (face - 1) >> 1
+	intent_streak = intent_streak + 1 if action == last_intent_action else 1
+	last_intent_action = action
+	battle.begin_turn(action)
 	phase = Phase.MULLIGAN if battle.round_number == 1 else Phase.PLAY
 	revision += 1
 
