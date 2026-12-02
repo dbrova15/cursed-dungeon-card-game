@@ -574,7 +574,7 @@ theme_override_constants/separation = 4
 [node name="BattleActions" parent="." instance=ExtResource("battle_actions")]
 layout_mode = 0
 offset_left = 1076.0
-offset_top = 606.0
+offset_top = 617.0
 offset_right = 1259.0
 offset_bottom = 718.0
 

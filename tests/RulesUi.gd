@@ -68,10 +68,10 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	var escape_rect := escape.get_global_rect()
 	var viewport := hud.get_viewport_rect()
 	var corruption: Control = hud.get_node("BlightStone")
-	check.call(finish_rect.size == Vector2(112, 112) and escape_rect.size == Vector2(56, 56)
+	check.call(finish_rect.size == Vector2(101, 101) and escape_rect.size == Vector2(56, 56)
 		and viewport.encloses(finish_rect) and viewport.encloses(escape_rect)
 		and not finish_rect.intersects(corruption.get_global_rect()) and not finish_rect.intersects(escape_rect),
-		"Кінець ходу вдвічі більший за втечу й вміщується під показником Скверни")
+		"Кінець ходу має розмір 101×101 й вміщується під показником Скверни")
 	await move_pointer(hud.get_viewport(), escape.get_global_rect().get_center())
 	await tree.process_frame
 	var hint: PanelContainer = battle_actions.hint
