@@ -1,0 +1,30 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://game/ui/BattleCard.gd" id="card"]
+[node name="Card" type="Button"]
+script = ExtResource("card")
+custom_minimum_size = Vector2(115,169)
+[node name="Picture" type="TextureRect" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 108.0
+offset_bottom = 91.0
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+[node name="Cost" type="Label" parent="."]
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 60.0
+theme_override_colors/font_outline_color = Color(0.02,0.02,0.02,1)
+theme_override_constants/outline_size = 6
+theme_override_colors/font_color = Color(1,0.86,0.44,1)
+[node name="Name" type="Label" parent="."]
+offset_left = 7.0
+offset_right = 109.0
+offset_top = 92.0
+offset_bottom = 159.0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 16

@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/board/Brazier.gd" id="brazier"]
+[ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/forged_cage.obj" id="cage"]
+[ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/forged_hardware.obj" id="hardware"]
+[ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/forged_plinth.obj" id="plinth"]
+[ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/forged_coals.obj" id="coals"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone"]
+[ext_resource type="Shader" path="res://game/board/Fire.gdshader" id="fire"]
+[ext_resource type="Shader" path="res://game/board/Coal.gdshader" id="coal_shader"]
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.20, 0.18, 0.16, 1)
+metallic = 0.46
+roughness = 0.55
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="aged_bronze"]
+albedo_color = Color(0.46, 0.35, 0.21, 1)
+metallic = 0.44
+roughness = 0.56
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="rock"]
+albedo_color = Color(0.80, 0.78, 0.69, 1)
+albedo_texture = ExtResource("stone")
+roughness = 0.96
+cull_mode = 2
+
+[sub_resource type="ShaderMaterial" id="coal"]
+shader = ExtResource("coal_shader")
+
+[sub_resource type="ShaderMaterial" id="fire_material"]
+shader = ExtResource("fire")
+
+[sub_resource type="QuadMesh" id="fire_quad"]
+size = Vector2(1.92, 1.68)
+
+[node name="Brazier" type="Node3D"]
+script = ExtResource("brazier")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+rotation = Vector3(0, 0.08, 0)
+mesh = ExtResource("plinth")
+material_override = SubResource("rock")
+
+[node name="Bowl" type="MeshInstance3D" parent="."]
+mesh = ExtResource("cage")
+material_override = SubResource("iron")
+
+[node name="Hardware" type="MeshInstance3D" parent="."]
+mesh = ExtResource("hardware")
+material_override = SubResource("aged_bronze")
+
+[node name="Embers" type="MeshInstance3D" parent="."]
+mesh = ExtResource("coals")
+material_override = SubResource("coal")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.44, -0.70)
+rotation = Vector3(-1.309, 0, 0)
+mesh = SubResource("fire_quad")
+material_override = SubResource("fire_material")
+cast_shadow = 0
+
+[node name="Firelight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.63, -0.10)
+light_color = Color(1, 0.51, 0.18, 1)
+light_energy = 1.19
+omni_range = 5.2
+omni_attenuation = 1.34

@@ -1,57 +1,91 @@
 {
   "enemy_rotting_guard": {
-	"id": "enemy_rotting_guard",
-	"name": "Гнилий Сторож",
-	"hp": 22,
-	"actions": {
-	  "A": { "effects": [ { "type": "damage", "target": "player", "amount": 6 } ] },
-	  "B": {
-		"effects": [
-		  { "type": "damage", "target": "player", "amount": 4 },
-		  { "type": "block", "target": "enemy", "amount": 2 }
-		]
-	  }
-	}
+    "id": "enemy_rotting_guard",
+    "name": "Гнилий Сторож",
+    "hp": 25,
+    "seal": false,
+    "actions": [
+      {
+        "name": "Удар Сторожа",
+        "art_id": "enemy_rotting_guard_strike_slime",
+        "damage": 7,
+        "hits": 1,
+        "block": 0
+      },
+      {
+        "name": "Прикритий удар",
+        "art_id": "enemy_rotting_guard_guarded_strike_slime",
+        "damage": 5,
+        "hits": 1,
+        "block": 2
+      },
+      {
+        "name": "Важкий замах",
+        "art_id": "enemy_rotting_guard_heavy_swing_straight",
+        "damage": 12,
+        "hits": 1,
+        "block": 0
+      }
+    ]
   },
-
   "enemy_bone_hound": {
-	"id": "enemy_bone_hound",
-	"name": "Кістяний Пес",
-	"hp": 16,
-	"actions": {
-	  "A": {
-		"effects": [
-		  { "type": "repeat", "times": 2, "effects": [
-			{ "type": "damage", "target": "player", "amount": 5 }
-		  ]}
-		]
-	  },
-	  "B": { "effects": [ { "type": "damage", "target": "player", "amount": 8 } ] }
-	}
+    "id": "enemy_bone_hound",
+    "name": "Кістяний Пес",
+    "hp": 20,
+    "seal": false,
+    "actions": [
+      {
+        "name": "Подвійний укус",
+        "art_id": "enemy_bone_hound_double_bite_v2",
+        "damage": 7,
+        "hits": 2,
+        "block": 0
+      },
+      {
+        "name": "Кидок Пса",
+        "art_id": "enemy_bone_hound_leap_v2",
+        "damage": 10,
+        "hits": 1,
+        "block": 0
+      },
+      {
+        "name": "Наскок",
+        "art_id": "enemy_bone_hound_pounce_v2",
+        "damage": 10,
+        "hits": 1,
+        "block": 0,
+        "energy_loss_on_hit": 1
+      }
+    ]
   },
-
   "enemy_seal_warden": {
-	"id": "enemy_seal_warden",
-	"name": "Вартовий Печаті",
-	"hp": 30,
-	"passives": [
-	  {
-		"timing": "on_lethal_damage",
-		"once": true,
-		"effects": [
-		  { "type": "set_hp", "target": "enemy", "amount": 1 },
-		  { "type": "add_card", "card_id": "corruption", "count": 1, "to": "player_discard" }
-		]
-	  }
-	],
-	"actions": {
-	  "A": { "effects": [ { "type": "damage", "target": "player", "amount": 8 } ] },
-	  "B": {
-		"effects": [
-		  { "type": "damage", "target": "player", "amount": 6 },
-		  { "type": "block", "target": "enemy", "amount": 3 }
-		]
-	  }
-	}
+    "id": "enemy_seal_warden",
+    "name": "Вартовий Печаті",
+    "hp": 30,
+    "seal": true,
+    "actions": [
+      {
+        "name": "Удар Вартового",
+        "art_id": "enemy_seal_warden_strike_thrust",
+        "damage": 16,
+        "hits": 1,
+        "block": 0
+      },
+      {
+        "name": "Кам’яний заслін",
+        "art_id": "enemy_seal_warden_stone_barrier_slab",
+        "damage": 7,
+        "hits": 1,
+        "block": 3
+      },
+      {
+        "name": "Тріщина Печаті",
+        "art_id": "enemy_seal_warden_seal_crack_fragments",
+        "damage": 11,
+        "hits": 1,
+        "block": 0,
+        "corruption_after_seal": 1
+      }
+    ]
   }
 }

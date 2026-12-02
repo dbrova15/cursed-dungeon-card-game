@@ -1,14 +1,7 @@
 {
   "oath_fortitude": {
-	"id": "oath_fortitude",
-	"name": "Клятва Стійкості",
-	"passives": [
-	  {
-		"timing": "on_battle_start",
-		"effects": [
-		  { "type": "block", "target": "player", "amount": 3 }
-		]
-	  }
-	]
+    "id": "oath_fortitude",
+    "name": "Клятва Стійкості",
+    "carry": 3
   }
 }

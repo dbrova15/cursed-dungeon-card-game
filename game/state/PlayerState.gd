@@ -45,84 +45,94 @@ var run_flags: Dictionary = {}
 # =========================
 
 func reset_for_battle() -> void:
-	pass
+	block = 0
+	battle_flags.clear()
+	phase = Phase.BATTLE
 
 func start_turn() -> void:
-	pass
+	energy = energy_max
 
 func end_turn() -> void:
-	pass
+	energy = 0
 
 func die() -> void:
-	pass
+	hp = 0
+	phase = Phase.DEAD
 
 # =========================
 # === Resource Handling
 # =========================
 
 func can_pay_energy(cost: int) -> bool:
-	return false
+	return cost >= 0 and energy >= cost
 
 func spend_energy(cost: int) -> void:
-	pass
+	if can_pay_energy(cost):
+		energy -= cost
 
 func gain_energy(amount: int) -> void:
-	pass
+	energy += maxi(0, amount)
 
 # =========================
 # === Combat Methods
 # =========================
 
 func add_block(amount: int) -> void:
-	pass
+	block += maxi(0, amount)
 
 func take_damage(amount: int) -> int:
-	return 0
+	var absorbed := mini(block, maxi(0, amount))
+	block -= absorbed
+	var lost := clampi(amount - absorbed, 0, hp)
+	hp -= lost
+	if hp == 0:
+		die()
+	return lost
 
 func heal(amount: int) -> void:
-	pass
+	hp = mini(hp_max, hp + maxi(0, amount))
 
 # =========================
 # === Corruption
 # =========================
 
 func add_corruption(amount: int) -> void:
-	pass
+	corruption += maxi(0, amount)
 
 func cleanse_corruption(amount: int) -> void:
-	pass
+	corruption = maxi(0, corruption - maxi(0, amount))
 
 # =========================
 # === Status API
 # =========================
 
 func add_status(name: String, value: int = 1) -> void:
-	pass
+	statuses[name] = get_status(name) + value
 
 func get_status(name: String, default: int = 0) -> int:
-	return default
+	return statuses.get(name, default)
 
 func remove_status(name: String) -> void:
-	pass
+	statuses.erase(name)
 
 func has_status(name: String) -> bool:
-	return false
+	return statuses.has(name)
 
 # =========================
 # === Flags API
 # =========================
 
 func set_battle_flag(key: String, value) -> void:
-	pass
+	battle_flags[key] = value
 
 func get_battle_flag(key: String, default_value = null):
-	return default_value
+	return battle_flags.get(key, default_value)
 
 func clear_battle_flags() -> void:
-	pass
+	battle_flags.clear()
 
 func set_run_flag(key: String, value) -> void:
-	pass
+	run_flags[key] = value
 
 func get_run_flag(key: String, default_value = null):
-	return default_value
+	return run_flags.get(key, default_value)

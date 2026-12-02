@@ -2,94 +2,79 @@
   "strike": {
     "id": "strike",
     "name": "Удар",
-    "kind": "player_card",
     "card_type": "attack",
-    "rarity": "starter",
+    "description": "Завдайте 6 шкоди.",
+    "tooltip": "Завдає 6 шкоди ворогу. Його блок поглинає шкоду першим.",
     "cost": 1,
-    "play": {
-      "effects": [
-        { "type": "damage", "target": "enemy", "amount": 6 }
-      ]
+    "effects": {
+      "damage": 6
     }
   },
-
-  "empowered_strike": {
-    "id": "empowered_strike",
-    "name": "Посилений Удар",
-    "kind": "player_card",
-    "card_type": "attack",
-    "rarity": "reward",
-    "cost": 1,
-    "play": {
-      "effects": [
-        { "type": "damage", "target": "enemy", "amount": 9 }
-      ]
-    }
-  },
-
   "defend": {
     "id": "defend",
     "name": "Захист",
-    "kind": "player_card",
     "card_type": "skill",
-    "rarity": "starter",
+    "description": "Отримайте 5 блоку.",
+    "tooltip": "Дає 5 блоку. Блок поглинає шкоду від дії ворога в поточному обміні.",
     "cost": 1,
-    "play": {
-      "effects": [
-        { "type": "block", "target": "player", "amount": 5 }
-      ]
+    "effects": {
+      "block": 5
     }
   },
-
   "vow": {
     "id": "vow",
     "name": "Обітниця",
-    "kind": "player_card",
     "card_type": "skill",
-    "rarity": "starter",
+    "description": "3 блоку. +3 шкоди наступній атаці цього ходу.",
+    "tooltip": "Дає 3 блоку в поточному обміні. Наступна атака в підготовленому ряду завдає на 3 шкоди більше. Кілька бонусів додаються, а невитрачений бонус зникає наприкінці ходу.",
     "cost": 1,
-    "play": {
-      "effects": [
-        { "type": "block", "target": "player", "amount": 8 }
-      ]
+    "effects": {
+      "block": 3,
+      "empower": 3
     }
   },
-
   "guarded_step": {
     "id": "guarded_step",
     "name": "Вартовий Крок",
-    "kind": "player_card",
     "card_type": "skill",
-    "rarity": "starter",
+    "description": "6 блоку. Хід без атак: +1 ЕН наступного ходу (раз).",
+    "tooltip": "Дає 6 блоку. Якщо за хід не зіграно жодної атаки, на початку наступного ходу отримуєте +1 енергію. Кілька копій дають цей бонус лише раз.",
     "cost": 1,
-    "play": {
-      "effects": [
-        { "type": "block", "target": "player", "amount": 6 },
-        {
-          "type": "if",
-          "condition": {
-            "cond": "played_type_this_turn",
-            "card_type": "attack",
-            "op": "==",
-            "value": 0
-          },
-          "then": [
-            { "type": "add_flag", "flag": "gain_energy_next_turn", "amount": 1 }
-          ],
-          "else": []
-        }
-      ]
+    "effects": {
+      "block": 6,
+      "reserve": 1
     }
   },
-
+  "lunge": {
+    "id": "lunge",
+    "name": "Випад",
+    "card_type": "attack",
+    "description": "4 шкоди. Проти ворога з блоком — 8.",
+    "tooltip": "Завдає 4 шкоди. Якщо перед цією атакою у ворога є блок, завдає 8 шкоди. Блок ворога поглинає завдану шкоду.",
+    "cost": 1,
+    "effects": {
+      "damage": 4,
+      "vs_block": 4
+    }
+  },
+  "empowered_strike": {
+    "id": "empowered_strike",
+    "name": "Посилений Удар",
+    "card_type": "attack",
+    "description": "Завдайте 9 шкоди.",
+    "tooltip": "Завдає 9 шкоди ворогу. Його блок поглинає шкоду першим.",
+    "cost": 1,
+    "effects": {
+      "damage": 9
+    }
+  },
   "corruption": {
     "id": "corruption",
     "name": "Скверна",
-    "kind": "player_card",
     "card_type": "corruption",
-    "rarity": "bad",
+    "description": "Займає місце до кінця ходу.",
+    "tooltip": "Займає один слот у руці. Скверну не можна розіграти або обрати для стартової заміни. Наприкінці ходу вона потрапляє до скиду.",
     "cost": 0,
-    "play": { "effects": [] },
-    "tags": ["dead_draw"]
+    "effects": {}
   }
 }

@@ -1,0 +1,76 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://game/board/Board.gd" id="script"]
+[ext_resource type="PackedScene" path="res://game/board/Die3D.tscn" id="die"]
+
+[ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/arena_foundation.obj" id="arena"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/square_stone.webp" id="stone"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hall.webp" id="hall"]
+[ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/relief_seal.obj" id="seal"]
+[ext_resource type="Shader" path="res://game/board/Arcades.gdshader" id="arcade_shader"]
+[ext_resource type="Shader" path="res://game/board/ArenaStone.gdshader" id="moss_shader"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/arena_masonry.webp" id="masonry_art"]
+[ext_resource type="Shader" path="res://game/board/SealRelief.gdshader" id="seal_material"]
+[sub_resource type="ShaderMaterial" id="distance"]
+shader = ExtResource("arcade_shader")
+[sub_resource type="ShaderMaterial" id="etch"]
+shader = ExtResource("seal_material")
+[sub_resource type="ShaderMaterial" id="masonry"]
+shader = ExtResource("moss_shader")
+shader_parameter/masonry = ExtResource("masonry_art")
+shader_parameter/footing = ExtResource("stone")
+shader_parameter/surface_value = 1.38
+shader_parameter/rim_value = 0.54
+[sub_resource type="Environment" id="env"]
+background_mode = 3
+background_canvas_max_layer = -1
+ambient_light_source = 2
+ambient_light_color = Color(0.8,0.82,0.74,1)
+ambient_light_energy = 0.8
+[node name="Board3D" type="Node3D"]
+script = ExtResource("script")
+[node name="Distance" type="CanvasLayer" parent="."]
+layer = -10
+[node name="Arcades" type="TextureRect" parent="Distance"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("distance")
+texture = ExtResource("hall")
+expand_mode = 1
+stretch_mode = 6
+[node name="Camera3D" type="Camera3D" parent="."]
+projection = 1
+size = 17.4
+position = Vector3(0,12.0,4.22)
+rotation = Vector3(-1.30899694,0,0)
+current = true
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+[node name="Light" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.97,-0.55,0)
+light_color = Color(0.94,0.96,1,1)
+light_energy = 0.9
+shadow_enabled = true
+[node name="Platform" type="Node3D" parent="."]
+position = Vector3(0,0,0.10)
+rotation = Vector3(-0.85521133,0,0)
+
+[node name="Arena" type="MeshInstance3D" parent="Platform"]
+material_override = SubResource("masonry")
+mesh = ExtResource("arena")
+
+[node name="Seal" type="MeshInstance3D" parent="Platform"]
+mesh = ExtResource("seal")
+position = Vector3(0,0.172,0)
+scale = Vector3(1.872,1,1.44)
+material_override = SubResource("etch")
+
+[node name="Start" type="Marker3D" parent="Platform"]
+position = Vector3(-4.7,0.66,-0.74)
+
+[node name="Finish" type="Marker3D" parent="Platform"]
+position = Vector3(0,0.875,-0.1)
+
+[node name="Die" parent="Platform" instance=ExtResource("die")]
+position = Vector3(0,0.875,-0.1)
+scale = Vector3(0.86,0.86,0.86)

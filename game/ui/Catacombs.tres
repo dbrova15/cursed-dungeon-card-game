@@ -1,0 +1,93 @@
+[gd_resource type="Theme" format=3]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
+
+[sub_resource type="StyleBoxTexture" id="slate"]
+texture = ExtResource("frame")
+modulate_color = Color(0.8,0.82,0.76,1)
+texture_margin_left = 10.0
+expand_margin_left = 0.0
+content_margin_left = 7.0
+texture_margin_right = 10.0
+expand_margin_right = 0.0
+content_margin_right = 7.0
+texture_margin_top = 10.0
+expand_margin_top = 0.0
+content_margin_top = 7.0
+texture_margin_bottom = 10.0
+expand_margin_bottom = 0.0
+content_margin_bottom = 7.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="hover"]
+texture = ExtResource("frame")
+modulate_color = Color(1.16,1.14,0.90,1)
+texture_margin_left = 10.0
+expand_margin_left = 0.0
+content_margin_left = 7.0
+texture_margin_right = 10.0
+expand_margin_right = 0.0
+content_margin_right = 7.0
+texture_margin_top = 10.0
+expand_margin_top = 0.0
+content_margin_top = 7.0
+texture_margin_bottom = 10.0
+expand_margin_bottom = 0.0
+content_margin_bottom = 7.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="selected"]
+texture = ExtResource("frame")
+modulate_color = Color(1.3,1.18,0.65,1)
+texture_margin_left = 10.0
+expand_margin_left = 0.0
+content_margin_left = 7.0
+texture_margin_right = 10.0
+expand_margin_right = 0.0
+content_margin_right = 7.0
+texture_margin_top = 10.0
+expand_margin_top = 0.0
+content_margin_top = 7.0
+texture_margin_bottom = 10.0
+expand_margin_bottom = 0.0
+content_margin_bottom = 7.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="dim"]
+texture = ExtResource("frame")
+modulate_color = Color(0.61,0.62,0.59,1)
+texture_margin_left = 10.0
+expand_margin_left = 0.0
+content_margin_left = 7.0
+texture_margin_right = 10.0
+expand_margin_right = 0.0
+content_margin_right = 7.0
+texture_margin_top = 10.0
+expand_margin_top = 0.0
+content_margin_top = 7.0
+texture_margin_bottom = 10.0
+expand_margin_bottom = 0.0
+content_margin_bottom = 7.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="SystemFont" id="serif"]
+font_names = PackedStringArray("Liberation Serif","Georgia","DejaVu Serif")
+[resource]
+default_font_size = 16
+Panel/styles/panel = SubResource("slate")
+ChoiceFrame/base_type = &"PanelContainer"
+ChoiceFrame/styles/panel = SubResource("slate")
+Button/styles/normal = SubResource("slate")
+Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("selected")
+Button/styles/disabled = SubResource("dim")
+Button/colors/font_color = Color(0.95,0.91,0.80,1)
+Label/colors/font_color = Color(0.94,0.91,0.81,1)
+Label/colors/font_shadow_color = Color(0.02,0.02,0.02,0.9)
+Label/constants/shadow_offset_y = 1
+Heading/base_type = &"Label"
+Heading/fonts/font = SubResource("serif")
+Heading/font_sizes/font_size = 21

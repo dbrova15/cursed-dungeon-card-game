@@ -65,7 +65,7 @@ static func _is_corruption_card(card_def: Dictionary) -> bool:
 	# MVP heuristic:
 	# - type == "corruption"
 	# - OR tags contains "corruption"
-	var t := str(card_def.get("type", ""))
+	var t := str(card_def.get("card_type", card_def.get("type", "")))
 	if t.to_lower() == "corruption":
 		return true
 
