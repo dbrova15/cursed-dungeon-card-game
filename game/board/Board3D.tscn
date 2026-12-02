@@ -52,7 +52,7 @@ light_color = Color(0.94,0.96,1,1)
 light_energy = 0.9
 shadow_enabled = true
 [node name="Platform" type="Node3D" parent="."]
-position = Vector3(0,0,0.10)
+position = Vector3(0,0.387797,-1.347279)
 rotation = Vector3(-0.85521133,0,0)
 
 [node name="Arena" type="MeshInstance3D" parent="Platform"]

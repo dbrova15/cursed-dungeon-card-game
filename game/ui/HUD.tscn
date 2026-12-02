@@ -108,18 +108,18 @@ theme_override_font_sizes/font_size = 22
 theme_type_variation = &"Heading"
 
 [node name="MessageStone" type="Panel" parent="."]
-offset_left = 267.0
-offset_top = 111.0
-offset_right = 1013.0
-offset_bottom = 173.0
+offset_left = 310.0
+offset_top = 410.0
+offset_right = 970.0
+offset_bottom = 458.0
 mouse_filter = 2
 
 
 [node name="Info" type="Label" parent="."]
-offset_left = 282.0
-offset_top = 118.0
-offset_right = 998.0
-offset_bottom = 164.0
+offset_left = 322.0
+offset_top = 414.0
+offset_right = 958.0
+offset_bottom = 454.0
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -621,9 +621,9 @@ material = SubResource("arch")
 
 [node name="ArenaPlay" type="Control" parent="."]
 offset_left = 344.0
-offset_top = 182.0
+offset_top = 120.0
 offset_right = 936.0
-offset_bottom = 460.0
+offset_bottom = 398.0
 mouse_filter = 1
 script = ExtResource("arena_play")
 
@@ -631,7 +631,7 @@ script = ExtResource("arena_play")
 position = Vector2(296, 145)
 
 [node name="Discard" type="Marker2D" parent="ArenaPlay"]
-position = Vector2(-286, 14)
+position = Vector2(-286, 76)
 
 [node name="DropHint" type="Label" parent="ArenaPlay"]
 visible = false
