@@ -19,6 +19,7 @@ const Phase := DungeonRun.Phase
 @onready var dungeon_backs: Array[TextureRect] = [$DungeonBackIcon, $DungeonBackMiddle, $DungeonBackBottom]
 @onready var discard_cards: Array[Button] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
+@onready var vitality_material: ShaderMaterial = $Orb/OrbGlaze.material
 var selected: Array[int] = []
 var mulligan_confirm: Button
 
@@ -49,7 +50,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		staged = run.battle.prepared
 		hand_count = run.battle.deck.hand.size()
 	hand.sync_slots(hand_count, staged.size(), run.phase in [Phase.PLAY, Phase.ESCAPE])
-	arena.render(staged, run.revision, run.phase == Phase.PLAY, retain_prepared_row, hand_count + staged.size())
+	arena.render(staged, run.revision, run.phase == Phase.PLAY, retain_prepared_row)
 	arena.visible = run.phase == Phase.PLAY
 	render_decisions(run)
 	battle_actions.render(run)
@@ -62,7 +63,6 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	if run.battle == null:
 		show_draw_stack(3)
 		show_discard_stack([])
-	$Vital.text = "HP"
 	$Blight.text = "Скверна · 0"
 	$Energy.text = "Енергія"
 	$Block.text = "Блок"
@@ -82,6 +82,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			-1, {"carry": oath.carry})
 	$Portrait.texture = null
 	if run.phase == Phase.START:
+		update_vitality(0, 0)
 		if GameRoot.ready_to_play:
 			info.text = "Оберіть складність і почніть забіг."
 			offer_start("Почати забіг", run)
@@ -91,7 +92,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	var phases := ["", "Намір ворога", "Стартова рука", "Хід героя", "Втеча", "Нагорода",
 		"Подія", "Вибір карти", "Перемога", "Поразка"]
 	$Title.text = phases[run.phase]
-	$Vital.text = "HP\n%d/%d" % [run.hero.hp,run.hero.hp_max]
+	update_vitality(run.hero.hp, run.hero.hp_max)
 	$Blight.text = "Скверна · %d" % run.cards.count("corruption")
 	if run.battle != null:
 		display_battle(run)
@@ -118,6 +119,11 @@ func render_decisions(run: DungeonRun) -> void:
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
 	choice_panel.render(run, modal_open)
 	decision_popup.render(run)
+
+func update_vitality(current_hp: int, maximum_hp: int) -> void:
+	var level := clampf(float(current_hp) / maximum_hp, 0.0, 1.0) if maximum_hp > 0 else 1.0
+	vitality_material.set_shader_parameter("fill_ratio", level)
+	$Vital.text = "HP\n%d/%d" % [current_hp, maximum_hp] if maximum_hp > 0 else "HP"
 
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle

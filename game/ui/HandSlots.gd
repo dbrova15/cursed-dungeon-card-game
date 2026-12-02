@@ -2,7 +2,8 @@ extends Control
 
 @export var places: Array[Control]
 @export_range(0.0, 20.0) var expanded_gap := 5.0
-@export_range(0.0, 80.0) var expanded_side_margin := 0.0
+@export_range(0.0, 160.0) var expanded_left_margin := 0.0
+@export_range(0.0, 160.0) var expanded_right_margin := 0.0
 
 var hand_slots: Array[int] = []
 var prepared_slots: Array[int] = []
@@ -26,10 +27,14 @@ func return_card(index: int) -> void:
 func place_card(card: Control, index: int) -> void:
 	var slot := hand_slots[index]
 	if slot_count > places.size():
-		var width := (size.x + expanded_side_margin * 2.0 - expanded_gap * (slot_count - 1)) / slot_count
-		var scale_factor := minf(1.0, width / places[0].size.x)
+		var expanded_width := size.x + expanded_left_margin + expanded_right_margin
+		var gap_width := expanded_gap * (slot_count - 1)
+		var width := minf(places[0].size.x, (expanded_width - gap_width) / slot_count)
+		var scale_factor := width / places[0].size.x
+		var left := (expanded_width - width * slot_count - gap_width) * 0.5 - expanded_left_margin
 		card.scale = Vector2.ONE * scale_factor
-		card.position = Vector2(slot * (width + expanded_gap) - expanded_side_margin, size.y * (1.0 - scale_factor))
+		card.position = Vector2(left + slot * (width + expanded_gap), size.y * (1.0 - scale_factor))
 		return
 	var target := places[slot].position
+	card.scale = Vector2.ONE
 	card.position = target - position

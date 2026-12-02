@@ -30,6 +30,7 @@ func verify(main: Node, hud: Control) -> void:
 	check.call(run.revision == version and run.hero.hp == 2 and run.phase == P.MULLIGAN, "Недоступна кнопка заміни не виконує команду")
 	run.hero.hp = 32
 	run.command("keep", [], run.revision)
+	await verify_expanded_hand(main, hud)
 	await verify_decisions(main, hud, bounds)
 	await verify_diary(main, hud, bounds)
 	await verify_shortage(main, hud)
@@ -43,6 +44,18 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	run.command("keep", [], run.revision)
 	main.refresh()
 	await tree.process_frame
+	var foe: Label = hud.get_node("Foe")
+	var portrait: Rect2 = hud.get_node("EnemyNiche").get_global_rect()
+	var health: Rect2 = hud.get_node("HealthFrame").get_global_rect()
+	var health_label: Label = hud.get_node("EnemyVital")
+	var orb: Control = hud.get_node("Orb")
+	var intent: Control = hud.intent_card
+	check.call(foe.text == "Падший Послушник" and foe.get_line_count() == 2
+		and foe.get_visible_line_count() == 2 and portrait.encloses(foe.get_global_rect())
+		and portrait.end.y < health.position.y and health.encloses(health_label.get_global_rect()),
+		"Довге ім’я повністю вміщується над окремою шкалою HP")
+	check.call(health.end.y < intent.get_global_rect().position.y
+		and intent.get_global_rect().end.y < orb.get_global_rect().position.y, "Шкала, намір і сфера розташовані з проміжками")
 	var battle_actions = hud.battle_actions
 	var escape: Button = battle_actions.escape_button
 	var finish: Button = battle_actions.end_turn_button
@@ -61,6 +74,13 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		and "підготовлені карти" in battle_actions.hint_detail.text)
 	await move_pointer(hud.get_viewport(), Vector2(1060, 430))
 	check.call(end_hint and not battle_actions.hint.visible, "Підказка кінця ходу змінюється й ховається поза кнопкою")
+	var material: ShaderMaterial = hud.vitality_material
+	check.call(is_equal_approx(material.get_shader_parameter("fill_ratio"), 1.0), "Повна сфера при 32 HP")
+	run.hero.hp = 12
+	main.refresh()
+	await tree.process_frame
+	check.call(hud.get_node("Vital").text == "HP\n12/32"
+		and is_equal_approx(material.get_shader_parameter("fill_ratio"), 0.375), "Рідина й підпис оновлюються разом")
 	await click.call(escape)
 	check.call(run.phase == P.ESCAPE, "Кнопка з піктограмою відкриває штатне підтвердження втечі")
 	await click.call(hud.choice_panel.choices.get_child(0))
@@ -73,6 +93,37 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	await tree.process_frame
 	check.call(not escape.is_visible_in_tree() and finish.is_visible_in_tree(),
 		"У бою з Вартовим Печаті доступна лише кнопка кінця ходу")
+
+func verify_expanded_hand(main: Node, hud: Control) -> void:
+	var run: DungeonRun = main.run
+	var ids := ["dark_resolve", "empowered_defend", "guarded_step", "restrained_step", "step_back", "oath_strike", "forbidden_technique"]
+	var oath: Button = hud.get_node("Oath")
+	for count in [5, 6, 7]:
+		run.battle.deck.hand.assign(ids.slice(0, count))
+		main.refresh()
+		await tree.process_frame
+		var previous_end := oath.get_global_rect().end.x
+		var fits: bool = hud.hand.get_child_count() == count
+		for card: Button in hud.hand.get_children():
+			var rect := card.get_global_rect()
+			fits = fits and rect.position.x >= previous_end and rect.end.x < hud.actions.position.x
+			previous_end = rect.end.x
+		var uses_room: bool = previous_end > (935.0 if count > 5 else 934.0)
+		check.call(fits and uses_room, "Рука використовує доступну ширину без перекриття · %d карт" % count)
+	var card: Button = hud.hand.get_child(0)
+	var source_scale := card.scale
+	var next_position: Vector2 = hud.hand.get_child(1).global_position
+	card.pressed.connect(func():
+		var thrown: Button = hud.arena.staged[0]
+		check.call(thrown.scale.is_equal_approx(source_scale), "Політ із семикарткової руки починається її масштабом")
+	, CONNECT_ONE_SHOT)
+	await click.call(card)
+	check.call(run.battle.prepared == ["dark_resolve"] and hud.hand.get_child_count() == 6
+		and hud.hand.get_child(0).global_position.is_equal_approx(next_position), "Підготовка не пересуває решту розширеної руки")
+	await tree.create_timer(hud.arena.arrival_seconds + 0.07).timeout
+	var staged: Button = hud.arena.staged[0]
+	var standard_scale := (float(hud.arena.size.x) - 4.0 * 9.0) / (5.0 * staged.size.x)
+	check.call(is_equal_approx(staged.scale.x, standard_scale), "Карта приземляється в масштабі звичайної п’ятикарткової руки")
 
 func verify_decisions(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run

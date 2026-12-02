@@ -211,6 +211,13 @@ func check_clash_layout(arena: Control) -> void:
 	var empty_row: Array[String] = []
 	for ids: Array[String] in [full_row, empty_row]:
 		arena.render(ids, 1, true)
+		if not ids.is_empty():
+			var full_scale := cards_in_order(arena.staged)
+			var viewport := get_viewport().get_visible_rect()
+			for prepared: Button in arena.staged:
+				full_scale = full_scale and viewport.encloses(prepared.get_global_rect()) \
+					and is_equal_approx(prepared.scale.x, arena.prepared_card_scale)
+			check(full_scale, "Сім підготовлених карт зберігають розмір і не перекриваються")
 		arena.resolve("enemy_rotting_guard_strike_slime", "Удар Сторожа", "", Vector2(694, 58), {"damage": 7})
 		var cards: Array[Button] = arena.staged.duplicate()
 		cards.append(arena.get_child(-1))
@@ -284,6 +291,8 @@ func check_journal(main: Node, hud: Control) -> void:
 	await get_tree().process_frame
 	await click(journal.button)
 	check(main.run.phase == P.LOST and "Поразка · Ходів 2 · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
+	check(hud.get_node("Vital").text == "HP\n0/32"
+		and is_zero_approx(hud.vitality_material.get_shader_parameter("fill_ratio")), "Під час поразки сфера порожня і показує нуль HP")
 	await click(hud.actions.get_child(0))
 	check(not journal.panel.visible and journal.battle.turn_history.is_empty(), "Новий забіг очищає журнал і закриває панель")
 	var absorbed := DungeonBattle.TurnResult.new()
