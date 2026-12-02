@@ -2,6 +2,7 @@
 [ext_resource type="PackedScene" path="res://game/board/Brazier.tscn" id="brazier"]
 [ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/hud_column.obj" id="column"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone"]
+[ext_resource type="Shader" path="res://game/board/Fire.gdshader" id="fire"]
 
 [sub_resource type="World3D" id="world"]
 
@@ -15,6 +16,13 @@ albedo_color = Color(0.75, 0.73, 0.64, 1)
 albedo_texture = ExtResource("stone")
 roughness = 0.91
 cull_mode = 2
+
+[sub_resource type="ShaderMaterial" id="embers_flame"]
+shader = ExtResource("fire")
+shader_parameter/amber = Color(0.82, 0.25, 0.048, 1)
+shader_parameter/core = Color(0.76, 0.52, 0.24, 1)
+shader_parameter/flame_height = 0.43
+shader_parameter/spark_brightness = 0.64
 
 [node name="HudBrazier" type="SubViewportContainer"]
 mouse_filter = 2
@@ -57,5 +65,9 @@ visible = false
 [node name="Flame" parent="Preview/Bowl" index="4"]
 position = Vector3(0,1.96,0.03)
 rotation = Vector3(-0.248,0,0)
+material_override = SubResource("embers_flame")
+
+[node name="Firelight" parent="Preview/Bowl" index="5"]
+light_energy = 0.64
 
 [editable path="Preview/Bowl"]

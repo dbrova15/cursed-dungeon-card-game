@@ -11,6 +11,13 @@ func _ready() -> void:
 func _on_action(key: String, value: Variant, version: int) -> void:
 	if resolving or version != run.revision:
 		return
+	if key == "card" and value is int and hud.deck_motion.is_returning(value):
+		return
+	var leaves_planning := key == "end" or (key == "escape" and run.room != 4)
+	if run.phase == DungeonRun.Phase.PLAY and leaves_planning and not hud.deck_motion.active_returns.is_empty():
+		resolving = true
+		await hud.deck_motion.returns_finished
+		resolving = false
 	if key == "start" and GameRoot.ready_to_play and run.phase in [DungeonRun.Phase.START,DungeonRun.Phase.WON,DungeonRun.Phase.LOST]:
 		run.revision += 1
 		run.start(randi())
@@ -20,10 +27,15 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 	elif key == "keep" and run.phase == DungeonRun.Phase.MULLIGAN and value is Array:
 		await replace_hand(value, version)
 		return
+	elif key == "undo" and run.phase == DungeonRun.Phase.PLAY and value is int:
+		return_card(value, version)
+		return
 	else:
 		run.command(key,value,version)
 		if run.revision == version:
 			return
+		if key == "card":
+			hud.hand_card_played(value)
 	refresh()
 
 func _on_landed(token: int) -> void:
@@ -52,6 +64,12 @@ func replace_hand(indices: Array, version: int) -> void:
 	refresh()
 	await hud.deal_hand(kept, available)
 	resolving = false
+
+func return_card(index: int, version: int) -> void:
+	run.command("undo", index, version)
+	if run.revision == version:
+		return
+	hud.return_to_hand(index, run)
 
 func finish_exchange(version: int) -> void:
 	resolving = true

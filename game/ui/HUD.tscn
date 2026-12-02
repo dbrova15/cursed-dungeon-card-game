@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/ПрототипЗворотКарти_26012026.png" id="back"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hero.webp" id="hero"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
-[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/vow.webp" id="oath"]
 [ext_resource type="Shader" path="res://game/ui/VitalOrb.gdshader" id="glass"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/insignia.svg" id="insignia"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone_art"]
@@ -14,14 +13,9 @@
 [ext_resource type="PackedScene" path="res://game/ui/CardView.tscn" id="intent_card"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleJournal.tscn" id="battle_journal"]
 [ext_resource type="Script" path="res://game/ui/DeckMotion.gd" id="deck_motion"]
+[ext_resource type="Script" path="res://game/ui/HandSlots.gd" id="hand_slots"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
-[sub_resource type="AtlasTexture" id="dungeon"]
-atlas = ExtResource("insignia")
-region = Rect2(0,0,64,64)
-[sub_resource type="AtlasTexture" id="discard"]
-atlas = ExtResource("insignia")
-region = Rect2(64,0,64,64)
 [sub_resource type="AtlasTexture" id="shield"]
 atlas = ExtResource("insignia")
 region = Rect2(192,0,64,64)
@@ -58,47 +52,19 @@ anchor_bottom = 1.0
 theme = ExtResource("theme")
 script = ExtResource("script")
 
-[node name="HealthFrame" type="Panel" parent="."]
-offset_left = 340.0
-offset_top = 10.0
-offset_right = 940.0
-offset_bottom = 53.0
-mouse_filter = 2
-
-
-[node name="EnemyHP" type="ProgressBar" parent="."]
-offset_left = 355.0
-offset_top = 21.0
-offset_right = 925.0
-offset_bottom = 40.0
-show_percentage = false
-theme_override_styles/fill = SubResource("blood")
-theme_override_styles/background = SubResource("empty")
-
-[node name="EnemyVital" type="Label" parent="."]
-offset_left = 355.0
-offset_top = 15.0
-offset_right = 925.0
-offset_bottom = 45.0
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
-
 [node name="PhaseStone" type="Panel" parent="."]
-offset_left = 460.0
-offset_top = 58.0
-offset_right = 820.0
-offset_bottom = 105.0
+offset_left = 204.0
+offset_top = 20.0
+offset_right = 446.0
+offset_bottom = 63.0
 mouse_filter = 2
 
 
 [node name="Title" type="Label" parent="."]
-offset_left = 472.0
-offset_top = 65.0
-offset_right = 808.0
-offset_bottom = 96.0
+offset_left = 214.0
+offset_top = 25.0
+offset_right = 436.0
+offset_bottom = 58.0
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -126,18 +92,43 @@ autowrap_mode = 3
 theme_override_font_sizes/font_size = 17
 
 [node name="DungeonStone" type="Panel" parent="."]
-offset_left = 18.0
-offset_top = 20.0
-offset_right = 186.0
-offset_bottom = 157.0
+offset_left = 44.0
+offset_top = 12.0
+offset_right = 160.0
+offset_bottom = 186.0
 mouse_filter = 2
 
 
-[node name="DungeonIcon" type="TextureRect" parent="."]
-offset_left = 77.0
-offset_top = 30.0
-offset_right = 126.0
-offset_bottom = 100.0
+[node name="DungeonBackBottom" type="TextureRect" parent="."]
+visible = false
+modulate = Color(0.55, 0.54, 0.46, 1)
+offset_left = 57.0
+offset_top = 31.0
+offset_right = 134.0
+offset_bottom = 144.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back")
+
+[node name="DungeonBackMiddle" type="TextureRect" parent="."]
+visible = false
+modulate = Color(0.75, 0.73, 0.65, 1)
+offset_left = 62.0
+offset_top = 26.0
+offset_right = 139.0
+offset_bottom = 139.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back")
+
+[node name="DungeonBackIcon" type="TextureRect" parent="."]
+visible = false
+offset_left = 67.0
+offset_top = 21.0
+offset_right = 144.0
+offset_bottom = 134.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -145,61 +136,84 @@ texture = ExtResource("back")
 
 [node name="Dungeon" type="Label" parent="."]
 mouse_filter = 1
-offset_left = 27.0
-offset_top = 101.0
-offset_right = 177.0
-offset_bottom = 146.0
-text = "Колода підземелля"
+offset_left = 47.0
+offset_top = 144.0
+offset_right = 157.0
+offset_bottom = 183.0
+text = "Колода\nпідземелля"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 14
 theme_type_variation = &"Heading"
 
 [node name="DiscardStone" type="Panel" parent="."]
-offset_left = 18.0
-offset_top = 165.0
-offset_right = 186.0
-offset_bottom = 302.0
+offset_left = 44.0
+offset_top = 193.0
+offset_right = 160.0
+offset_bottom = 367.0
 mouse_filter = 2
 
 
-[node name="DiscardIcon" type="TextureRect" parent="."]
-offset_left = 77.0
-offset_top = 175.0
-offset_right = 126.0
-offset_bottom = 245.0
+[node name="DiscardBottom" parent="." instance=ExtResource("intent_card")]
+visible = false
+modulate = Color(0.55, 0.54, 0.46, 1)
+offset_left = 57.0
+offset_top = 212.0
+offset_right = 172.0
+offset_bottom = 381.0
+scale = Vector2(0.67, 0.67)
+focus_mode = 0
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("back")
+
+[node name="DiscardMiddle" parent="." instance=ExtResource("intent_card")]
+visible = false
+modulate = Color(0.75, 0.73, 0.65, 1)
+offset_left = 62.0
+offset_top = 207.0
+offset_right = 177.0
+offset_bottom = 376.0
+scale = Vector2(0.67, 0.67)
+focus_mode = 0
+mouse_filter = 2
+
+[node name="DiscardIcon" parent="." instance=ExtResource("intent_card")]
+visible = false
+offset_left = 67.0
+offset_top = 202.0
+offset_right = 182.0
+offset_bottom = 371.0
+scale = Vector2(0.67, 0.67)
+focus_mode = 0
+mouse_filter = 2
 
 [node name="Discard" type="Label" parent="."]
-offset_left = 27.0
-offset_top = 246.0
-offset_right = 177.0
-offset_bottom = 291.0
-text = "Скид"
+mouse_filter = 1
+offset_left = 49.0
+offset_top = 323.0
+offset_right = 155.0
+offset_bottom = 362.0
+text = "Скид\n0"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_type_variation = &"Heading"
 
 [node name="DrawStone" type="Panel" parent="."]
-offset_left = 18.0
-offset_top = 310.0
-offset_right = 186.0
-offset_bottom = 447.0
+offset_left = 44.0
+offset_top = 374.0
+offset_right = 160.0
+offset_bottom = 552.0
 mouse_filter = 2
 
 
 [node name="DrawBottom" type="TextureRect" parent="."]
 modulate = Color(0.55, 0.54, 0.46, 1)
-offset_left = 65.0
-offset_top = 323.0
-offset_right = 118.0
-offset_bottom = 398.0
+offset_left = 57.0
+offset_top = 393.0
+offset_right = 137.0
+offset_bottom = 506.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -207,30 +221,30 @@ texture = ExtResource("back")
 
 [node name="DrawMiddle" type="TextureRect" parent="."]
 modulate = Color(0.75, 0.73, 0.65, 1)
-offset_left = 71.0
-offset_top = 318.0
-offset_right = 124.0
-offset_bottom = 393.0
+offset_left = 62.0
+offset_top = 388.0
+offset_right = 142.0
+offset_bottom = 501.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("back")
 
 [node name="DrawIcon" type="TextureRect" parent="."]
-offset_left = 77.0
-offset_top = 313.0
-offset_right = 130.0
-offset_bottom = 388.0
+offset_left = 67.0
+offset_top = 383.0
+offset_right = 147.0
+offset_bottom = 496.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("back")
 
 [node name="Draw" type="Label" parent="."]
-offset_left = 27.0
-offset_top = 391.0
-offset_right = 177.0
-offset_bottom = 436.0
+offset_left = 49.0
+offset_top = 507.0
+offset_right = 155.0
+offset_bottom = 548.0
 text = "Колода гравця"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -242,7 +256,7 @@ theme_type_variation = &"Heading"
 offset_left = 1082.0
 offset_top = 14.0
 offset_right = 1262.0
-offset_bottom = 216.0
+offset_bottom = 235.0
 mouse_filter = 2
 
 
@@ -259,7 +273,7 @@ stretch_mode = 6
 offset_left = 1091.0
 offset_top = 166.0
 offset_right = 1253.0
-offset_bottom = 208.0
+offset_bottom = 201.0
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -267,12 +281,37 @@ autowrap_mode = 3
 theme_override_font_sizes/font_size = 19
 theme_type_variation = &"Heading"
 
+[node name="HealthFrame" type="Panel" parent="."]
+offset_left = 1092.0
+offset_top = 201.0
+offset_right = 1252.0
+offset_bottom = 226.0
+mouse_filter = 2
+
+[node name="EnemyHP" type="ProgressBar" parent="."]
+offset_left = 1099.0
+offset_top = 205.0
+offset_right = 1245.0
+offset_bottom = 222.0
+show_percentage = false
+theme_override_styles/fill = SubResource("blood")
+theme_override_styles/background = SubResource("empty")
+
+[node name="EnemyVital" type="Label" parent="."]
+offset_left = 1099.0
+offset_top = 201.0
+offset_right = 1245.0
+offset_bottom = 226.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 14
+
 [node name="Intent" parent="." instance=ExtResource("intent_card")]
 visible = false
 offset_left = 1115.0
-offset_top = 221.0
+offset_top = 240.0
 offset_right = 1230.0
-offset_bottom = 390.0
+offset_bottom = 409.0
 focus_mode = 0
 mouse_filter = 1
 
@@ -398,35 +437,16 @@ autowrap_mode = 3
 theme_override_font_sizes/font_size = 18
 theme_type_variation = &"Heading"
 
-[node name="OathStone" type="Panel" parent="."]
+[node name="Oath" parent="." instance=ExtResource("intent_card")]
+visible = false
 offset_left = 197.0
 offset_top = 575.0
-offset_right = 277.0
-offset_bottom = 701.0
-mouse_filter = 2
+offset_right = 312.0
+offset_bottom = 744.0
+scale = Vector2(0.73, 0.73)
+focus_mode = 0
+mouse_filter = 1
 
-
-[node name="OathArt" type="TextureRect" parent="."]
-offset_left = 203.0
-offset_top = 584.0
-offset_right = 270.0
-offset_bottom = 636.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
-texture = ExtResource("oath")
-
-[node name="Oath" type="Label" parent="."]
-offset_left = 202.0
-offset_top = 636.0
-offset_right = 271.0
-offset_bottom = 696.0
-text = "Клятва Стійкості"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
-theme_type_variation = &"Heading"
 
 [node name="Slot1" type="Panel" parent="."]
 offset_left = 344.0
@@ -468,13 +488,14 @@ offset_bottom = 709.0
 mouse_filter = 2
 
 
-[node name="Hand" type="HBoxContainer" parent="."]
+[node name="Hand" type="Control" parent="." node_paths=PackedStringArray("places")]
 offset_left = 344.0
 offset_top = 540.0
 offset_right = 935.0
 offset_bottom = 709.0
-theme_override_constants/separation = 4
 mouse_filter = 2
+script = ExtResource("hand_slots")
+places = [NodePath("../Slot1"), NodePath("../Slot2"), NodePath("../Slot3"), NodePath("../Slot4"), NodePath("../Slot5")]
 
 [node name="Orb" type="Panel" parent="."]
 offset_left = 1124.0
@@ -553,32 +574,20 @@ size_flags_horizontal = 3
 alignment = 1
 theme_override_constants/separation = 3
 
+[node name="RewardCards" type="HBoxContainer" parent="ChoicesStone/Insets/Row"]
+visible = false
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
 [node name="OrbGlaze" type="ColorRect" parent="Orb"]
 show_behind_parent = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 material = SubResource("glaze")
-
-[node name="DungeonSigil" type="TextureRect" parent="."]
-offset_left = 80.0
-offset_top = 46.0
-offset_right = 122.0
-offset_bottom = 88.0
-mouse_filter = 2
-expand_mode = 1
-texture = SubResource("dungeon")
-
-
-[node name="DiscardSigil" type="TextureRect" parent="."]
-offset_left = 80.0
-offset_top = 191.0
-offset_right = 122.0
-offset_bottom = 233.0
-mouse_filter = 2
-expand_mode = 1
-texture = SubResource("discard")
-
 
 [node name="BlockSigil" type="TextureRect" parent="."]
 offset_left = 391.0
@@ -631,27 +640,27 @@ texture = ExtResource("stone_art")
 material = SubResource("arch")
 
 [node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target")]
-offset_left = 344.0
-offset_top = 120.0
-offset_right = 936.0
-offset_bottom = 398.0
+offset_left = 421.0
+offset_top = 182.0
+offset_right = 859.0
+offset_bottom = 379.0
 mouse_filter = 1
 script = ExtResource("arena_play")
-arrival_seconds = 0.45
+arrival_seconds = 1.0
 discard_target = NodePath("../DiscardIcon")
 
 [node name="PreparedRow" type="Marker2D" parent="ArenaPlay"]
-position = Vector2(296, 107)
+position = Vector2(219, 42)
 
 [node name="Impact" type="Marker2D" parent="ArenaPlay"]
-position = Vector2(296, 145)
+position = Vector2(219, 83)
 
 [node name="DropHint" type="Label" parent="ArenaPlay"]
 visible = false
-offset_left = 110.0
-offset_top = 61.0
-offset_right = 514.0
-offset_bottom = 95.0
+offset_left = 17.0
+offset_top = 1.0
+offset_right = 421.0
+offset_bottom = 35.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.99,0.88,0.56,1)
 text = "Відпустіть карту, щоб підготувати"

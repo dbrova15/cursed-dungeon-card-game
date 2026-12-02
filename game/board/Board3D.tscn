@@ -6,12 +6,9 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/square_stone.webp" id="stone"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hall.webp" id="hall"]
 [ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/relief_seal.obj" id="seal"]
-[ext_resource type="Shader" path="res://game/board/Arcades.gdshader" id="arcade_shader"]
 [ext_resource type="Shader" path="res://game/board/ArenaStone.gdshader" id="moss_shader"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/arena_masonry.webp" id="masonry_art"]
 [ext_resource type="Shader" path="res://game/board/SealRelief.gdshader" id="seal_material"]
-[sub_resource type="ShaderMaterial" id="distance"]
-shader = ExtResource("arcade_shader")
 [sub_resource type="ShaderMaterial" id="etch"]
 shader = ExtResource("seal_material")
 [sub_resource type="ShaderMaterial" id="masonry"]
@@ -34,15 +31,13 @@ layer = -10
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-material = SubResource("distance")
 texture = ExtResource("hall")
 expand_mode = 1
 stretch_mode = 6
 [node name="Camera3D" type="Camera3D" parent="."]
-projection = 1
-size = 17.4
-position = Vector3(0,12.0,4.22)
-rotation = Vector3(-1.30899694,0,0)
+fov = 19.66
+position = Vector3(0,24.044,50.779)
+rotation = Vector3(-0.486858,0,0)
 current = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
@@ -52,25 +47,25 @@ light_color = Color(0.94,0.96,1,1)
 light_energy = 0.9
 shadow_enabled = true
 [node name="Platform" type="Node3D" parent="."]
-position = Vector3(0,0.387797,-1.347279)
-rotation = Vector3(-0.85521133,0,0)
 
 [node name="Arena" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0,-0.017,0)
+scale = Vector3(0.9,0.1,0.9)
 material_override = SubResource("masonry")
 mesh = ExtResource("arena")
 
 [node name="Seal" type="MeshInstance3D" parent="Platform"]
 mesh = ExtResource("seal")
-position = Vector3(0,0.172,0)
-scale = Vector3(1.872,1,1.44)
+position = Vector3(0,0.002,0)
+scale = Vector3(1.68,0.23,1.30)
 material_override = SubResource("etch")
 
 [node name="Start" type="Marker3D" parent="Platform"]
-position = Vector3(-4.7,0.66,-0.74)
+position = Vector3(-4.7,0.66,-3.8)
 
 [node name="Finish" type="Marker3D" parent="Platform"]
-position = Vector3(0,0.875,-0.1)
+position = Vector3(4.7,0.516,-3.8)
 
 [node name="Die" parent="Platform" instance=ExtResource("die")]
-position = Vector3(0,0.875,-0.1)
+position = Vector3(4.7,0.516,-3.8)
 scale = Vector3(0.86,0.86,0.86)

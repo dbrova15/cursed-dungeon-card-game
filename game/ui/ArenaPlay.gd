@@ -7,16 +7,21 @@ signal settled
 
 const CARD := preload("res://game/ui/CardView.tscn")
 const TABLE_SCALE := Vector2(0.88, 0.88)
+const CLASH_GAP := 9.0
+const RECOIL_DISTANCE := 12.0
+const RECOIL_SECONDS := 0.12
 
-@export_range(0.1, 1.0) var arrival_seconds := 0.36
-@export_range(0.1, 2.0) var approach_seconds := 0.34
-@export_range(0.1, 2.0) var discard_seconds := 0.31
+@export_range(0.1, 3.0) var arrival_seconds := 1.0
+@export_range(12.0, 64.0, 1.0) var landing_lift := 32.0
+@export_range(0.2, 3.0) var approach_seconds := 1.0
+@export_range(0.1, 1.0) var impact_hold_seconds := 0.24
+@export_range(0.1, 3.0) var discard_seconds := 1.0
 @export var discard_target: Control
 var enabled := false
 var revision := 0
 var staged: Array[Button] = []
-var animation: Tween
 var arrivals: Dictionary[Button, Tween] = {}
+var arrival_columns: Dictionary[Button, Tween] = {}
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN:
@@ -27,11 +32,17 @@ func _notification(what: int) -> void:
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	return enabled and data is Dictionary and data.get("source") == self and data.get("revision") == revision
 
-func _drop_data(_at_position: Vector2, data: Variant) -> void:
+func _drop_data(at_position: Vector2, data: Variant) -> void:
+	var previous_revision := revision
+	var previous_count := staged.size()
 	prepared.emit(data.index, revision)
+	if revision != previous_revision and staged.size() == previous_count + 1:
+		var card := staged.back() as Button
+		launch_staged(at_position - card.size * 0.5)
 
-func render(ids: Array[String], version: int, planning: bool) -> void:
-	if not (enabled and planning and ids.size() == staged.size() + 1):
+func render(ids: Array[String], version: int, planning: bool, retain_row: bool = false) -> void:
+	var appending := ids.size() == staged.size() + 1
+	if not (enabled and planning and (appending or (retain_row and ids.size() == staged.size()))):
 		stop_arrivals()
 		for card in staged:
 			remove_child(card)
@@ -46,82 +57,148 @@ func render(ids: Array[String], version: int, planning: bool) -> void:
 		if i == staged.size():
 			var id := ids[i]
 			var model := Registry.get_card(id)
-			var new_card := make_card(id, model.name, model.description, "↶")
-			new_card.pressed.connect(func(): returned.emit(i, revision))
+			var new_card := make_card(id, model.name, model.description, {}, true)
+			new_card.pressed.connect(func(): returned.emit(staged.find(new_card), revision))
 			staged.append(new_card)
 		var card := staged[i]
 		var destination := Vector2(left + span * i, y)
 		if arrivals.has(card):
-			land(card, destination)
+			aim_arrival(card, destination.x)
 		else:
 			card.position = destination
 
 func fly_from_hand(origin: Vector2) -> void:
+	launch_staged(get_global_transform().affine_inverse() * origin)
+
+func launch_staged(origin: Vector2) -> void:
 	var card := staged.back() as Button
 	var destination := card.position
-	card.position = get_global_transform().affine_inverse() * origin
+	card.position = origin
 	card.scale = Vector2.ONE
 	land(card, destination)
 
 func land(card: Button, destination: Vector2) -> void:
-	if arrivals.has(card):
-		arrivals[card].kill()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var glint := card.get_node("LandingGlint") as Control
+	glint.hide()
+	glint.modulate.a = 1.0
 	var flight := create_tween()
 	arrivals[card] = flight
-	var above_slot := destination + Vector2(12.0, -24.0)
-	var ascent := arrival_seconds * 0.74
-	flight.tween_property(card, "position", above_slot, ascent).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	aim_arrival(card, destination.x)
+	var ascent := arrival_seconds * 0.52
+	var descent := arrival_seconds * 0.22
+	var rebound := arrival_seconds * 0.10
+	var settle := arrival_seconds - ascent - descent - rebound
+	flight.tween_property(card, "position:y", destination.y - landing_lift, ascent).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	flight.parallel().tween_property(card, "scale", TABLE_SCALE, ascent)
-	flight.tween_property(card, "position", destination, arrival_seconds - ascent).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var contact_scale := TABLE_SCALE * Vector2(1.0, 0.93)
+	var contact_y := destination.y + card.size.y * (TABLE_SCALE.y - contact_scale.y)
+	flight.tween_property(card, "position:y", contact_y, descent).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	flight.parallel().tween_property(card, "scale", contact_scale, descent).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	flight.tween_callback(glint.show)
+	flight.tween_property(card, "position:y", destination.y - landing_lift * 0.18, rebound)
+	flight.parallel().tween_property(card, "scale", TABLE_SCALE, rebound)
+	flight.tween_property(card, "position:y", destination.y, settle)
+	flight.parallel().tween_property(glint, "modulate:a", 0.0, settle)
 	flight.finished.connect(func():
-		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		glint.hide()
+		if enabled:
+			card.mouse_filter = Control.MOUSE_FILTER_STOP
 		arrivals.erase(card)
 	)
+
+func aim_arrival(card: Button, destination_x: float) -> void:
+	if arrival_columns.has(card):
+		arrival_columns[card].kill()
+	var remaining := maxf(0.0, arrival_seconds - arrivals[card].get_total_elapsed_time())
+	var travel := create_tween()
+	arrival_columns[card] = travel
+	var slide := travel.tween_property(card, "position:x", destination_x, minf(remaining, arrival_seconds * 0.52))
+	slide.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	travel.finished.connect(func(): arrival_columns.erase(card))
 
 func stop_arrivals() -> void:
 	for flight in arrivals.values():
 		flight.kill()
 	arrivals.clear()
+	for travel in arrival_columns.values():
+		travel.kill()
+	arrival_columns.clear()
 
-func make_card(id: String, title: String, effect: String, cost: String) -> Button:
+func remove_returned_card(index: int) -> void:
+	var card := staged.pop_at(index) as Button
+	if arrivals.has(card):
+		arrivals[card].kill()
+		arrivals.erase(card)
+	if arrival_columns.has(card):
+		arrival_columns[card].kill()
+		arrival_columns.erase(card)
+	remove_child(card)
+	card.queue_free()
+
+func make_card(id: String, title: String, detail: String, effects: Dictionary, returnable: bool = false) -> Button:
 	var card := CARD.instantiate() as Button
 	add_child(card)
 	card.scale = TABLE_SCALE
-	card.show_card(id, title, effect, cost)
+	card.show_card(id, title, detail, -1, effects, returnable)
 	return card
 
-func resolve(art_id: String, title: String, intent: String, origin: Vector2) -> void:
+func resolve(art_id: String, title: String, intent: String, origin: Vector2, effects: Dictionary) -> void:
 	enabled = false
-	stop_arrivals()
-	var enemy := make_card(art_id, title, intent, "")
+	var enemy := make_card(art_id, title, intent, effects)
 	enemy.position = origin
 	enemy.scale = Vector2.ONE
 	enemy.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var impact: Vector2 = $Impact.position
-	animation = create_tween().set_parallel()
-	animation.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	animation.tween_property(enemy, "position", impact + Vector2(26, -56), approach_seconds)
-	animation.tween_property(enemy, "scale", TABLE_SCALE, approach_seconds)
-	for i in staged.size():
-		var card := staged[i]
+	for card in staged:
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		animation.tween_property(card, "position", impact + Vector2(-77 - i * 42, -54 + i * 5), approach_seconds)
-		animation.tween_property(card, "scale", TABLE_SCALE, approach_seconds)
-	await animation.finished
+		card.focus_mode = Control.FOCUS_NONE
+	for flight in arrivals.values():
+		if flight.is_running():
+			await flight.finished
+
+	var cards := staged.duplicate()
+	cards.append(enemy)
+	await approach_contact(cards).finished
 	contact.emit()
-	animation = create_tween().set_parallel()
-	animation.tween_property(enemy, "position", impact + Vector2(51, -68), 0.12)
-	for i in staged.size():
-		animation.tween_property(staged[i], "position", impact + Vector2(-102 - i * 15, -37 + i * 8), 0.12)
-	await animation.finished
-	animation = create_tween().set_parallel()
-	var target := discard_target.get_global_rect()
-	var disposal := get_global_transform().affine_inverse() * target.position
-	for card in staged + [enemy]:
-		animation.tween_property(card, "position", disposal, discard_seconds)
-		animation.tween_property(card, "scale", target.size / card.size, discard_seconds)
-		animation.tween_property(card, "modulate:a", 0.0, discard_seconds)
-	await animation.finished
+	await recoil_from_contact(cards, enemy).finished
+	await discard_cards(cards).finished
 	enemy.queue_free()
 	settled.emit()
+
+func approach_contact(cards: Array[Button]) -> Tween:
+	var card_size := cards[0].size
+	var gap_width := (cards.size() - 1) * CLASH_GAP
+	var available_width := size.x - 2.0 * RECOIL_DISTANCE - gap_width
+	var clash_scale := minf(TABLE_SCALE.x, available_width / (card_size.x * cards.size()))
+	var scaled_size := card_size * clash_scale
+	var span := scaled_size.x + CLASH_GAP
+	var row_width := scaled_size.x * cards.size() + gap_width
+	var impact: Vector2 = $Impact.position
+	var first := impact - Vector2(row_width, scaled_size.y) * 0.5
+	var approach := create_tween().set_parallel()
+	approach.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var travel := approach_seconds - RECOIL_SECONDS
+	for i in cards.size():
+		approach.tween_property(cards[i], "position", first + Vector2(i * span, 0.0), travel)
+		approach.tween_property(cards[i], "scale", Vector2.ONE * clash_scale, travel)
+	return approach
+
+func recoil_from_contact(cards: Array[Button], enemy: Button) -> Tween:
+	var recoil := create_tween().set_parallel()
+	recoil.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for card in cards:
+		var direction := 1.0 if card == enemy else -1.0
+		var destination := card.position + Vector2(direction * RECOIL_DISTANCE, 0.0)
+		recoil.tween_property(card, "position", destination, RECOIL_SECONDS)
+	recoil.chain().tween_interval(impact_hold_seconds)
+	return recoil
+
+func discard_cards(cards: Array[Button]) -> Tween:
+	var discard := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var target := discard_target.get_global_rect()
+	var disposal := get_global_transform().affine_inverse() * target.position
+	for card in cards:
+		discard.tween_property(card, "position", disposal, discard_seconds)
+		discard.tween_property(card, "scale", target.size / card.size, discard_seconds)
+		discard.tween_property(card, "modulate:a", 0.0, discard_seconds / 3.0).set_delay(discard_seconds * 2.0 / 3.0)
+	return discard
