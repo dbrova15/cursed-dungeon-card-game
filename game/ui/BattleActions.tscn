@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/BattleActions.gd" id="actions"]
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/insignia.svg" id="insignia"]
+
+[sub_resource type="AtlasTexture" id="flee_icon"]
+atlas = ExtResource("insignia")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="end_turn_icon"]
+atlas = ExtResource("insignia")
+region = Rect2(448, 0, 64, 64)
+
+[node name="BattleActions" type="Control"]
+visible = false
+custom_minimum_size = Vector2(122, 56)
+layout_mode = 0
+offset_right = 183.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("actions")
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Escape" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(56, 56)
+accessibility_name = "Втекти"
+accessibility_description = "Після підтвердження втеча додає Скверну й позбавляє нагороди за бій."
+theme_type_variation = &"BattleAction"
+icon = SubResource("flee_icon")
+icon_alignment = 1
+expand_icon = true
+
+[node name="EndTurn" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(56, 56)
+accessibility_name = "Кінець ходу"
+accessibility_description = "Розіграти підготовлені карти й завершити хід."
+theme_type_variation = &"BattleAction"
+icon = SubResource("end_turn_icon")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Hint" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -288.0
+offset_top = -82.0
+offset_bottom = -9.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Lines" type="VBoxContainer" parent="Hint"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="Hint/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+theme_type_variation = &"Heading"
+
+[node name="Detail" type="Label" parent="Hint/Lines"]
+layout_mode = 2
+mouse_filter = 2
+autowrap_mode = 3
+
+[connection signal="mouse_entered" from="Buttons/Escape" to="." method="show_hint" binds=[NodePath("Buttons/Escape")]]
+[connection signal="mouse_exited" from="Buttons/Escape" to="." method="hide_hint"]
+[connection signal="pressed" from="Buttons/Escape" to="." method="choose" binds=["escape"]]
+[connection signal="mouse_entered" from="Buttons/EndTurn" to="." method="show_hint" binds=[NodePath("Buttons/EndTurn")]]
+[connection signal="mouse_exited" from="Buttons/EndTurn" to="." method="hide_hint"]
+[connection signal="pressed" from="Buttons/EndTurn" to="." method="choose" binds=["end"]]

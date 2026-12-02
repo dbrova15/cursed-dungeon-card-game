@@ -108,7 +108,10 @@ func simulate(run_seed: int, mode: String, strategy: String) -> Dictionary:
 				trial.events.append({"id":run.current_room().id, "choice":choice})
 				changed = run.command("event", choice, run.revision)
 			P.TARGET:
-				changed = run.command("target", policy.target_choice(run), run.revision)
+				if run.selection_effects.remove == RunChoices.CORRUPTION:
+					changed = run.command("confirm_corruption", null, run.revision)
+				else:
+					changed = run.command("target", policy.target_choice(run), run.revision)
 				if changed and not selected_reward.is_empty():
 					trial.rewards.append(selected_reward)
 					selected_reward = ""

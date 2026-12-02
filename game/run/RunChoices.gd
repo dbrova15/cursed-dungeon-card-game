@@ -19,6 +19,11 @@ static func candidates(cards: Array[String], effects: Dictionary) -> Array[int]:
 					indices.append(index)
 	return indices
 
+static func corruption_targets(cards: Array[String], effects: Dictionary) -> Array[int]:
+	var indices := candidates(cards, effects)
+	indices.resize(mini(indices.size(), mini(int(effects.remove_max), maxi(0, cards.size() - 1))))
+	return indices
+
 static func cost(effects: Dictionary, profile: Dictionary) -> int:
 	var value: Variant = effects.get("hp_cost", 0)
 	return int(profile.event_hp_cost) if value is String else int(value)
@@ -27,11 +32,11 @@ static func corruption(effects: Dictionary, difficulty: String) -> int:
 	var ordinary := int(effects.get("corruption", 0))
 	return int(effects.get("hardcore_corruption", ordinary)) if difficulty == "hardcore" else ordinary
 
-static func unavailable(effects: Dictionary, hero: PlayerState, cards: Array[String], profile: Dictionary) -> String:
+static func unavailable(effects: Dictionary, hero: PlayerState, cards: Array[String], profile: Dictionary, forced := false) -> String:
 	var price := cost(effects, profile)
 	if price >= hero.hp:
 		return "Потрібно щонайменше %d HP." % (price + 1)
-	if effects.has("remove") and candidates(cards, effects).is_empty():
+	if effects.has("remove") and (forced or effects.remove != CORRUPTION) and candidates(cards, effects).is_empty():
 		return "У колоді немає карти, яку можна видалити за цією дією."
 	return ""
 

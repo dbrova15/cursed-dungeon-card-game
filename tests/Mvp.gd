@@ -183,7 +183,7 @@ func check_exchange(main: Node, hud: Control, intent: Button, intent_title: Stri
 	var turn_version: int = main.run.revision
 	var intent_position := intent.global_position
 	main.run.battle.deck.draw_pile.clear()
-	await click(hud.actions.get_child(1))
+	await click(hud.battle_actions.end_turn_button)
 	check(main.resolving and main.run.revision == turn_version, "Початок зіткнення")
 	check(hud.arena.arrivals.size() == 1, "Остання карта завершує приземлення перед зіткненням")
 	var flying: Button = hud.arena.get_child(-1)
@@ -211,6 +211,13 @@ func check_clash_layout(arena: Control) -> void:
 	var empty_row: Array[String] = []
 	for ids: Array[String] in [full_row, empty_row]:
 		arena.render(ids, 1, true)
+		if not ids.is_empty():
+			var full_scale := cards_in_order(arena.staged)
+			var viewport := get_viewport().get_visible_rect()
+			for prepared: Button in arena.staged:
+				full_scale = full_scale and viewport.encloses(prepared.get_global_rect()) \
+					and is_equal_approx(prepared.scale.x, arena.prepared_card_scale)
+			check(full_scale, "Сім підготовлених карт зберігають розмір і не перекриваються")
 		arena.resolve("enemy_rotting_guard_strike_slime", "Удар Сторожа", "", Vector2(694, 58), {"damage": 7})
 		var cards: Array[Button] = arena.staged.duplicate()
 		cards.append(arena.get_child(-1))
@@ -279,11 +286,13 @@ func check_journal(main: Node, hud: Control) -> void:
 		and hud.hand.get_child(4).modulate.a == 1.0, "Наступна роздача поповнює руку зі скиду")
 	main.run.hero.hp = 1
 	main.run.hero.block = 0
-	await click(hud.actions.get_child(1))
+	await click(hud.battle_actions.end_turn_button)
 	await hud.arena.settled
 	await get_tree().process_frame
 	await click(journal.button)
 	check(main.run.phase == P.LOST and "Поразка · Ходів 2 · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
+	check(hud.get_node("Vital").text == "HP\n0/32"
+		and is_zero_approx(hud.vitality_material.get_shader_parameter("fill_ratio")), "Під час поразки сфера порожня і показує нуль HP")
 	await click(hud.actions.get_child(0))
 	check(not journal.panel.visible and journal.battle.turn_history.is_empty(), "Новий забіг очищає журнал і закриває панель")
 	var absorbed := DungeonBattle.TurnResult.new()
@@ -308,7 +317,7 @@ func check_journal(main: Node, hud: Control) -> void:
 	await hud.arena.arrivals[defender].finished
 	await click(defender)
 	var final_version: int = main.run.revision
-	await click(hud.actions.get_child(0))
+	await click(hud.battle_actions.end_turn_button)
 	check(main.resolving and main.run.revision == final_version and not hud.deck_motion.active_returns.is_empty(),
 		"Кінець ходу очікує повернення, перш ніж почати розіграш")
 	await hud.arena.settled

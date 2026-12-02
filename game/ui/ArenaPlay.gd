@@ -14,6 +14,7 @@ const RECOIL_DISTANCE := 12.0
 const RECOIL_SECONDS := 0.12
 
 @export_range(0.1, 3.0) var arrival_seconds := 1.0
+@export_range(0.1, 1.0, 0.001) var prepared_card_scale := 0.69913
 @export_range(12.0, 64.0, 1.0) var landing_lift := 32.0
 @export_range(0.2, 3.0) var approach_seconds := 1.0
 @export_range(0.1, 1.0) var impact_hold_seconds := 0.24
@@ -24,7 +25,6 @@ var revision := 0
 var staged: Array[Button] = []
 var arrivals: Dictionary[Button, Tween] = {}
 var arrival_columns: Dictionary[Button, Tween] = {}
-var row_scale := TABLE_SCALE
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN:
@@ -44,7 +44,7 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 		var start_scale: Vector2 = data.get("scale", Vector2.ONE)
 		launch_staged(at_position - card.size * start_scale * 0.5, start_scale)
 
-func render(ids: Array[String], version: int, planning: bool, retain_row: bool = false, capacity: int = 0) -> void:
+func render(ids: Array[String], version: int, planning: bool, retain_row: bool = false) -> void:
 	var appending := ids.size() == staged.size() + 1
 	if not (enabled and planning and (appending or (retain_row and ids.size() == staged.size()))):
 		stop_arrivals()
@@ -54,13 +54,11 @@ func render(ids: Array[String], version: int, planning: bool, retain_row: bool =
 		staged.clear()
 	revision = version
 	enabled = planning
-	var fitting_count := maxi(1, maxi(ids.size(), capacity))
-	var available := size.x - (fitting_count - 1) * CLASH_GAP
-	row_scale = Vector2.ONE * minf(TABLE_SCALE.x, available / (fitting_count * CARD_WIDTH))
-	var card_width := CARD_WIDTH * row_scale.x
-	var y: float = $PreparedRow.position.y + CARD_HEIGHT * (TABLE_SCALE.y - row_scale.y)
+	var row: Vector2 = $PreparedRow.position
+	var card_width := CARD_WIDTH * prepared_card_scale
+	var y := row.y + CARD_HEIGHT * (TABLE_SCALE.y - prepared_card_scale)
 	var span := card_width + CLASH_GAP
-	var left := (size.x - (ids.size() - 1) * span - card_width) / 2.0
+	var left := row.x - ((ids.size() - 1) * span + card_width) / 2.0
 	for i in ids.size():
 		if i == staged.size():
 			var id := ids[i]
@@ -74,7 +72,7 @@ func render(ids: Array[String], version: int, planning: bool, retain_row: bool =
 			aim_arrival(card, destination.x)
 		else:
 			card.position = destination
-			card.scale = row_scale
+			card.scale = Vector2.ONE * prepared_card_scale
 
 func fly_from_hand(origin: Vector2, start_scale: Vector2) -> void:
 	launch_staged(get_global_transform().affine_inverse() * origin, start_scale)
@@ -98,15 +96,16 @@ func land(card: Button, destination: Vector2) -> void:
 	var descent := arrival_seconds * 0.22
 	var rebound := arrival_seconds * 0.10
 	var settle := arrival_seconds - ascent - descent - rebound
+	var target_scale := Vector2.ONE * prepared_card_scale
 	flight.tween_property(card, "position:y", destination.y - landing_lift, ascent).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	flight.parallel().tween_property(card, "scale", row_scale, ascent)
-	var contact_scale := row_scale * Vector2(1.0, 0.93)
-	var contact_y := destination.y + card.size.y * (row_scale.y - contact_scale.y)
+	flight.parallel().tween_property(card, "scale", target_scale, ascent)
+	var contact_scale := target_scale * Vector2(1.0, 0.93)
+	var contact_y := destination.y + card.size.y * (target_scale.y - contact_scale.y)
 	flight.tween_property(card, "position:y", contact_y, descent).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	flight.parallel().tween_property(card, "scale", contact_scale, descent).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	flight.tween_callback(glint.show)
 	flight.tween_property(card, "position:y", destination.y - landing_lift * 0.18, rebound)
-	flight.parallel().tween_property(card, "scale", row_scale, rebound)
+	flight.parallel().tween_property(card, "scale", target_scale, rebound)
 	flight.tween_property(card, "position:y", destination.y, settle)
 	flight.parallel().tween_property(glint, "modulate:a", 0.0, settle)
 	flight.finished.connect(func():

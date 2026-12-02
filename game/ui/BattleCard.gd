@@ -39,6 +39,9 @@ func set_card_title(title: String) -> void:
 	heading.add_theme_font_size_override("font_size", font_size)
 	heading.text = title
 
+func set_selection_highlight(marked: bool) -> void:
+	modulate = Color(1, 0.83, 0.55) if marked else Color.WHITE
+
 func _make_custom_tooltip(for_text: String) -> Object:
 	var panel := PanelContainer.new()
 	panel.theme = CARD_THEME

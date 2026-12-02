@@ -80,7 +80,7 @@ func finish_exchange(version: int) -> void:
 	var discard: Tween = hud.discard_hand()
 	if run.battle == finished_battle:
 		hud.display_battle(run)
-	hud.get_node("Vital").text = "HP\n%d/%d" % [run.hero.hp, run.hero.hp_max]
+	hud.update_vitality(run.hero.hp, run.hero.hp_max)
 	hud.get_node("Blight").text = "Скверна · %d" % run.cards.count("corruption")
 	hud.show_turn_result(run, finished_battle)
 	await hud.arena.settled

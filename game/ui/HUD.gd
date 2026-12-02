@@ -3,8 +3,13 @@ extends Control
 signal action(key: String, value: Variant, version: int)
 const Card := preload("res://game/ui/CardView.tscn")
 const Phase := DungeonRun.Phase
+
 @onready var actions := $Actions
+@onready var battle_actions := $BattleActions
 @onready var choice_panel := $ChoicesStone
+@onready var decision_popup := $RunDecisionPopup
+@onready var scene_mouse_behavior := mouse_behavior_recursive
+@onready var scene_focus_behavior := focus_behavior_recursive
 @onready var difficulty_picker: OptionButton = $Difficulty
 @onready var hand := $Hand
 @onready var info := $Info
@@ -14,6 +19,7 @@ const Phase := DungeonRun.Phase
 @onready var dungeon_backs: Array[TextureRect] = [$DungeonBackIcon, $DungeonBackMiddle, $DungeonBackBottom]
 @onready var discard_cards: Array[Button] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
+@onready var vitality_material: ShaderMaterial = $Orb/OrbGlaze.material
 var selected: Array[int] = []
 var mulligan_confirm: Button
 
@@ -21,6 +27,8 @@ func _ready() -> void:
 	arena.prepared.connect(func(index: int, version: int): action.emit("card", index, version))
 	arena.returned.connect(func(index: int, version: int): action.emit("undo", index, version))
 	choice_panel.action.connect(action.emit)
+	decision_popup.action.connect(action.emit)
+	battle_actions.action.connect(action.emit)
 	for id in ContentCheck.PROFILES:
 		if not Registry.difficulty_profiles.has(id):
 			continue
@@ -42,19 +50,19 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		staged = run.battle.prepared
 		hand_count = run.battle.deck.hand.size()
 	hand.sync_slots(hand_count, staged.size(), run.phase in [Phase.PLAY, Phase.ESCAPE])
-	arena.render(staged, run.revision, run.phase == Phase.PLAY, retain_prepared_row, hand_count + staged.size())
+	arena.render(staged, run.revision, run.phase == Phase.PLAY, retain_prepared_row)
 	arena.visible = run.phase == Phase.PLAY
-	choice_panel.render(run)
+	render_decisions(run)
+	battle_actions.render(run)
 	difficulty_picker.visible = GameRoot.ready_to_play and run.phase in [Phase.START, Phase.WON, Phase.LOST]
 	$Title.text = "Забуті Катакомби"
 	show_dungeon_stack(run)
-	$NoticeStone.visible = not run.notice.is_empty()
+	$NoticeStone.visible = not run.notice.is_empty() and not decision_popup.visible
 	$NoticeStone/Notice.text = run.notice
 	$Draw.text = "Колода гравця"
 	if run.battle == null:
 		show_draw_stack(3)
 		show_discard_stack([])
-	$Vital.text = "HP"
 	$Blight.text = "Скверна · 0"
 	$Energy.text = "Енергія"
 	$Block.text = "Блок"
@@ -74,6 +82,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			-1, {"carry": oath.carry})
 	$Portrait.texture = null
 	if run.phase == Phase.START:
+		update_vitality(0, 0)
 		if GameRoot.ready_to_play:
 			info.text = "Оберіть складність і почніть забіг."
 			offer_start("Почати забіг", run)
@@ -83,7 +92,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	var phases := ["", "Намір ворога", "Стартова рука", "Хід героя", "Втеча", "Нагорода",
 		"Подія", "Вибір карти", "Перемога", "Поразка"]
 	$Title.text = phases[run.phase]
-	$Vital.text = "HP\n%d/%d" % [run.hero.hp,run.hero.hp_max]
+	update_vitality(run.hero.hp, run.hero.hp_max)
 	$Blight.text = "Скверна · %d" % run.cards.count("corruption")
 	if run.battle != null:
 		display_battle(run)
@@ -95,8 +104,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			deck_motion.bind_return_targets(hand)
 		Phase.ESCAPE:
 			info.text = "Втеча додасть Скверну (+%d) і завершить бій без нагороди." % run.escape_price()
-		Phase.REWARD:
-			info.text = "Оберіть одну нагороду за прочитання Щоденника." if run.reward_source == "diary" else "Бій виграно. Оберіть одну нагороду."
+		Phase.REWARD: info.text = "" if decision_popup.visible else "Бій виграно. Оберіть одну нагороду."
 		Phase.EVENT:
 			info.text = Registry.get_event(run.current_room().id).name
 		Phase.TARGET:
@@ -104,6 +112,18 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		Phase.WON, Phase.LOST:
 			info.text = "Перемога · Печать зруйновано." if run.phase == Phase.WON else "Поразка · Носій Клятви поліг."
 			offer_start("Почати знову", run)
+
+func render_decisions(run: DungeonRun) -> void:
+	var modal_open: bool = decision_popup.covers(run)
+	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if modal_open else scene_mouse_behavior
+	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
+	choice_panel.render(run, modal_open)
+	decision_popup.render(run)
+
+func update_vitality(current_hp: int, maximum_hp: int) -> void:
+	var level := clampf(float(current_hp) / maximum_hp, 0.0, 1.0) if maximum_hp > 0 else 1.0
+	vitality_material.set_shader_parameter("fill_ratio", level)
+	$Vital.text = "HP\n%d/%d" % [current_hp, maximum_hp] if maximum_hp > 0 else "HP"
 
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle
@@ -159,10 +179,6 @@ func display_hand(run: DungeonRun) -> void:
 	if changing:
 		mulligan_confirm = option("Залишити руку", "keep", selected, run)
 		update_mulligan(run)
-	else:
-		if run.can_escape():
-			option("Втекти", "escape", null, run)
-		option("Кінець ходу", "end", null, run)
 
 func prepare_from_hand(index: int, version: int, button: Button) -> void:
 	var origin := button.global_position
@@ -184,7 +200,7 @@ func select_card(on: bool, index: int, button: Button, run: DungeonRun) -> void:
 		else:
 			button.set_pressed_no_signal(false)
 			rejected = "Досягнуто ліміту заміни або бракує карт."
-	button.modulate = Color(1,0.83,0.55) if index in selected else Color.WHITE
+	button.set_selection_highlight(index in selected)
 	update_mulligan(run, rejected)
 
 func update_mulligan(run: DungeonRun, hint := "") -> void:
