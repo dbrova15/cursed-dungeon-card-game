@@ -245,13 +245,13 @@ func check_ui() -> void:
 	var start: Button = hud.actions.get_child(0)
 	await click(start)
 	check(main.run.phase == P.ROLL_INTENT,"Клік початку забігу")
-	await get_tree().create_timer(1.1).timeout
+	await get_tree().create_timer(0.83).timeout
 	check(hud.hand.get_child_count()==5 and main.run.phase == P.MULLIGAN,"Сигнал кубика та п’ять карт")
+	await check_deal_and_mulligan(main, hud)
 	var intent: Button = hud.get_node("Intent")
 	var intent_title: String = main.run.battle.intent.name
 	check(intent.visible and intent.get_node("Name").text == intent_title, "Оголошена карта ворога")
 	check(main.run.battle.intent_description() in intent.tooltip_text, "Ефект наміру в підказці")
-	await click(hud.actions.get_child(0))
 	check(main.run.phase == P.PLAY,"Клік підтвердження руки")
 	main.run.battle.deck.hand.assign(["strike","defend","vow","strike","defend"])
 	main.run.battle.block = 2
@@ -298,6 +298,7 @@ func check_ui() -> void:
 	check(hud.arena.arrivals.size() == 1, "Остання карта ще летить перед завершенням ходу")
 	var turn_version: int = main.run.revision
 	var intent_position := intent.global_position
+	main.run.battle.deck.draw_pile.clear()
 	await click(hud.actions.get_child(1))
 	check(main.resolving and main.run.revision == turn_version, "Початок зіткнення")
 	check(hud.arena.arrivals.is_empty(), "Зіткнення підхоплює карту в польоті")
@@ -305,7 +306,9 @@ func check_ui() -> void:
 	check(not intent.visible and flying.get_node("Name").text == intent_title, "На арену летить оголошена карта")
 	check(flying.global_position.distance_to(intent_position) < 8.0, "Карта летить з-під портрета ворога")
 	main._on_action("end", null, turn_version)
-	await get_tree().create_timer(0.85).timeout
+	await get_tree().create_timer(0.41).timeout
+	check(hud.deck_motion.get_child_count() == 2 and hud.hand.get_child(0).modulate.a == 0.0, "Невикористані карти летять із руки у скид")
+	await get_tree().create_timer(0.44).timeout
 	check(not main.resolving and main.run.revision == turn_version+1 and main.run.battle.prepared.is_empty(), "Рівно один розрахунок після анімації")
 	await check_journal(main, hud)
 	main.queue_free()
@@ -313,6 +316,26 @@ func check_ui() -> void:
 	await get_tree().process_frame
 	print("Перевірок %d · помилок %d" % [checks,errors.size()])
 	get_tree().quit(int(not errors.is_empty()))
+
+func check_deal_and_mulligan(main: Node, hud: Control) -> void:
+	var motion = hud.get_node("DeckMotion")
+	check(main.resolving and motion.get_child_count() == 5 and hud.hand.get_child(0).modulate.a == 0.0, "Стартова рука летить сорочкою догори")
+	var draw_top: TextureRect = hud.get_node("DrawIcon")
+	check(draw_top.visible and hud.get_node("DrawMiddle").visible and hud.get_node("DrawBottom").visible
+		and motion.get_child(0).texture == draw_top.texture, "Колода показує справжню сорочку й шари")
+	await get_tree().create_timer(0.62).timeout
+	check(not main.resolving and motion.get_child_count() == 0 and hud.hand.get_child(4).modulate.a == 1.0, "Роздача відкриває усі карти")
+	var selected: Button = hud.hand.get_child(0)
+	await click(selected)
+	await click(hud.hand.get_child(3))
+	var before: int = main.run.battle.deck.draw_pile.size()
+	await click(hud.actions.get_child(0))
+	check(main.resolving and motion.get_child_count() == 2 and selected.modulate.a == 0.0, "Обрані карти летять у скид")
+	await get_tree().create_timer(0.35).timeout
+	check(main.resolving and motion.get_child_count() == 2 and hud.hand.get_child(4).modulate.a == 0.0, "Колода роздає дві карти заміни")
+	await get_tree().create_timer(0.47).timeout
+	check(not main.resolving and hud.hand.get_child_count() == 5 and hud.hand.get_child(4).modulate.a == 1.0
+		and main.run.battle.deck.draw_pile.size() == before - 2, "Стартова заміна відкриває добрані карти")
 
 func check_journal(main: Node, hud: Control) -> void:
 	var journal = hud.get_node("BattleJournal")
@@ -331,6 +354,8 @@ func check_journal(main: Node, hud: Control) -> void:
 	check(not journal.panel.visible, "Журнал закривається")
 	await get_tree().create_timer(journal.summary_timer.time_left + 0.1).timeout
 	check(not journal.summary.visible and hud.info.visible and "Перетягніть" in hud.info.text, "Підказка повертається після підсумку")
+	check(main.run.battle.round_number == 2 and hud.hand.get_child_count() == 5
+		and hud.hand.get_child(4).modulate.a == 1.0, "Наступна роздача поповнює руку зі скиду")
 	main.run.hero.hp = 1
 	main.run.hero.block = 0
 	await click(hud.actions.get_child(1))
@@ -343,7 +368,7 @@ func check_journal(main: Node, hud: Control) -> void:
 	absorbed.enemy_block_used = 6
 	journal.show_floats(absorbed)
 	check(enemy_block.text == "6 заблоковано" and journal.get_node("Floats/Enemy").text.is_empty(), "Повний блок ворога видно без втрати HP")
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(1.38).timeout
 	main.run.room = 4
 	main.run.encounter("enemy_seal_warden")
 	main.run.face = 1

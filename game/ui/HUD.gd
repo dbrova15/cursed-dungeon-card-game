@@ -10,6 +10,7 @@ const Phase := DungeonRun.Phase
 @onready var info := $Info
 @onready var intent_card := $Intent
 @onready var journal := $BattleJournal
+@onready var deck_motion := $DeckMotion
 const ART := "res://game/assets/art/catacombs/overgrown/%s.webp"
 var choice_mode := false
 @onready var arena := $ArenaPlay
@@ -41,6 +42,8 @@ func render(run: DungeonRun) -> void:
 	$Title.text = "Забуті Катакомби"
 	$Dungeon.text = "Колода підземелля"
 	$Draw.text = "Колода гравця"
+	if run.battle == null:
+		show_draw_stack(3)
 	$Discard.text = "Скид"
 	$Vital.text = "HP"
 	$Blight.text = "Скверна · 0"
@@ -110,6 +113,7 @@ func display_battle(run: DungeonRun) -> void:
 	$Attack.text = "Атака · +%d" % b.empower
 	$Status.text = "Крок" if b.reserve > 0 and not b.attacked else "Стан · —"
 	$Draw.text = "Колода гравця · %d" % b.deck.draw_pile.size()
+	show_draw_stack(b.deck.draw_pile.size())
 	$Discard.text = "Скид · %d" % b.deck.discard_pile.size()
 	$Energy.text = "Енергія    %s    %d" % ["◆ ".repeat(run.hero.energy),run.hero.energy]
 	$Energy.modulate = Color("#e5cd72")
@@ -169,6 +173,23 @@ func select_card(on: bool, index: int, button: Button) -> void:
 	else:
 		button.set_pressed_no_signal(false)
 	button.modulate = Color(1,0.83,0.55) if index in selected else Color.WHITE
+
+func show_draw_stack(count: int) -> void:
+	$DrawIcon.visible = count > 0
+	$DrawMiddle.visible = count > 1
+	$DrawBottom.visible = count > 2
+
+func deal_hand(first: int, available: int) -> void:
+	await deck_motion.deal(hand.get_children().slice(first), available)
+
+func discard_hand(indices: Variant = null) -> Tween:
+	var cards: Array[Node] = hand.get_children()
+	if indices == null:
+		return deck_motion.discard(cards)
+	var selected_cards: Array[Node] = []
+	for index in indices:
+		selected_cards.append(cards[index])
+	return deck_motion.discard(selected_cards)
 
 func option(title: String, key: String, value: Variant, run: DungeonRun) -> Button:
 	var button := Button.new()

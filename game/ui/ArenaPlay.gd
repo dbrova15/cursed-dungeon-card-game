@@ -11,6 +11,7 @@ const TABLE_SCALE := Vector2(0.88, 0.88)
 @export_range(0.1, 1.0) var arrival_seconds := 0.36
 @export_range(0.1, 2.0) var approach_seconds := 0.34
 @export_range(0.1, 2.0) var discard_seconds := 0.31
+@export var discard_target: Control
 var enabled := false
 var revision := 0
 var staged: Array[Button] = []
@@ -98,7 +99,6 @@ func resolve(art_id: String, title: String, intent: String, origin: Vector2) -> 
 	enemy.scale = Vector2.ONE
 	enemy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var impact: Vector2 = $Impact.position
-	var disposal: Vector2 = $Discard.position
 	animation = create_tween().set_parallel()
 	animation.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	animation.tween_property(enemy, "position", impact + Vector2(26, -56), approach_seconds)
@@ -116,8 +116,11 @@ func resolve(art_id: String, title: String, intent: String, origin: Vector2) -> 
 		animation.tween_property(staged[i], "position", impact + Vector2(-102 - i * 15, -37 + i * 8), 0.12)
 	await animation.finished
 	animation = create_tween().set_parallel()
+	var target := discard_target.get_global_rect()
+	var disposal := get_global_transform().affine_inverse() * target.position
 	for card in staged + [enemy]:
 		animation.tween_property(card, "position", disposal, discard_seconds)
+		animation.tween_property(card, "scale", target.size / card.size, discard_seconds)
 		animation.tween_property(card, "modulate:a", 0.0, discard_seconds)
 	await animation.finished
 	enemy.queue_free()

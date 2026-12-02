@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/HudBrazier.tscn" id="hud_brazier"]
 [ext_resource type="PackedScene" path="res://game/ui/CardView.tscn" id="intent_card"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleJournal.tscn" id="battle_journal"]
+[ext_resource type="Script" path="res://game/ui/DeckMotion.gd" id="deck_motion"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="AtlasTexture" id="dungeon"]
@@ -21,9 +22,6 @@ region = Rect2(0,0,64,64)
 [sub_resource type="AtlasTexture" id="discard"]
 atlas = ExtResource("insignia")
 region = Rect2(64,0,64,64)
-[sub_resource type="AtlasTexture" id="draw"]
-atlas = ExtResource("insignia")
-region = Rect2(128,0,64,64)
 [sub_resource type="AtlasTexture" id="shield"]
 atlas = ExtResource("insignia")
 region = Rect2(192,0,64,64)
@@ -196,11 +194,33 @@ offset_bottom = 447.0
 mouse_filter = 2
 
 
+[node name="DrawBottom" type="TextureRect" parent="."]
+modulate = Color(0.55, 0.54, 0.46, 1)
+offset_left = 65.0
+offset_top = 323.0
+offset_right = 118.0
+offset_bottom = 398.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back")
+
+[node name="DrawMiddle" type="TextureRect" parent="."]
+modulate = Color(0.75, 0.73, 0.65, 1)
+offset_left = 71.0
+offset_top = 318.0
+offset_right = 124.0
+offset_bottom = 393.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back")
+
 [node name="DrawIcon" type="TextureRect" parent="."]
 offset_left = 77.0
-offset_top = 320.0
-offset_right = 126.0
-offset_bottom = 390.0
+offset_top = 313.0
+offset_right = 130.0
+offset_bottom = 388.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -560,16 +580,6 @@ expand_mode = 1
 texture = SubResource("discard")
 
 
-[node name="DrawSigil" type="TextureRect" parent="."]
-offset_left = 80.0
-offset_top = 336.0
-offset_right = 122.0
-offset_bottom = 378.0
-mouse_filter = 2
-expand_mode = 1
-texture = SubResource("draw")
-
-
 [node name="BlockSigil" type="TextureRect" parent="."]
 offset_left = 391.0
 offset_top = 472.0
@@ -620,7 +630,7 @@ expand_mode = 1
 texture = ExtResource("stone_art")
 material = SubResource("arch")
 
-[node name="ArenaPlay" type="Control" parent="."]
+[node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target")]
 offset_left = 344.0
 offset_top = 120.0
 offset_right = 936.0
@@ -628,15 +638,13 @@ offset_bottom = 398.0
 mouse_filter = 1
 script = ExtResource("arena_play")
 arrival_seconds = 0.45
+discard_target = NodePath("../DiscardIcon")
 
 [node name="PreparedRow" type="Marker2D" parent="ArenaPlay"]
 position = Vector2(296, 107)
 
 [node name="Impact" type="Marker2D" parent="ArenaPlay"]
 position = Vector2(296, 145)
-
-[node name="Discard" type="Marker2D" parent="ArenaPlay"]
-position = Vector2(-286, 76)
 
 [node name="DropHint" type="Label" parent="ArenaPlay"]
 visible = false
@@ -648,6 +656,14 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.99,0.88,0.56,1)
 text = "Відпустіть карту, щоб підготувати"
 horizontal_alignment = 1
+
+[node name="DeckMotion" type="Control" parent="." node_paths=PackedStringArray("draw_top", "discard_top")]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("deck_motion")
+draw_top = NodePath("../DrawIcon")
+discard_top = NodePath("../DiscardIcon")
 
 [node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label") instance=ExtResource("battle_journal")]
 info_label = NodePath("../Info")
