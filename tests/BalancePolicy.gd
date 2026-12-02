@@ -111,7 +111,9 @@ func event_choice(run: DungeonRun) -> String:
 	if event.id == "dim_stream" and run.hero.hp > 28:
 		preferred.reverse()
 	for id: String in preferred:
-		if id in run.event_choice_ids() and RunChoices.unavailable(event.choices[id].effects, run.hero, run.cards, run.profile).is_empty():
+		var effects: Dictionary = event.choices[id].effects
+		if (id in run.event_choice_ids() and useful_choice(run, effects)
+				and RunChoices.unavailable(effects, run.hero, run.cards, run.profile).is_empty()):
 			return id
 	return ""
 
@@ -123,9 +125,13 @@ func reward_choice(run: DungeonRun) -> String:
 		preferred.insert(6, "rest")
 		preferred.insert(10, "bitter_potion")
 	for id: String in preferred:
-		if id in run.reward_ids:
+		if id in run.reward_ids and useful_choice(run, Registry.get_reward(id).effects):
 			return id
-	return ""
+	return run.reward_ids[0] if not run.reward_ids.is_empty() else ""
+
+func useful_choice(run: DungeonRun, effects: Dictionary) -> bool:
+	return (effects.get("remove") != RunChoices.CORRUPTION
+		or not RunChoices.corruption_targets(run.cards, effects).is_empty())
 
 func target_choice(run: DungeonRun) -> Array:
 	var candidates := RunChoices.candidates(run.cards, run.selection_effects)

@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://game/ui/DeckMotion.gd" id="deck_motion"]
 [ext_resource type="Script" path="res://game/ui/HandSlots.gd" id="hand_slots"]
 [ext_resource type="Script" path="res://game/ui/RunChoicePanel.gd" id="run_choices"]
+[ext_resource type="Script" path="res://game/ui/RunRewardCards.gd" id="reward_cards"]
+[ext_resource type="PackedScene" path="res://game/ui/RunDecisionPopup.tscn" id="decision_popup"]
+[ext_resource type="PackedScene" path="res://game/ui/BattleActions.tscn" id="battle_actions"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="AtlasTexture" id="shield"]
@@ -569,6 +572,13 @@ offset_bottom = 706.0
 alignment = 2
 theme_override_constants/separation = 4
 
+[node name="BattleActions" parent="." instance=ExtResource("battle_actions")]
+layout_mode = 0
+offset_left = 1076.0
+offset_top = 650.0
+offset_right = 1259.0
+offset_bottom = 706.0
+
 [node name="Difficulty" type="OptionButton" parent="."]
 offset_left = 1076.0
 offset_top = 617.0
@@ -595,12 +605,6 @@ theme_override_constants/margin_bottom = 1
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="EventArt" type="TextureRect" parent="ChoicesStone/Insets/Row"]
-custom_minimum_size = Vector2(154,156)
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
-
 [node name="Choices" type="VBoxContainer" parent="ChoicesStone/Insets/Row"]
 size_flags_horizontal = 3
 alignment = 1
@@ -611,36 +615,9 @@ visible = false
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
+script = ExtResource("reward_cards")
 theme_override_constants/separation = 14
 alignment = 1
-
-[node name="TargetPanel" type="VBoxContainer" parent="ChoicesStone/Insets/Row"]
-visible = false
-size_flags_horizontal = 3
-theme_override_constants/separation = 5
-
-[node name="Hint" type="Label" parent="ChoicesStone/Insets/Row/TargetPanel"]
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Scroll" type="ScrollContainer" parent="ChoicesStone/Insets/Row/TargetPanel"]
-custom_minimum_size = Vector2(0, 115)
-size_flags_vertical = 3
-follow_focus = true
-horizontal_scroll_mode = 0
-
-[node name="Targets" type="VBoxContainer" parent="ChoicesStone/Insets/Row/TargetPanel/Scroll"]
-size_flags_horizontal = 3
-
-[node name="Footer" type="HBoxContainer" parent="ChoicesStone/Insets/Row/TargetPanel"]
-alignment = 1
-
-[node name="Back" type="Button" parent="ChoicesStone/Insets/Row/TargetPanel/Footer"]
-text = "Назад"
-
-[node name="Confirm" type="Button" parent="ChoicesStone/Insets/Row/TargetPanel/Footer"]
-text = "Видалити обране"
-disabled = true
 
 [node name="OrbGlaze" type="ColorRect" parent="Orb"]
 show_behind_parent = false
@@ -737,7 +714,14 @@ discard_top = NodePath("../DiscardIcon")
 [node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label") instance=ExtResource("battle_journal")]
 info_label = NodePath("../Info")
 
-[connection signal="pressed" from="ChoicesStone/Insets/Row/TargetPanel/Footer/Back" to="ChoicesStone" method="go_back"]
-[connection signal="pressed" from="ChoicesStone/Insets/Row/TargetPanel/Footer/Confirm" to="ChoicesStone" method="confirm_targets"]
+[node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[connection signal="action" from="ChoicesStone/Insets/Row/RewardCards" to="ChoicesStone" method="forward_reward"]
 
 [editable path="RightHearth"]

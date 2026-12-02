@@ -75,6 +75,19 @@ axis_stretch_vertical = 2
 
 [sub_resource type="SystemFont" id="serif"]
 font_names = PackedStringArray("Liberation Serif","Georgia","DejaVu Serif")
+
+[sub_resource type="StyleBoxFlat" id="battle_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.76, 0.43, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
 [resource]
 default_font_size = 16
 Panel/styles/panel = SubResource("slate")
@@ -85,6 +98,9 @@ Button/styles/hover = SubResource("hover")
 Button/styles/pressed = SubResource("selected")
 Button/styles/disabled = SubResource("dim")
 Button/colors/font_color = Color(0.95,0.91,0.80,1)
+BattleAction/base_type = &"Button"
+BattleAction/constants/icon_max_width = 40
+BattleAction/styles/focus = SubResource("battle_focus")
 Label/colors/font_color = Color(0.94,0.91,0.81,1)
 Label/colors/font_shadow_color = Color(0.02,0.02,0.02,0.9)
 Label/constants/shadow_offset_y = 1

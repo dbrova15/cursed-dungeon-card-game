@@ -183,7 +183,7 @@ func check_exchange(main: Node, hud: Control, intent: Button, intent_title: Stri
 	var turn_version: int = main.run.revision
 	var intent_position := intent.global_position
 	main.run.battle.deck.draw_pile.clear()
-	await click(hud.actions.get_child(1))
+	await click(hud.battle_actions.end_turn_button)
 	check(main.resolving and main.run.revision == turn_version, "Початок зіткнення")
 	check(hud.arena.arrivals.size() == 1, "Остання карта завершує приземлення перед зіткненням")
 	var flying: Button = hud.arena.get_child(-1)
@@ -279,7 +279,7 @@ func check_journal(main: Node, hud: Control) -> void:
 		and hud.hand.get_child(4).modulate.a == 1.0, "Наступна роздача поповнює руку зі скиду")
 	main.run.hero.hp = 1
 	main.run.hero.block = 0
-	await click(hud.actions.get_child(1))
+	await click(hud.battle_actions.end_turn_button)
 	await hud.arena.settled
 	await get_tree().process_frame
 	await click(journal.button)
@@ -308,7 +308,7 @@ func check_journal(main: Node, hud: Control) -> void:
 	await hud.arena.arrivals[defender].finished
 	await click(defender)
 	var final_version: int = main.run.revision
-	await click(hud.actions.get_child(0))
+	await click(hud.battle_actions.end_turn_button)
 	check(main.resolving and main.run.revision == final_version and not hud.deck_motion.active_returns.is_empty(),
 		"Кінець ходу очікує повернення, перш ніж почати розіграш")
 	await hud.arena.settled

@@ -136,6 +136,8 @@ func apply_command(action: String, arg: Variant) -> bool:
 		Phase.TARGET:
 			if action == "target" and arg is Array:
 				return confirm_targets(arg)
+			if action == "confirm_corruption" and arg == null:
+				return confirm_corruption()
 			if action == "back" and not selection_forced:
 				phase = selection_origin
 				clear_selection()
@@ -159,7 +161,7 @@ func enter_event(event: Dictionary, risky: bool) -> void:
 	if not risky:
 		return
 	var choice: Dictionary = event.choices[event.forced]
-	var reason := RunChoices.unavailable(choice.effects, hero, cards, profile)
+	var reason := RunChoices.unavailable(choice.effects, hero, cards, profile, true)
 	if not reason.is_empty():
 		choice = event.choices[event.fallback]
 	var message := "%s · %s обов’язково." % [event.name, choice.name]
@@ -178,8 +180,13 @@ func event_choice_ids() -> Array:
 
 func choose(choice: Dictionary, origin: Phase, forced: bool) -> bool:
 	var effects: Dictionary = choice.effects
-	if not RunChoices.unavailable(effects, hero, cards, profile).is_empty():
+	if not RunChoices.unavailable(effects, hero, cards, profile, forced).is_empty():
 		return false
+	if effects.get("remove") == RunChoices.CORRUPTION:
+		var indices := RunChoices.corruption_targets(cards, effects)
+		if indices.size() == int(effects.remove_max) or forced:
+			apply_removal(indices, effects)
+			return true
 	if effects.has("remove"):
 		selection_effects = effects
 		selection_origin = origin
@@ -193,10 +200,22 @@ func choose(choice: Dictionary, origin: Phase, forced: bool) -> bool:
 	return true
 
 func confirm_targets(indices: Array) -> bool:
-	if (not RunChoices.unavailable(selection_effects, hero, cards, profile).is_empty()
+	if (selection_effects.get("remove") == RunChoices.CORRUPTION
+			or not RunChoices.unavailable(selection_effects, hero, cards, profile).is_empty()
 			or not RunChoices.valid_targets(indices, cards, selection_effects)):
 		return false
-	var effects := selection_effects
+	apply_removal(indices, selection_effects)
+	return true
+
+func confirm_corruption() -> bool:
+	if (selection_effects.get("remove") != RunChoices.CORRUPTION or selection_forced
+			or not RunChoices.unavailable(selection_effects, hero, cards, profile).is_empty()):
+		return false
+	var indices := RunChoices.corruption_targets(cards, selection_effects)
+	apply_removal(indices, selection_effects)
+	return true
+
+func apply_removal(indices: Array, effects: Dictionary) -> void:
 	var descending := indices.duplicate()
 	descending.sort()
 	descending.reverse()
@@ -204,7 +223,6 @@ func confirm_targets(indices: Array) -> bool:
 		cards.remove_at(index)
 	clear_selection()
 	apply_choice(effects)
-	return true
 
 func clear_selection() -> void:
 	selection_effects = {}
