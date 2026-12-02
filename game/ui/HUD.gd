@@ -21,7 +21,7 @@ const Phase := DungeonRun.Phase
 @onready var journal := $BattleJournal
 @onready var deck_motion := $DeckMotion
 @onready var dungeon_backs: Array[TextureRect] = [$DungeonBackIcon, $DungeonBackMiddle, $DungeonBackBottom]
-@onready var discard_cards: Array[Button] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
+@onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
 @onready var vitality_material: ShaderMaterial = $Orb/OrbGlaze.material
 var selected: Array[int] = []
@@ -239,13 +239,9 @@ func show_discard_stack(ids: Array[String]) -> void:
 	var names := PackedStringArray()
 	for i in discard_cards.size():
 		discard_cards[i].visible = i < top_first.size()
-	for i in top_first.size():
-		var id := top_first[i]
+	for id in top_first:
 		var model := Registry.get_card(id)
-		var title := String(model.get("name", id))
-		names.append(title)
-		if i < discard_cards.size():
-			discard_cards[i].show_card(id, title, "", int(model.cost))
+		names.append(String(model.get("name", id)))
 	$Discard.text = "Скид\n%d" % ids.size()
 	$Discard.tooltip_text = "\n".join(names)
 

@@ -1,7 +1,8 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://game/ui/HUD.gd" id="script"]
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://game/assets/art/ПрототипЗворотКарти_26012026.png" id="back"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_backs/ui/card_back_player.png" id="back_player"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_backs/ui/card_back_dungeon.png" id="back_dungeon"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hero.webp" id="hero"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
 [ext_resource type="Shader" path="res://game/ui/VitalOrb.gdshader" id="glass"]
@@ -135,7 +136,7 @@ offset_bottom = 144.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_dungeon")
 
 [node name="DungeonBackMiddle" type="TextureRect" parent="."]
 visible = false
@@ -147,7 +148,7 @@ offset_bottom = 139.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_dungeon")
 
 [node name="DungeonBackIcon" type="TextureRect" parent="."]
 visible = false
@@ -158,7 +159,7 @@ offset_bottom = 134.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_dungeon")
 
 [node name="Dungeon" type="Label" parent="."]
 mouse_filter = 1
@@ -181,37 +182,40 @@ offset_bottom = 367.0
 mouse_filter = 2
 
 
-[node name="DiscardBottom" parent="." instance=ExtResource("intent_card")]
+[node name="DiscardBottom" type="TextureRect" parent="."]
 visible = false
 modulate = Color(0.55, 0.54, 0.46, 1)
 offset_left = 57.0
 offset_top = 212.0
-offset_right = 172.0
-offset_bottom = 381.0
-scale = Vector2(0.67, 0.67)
-focus_mode = 0
+offset_right = 134.05
+offset_bottom = 325.23
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back_player")
 
-[node name="DiscardMiddle" parent="." instance=ExtResource("intent_card")]
+[node name="DiscardMiddle" type="TextureRect" parent="."]
 visible = false
 modulate = Color(0.75, 0.73, 0.65, 1)
 offset_left = 62.0
 offset_top = 207.0
-offset_right = 177.0
-offset_bottom = 376.0
-scale = Vector2(0.67, 0.67)
-focus_mode = 0
+offset_right = 139.05
+offset_bottom = 320.23
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back_player")
 
-[node name="DiscardIcon" parent="." instance=ExtResource("intent_card")]
+[node name="DiscardIcon" type="TextureRect" parent="."]
 visible = false
 offset_left = 67.0
 offset_top = 202.0
-offset_right = 182.0
-offset_bottom = 371.0
-scale = Vector2(0.67, 0.67)
-focus_mode = 0
+offset_right = 144.05
+offset_bottom = 315.23
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back_player")
 
 [node name="Discard" type="Label" parent="."]
 mouse_filter = 1
@@ -243,7 +247,7 @@ offset_bottom = 506.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_player")
 
 [node name="DrawMiddle" type="TextureRect" parent="."]
 modulate = Color(0.75, 0.73, 0.65, 1)
@@ -254,7 +258,7 @@ offset_bottom = 501.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_player")
 
 [node name="DrawIcon" type="TextureRect" parent="."]
 offset_left = 67.0
@@ -264,7 +268,7 @@ offset_bottom = 496.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_player")
 
 [node name="Draw" type="Label" parent="."]
 offset_left = 49.0
