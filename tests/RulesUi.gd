@@ -79,3 +79,30 @@ func verify(main: Node, hud: Control) -> void:
 	check.call(not panel.confirm.disabled, "Після вибору прокрученої карти підтвердження доступне")
 	await click.call(panel.back)
 	check.call(run.phase == P.REWARD and run.reward_ids == before and run.hero.hp == 32, "Назад у HUD відновлює ту саму пропозицію")
+	await verify_reward_art(main, panel)
+
+func verify_reward_art(main: Node, panel: Control) -> void:
+	var run: DungeonRun = main.run
+	var groups := [
+		["empowered_defend", "restrained_step", "step_back"],
+		["blade", "oath_strike", "forbidden_technique"],
+		["rest", "bitter_potion", "dark_resolve"],
+		["purified_vow", "purification_scroll", "forbidden_ritual"],
+		["endurance_mark", "hollow_gaze"],
+	]
+	for group: Array in groups:
+		run.reward_ids.assign(group)
+		main.refresh()
+		await tree.process_frame
+		check.call(panel.rewards.get_child_count() == group.size(), "Кількість карт у пропозиції · " + group[0])
+		for index in mini(panel.rewards.get_child_count(), group.size()):
+			var id: String = group[index]
+			var column: VBoxContainer = panel.rewards.get_child(index)
+			var picture: TextureRect = column.get_child(0).get_node("Picture")
+			var expected_id := "empowered_strike" if id == "blade" else id
+			var expected_path := "res://game/assets/art/catacombs/overgrown/%s.webp" % expected_id
+			check.call(picture.texture != null and picture.texture.resource_path == expected_path,
+				"Текстура нагороди · " + id)
+			if id in ["rest", "bitter_potion"]:
+				var summary: Label = column.get_child(1)
+				check.call("0 HP" in summary.text, "Нуль лікування при 32 HP · " + id)

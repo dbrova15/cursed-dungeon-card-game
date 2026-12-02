@@ -76,13 +76,12 @@ func render_rewards(run: DungeonRun) -> void:
 			detail = model.description
 			card.show_card(model.id, reward.name, detail, int(model.cost))
 		else:
-			var art_id: String = "rest" if reward.effects.has("heal") else id
 			var metrics: Dictionary = reward.effects.duplicate()
 			if metrics.has("heal"):
 				metrics.heal = mini(int(metrics.heal), run.hero.hp_max - run.hero.hp)
 			if metrics.has("hp_cost"):
 				metrics.hp = -int(metrics.hp_cost)
-			card.show_card(art_id, reward.name, detail, -1, metrics)
+			card.show_card(id, reward.name, detail, -1, metrics)
 		card.pressed.connect(action.emit.bind("reward", id, version))
 		var summary := Label.new()
 		summary.text = detail
