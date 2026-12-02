@@ -381,8 +381,23 @@ offset_left = 644.0
 offset_top = 463.0
 offset_right = 770.0
 offset_bottom = 499.0
-mouse_filter = 2
+mouse_filter = 1
 
+[node name="StatusHelp" type="PanelContainer" parent="StatusStone"]
+visible = false
+z_index = 1
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Explanation" type="Label" parent="StatusStone/StatusHelp"]
+layout_mode = 2
+mouse_filter = 2
+text = "Знак Витримки · діє на перший удар"
 
 [node name="Status" type="Label" parent="."]
 offset_left = 673.0
@@ -712,5 +727,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[connection signal="mouse_entered" from="StatusStone" to="." method="show_status_help"]
+[connection signal="mouse_exited" from="StatusStone" to="StatusStone/StatusHelp" method="hide"]
 
 [editable path="RightHearth"]

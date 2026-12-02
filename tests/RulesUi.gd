@@ -40,6 +40,7 @@ func verify(main: Node, hud: Control) -> void:
 func verify_battle_hud(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
 	run.start(19)
+	run.equipment.append("endurance_mark")
 	run.encounter("enemy_fallen_acolyte")
 	run.finish_roll(run.roll_id)
 	run.command("keep", [], run.revision)
@@ -57,6 +58,13 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		"Довге ім’я повністю вміщується над окремою шкалою HP")
 	check.call(health.end.y < intent.get_global_rect().position.y
 		and intent.get_global_rect().end.y < orb.get_global_rect().position.y, "Шкала, намір і сфера розташовані з проміжками")
+	var status: Control = hud.get_node("StatusStone")
+	var sigil: Control = hud.get_node("StatusSigil")
+	await move_pointer(hud.get_viewport(), sigil.get_global_rect().get_center())
+	var sign_help: Control = hud.status_help
+	var sign_shown := hud.get_viewport().gui_get_hovered_control() == status and sign_help.visible
+	await move_pointer(hud.get_viewport(), Vector2(1060, 430))
+	check.call(sign_shown and not sign_help.visible, "Підказка Знака з’являється над піктограмою й ховається після відведення")
 	var battle_actions = hud.battle_actions
 	var escape: Button = battle_actions.escape_button
 	var finish: Button = battle_actions.end_turn_button
@@ -159,8 +167,34 @@ func verify_decisions(main: Node, hud: Control, bounds: Rect2) -> void:
 	var ineligible: Button = popup.target_grid.get_child(-1)
 	check.call(run.phase == P.TARGET and popup.target_grid.get_child_count() == run.cards.size()
 		and ineligible.disabled and ineligible.get_node("Name").text == "Скверна", "Звичайне видалення показує всю колоду і блокує Скверну")
+	await verify_target_grid_layout(popup)
 	await click.call(popup.back)
 	check.call(run.phase == P.EVENT and run.hero.hp == 32, "Назад повертає попап події без оплати")
+
+func verify_target_grid_layout(popup: Control) -> void:
+	var panel: PanelContainer = popup.panel
+	var grid: GridContainer = popup.target_grid
+	var wide_columns := grid.columns
+	var wide_bounds := grid.get_global_rect()
+	var panel_center := panel.get_global_rect().get_center().x
+	var scrollbar_width: float = popup.target_scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	check.call(absf(wide_bounds.get_center().x - panel_center) <= scrollbar_width,
+		"Сітка карт відцентрована у попапі з урахуванням смуги прокручування")
+	var left := panel.offset_left
+	var right := panel.offset_right
+	var inset := panel.size.x * 0.15
+	panel.offset_left += inset
+	panel.offset_right -= inset
+	await tree.process_frame
+	await tree.process_frame
+	var narrow_columns := grid.columns
+	var fits: bool = grid.size.x <= popup.target_scroll.size.x
+	panel.offset_left = left
+	panel.offset_right = right
+	await tree.process_frame
+	await tree.process_frame
+	check.call(narrow_columns < wide_columns and fits and grid.columns == wide_columns,
+		"Кількість колонок зменшується у вузькому попапі й відновлюється після розширення")
 
 func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run
@@ -241,6 +275,9 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	run.face = 1
 	run.finish_roll(run.roll_id)
 	run.command("keep", [], run.revision)
+	main.refresh()
+	await click.call(hud.journal.button)
+	check.call(hud.journal.panel.visible, "Журнал відкривається під час бою")
 	run.battle.hp = 1
 	run.battle.deck.hand.assign(["strike"])
 	run.command("card", 0, run.revision)
@@ -252,7 +289,7 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	check.call(run.phase == P.REWARD and run.reward_source == "battle" and popup.visible
 		and popup.heading.text == "Нагорода" and "Бій виграно" in popup.reward_hint.text
 		and bounds.encloses(panel) and absf(panel.get_area() / bounds.get_area() - 0.70) < 0.02
-		and not hud.choice_panel.visible and not hud.battle_actions.visible,
+		and not hud.choice_panel.visible and not hud.battle_actions.visible and not hud.journal.panel.visible,
 		"Перемога відкриває великий попап нагород із заблокованим бойовим HUD")
 	if run.phase != P.REWARD or not popup.visible:
 		return
@@ -370,3 +407,18 @@ func verify_reward_art(main: Node, panel: Control) -> void:
 			if id in ["rest", "bitter_potion"]:
 				var summary: Label = column.get_child(1)
 				check.call("0 HP" in summary.text, "Нуль лікування при 32 HP · " + id)
+			elif id == "dark_resolve":
+				verify_draw_caption(column.get_child(0))
+
+func verify_draw_caption(card: Control) -> void:
+	var footer: Control = card.get_node("Footer")
+	var effects: Control = footer.get_node("Effects")
+	var draw_cell: Control = effects.get_child(0)
+	var draw_label: Label = draw_cell.get_node("Content/Caption")
+	var blight_label: Label = effects.get_child(1).get_node("Content/Caption")
+	var draw_icon: TextureRect = draw_cell.get_node("Content/Metric/Icon")
+	var draw_bounds := draw_label.get_global_rect()
+	var blight_bounds := blight_label.get_global_rect()
+	check.call(draw_icon.visible and draw_icon.texture != null and draw_label.text == "наст. хід"
+		and blight_label.text == "зараз" and footer.get_global_rect().encloses(draw_bounds.merge(blight_bounds))
+		and not draw_bounds.intersects(blight_bounds), "Підписи добору карт і Скверни не накладаються")

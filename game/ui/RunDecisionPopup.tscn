@@ -107,11 +107,15 @@ unique_name_in_owner = true
 visible = false
 size_flags_vertical = 3
 follow_focus = true
-horizontal_scroll_mode = 0
+horizontal_scroll_mode = 3
 
-[node name="TargetGrid" type="GridContainer" parent="Panel/Margin/Content/TargetScroll"]
+[node name="TargetAlignment" type="HBoxContainer" parent="Panel/Margin/Content/TargetScroll"]
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="TargetGrid" type="GridContainer" parent="Panel/Margin/Content/TargetScroll/TargetAlignment"]
 unique_name_in_owner = true
-size_flags_horizontal = 4
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 12
 columns = 7
@@ -144,3 +148,4 @@ text = "Видалити обране"
 [connection signal="pressed" from="Panel/Margin/Content/Footer/Back" to="." method="go_back"]
 [connection signal="pressed" from="Panel/Margin/Content/Footer/Confirm" to="." method="confirm_targets"]
 [connection signal="action" from="Panel/Margin/Content/RewardCards" to="." method="forward_reward"]
+[connection signal="resized" from="Panel/Margin/Content/TargetScroll" to="." method="fit_target_columns"]

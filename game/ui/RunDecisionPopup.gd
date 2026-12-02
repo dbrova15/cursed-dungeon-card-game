@@ -19,6 +19,7 @@ const Phase := DungeonRun.Phase
 @onready var target_hint: Label = %TargetHint
 @onready var target_scroll: ScrollContainer = %TargetScroll
 @onready var target_grid: GridContainer = %TargetGrid
+@onready var target_column_limit := target_grid.columns
 @onready var shortage_hint: Label = %ShortageHint
 @onready var footer: HBoxContainer = %Footer
 @onready var back: Button = %Back
@@ -150,7 +151,18 @@ func render_card_grid(run: DungeonRun) -> Button:
 			if first_choice == null:
 				first_choice = card
 			card.toggled.connect(select_target.bind(index, card))
+	fit_target_columns()
 	return first_choice
+
+func fit_target_columns() -> void:
+	if not is_node_ready() or target_grid.get_child_count() == 0:
+		return
+	var card := target_grid.get_child(0) as Control
+	var gap := target_grid.get_theme_constant("h_separation")
+	var scrollbar := target_scroll.get_v_scroll_bar()
+	var available_width := target_scroll.size.x - scrollbar.get_combined_minimum_size().x
+	var columns := floori((available_width + gap) / (card.get_combined_minimum_size().x + gap))
+	target_grid.columns = clampi(columns, 1, target_column_limit)
 
 func select_target(on: bool, index: int, card: Button) -> void:
 	if not on:

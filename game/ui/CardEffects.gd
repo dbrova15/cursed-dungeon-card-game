@@ -3,7 +3,7 @@ extends HBoxContainer
 const CELL := preload("res://game/ui/CardEffect.tscn")
 const SYMBOLS := preload("res://game/assets/art/catacombs/card_effects.svg")
 const SYMBOL_SIZE := 20
-const SYMBOL_INDEX := {"damage": 0, "block": 1, "energy": 2, "carry": 3, "corruption": 4, "health": 5, "heal": 6}
+const SYMBOL_INDEX := {"damage": 0, "block": 1, "energy": 2, "carry": 3, "corruption": 4, "health": 5, "heal": 6, "draw": 7}
 const BONUS_COLOR := Color("#e9cb7e")
 const COMPACT_FONT_SIZE := 15
 
@@ -46,14 +46,10 @@ func add_metric(symbol: String, value: String, caption: String = "", highlighted
 	var cell := CELL.instantiate() as Control
 	add_child(cell)
 	var icon: TextureRect = cell.get_node("Content/Metric/Icon")
-	if SYMBOL_INDEX.has(symbol):
-		var texture := AtlasTexture.new()
-		texture.atlas = SYMBOLS
-		texture.region = Rect2(SYMBOL_INDEX[symbol] * SYMBOL_SIZE, 0, SYMBOL_SIZE, SYMBOL_SIZE)
-		icon.texture = texture
-	else:
-		icon.hide()
-		caption = "карти · " + caption
+	var texture := AtlasTexture.new()
+	texture.atlas = SYMBOLS
+	texture.region = Rect2(SYMBOL_INDEX[symbol] * SYMBOL_SIZE, 0, SYMBOL_SIZE, SYMBOL_SIZE)
+	icon.texture = texture
 	var number := cell.get_node("Content/Metric/Value") as Label
 	number.text = value
 	number.visible = not value.is_empty()

@@ -13,6 +13,7 @@ const Phase := DungeonRun.Phase
 @onready var difficulty_picker: OptionButton = $Difficulty
 @onready var hand := $Hand
 @onready var info := $Info
+@onready var status_help: PanelContainer = $StatusStone/StatusHelp
 @onready var intent_card := $Intent
 @onready var journal := $BattleJournal
 @onready var deck_motion := $DeckMotion
@@ -22,6 +23,7 @@ const Phase := DungeonRun.Phase
 @onready var vitality_material: ShaderMaterial = $Orb/OrbGlaze.material
 var selected: Array[int] = []
 var mulligan_confirm: Button
+var sign_active := false
 
 func _ready() -> void:
 	arena.prepared.connect(func(index: int, version: int): action.emit("card", index, version))
@@ -63,12 +65,13 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	if run.battle == null:
 		show_draw_stack(3)
 		show_discard_stack([])
+		sign_active = false
+		status_help.hide()
 	$Blight.text = "Скверна · 0"
 	$Energy.text = "Енергія"
 	$Block.text = "Блок"
 	$Attack.text = "Атака"
 	$Status.text = "Стан"
-	$Status.tooltip_text = ""
 	$EnemyHP.value = 0
 	$EnemyVital.text = ""
 	$Foe.text = "Ворог"
@@ -115,6 +118,9 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 
 func render_decisions(run: DungeonRun) -> void:
 	var modal_open: bool = decision_popup.covers(run)
+	if modal_open:
+		journal.panel.hide()
+		status_help.hide()
 	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if modal_open else scene_mouse_behavior
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
 	choice_panel.render(run)
@@ -134,8 +140,10 @@ func display_battle(run: DungeonRun) -> void:
 	$EnemyVital.text = "%d / %d   ·   Блок %d" % [b.hp,b.enemy.hp,b.block]
 	$Block.text = "Блок · %d" % run.hero.block
 	$Attack.text = "Атака · %+d" % (b.empower + b.attack_modifier)
-	$Status.text = "Знак" if b.first_hit_reduction > 0 else "Стан · —"
-	$Status.tooltip_text = "Знак Витримки · діє на перший удар" if b.first_hit_reduction > 0 else ""
+	sign_active = b.first_hit_reduction > 0
+	$Status.text = "Знак" if sign_active else "Стан · —"
+	if not sign_active:
+		status_help.hide()
 	$Draw.text = "Колода гравця\n%d" % b.deck.draw_pile.size()
 	show_draw_stack(b.deck.draw_pile.size())
 	$Energy.text = "Енергія    %s    %d" % ["◆ ".repeat(run.hero.energy),run.hero.energy]
@@ -146,6 +154,9 @@ func display_battle(run: DungeonRun) -> void:
 		if b.enemy.seal:
 			detail += "\nПечать готова" if b.seal else "\nПечать витрачена"
 		intent_card.show_card(intent_art_id(b), b.intent.name, detail, -1, b.intent)
+
+func show_status_help() -> void:
+	status_help.visible = sign_active and not decision_popup.visible
 
 func intent_art_id(battle: DungeonBattle) -> String:
 	return battle.intent.get("art_id", battle.enemy.id)
