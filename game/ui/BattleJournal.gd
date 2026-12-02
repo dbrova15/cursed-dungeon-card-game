@@ -92,6 +92,10 @@ func update_history() -> void:
 		lines.append(turn_line(result))
 		if result.seal_broken:
 			lines.append("Печать зруйновано")
+		if result.block_breach:
+			lines.append("Пролом захисту · втрачено %d блоку між ударами" % result.hero_block_broken)
+		if result.corruption_gained > 0:
+			lines.append("Скверна +%d" % result.corruption_gained)
 		lines.append("")
 	if lines.is_empty():
 		lines.append("Розіграні ходи з’являться тут.")

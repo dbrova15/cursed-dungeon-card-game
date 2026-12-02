@@ -8,6 +8,7 @@ var events_by_id: Dictionary
 var oaths_by_id: Dictionary
 var rewards_by_id: Dictionary
 var dungeons_by_id: Dictionary
+var difficulty_profiles: Dictionary
 var error := ""
 
 func read_object(path: String) -> Dictionary:
@@ -31,10 +32,15 @@ func load_all() -> bool:
 				error = "%s · %s · id/name" % [path, key]
 				return false
 	var heroes := read_object("res://game/data/archetypes/player_archetypes.json")
-	var level := read_object("res://game/data/dungeons/dungeon_demo_v1.json")
 	if not error.is_empty():
 		return false
-	error = ContentCheck.validate(pack, heroes, level)
+	var level := read_object("res://game/data/dungeons/dungeon_demo_v11.json")
+	if not error.is_empty():
+		return false
+	var profiles := read_object("res://game/data/difficulty/demo_profiles.json")
+	if not error.is_empty():
+		return false
+	error = ContentCheck.validate(pack, heroes, level, profiles)
 	if not error.is_empty():
 		return false
 	player_archetypes_by_id = {}
@@ -46,6 +52,7 @@ func load_all() -> bool:
 	oaths_by_id = pack.oaths
 	rewards_by_id = pack.rewards
 	dungeons_by_id = {level.dungeon_id: level}
+	difficulty_profiles = profiles
 	return true
 
 func get_player_archetype(id: String) -> Dictionary:
