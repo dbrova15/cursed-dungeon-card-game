@@ -13,14 +13,14 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 		return
 	if key == "card" and value is int and hud.deck_motion.is_returning(value):
 		return
-	var leaves_planning := key == "end" or (key == "escape" and run.room != 4)
+	var leaves_planning := key == "end" or (key == "escape" and run.can_escape())
 	if run.phase == DungeonRun.Phase.PLAY and leaves_planning and not hud.deck_motion.active_returns.is_empty():
 		resolving = true
 		await hud.deck_motion.returns_finished
 		resolving = false
-	if key == "start" and GameRoot.ready_to_play and run.phase in [DungeonRun.Phase.START,DungeonRun.Phase.WON,DungeonRun.Phase.LOST]:
-		run.revision += 1
-		run.start(randi())
+	if key == "start" and value is String and run.phase in [DungeonRun.Phase.START,DungeonRun.Phase.WON,DungeonRun.Phase.LOST]:
+		if not run.start(randi(), value):
+			return
 	elif key == "end" and run.phase == DungeonRun.Phase.PLAY:
 		await finish_exchange(version)
 		return
@@ -41,15 +41,15 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 func _on_landed(token: int) -> void:
 	if token != run.roll_id:
 		return
-	var draws_hand := run.phase == DungeonRun.Phase.ROLL_INTENT
-	var first := run.battle.deck.hand.size() if draws_hand else 0
-	var available := run.battle.deck.draw_pile.size() if draws_hand else 0
+	if run.phase != DungeonRun.Phase.ROLL_INTENT:
+		return
+	var first := run.battle.deck.hand.size()
+	var available := run.battle.deck.draw_pile.size()
 	run.finish_roll(token)
-	resolving = draws_hand
+	resolving = true
 	refresh()
-	if draws_hand:
-		await hud.deal_hand(first, available)
-		resolving = false
+	await hud.deal_hand(first, available)
+	resolving = false
 
 func replace_hand(indices: Array, version: int) -> void:
 	var kept := run.battle.deck.hand.size() - indices.size()
@@ -73,14 +73,16 @@ func return_card(index: int, version: int) -> void:
 
 func finish_exchange(version: int) -> void:
 	resolving = true
+	var finished_battle := run.battle
 	hud.show_exchange(run)
 	await hud.arena.contact
 	run.command("end", null, version)
 	var discard: Tween = hud.discard_hand()
-	hud.display_battle(run)
+	if run.battle == finished_battle:
+		hud.display_battle(run)
 	hud.get_node("Vital").text = "HP\n%d/%d" % [run.hero.hp, run.hero.hp_max]
 	hud.get_node("Blight").text = "Скверна · %d" % run.cards.count("corruption")
-	hud.show_turn_result(run)
+	hud.show_turn_result(run, finished_battle)
 	await hud.arena.settled
 	if discard and discard.is_running():
 		await discard.finished
@@ -89,6 +91,6 @@ func finish_exchange(version: int) -> void:
 
 func refresh() -> void:
 	$Interface/HUD.render(run)
-	if run.phase in [DungeonRun.Phase.ROLL_ROOM,DungeonRun.Phase.ROLL_INTENT] and displayed_roll != run.roll_id:
+	if run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id:
 		displayed_roll = run.roll_id
 		$Board.roll(run.face,run.roll_id)

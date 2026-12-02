@@ -73,8 +73,72 @@
     "name": "Скверна",
     "card_type": "corruption",
     "description": "Займає місце до кінця ходу.",
-    "tooltip": "Займає один слот у руці. Скверну не можна розіграти або обрати для стартової заміни. Наприкінці ходу вона потрапляє до скиду.",
+    "tooltip": "Займає один слот у руці. Її можна замінити за HP на початку бою, але не можна підготувати до розіграшу.",
     "cost": 0,
     "effects": {}
+  },
+  "empowered_defend": {
+    "id": "empowered_defend",
+    "name": "Посилений Захист",
+    "card_type": "skill",
+    "description": "Отримайте 8 блоку.",
+    "cost": 1,
+    "effects": {
+      "block": 8
+    }
+  },
+  "oath_strike": {
+    "id": "oath_strike",
+    "name": "Клятвений Удар",
+    "card_type": "attack",
+    "description": "6 шкоди. За активної клятви та наявного блоку — 11.",
+    "cost": 1,
+    "effects": {
+      "damage": 6,
+      "with_oath_block": 5
+    }
+  },
+  "restrained_step": {
+    "id": "restrained_step",
+    "name": "Стриманий Крок",
+    "card_type": "skill",
+    "description": "6 блоку. Хід без атак: +1 карта наступного ходу.",
+    "cost": 1,
+    "effects": {
+      "block": 6,
+      "draw_without_attacks": 1
+    }
+  },
+  "step_back": {
+    "id": "step_back",
+    "name": "Крок Назад",
+    "card_type": "skill",
+    "description": "Доберіть 2 додаткові карти наступного ходу.",
+    "cost": 1,
+    "effects": {
+      "next_draw": 2
+    }
+  },
+  "dark_resolve": {
+    "id": "dark_resolve",
+    "name": "Темна Рішучість",
+    "card_type": "skill",
+    "description": "+2 карти наступного ходу та +1 Скверна зараз.",
+    "cost": 0,
+    "effects": {
+      "next_draw": 2,
+      "corruption": 1
+    }
+  },
+  "forbidden_technique": {
+    "id": "forbidden_technique",
+    "name": "Заборонений Прийом",
+    "card_type": "attack",
+    "description": "Завдайте 20 шкоди та отримайте 1 Скверну.",
+    "cost": 2,
+    "effects": {
+      "damage": 20,
+      "corruption": 1
+    }
   }
 }

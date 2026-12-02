@@ -37,6 +37,9 @@ func deal(cards: Array[Node], available: int) -> void:
 	for i in cards.size():
 		var card := cards[i] as Control
 		var destination := to_local_position(card.global_position)
+		var target_scale := card.scale
+		var pivot := card.size / 2.0
+		destination -= pivot * (Vector2.ONE - target_scale)
 		var back := make_back(card.size)
 		back.position = centered_position(origin, card.size)
 		back.scale = origin.size / card.size
@@ -46,16 +49,21 @@ func deal(cards: Array[Node], available: int) -> void:
 		var flip_start := delay + travel
 		var reveal := flip_start + flip
 		flight.tween_property(back, "position", destination, travel).set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		flight.tween_property(back, "scale", Vector2.ONE, travel).set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		flight.tween_property(back, "scale", target_scale, travel).set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		flight.tween_property(back, "scale:x", 0.02, flip).set_delay(flip_start)
 		flight.tween_callback(back.queue_free).set_delay(reveal)
-		card.pivot_offset = card.size / 2.0
+		var target_position := card.position
+		card.pivot_offset = pivot
+		card.position -= pivot * (Vector2.ONE - target_scale)
 		card.scale.x = 0.02
 		flight.tween_callback(reveal_card.bind(card)).set_delay(reveal)
-		flight.tween_property(card, "scale:x", 1.0, flip).set_delay(reveal)
+		flight.tween_property(card, "scale:x", target_scale.x, flip).set_delay(reveal)
+		flight.tween_callback(restore_dealt_card.bind(card, target_position)).set_delay(reveal + flip)
 	await flight.finished
-	for card in cards:
-		card.pivot_offset = Vector2.ZERO
+
+func restore_dealt_card(card: Control, target: Vector2) -> void:
+	card.pivot_offset = Vector2.ZERO
+	card.position = target
 
 func recycle(flight: Tween, target: Rect2, delay: float) -> void:
 	var back := make_back(target.size)
@@ -75,6 +83,7 @@ func discard(cards: Array[Node]) -> Tween:
 		var card := cards[i] as Control
 		var proxy := make_proxy(card)
 		proxy.pivot_offset = card.size / 2.0
+		proxy.position -= proxy.pivot_offset * (Vector2.ONE - proxy.scale)
 		card.modulate.a = 0.0
 		var delay := i * interval * 0.55
 		flight.tween_property(proxy, "position", centered_position(target, card.size), discard_seconds).set_delay(delay)

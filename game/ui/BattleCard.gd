@@ -1,6 +1,5 @@
 extends Button
 
-const ART := "res://game/assets/art/catacombs/overgrown/%s.webp"
 const APPROVED_ART := {
 	"strike": preload("res://game/assets/art/catacombs/card_faces/strike.webp"),
 	"defend": preload("res://game/assets/art/catacombs/card_faces/defend.webp"),
@@ -16,7 +15,7 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	var picture := $Picture as TextureRect
 	picture.texture = APPROVED_ART.get(id)
 	if picture.texture == null:
-		picture.texture = load(ART % id)
+		picture.texture = CatacombArt.texture(id)
 	var model := Registry.get_card(id) if effects.is_empty() else {}
 	var unplayable: bool = model.get("card_type") == "corruption"
 	$Footer/Effects.show_effects(model.get("effects", effects), unplayable)
@@ -56,7 +55,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 		return null
 	var preview := Control.new()
 	var copy := duplicate() as Button
-	copy.position = -size * 0.5
+	copy.position = -size * scale * 0.5
 	copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview.add_child(copy)
 	set_drag_preview(preview)

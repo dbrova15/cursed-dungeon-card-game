@@ -1,0 +1,47 @@
+{
+  "dungeon_id": "cursed_dungeon",
+  "room_templates": [
+    "BBEBEBEF",
+    "BEBBEBEF",
+    "BEBEBBEF",
+    "BEBEBEBF"
+  ],
+  "enemies": [
+    "enemy_rotting_guard",
+    "enemy_bone_hound",
+    "enemy_forgotten_slave",
+    "enemy_catacomb_whisper",
+    "enemy_fallen_acolyte"
+  ],
+  "boss": "enemy_seal_warden",
+  "events": [
+    "oath_hall",
+    "bone_altar",
+    "forgotten_diary",
+    "broken_seals",
+    "temple",
+    "corridor",
+    "dim_stream"
+  ],
+  "rewards": [
+    "blade",
+    "empowered_defend",
+    "oath_strike",
+    "restrained_step",
+    "step_back",
+    "endurance_mark",
+    "dark_resolve",
+    "forbidden_technique",
+    "purified_vow",
+    "hollow_gaze",
+    "rest",
+    "bitter_potion",
+    "purification_scroll",
+    "forbidden_ritual"
+  ],
+  "hand_size": 5,
+  "bonus_draw_limit": 2,
+  "mulligan_limit": 5,
+  "mulligan_free": 2,
+  "reward_choices": 3
+}

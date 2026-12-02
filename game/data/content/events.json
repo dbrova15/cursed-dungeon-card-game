@@ -1,15 +1,159 @@
 {
-  "corridor": {
-    "id": "corridor",
-    "name": "Темний Коридор",
-    "corruption": 1,
-    "bonus": 1,
-    "penalty": -1,
-    "enemy": "enemy_rotting_guard"
+  "oath_hall": {
+    "id": "oath_hall",
+    "name": "Зал Присяг",
+    "forced": "accept",
+    "choices": {
+      "accept": {
+        "name": "Прийняти",
+        "effects": {
+          "corruption": 1,
+          "energy_first": 1,
+          "energy_second": 1
+        }
+      },
+      "decline": {
+        "name": "Відмовитися",
+        "effects": {}
+      }
+    },
+    "safe": "decline"
+  },
+  "bone_altar": {
+    "id": "bone_altar",
+    "name": "Кістяний Вівтар",
+    "forced": "sacrifice",
+    "choices": {
+      "sacrifice": {
+        "name": "Пожертвувати",
+        "effects": {
+          "hp_cost": "difficulty",
+          "remove": "ordinary",
+          "remove_max": 1
+        }
+      },
+      "pass_altar": {
+        "name": "Пройти",
+        "effects": {
+          "corruption": 1
+        }
+      },
+      "leave": {
+        "name": "Пройти повз",
+        "effects": {}
+      }
+    },
+    "fallback": "pass_altar",
+    "safe": "leave",
+    "safe_only_easy": true
+  },
+  "forgotten_diary": {
+    "id": "forgotten_diary",
+    "name": "Забутий Щоденник",
+    "forced": "read",
+    "choices": {
+      "read": {
+        "name": "Прочитати",
+        "effects": {
+          "corruption": 1,
+          "hardcore_corruption": 2,
+          "reward": true
+        }
+      },
+      "leave": {
+        "name": "Залишити",
+        "effects": {}
+      }
+    },
+    "safe": "leave"
+  },
+  "broken_seals": {
+    "id": "broken_seals",
+    "name": "Зламані Печаті",
+    "forced": "touch",
+    "choices": {
+      "touch": {
+        "name": "Торкнутись",
+        "effects": {
+          "corruption": 2,
+          "attack_modifier": 2
+        }
+      },
+      "ignore": {
+        "name": "Ігнорувати",
+        "effects": {
+          "attack_modifier": -1
+        }
+      },
+      "leave": {
+        "name": "Пройти повз",
+        "effects": {}
+      }
+    },
+    "safe": "leave",
+    "safe_only_easy": true
   },
   "temple": {
     "id": "temple",
     "name": "Мовчазний Храм",
-    "price": 5
+    "forced": "pray",
+    "choices": {
+      "pray": {
+        "name": "Помолитися",
+        "effects": {
+          "hp_cost": "difficulty",
+          "remove": "corruption",
+          "remove_max": 1
+        }
+      },
+      "leave": {
+        "name": "Пройти повз",
+        "effects": {}
+      }
+    },
+    "fallback": "leave",
+    "safe": "leave",
+    "art_id": "temple"
+  },
+  "corridor": {
+    "id": "corridor",
+    "name": "Темний Коридор",
+    "forced": "shortcut",
+    "choices": {
+      "shortcut": {
+        "name": "Короткий шлях",
+        "effects": {
+          "corruption": 1,
+          "energy_first": 1,
+          "encounter": true
+        }
+      },
+      "detour": {
+        "name": "Безпечний обхід",
+        "effects": {}
+      }
+    },
+    "safe": "detour",
+    "safe_only_easy": true,
+    "art_id": "corridor"
+  },
+  "dim_stream": {
+    "id": "dim_stream",
+    "name": "Тьмяний Струмок",
+    "forced": "drink",
+    "choices": {
+      "drink": {
+        "name": "Напитися",
+        "effects": {
+          "heal": 5,
+          "corruption": 1
+        }
+      },
+      "detour": {
+        "name": "Обійти",
+        "effects": {}
+      }
+    },
+    "safe": "detour"
   }
 }

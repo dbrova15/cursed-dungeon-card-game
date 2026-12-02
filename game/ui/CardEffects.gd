@@ -13,7 +13,9 @@ func show_effects(effects: Dictionary, unplayable: bool = false) -> void:
 		child.queue_free()
 	var damage := int(effects.get("damage", 0))
 	var hits := int(effects.get("hits", 1))
-	if damage > 0:
+	if effects.has("hit_damage"):
+		add_metric("damage", EnemyIntent.damage_text(effects))
+	elif damage > 0:
 		add_metric("damage", "%d×%d" % [damage, hits] if hits > 1 else str(damage))
 	var block := int(effects.get("block", 0))
 	if block > 0:
@@ -21,11 +23,17 @@ func show_effects(effects: Dictionary, unplayable: bool = false) -> void:
 	add_conditional(effects, "empower", "damage", "наст. атаці")
 	add_conditional(effects, "vs_block", "damage", "проти блоку")
 	add_conditional(effects, "reserve", "energy", "без атак")
+	add_conditional(effects, "with_oath_block", "damage", "клятва й блок")
+	add_conditional(effects, "next_draw", "draw", "наст. хід")
+	add_conditional(effects, "draw_without_attacks", "draw", "без атак")
+	add_conditional(effects, "corruption", "corruption", "зараз")
 	add_conditional(effects, "energy_loss_on_hit", "energy", "при шкоді", "−")
 	add_conditional(effects, "corruption_after_seal", "corruption", "без Печаті")
 	add_conditional(effects, "carry", "carry", "блок далі", "")
-	add_conditional(effects, "heal", "heal", "")
-	add_conditional(effects, "hp", "health", "", "")
+	if effects.has("heal"):
+		add_metric("heal", "+%d" % effects.heal)
+	if effects.has("hp"):
+		add_metric("health", str(int(effects.hp)))
 	if unplayable:
 		add_metric("corruption", "", "лише скид")
 
@@ -37,10 +45,15 @@ func add_conditional(effects: Dictionary, key: String, symbol: String, caption: 
 func add_metric(symbol: String, value: String, caption: String = "", highlighted: bool = false) -> void:
 	var cell := CELL.instantiate() as Control
 	add_child(cell)
-	var texture := AtlasTexture.new()
-	texture.atlas = SYMBOLS
-	texture.region = Rect2(SYMBOL_INDEX[symbol] * SYMBOL_SIZE, 0, SYMBOL_SIZE, SYMBOL_SIZE)
-	cell.get_node("Content/Metric/Icon").texture = texture
+	var icon: TextureRect = cell.get_node("Content/Metric/Icon")
+	if SYMBOL_INDEX.has(symbol):
+		var texture := AtlasTexture.new()
+		texture.atlas = SYMBOLS
+		texture.region = Rect2(SYMBOL_INDEX[symbol] * SYMBOL_SIZE, 0, SYMBOL_SIZE, SYMBOL_SIZE)
+		icon.texture = texture
+	else:
+		icon.hide()
+		caption = "карти · " + caption
 	var number := cell.get_node("Content/Metric/Value") as Label
 	number.text = value
 	number.visible = not value.is_empty()

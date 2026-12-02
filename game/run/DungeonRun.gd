@@ -1,124 +1,252 @@
 class_name DungeonRun
 extends RefCounted
 
-enum Phase { START, ROLL_ROOM, ROLL_INTENT, MULLIGAN, PLAY, ESCAPE, REWARD, CORRIDOR, TEMPLE, WON, LOST }
+enum Phase { START, ROLL_INTENT, MULLIGAN, PLAY, ESCAPE, REWARD, EVENT, TARGET, WON, LOST }
 
 var phase := Phase.START
 var hero: PlayerState
 var cards: Array[String] = []
 var battle: DungeonBattle
 var room := -1
+var route: Array[Dictionary] = []
+var reserve_enemy := ""
 var rules: Dictionary
 var oath: Dictionary
+var difficulty := "normal"
+var profile: Dictionary
 var rng := RandomNumberGenerator.new()
-var room_face := 0
 var face := 1
 var roll_id := 0
 var revision := 0
-var modifier := 0
+var modifiers: Dictionary
+var equipment: Array[String] = []
+var reward_ids: Array[String] = []
+var reward_source := ""
+var selection_effects: Dictionary
+var selection_origin := Phase.START
+var selection_name := ""
+var selection_forced := false
+var notice := ""
 
-func start(run_seed: int) -> void:
+func start(run_seed: int, difficulty_id := "normal") -> bool:
+	if not GameRoot.ready_to_play or not Registry.difficulty_profiles.has(difficulty_id):
+		return false
 	rng.seed = run_seed
-	var created := PlayerFactory.create_from_archetype(Registry,"oathbearer")
+	var created := PlayerFactory.create_from_archetype(Registry, "oathbearer")
 	hero = created.player
-	cards = DeckFactory.create_starting_deck(Registry,created.starting_deck,false).draw_pile
+	cards = DeckFactory.create_starting_deck(Registry, created.starting_deck, false).draw_pile
 	oath = Registry.get_oath(created.starting_oath_id)
 	rules = Registry.get_dungeon("cursed_dungeon")
+	difficulty = difficulty_id
+	profile = Registry.difficulty_profiles[difficulty]
+	var generated := RouteGenerator.generate(rules, profile, rng)
+	route = generated.rooms
+	reserve_enemy = generated.reserve
 	room = -1
-	modifier = 0
+	modifiers = {}
+	equipment.clear()
+	reward_ids.clear()
+	reward_source = ""
+	clear_selection()
+	notice = ""
 	next_room()
+	revision += 1
+	return true
+
+func current_room() -> Dictionary:
+	return route[room] if room >= 0 and room < route.size() else {}
 
 func next_room() -> void:
-	room_face = 0
 	room += 1
 	battle = null
+	reward_ids.clear()
+	reward_source = ""
 	hero.phase = PlayerState.Phase.EXPLORE
-	match room:
-		1: roll(Phase.ROLL_ROOM)
-		3: phase = Phase.TEMPLE
-		_: encounter(rules.encounters[room])
+	var entry := current_room()
+	if entry.kind == "event":
+		enter_event(Registry.get_event(entry.id), entry.risky)
+	else:
+		encounter(entry.id)
 
 func encounter(id: String) -> void:
-	battle = DungeonBattle.new(hero,cards,Registry.get_enemy(id),rng,rules,oath.carry,modifier)
-	modifier = 0
-	roll(Phase.ROLL_INTENT)
+	var reduction := 0
+	for reward_id in equipment:
+		reduction += int(Registry.get_reward(reward_id).effects.first_hit_reduction)
+	battle = DungeonBattle.new(hero, cards, Registry.get_enemy(id), rng, rules, oath.carry, profile, modifiers, reduction)
+	modifiers = {}
+	roll_intent()
 
-func roll(target: Phase) -> void:
-	phase = target
+func roll_intent() -> void:
+	phase = Phase.ROLL_INTENT
 	roll_id += 1
-	face = rng.randi_range(1,6)
+	face = rng.randi_range(1, 6)
 
 func finish_roll(token: int) -> void:
-	if token != roll_id:
+	if token != roll_id or phase != Phase.ROLL_INTENT:
 		return
-	if phase == Phase.ROLL_ROOM:
-		room_face = face
-		if face <= rules.split:
-			encounter(rules.encounters[room])
-		else:
-			phase = Phase.CORRIDOR
-	elif phase == Phase.ROLL_INTENT:
-		battle.begin_turn((face - 1) >> 1)
-		phase = Phase.MULLIGAN if battle.round_number == 1 else Phase.PLAY
+	battle.begin_turn((face - 1) >> 1)
+	phase = Phase.MULLIGAN if battle.round_number == 1 else Phase.PLAY
+	revision += 1
 
-func command(action: String, arg: Variant, version: int) -> void:
-	if version != revision:
-		return
-	var previous_phase := phase
-	var played := false
+func can_escape() -> bool:
+	return battle != null and not battle.enemy.get("boss", false)
+
+func escape_price() -> int:
+	return int(profile.escape_corruption) + int(battle.enemy.get("escape_extra", 0))
+
+func command(action: String, arg: Variant, version: int) -> bool:
+	if version != revision or not apply_command(action, arg):
+		return false
+	revision += 1
+	return true
+
+func apply_command(action: String, arg: Variant) -> bool:
 	match phase:
 		Phase.MULLIGAN:
 			if action == "keep" and arg is Array and battle.mulligan(arg):
 				phase = Phase.PLAY
+				notice = ""
+				return true
 		Phase.PLAY:
 			match action:
-				"card":
-					played = arg is int and battle.prepare(arg)
-				"undo":
-					played = arg is int and battle.undo(arg)
+				"card": return arg is int and battle.prepare(arg)
+				"undo": return arg is int and battle.undo(arg)
 				"end":
-					battle.end_turn()
-					if hero.hp == 0:
-						phase = Phase.LOST
-					elif battle.hp == 0:
-						phase = Phase.WON if room == 4 else Phase.REWARD
-					else:
-						roll(Phase.ROLL_INTENT)
+					resolve_exchange()
+					return true
 				"escape":
-					if room != 4:
+					if can_escape():
 						phase = Phase.ESCAPE
+						return true
 		Phase.ESCAPE:
 			if action == "cancel":
 				phase = Phase.PLAY
-			elif action == "flee":
-				for i in int(rules.escape_cost):
-					cards.append("corruption")
+				return true
+			if action == "flee":
+				add_corruption(escape_price())
 				next_room()
+				return true
+		Phase.EVENT:
+			if action == "event" and arg is String and arg in event_choice_ids():
+				if choose(Registry.get_event(current_room().id).choices[arg], Phase.EVENT, false):
+					return true
 		Phase.REWARD:
-			if action == "reward" and arg in rules.rewards:
-				var prize := Registry.get_reward(arg)
-				if prize.has("card"):
-					cards.append(prize.card)
-				else:
-					hero.heal(prize.heal)
-				next_room()
-		Phase.CORRIDOR:
-			var event := Registry.get_event("corridor")
-			if action == "shortcut":
-				for i in int(event.corruption):
-					cards.append("corruption")
-				modifier = event.bonus
-				encounter(event.enemy)
-			elif action == "detour":
-				modifier = event.penalty
-				next_room()
-		Phase.TEMPLE:
-			var price := int(Registry.get_event("temple").price)
-			if action == "cleanse" and hero.hp > price and "corruption" in cards:
-				hero.hp -= price
-				cards.erase("corruption")
-				next_room()
-			elif action == "leave":
-				next_room()
-	if played or previous_phase != phase:
-		revision += 1
+			if action == "reward" and arg is String and arg in reward_ids and reward_available(arg):
+				return choose(Registry.get_reward(arg), Phase.REWARD, false)
+		Phase.TARGET:
+			if action == "target" and arg is Array:
+				return confirm_targets(arg)
+			if action == "back" and not selection_forced:
+				phase = selection_origin
+				clear_selection()
+				return true
+	return false
+
+func resolve_exchange() -> void:
+	battle.end_turn()
+	if hero.hp == 0:
+		phase = Phase.LOST
+	elif battle.hp == 0:
+		if battle.enemy.get("boss", false):
+			phase = Phase.WON
+		else:
+			open_rewards("battle")
+	else:
+		roll_intent()
+
+func enter_event(event: Dictionary, risky: bool) -> void:
+	phase = Phase.EVENT
+	if not risky:
+		return
+	var choice: Dictionary = event.choices[event.forced]
+	var reason := RunChoices.unavailable(choice.effects, hero, cards, profile)
+	if not reason.is_empty():
+		choice = event.choices[event.fallback]
+	var message := "%s · %s обов’язково." % [event.name, choice.name]
+	if not reason.is_empty():
+		message = "%s · %s %s." % [event.name, reason, choice.name]
+	var detail := RunChoices.describe(choice.effects, hero, profile, difficulty)
+	add_notice(message + " " + detail.replace("\n", " · "))
+	choose(choice, Phase.EVENT, true)
+
+func event_choice_ids() -> Array:
+	var event := Registry.get_event(current_room().id)
+	var ids: Array = event.choices.keys()
+	if event.get("safe_only_easy", false) and not profile.safe_event_exit_required:
+		ids.erase(event.safe)
+	return ids
+
+func choose(choice: Dictionary, origin: Phase, forced: bool) -> bool:
+	var effects: Dictionary = choice.effects
+	if not RunChoices.unavailable(effects, hero, cards, profile).is_empty():
+		return false
+	if effects.has("remove"):
+		selection_effects = effects
+		selection_origin = origin
+		selection_name = choice.name
+		selection_forced = forced
+		phase = Phase.TARGET
+	else:
+		if choice.get("type") == "passive":
+			equipment.append(choice.id)
+		apply_choice(effects)
+	return true
+
+func confirm_targets(indices: Array) -> bool:
+	if (not RunChoices.unavailable(selection_effects, hero, cards, profile).is_empty()
+			or not RunChoices.valid_targets(indices, cards, selection_effects)):
+		return false
+	var effects := selection_effects
+	var descending := indices.duplicate()
+	descending.sort()
+	descending.reverse()
+	for index in descending:
+		cards.remove_at(index)
+	clear_selection()
+	apply_choice(effects)
+	return true
+
+func clear_selection() -> void:
+	selection_effects = {}
+	selection_origin = Phase.START
+	selection_name = ""
+	selection_forced = false
+
+func apply_choice(effects: Dictionary) -> void:
+	hero.hp -= RunChoices.cost(effects, profile)
+	hero.heal(effects.get("heal", 0))
+	add_corruption(RunChoices.corruption(effects, difficulty))
+	if effects.has("card"):
+		cards.append(effects.card)
+	for field in ["energy_first", "energy_second", "attack_modifier"]:
+		if effects.has(field):
+			modifiers[field] = int(modifiers.get(field, 0)) + int(effects[field])
+	if effects.has("encounter"):
+		encounter(reserve_enemy)
+	elif effects.has("reward"):
+		open_rewards("diary")
+	else:
+		next_room()
+
+func add_corruption(count: int) -> void:
+	for unused in count:
+		cards.append(RunChoices.CORRUPTION)
+
+func reward_available(id: String) -> bool:
+	var prize := Registry.get_reward(id)
+	return (id not in equipment and not prize.is_empty()
+		and RunChoices.unavailable(prize.effects, hero, cards, profile).is_empty())
+
+func open_rewards(source: String) -> void:
+	var available: Array = rules.rewards.filter(reward_available)
+	var count := int(rules.reward_choices)
+	reward_ids.assign(RouteGenerator.sample(available, count, rng) if available.size() > count else available)
+	reward_source = source
+	if reward_ids.is_empty():
+		add_notice("Немає доступних нагород.")
+		next_room()
+	else:
+		phase = Phase.REWARD
+
+func add_notice(message: String) -> void:
+	notice = message if notice.is_empty() else notice + " " + message

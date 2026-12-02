@@ -1,100 +1,165 @@
 extends Node
+
 const P := DungeonRun.Phase
-const COUNT := 400
+const COUNT := 100
+const COMMAND_LIMIT := 800
+const Policy := preload("res://tests/BalancePolicy.gd")
+
+var policy := Policy.new()
+var records: FileAccess
 
 func _ready() -> void:
-	for reward in ["rest", "blade"]:
-		for policy in ["left","random","planned"]:
-			var wins := 0
-			var winning_hp := 0
-			var loss_by_room := [0,0,0,0,0]
-			var rounds := 0
+	if not GameRoot.ready_to_play:
+		push_error(Registry.error)
+		get_tree().quit(1)
+		return
+	if not check_tactics():
+		push_error("Контрольні тактичні приклади не пройшли.")
+		get_tree().quit(1)
+		return
+	var args := OS.get_cmdline_user_args()
+	if not args.is_empty():
+		records = FileAccess.open(args[0], FileAccess.WRITE)
+		if records == null:
+			push_error("Не вдалося відкрити файл вимірювань.")
+			get_tree().quit(1)
+			return
+	var all_interrupted := 0
+	for mode: String in ContentCheck.PROFILES:
+		for strategy in ["random", "tactical"]:
+			var summary := {"wins":0, "losses":0, "interrupted":0, "rounds":0, "corruption_gained":0,
+				"corruption_removed":0, "paid_mulligans":0, "escapes":0, "loss_by_enemy":{}, "rewards":{}}
 			for run_seed in COUNT:
-				var r := DungeonRun.new()
-				r.start(run_seed)
-				var rng := RandomNumberGenerator.new()
-				rng.seed = run_seed + 28945
-				while r.phase not in [P.WON,P.LOST] and r.revision < 800:
-					match r.phase:
-						P.ROLL_ROOM, P.ROLL_INTENT: r.finish_roll(r.roll_id)
-						P.MULLIGAN: r.command("keep",[],r.revision)
-						P.PLAY:
-							var indices := select(r.battle,policy,rng)
-							for i in indices.size():
-								var index := int(indices[i])
-								for j in i:
-									if int(indices[j]) < int(indices[i]):
-										index -= 1
-								r.command("card",index,r.revision)
-							r.command("end",null,r.revision)
-							rounds += 1
-						P.CORRIDOR: r.command("detour",null,r.revision)
-						P.TEMPLE: r.command("leave",null,r.revision)
-						P.REWARD:
-							r.command("reward",reward,r.revision)
-				if r.phase == P.WON:
-					wins += 1
-					winning_hp += r.hero.hp
-				else:
-					loss_by_room[r.room] += 1
-			print(reward," ",policy," ","wins ",wins," avg winning hp ", snappedf(float(winning_hp)/maxi(1,wins),0.1)," rounds ",snappedf(float(rounds)/COUNT,0.1)," loss rooms ",loss_by_room)
-	get_tree().quit()
+				record(simulate(run_seed, mode, strategy), summary)
+			print("Баланс · %s · %s · %s" % [mode, strategy, JSON.stringify(summary)])
+			all_interrupted += int(summary.interrupted)
+	print("Баланс завершено · забігів %d · перервано %d" % [COUNT * ContentCheck.PROFILES.size() * 2, all_interrupted])
+	get_tree().quit(int(all_interrupted > 0))
 
-func select(b: DungeonBattle, policy: String, rng: RandomNumberGenerator) -> Array:
-	var options := []
-	for i in b.deck.hand.size():
-		if b.deck.hand[i] != "corruption":
-			options.append(i)
-	if policy == "left":
-		return options.slice(0,b.player.energy)
-	if policy == "random":
-		for i in range(options.size()-1,0,-1):
-			var j := rng.randi_range(0,i)
-			var temp = options[i]
-			options[i] = options[j]
-			options[j] = temp
-		return options.slice(0,b.player.energy)
-	return best(b,[],options,0,b.player.energy)[1]
+func check_tactics() -> bool:
+	var probe := DungeonRun.new()
+	probe.start(0)
+	probe.encounter("enemy_forgotten_slave")
+	probe.battle.begin_turn(2)
+	probe.hero.hp = 5
+	probe.battle.deck.hand.assign(["strike", "empowered_defend", "defend"])
+	var breaker := policy.select(probe.battle, "tactical", probe.rng)
+	if not (1 in breaker and 2 in breaker):
+		return false
+	probe.equipment.append("endurance_mark")
+	probe.encounter("enemy_bone_hound")
+	probe.battle.begin_turn(0)
+	probe.hero.hp = 7
+	probe.battle.deck.hand.assign(["guarded_step", "dark_resolve", "strike"])
+	var mark := policy.select(probe.battle, "tactical", probe.rng)
+	if 0 not in mark or 1 not in mark:
+		return false
+	probe.encounter("enemy_seal_warden")
+	probe.battle.begin_turn(1)
+	probe.hero.hp = 32
+	probe.battle.hp = 12
+	probe.battle.deck.hand.assign(["forbidden_technique", "strike", "dark_resolve"])
+	var seal := policy.select(probe.battle, "tactical", probe.rng)
+	return 0 in seal
 
-# Порівнюємо усі доступні порядки в межах поточної енергії.
-func best(b: DungeonBattle, chosen: Array, options: Array, cost: int, energy: int) -> Array:
-	var winner := [score(b,chosen,energy-cost),chosen]
-	for i in options:
-		var card := Registry.get_card(b.deck.hand[i])
-		if cost+int(card.cost) <= energy:
-			var remaining := options.duplicate()
-			remaining.erase(i)
-			var other := best(b,chosen+[i],remaining,cost+int(card.cost),energy)
-			if other[0]>winner[0]:
-				winner = other
-	return winner
+func simulate(run_seed: int, mode: String, strategy: String) -> Dictionary:
+	var run := DungeonRun.new()
+	run.start(run_seed, mode)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = run_seed + 28945
+	var trial := {"seed":run_seed, "mode":mode, "strategy":strategy, "route":run.route, "battles":[],
+		"events":[], "rewards":[], "corruption_gained":0, "corruption_removed":0, "paid_mulligans":0,
+		"escapes":0, "rounds":0, "status":"interrupted", "reason":"command_limit"}
+	var active: DungeonBattle
+	var fight: Dictionary
+	var selected_reward := ""
+	for step in COMMAND_LIMIT:
+		if run.phase in [P.WON, P.LOST]:
+			trial.status = "won" if run.phase == P.WON else "lost"
+			trial.reason = "hero_hp" if run.phase == P.LOST else "warden_defeated"
+			break
+		if run.battle != active:
+			active = run.battle
+			if active != null:
+				fight = {"room":run.room + 1, "enemy":active.enemy.id, "hp_before":run.hero.hp,
+					"hp_after":run.hero.hp, "corruption_before":run.cards.count("corruption"), "turns":0}
+				trial.battles.append(fight)
+		var before := run.cards.count("corruption")
+		var before_phase := run.phase
+		var changed := true
+		match run.phase:
+			P.ROLL_INTENT:
+				run.finish_roll(run.roll_id)
+			P.MULLIGAN:
+				var indices := policy.replacements(run)
+				trial.paid_mulligans += int(not indices.is_empty())
+				changed = run.command("keep", indices, run.revision)
+			P.PLAY:
+				var before_turns := active.turn_history.size()
+				changed = play_turn(run, strategy, rng)
+				var resolved := active.turn_history.size() - before_turns
+				trial.rounds += resolved
+				fight.turns += resolved
+			P.ESCAPE:
+				changed = run.command("flee", null, run.revision)
+				trial.escapes += int(changed)
+			P.EVENT:
+				var choice: String = policy.event_choice(run)
+				trial.events.append({"id":run.current_room().id, "choice":choice})
+				changed = run.command("event", choice, run.revision)
+			P.TARGET:
+				changed = run.command("target", policy.target_choice(run), run.revision)
+				if changed and not selected_reward.is_empty():
+					trial.rewards.append(selected_reward)
+					selected_reward = ""
+			P.REWARD:
+				selected_reward = policy.reward_choice(run)
+				changed = run.command("reward", selected_reward, run.revision)
+				if changed and run.phase != P.TARGET:
+					trial.rewards.append(selected_reward)
+					selected_reward = ""
+			_:
+				changed = false
+		var delta := run.cards.count("corruption") - before
+		trial.corruption_gained += maxi(0, delta)
+		trial.corruption_removed += maxi(0, -delta)
+		if active != null and before_phase in [P.ROLL_INTENT,P.MULLIGAN,P.PLAY,P.ESCAPE]:
+			fight.hp_after = run.hero.hp
+		if not changed:
+			trial.reason = "rejected_command"
+			break
+	trial.phase = P.find_key(run.phase)
+	trial.hp = run.hero.hp
+	trial.room = run.room + 1
+	if run.battle != null:
+		trial.final_enemy = run.battle.enemy.id
+	return trial
 
-func score(b: DungeonBattle, chosen: Array, energy: int) -> float:
-	var damage := 0
-	var defense := b.player.block
-	var enemy_block := b.block
-	var empower := 0
-	var reserve := false
-	for i in chosen:
-		var e: Dictionary = Registry.get_card(b.deck.hand[i]).effects
-		defense+=int(e.get("block",0))
-		reserve = reserve or e.has("reserve")
-		if e.has("damage"):
-			var hit := int(e.damage)+empower
-			if enemy_block > 0:
-				hit+=int(e.get("vs_block",0))
-			damage+=maxi(0,hit-enemy_block)
-			enemy_block=maxi(0,enemy_block-hit)
-			empower=0
-		empower+=int(e.get("empower",0))
-	var incoming := int(b.intent.damage)*int(b.intent.hits)
-	var lost := maxi(0,incoming-defense)
-	var carry := mini(3,maxi(0,defense-incoming)) if energy>0 else 0
-	var value := float(mini(b.hp,damage)) - lost*2.4 + carry*0.7 - (float(b.intent.get("energy_loss_on_hit",0))*3.5 if lost > 0 else 0.0)
-	if lost >= b.player.hp:
-		value -= 500
-	if damage >= b.hp and not b.seal:
-		value += 12
-	if reserve and damage == 0:
-		value += 1.5
-	return value
+func play_turn(run: DungeonRun, strategy: String, rng: RandomNumberGenerator) -> bool:
+	if run.can_escape() and run.hero.hp <= 6 and run.battle.hp >= 12:
+		return run.command("escape", null, run.revision)
+	var chosen: Array[int] = policy.select(run.battle, strategy, rng)
+	for i in chosen.size():
+		var index := chosen[i]
+		for previous in chosen.slice(0, i):
+			index -= int(previous < chosen[i])
+		if not run.command("card", index, run.revision):
+			return false
+	return run.command("end", null, run.revision)
+
+func record(trial: Dictionary, summary: Dictionary) -> void:
+	if records:
+		records.store_line(JSON.stringify(trial))
+	for key in ["rounds", "corruption_gained", "corruption_removed", "paid_mulligans", "escapes"]:
+		summary[key] += trial[key]
+	for id: String in trial.rewards:
+		summary.rewards[id] = int(summary.rewards.get(id, 0)) + 1
+	match trial.status:
+		"won": summary.wins += 1
+		"lost":
+			summary.losses += 1
+			var id: String = trial.final_enemy
+			summary.loss_by_enemy[id] = int(summary.loss_by_enemy.get(id, 0)) + 1
+		_:
+			summary.interrupted += 1
+			print("Перервано · seed %d · %s · %s · %s" % [trial.seed, trial.mode, trial.phase, trial.reason])

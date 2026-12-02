@@ -11,231 +11,13 @@ func check(condition: bool, label: String) -> void:
 		push_error(label)
 
 func _ready() -> void:
-	check(GameRoot.ready_to_play, "Завантаження контенту")
-	check(Registry.cards_by_id.size() == 7,"Сім карт")
-	var r := DungeonRun.new()
-	r.start(77)
-	check(r.cards.size() == 14 and r.hero.hp == 32,"Старт")
-	var deck_copy := r.battle.deck.draw_pile.duplicate()
-	var face := r.face
-	r.start(77)
-	check(r.battle.deck.draw_pile == deck_copy and r.face == face,"Відтворюваність")
-	r.finish_roll(r.roll_id-1)
-	check(r.phase == P.ROLL_INTENT,"Застарілий кидок")
-	r.finish_roll(r.roll_id)
-	var b := r.battle
-	b.deck.hand.assign(["corruption","strike","strike"])
-	var before := b.deck.hand.duplicate()
-	check(not b.mulligan([1,1]) and not b.mulligan([0]) and b.deck.hand == before,"Відхилена заміна")
-	b.deck.draw_pile.clear()
-	b.deck.discard_pile.assign(["defend"])
-	check(b.mulligan([1,2]) and b.deck.hand == ["corruption","defend"] and b.deck.discard_pile == ["strike","strike"],"Порожній добір і дві копії")
-	b.deck.hand.assign(["vow","vow","lunge"])
-	b.block = 2
-	for i in 3:
-		b.prepare(0)
-	check(b.hp == 25 and b.player.block == 0 and b.prepared.size() == 3, "Підготовка відкладає ефекти")
-	check(b.undo(2) and b.player.energy == 1 and b.prepare(0), "Повернення карти та енергії")
-	b.intent = {"damage":6,"hits":1,"block":0}
-	b.end_turn()
-	check(b.hp == 13 and b.block == 0 and b.player.hp == 32 and b.prepared.is_empty(), "Дві Обітниці, Випад і відповідь ворога")
-	var first_result := b.turn_history[0]
-	check(first_result.enemy_hp_lost == 12 and first_result.enemy_block_used == 2
-		and first_result.hero_hp_lost == 0 and first_result.hero_block_used == 6, "Журнал розділяє втрати HP і поглинутий блок")
-	b.player.energy = 0
-	b.deck.hand.assign(["strike"])
-	check(not b.prepare(0) and b.deck.hand == ["strike"],"Брак енергії")
-	b.intent = Registry.get_enemy("enemy_bone_hound").actions[0]
-	b.player.block = 7
-	b.end_turn()
-	check(b.player.hp == 25,"Подвійний удар")
-	check(b.turn_history[1].hero_hp_lost == 7 and b.turn_history[1].hero_block_used == 7, "Журнал підсумовує подвійний удар")
-	b.player.block = 8
-	b.player.energy = 1
-	b.intent = {"damage":6,"hits":1,"block":0}
-	b.end_turn()
-	check(b.player.block == 2,"Клятва")
-	b.begin_turn(0)
-	b.deck.hand.assign(["guarded_step","guarded_step","strike"])
-	b.prepare(0)
-	b.prepare(0)
-	b.end_turn()
-	check(b.next_energy == 1,"Два Кроки")
-	b.begin_turn(0)
-	b.deck.hand.assign(["guarded_step","strike"])
-	b.prepare(0)
-	b.prepare(0)
-	b.end_turn()
-	check(b.next_energy == 0,"Атака після Кроку")
-	r.encounter("enemy_seal_warden")
-	b = r.battle
-	b.hp = 1
-	b.apply_effects({"damage":6})
-	check(b.hp == 1 and not b.seal and b.deck.discard_pile.count("corruption")==1 and r.cards.count("corruption")==1,"Перша печать")
-	b.apply_effects({"damage":6})
-	check(b.hp==1 and r.cards.count("corruption")==1,"Захист до кінця обміну")
-	b.begin_turn(2)
-	b.end_turn()
-	check(r.cards.count("corruption")==2 and b.deck.discard_pile.count("corruption")==2,"Тріщина в другій фазі")
-	b.apply_effects({"damage":6})
-	check(b.hp==0,"Печать витрачено")
-	check_boundaries()
-	check_routes()
+	check(GameRoot.ready_to_play, "Завантаження контенту: " + Registry.error)
+	if not GameRoot.ready_to_play:
+		get_tree().quit(1)
+		return
+	preload("res://tests/RunRules.gd").new(check).verify()
+	preload("res://tests/BattleRules.gd").new(check).verify()
 	check_ui.call_deferred()
-
-func check_boundaries() -> void:
-	for face in range(1,7):
-		var roll := DungeonRun.new()
-		roll.start(11)
-		roll.face = face
-		roll.finish_roll(roll.roll_id)
-		check(roll.battle.intent == roll.battle.enemy.actions[(face-1) >> 1],"Карта на грані %d" % face)
-	for guard in [9,10]:
-		var probe := DungeonRun.new()
-		probe.start(11)
-		probe.encounter("enemy_bone_hound")
-		probe.face = 5
-		probe.finish_roll(probe.roll_id)
-		probe.hero.block = guard
-		probe.battle.end_turn()
-		probe.battle.begin_turn(0)
-		check(probe.hero.energy == (2 if guard==9 else 3),"Наскок проти %d блоку" % guard)
-	var clash := DungeonRun.new()
-	clash.start(77)
-	clash.finish_roll(clash.roll_id)
-	send(clash, "keep", [])
-	clash.hero.hp = 1
-	clash.battle.hp = 1
-	clash.battle.deck.hand.assign(["strike"])
-	send(clash, "card", 0)
-	send(clash, "end")
-	check(clash.hero.hp == 0 and clash.battle.hp == 0 and clash.phase == P.LOST, "Одночасна смертельна шкода")
-	check(clash.battle.turn_history.size() == 1 and clash.battle.turn_history[0].hero_hp_lost == 1
-		and clash.battle.turn_history[0].enemy_hp_lost == 1, "Журнал фіксує обидві втрати фінального ходу")
-	var seal_probe := DungeonRun.new()
-	seal_probe.start(77)
-	seal_probe.encounter("enemy_seal_warden")
-	seal_probe.finish_roll(seal_probe.roll_id)
-	seal_probe.battle.hp = 10
-	seal_probe.battle.prepared.assign(["empowered_strike","strike","strike"])
-	seal_probe.battle.end_turn()
-	var seal_result := seal_probe.battle.turn_history[0]
-	check(seal_result.enemy_hp_lost == 9 and seal_result.seal_broken and seal_probe.battle.hp == 1, "Журнал рахує втрати з урахуванням Печаті")
-	var r := DungeonRun.new()
-	r.start(11)
-	var pack := {"cards":Registry.cards_by_id, "enemies":Registry.enemies_by_id,
-		"events":Registry.events_by_id, "oaths":Registry.oaths_by_id, "rewards":Registry.rewards_by_id}
-	var hero := Registry.get_player_archetype("oathbearer").duplicate(true)
-	hero.starting_deck[0].card_id = "missing_card"
-	var diagnostic := ContentCheck.validate(pack,{"archetypes":[hero]},r.rules)
-	check("missing_card" in diagnostic and "starting_deck" in diagnostic,"Діагностика невідомої карти")
-	r.phase = P.TEMPLE
-	r.room = 3
-	r.cards.append("corruption")
-	r.hero.hp = 5
-	var version := r.revision
-	send(r,"cleanse")
-	check(r.hero.hp == 5 and r.cards.count("corruption") == 1 and r.revision == version,"Храм при 5 HP")
-	r.hero.hp = 6
-	send(r,"cleanse")
-	check(r.hero.hp == 1 and r.cards.count("corruption") == 0 and r.room == 4,"Храм при 6 HP")
-	r.finish_roll(r.roll_id)
-	send(r,"keep",[])
-	send(r,"escape")
-	check(r.phase == P.PLAY,"Втеча від боса недоступна")
-	for border in [3,4]:
-		r.start(11)
-		r.next_room()
-		r.face = border
-		r.finish_roll(r.roll_id)
-		check(r.phase == (P.ROLL_INTENT if border == 3 else P.CORRIDOR),"Межа маршруту %d" % border)
-	for key in ["blade","step","rest"]:
-		r.start(11)
-		r.phase = P.REWARD
-		r.hero.hp = 31
-		version = r.revision
-		send(r,"reward",key)
-		r.command("reward",key,version)
-		var expected_count := 14 if key == "rest" else 15
-		check(r.cards.size()==expected_count and r.room==1 and r.hero.hp==(32 if key=="rest" else 31),"Нагорода %s" % key)
-
-func send(r: DungeonRun, key: String, arg: Variant = null) -> void:
-	r.command(key,arg,r.revision)
-
-func check_routes() -> void:
-	var wins := 0
-	var losses := 0
-	var routes := {}
-	for test_seed in 12:
-		var r := DungeonRun.new()
-		r.start(test_seed)
-		for step in 550:
-			match r.phase:
-				P.ROLL_ROOM:
-					if r.face <= r.rules.split:
-						routes["hound"] = true
-					r.finish_roll(r.roll_id)
-				P.ROLL_INTENT: r.finish_roll(r.roll_id)
-				P.MULLIGAN: send(r,"keep",[])
-				P.PLAY:
-					if test_seed == 0:
-						send(r,"end")
-					elif r.room == 0 and test_seed == 1:
-						send(r,"escape")
-					else:
-						var index := pick_card(r)
-						if index >= 0:
-							send(r,"card",index)
-						else:
-							send(r,"end")
-				P.ESCAPE:
-					send(r,"cancel")
-					check(r.phase == P.PLAY,"Скасування втечі")
-					send(r,"escape")
-					send(r,"flee")
-					check(r.cards.count("corruption")==2 and r.room==1,"Ціна втечі")
-				P.REWARD:
-					var version := r.revision
-					var hp := r.hero.hp
-					send(r,"reward","rest")
-					check(r.hero.hp == mini(32,hp+5),"Лікування")
-					r.command("reward","rest",version)
-				P.CORRIDOR:
-					var choice := "shortcut" if test_seed%2 else "detour"
-					routes[choice] = true
-					send(r,choice)
-					r.finish_roll(r.roll_id)
-					check(r.hero.energy == (4 if choice == "shortcut" else 2),"Модифікатор Коридору")
-				P.TEMPLE:
-					if r.hero.hp > 5 and "corruption" in r.cards:
-						var hp := r.hero.hp
-						send(r,"cleanse")
-						check(r.hero.hp == hp-5,"Очищення")
-					else:
-						send(r,"leave")
-				P.WON,P.LOST: break
-		wins += int(r.phase == P.WON)
-		losses += int(r.phase == P.LOST)
-		check(r.phase in [P.WON,P.LOST],"Фінал seed %d" % test_seed)
-		r.start(test_seed)
-		check(r.cards.size()==14 and r.hero.hp==32 and r.room==0,"Повторний старт")
-	check(wins > 0 and losses > 0 and routes.size()==3,"Перемога, поразка та всі маршрути")
-	print("Забіги · перемог %d, поразок %d, маршрути %s" % [wins,losses,routes.keys()])
-
-func pick_card(r: DungeonRun) -> int:
-	var chosen := -1
-	var best := -100
-	for i in r.battle.deck.hand.size():
-		var card := Registry.get_card(r.battle.deck.hand[i])
-		if card.card_type == "corruption" or card.cost > r.hero.energy:
-			continue
-		var score := int(card.effects.get("damage",0))
-		if r.hero.block < int(r.battle.intent.damage)*int(r.battle.intent.hits) and r.hero.energy > 1:
-			score += int(card.effects.get("block",0))*2
-		if score > best:
-			best = score
-			chosen = i
-	return chosen
 
 func check_ui() -> void:
 	var main := preload("res://game/Main.tscn").instantiate()
@@ -249,8 +31,9 @@ func check_ui() -> void:
 		hud.deck_motion.deal_seconds, hud.deck_motion.return_seconds, hud.deck_motion.discard_seconds]
 	check(timings.all(func(seconds: float): return is_equal_approx(seconds, 1.0)), "Усі рухи карт налаштовано на одну секунду")
 	var start: Button = hud.actions.get_child(0)
+	hud.difficulty_picker.select(0)
 	await click(start)
-	check(main.run.phase == P.ROLL_INTENT,"Клік початку забігу")
+	check(main.run.phase == P.ROLL_INTENT and main.run.difficulty == "easy", "Клік початку з обраною складністю")
 	await get_tree().create_timer(0.83).timeout
 	check(hud.hand.get_child_count()==5 and main.run.phase == P.MULLIGAN,"Сигнал кубика та п’ять карт")
 	await check_deal_and_mulligan(main, hud)
@@ -296,10 +79,10 @@ func check_ui() -> void:
 	check(hud.arena.arrivals.has(dragged), "Перетягнута карта продовжує рух після відпускання")
 	await get_tree().create_timer(hud.arena.arrival_seconds + 0.08).timeout
 	var card_height := dragged.size.y * dragged.scale.y
-	check(contact_edges.size() == 1 and is_equal_approx(contact_edges[0], row.position.y + card_height)
+	check(contact_edges.size() == 1 and is_equal_approx(contact_edges[0], row.position.y + 169.0 * hud.arena.TABLE_SCALE.y)
 		and not glint.visible, "Спалах з’являється під нижнім краєм у момент дотику до плити")
-	check(dragged.position.y == row.position.y and row.position.y + card_height <= hud.arena.size.y
-		and row.position.y + card_height / 2.0 > hud.arena.size.y / 2.0, "Ряд карт ближче до гравця і в межах арени")
+	check(dragged.position.y + card_height <= hud.arena.size.y
+		and dragged.position.y + card_height / 2.0 > hud.arena.size.y / 2.0, "Ряд карт ближче до гравця і в межах арени")
 	check(main.run.battle.hp == original_hp, "Шкода відкладена до зіткнення")
 	check(hud.get_node("Vital").text == "HP\n32/32","Живий індикатор HP")
 	check(hud.get_node("Blight").text == "Скверна · 0","Лічильник Скверни в колоді")
@@ -320,7 +103,7 @@ func check_ui() -> void:
 	check(hud.arena.arrivals.get(landing) == original_flight and hud.arena.arrivals.size() == 2,
 		"Наступний клік уточнює позицію без перезапуску попереднього польоту")
 	await original_flight.finished
-	check(not hud.arena.arrivals.has(landing) and landing.position.y == row.position.y
+	check(not hud.arena.arrivals.has(landing) and is_equal_approx(landing.position.y, dragged.position.y)
 		and landing.position.x > hud.arena.staged[0].position.x, "Карта приземляється в підготовлений ряд")
 	await check_return(main, hud, landing, origin)
 	await click(hud.hand.get_child(-1))
@@ -328,6 +111,7 @@ func check_ui() -> void:
 	await check_exchange(main, hud, intent, intent_title)
 	await check_journal(main, hud)
 	await check_clash_layout(hud.arena)
+	await preload("res://tests/RulesUi.gd").new(check, click, get_tree()).verify(main, hud)
 	main.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -336,20 +120,23 @@ func check_ui() -> void:
 
 func check_dungeon_stack_phases(hud: Control, current_run: DungeonRun) -> void:
 	var sample := DungeonRun.new()
+	sample.start(11)
 	var card_back: Texture2D = hud.get_node("DrawIcon").texture
 	for entry: Array in [
-		[P.START, -1, 3], [P.ROLL_ROOM, 1, 3], [P.ROLL_INTENT, 0, 3], [P.MULLIGAN, 0, 3],
-		[P.PLAY, 0, 3], [P.ESCAPE, 0, 3], [P.REWARD, 0, 3], [P.CORRIDOR, 1, 2],
-		[P.TEMPLE, 3, 1], [P.WON, 4, 0], [P.LOST, 4, 1],
+		[P.ROLL_INTENT, 0, 3], [P.MULLIGAN, 0, 3], [P.PLAY, 0, 3], [P.ESCAPE, 0, 3],
+		[P.REWARD, 0, 3], [P.EVENT, 1, 3], [P.TARGET, 3, 3], [P.WON, 7, 0], [P.LOST, 7, 1],
 	]:
 		sample.phase = entry[0]
 		sample.room = entry[1]
 		hud.show_dungeon_stack(sample)
 		var matches := true
 		for i in hud.dungeon_backs.size():
-			var card: TextureRect = hud.dungeon_backs[i]
-			matches = matches and card.visible == (i < entry[2]) and card.texture == card_back
-		check(matches, "Сорочки й висота стосу підземелля · " + String(P.find_key(sample.phase)))
+			var card: Texture2D = hud.dungeon_backs[i].texture
+			matches = matches and hud.dungeon_backs[i].visible == (i < entry[2]) and card == card_back
+		check(matches, "Висота стосу підземелля · " + String(P.find_key(sample.phase)))
+		var hint: String = hud.get_node("Dungeon").tooltip_text
+		check(hint.get_slice("\n", 1).contains("%d/8" % (sample.room + 1)) and hint.get_slice_count("\n") == 3,
+			"Підказка відкриває лише поточну кімнату · " + String(P.find_key(sample.phase)))
 	hud.show_dungeon_stack(current_run)
 
 func check_return(main: Node, hud: Control, card: Button, original_slot: Vector2) -> void:
@@ -420,7 +207,7 @@ func check_exchange(main: Node, hud: Control, intent: Button, intent_title: Stri
 
 func check_clash_layout(arena: Control) -> void:
 	arena.show()
-	var full_row: Array[String] = ["strike", "defend", "vow", "guarded_step"]
+	var full_row: Array[String] = ["strike", "defend", "vow", "guarded_step", "dark_resolve", "dark_resolve", "step_back"]
 	var empty_row: Array[String] = []
 	for ids: Array[String] in [full_row, empty_row]:
 		arena.render(ids, 1, true)
@@ -504,7 +291,7 @@ func check_journal(main: Node, hud: Control) -> void:
 	journal.show_floats(absorbed)
 	check(enemy_block.text == "6 заблоковано" and journal.get_node("Floats/Enemy").text.is_empty(), "Повний блок ворога видно без втрати HP")
 	await wait_for_hand(main)
-	main.run.room = 4
+	main.run.room = 7
 	main.run.encounter("enemy_seal_warden")
 	main.run.face = 1
 	main.run.finish_roll(main.run.roll_id)

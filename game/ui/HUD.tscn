@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/BattleJournal.tscn" id="battle_journal"]
 [ext_resource type="Script" path="res://game/ui/DeckMotion.gd" id="deck_motion"]
 [ext_resource type="Script" path="res://game/ui/HandSlots.gd" id="hand_slots"]
+[ext_resource type="Script" path="res://game/ui/RunChoicePanel.gd" id="run_choices"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="AtlasTexture" id="shield"]
@@ -71,6 +72,29 @@ vertical_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 22
 theme_type_variation = &"Heading"
+
+[node name="NoticeStone" type="Panel" parent="."]
+visible = false
+offset_left = 454.0
+offset_top = 20.0
+offset_right = 900.0
+offset_bottom = 94.0
+mouse_filter = 2
+
+[node name="Notice" type="Label" parent="NoticeStone"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 4.0
+offset_right = -10.0
+offset_bottom = -4.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
 
 [node name="MessageStone" type="Panel" parent="."]
 offset_left = 310.0
@@ -495,6 +519,7 @@ offset_right = 935.0
 offset_bottom = 709.0
 mouse_filter = 2
 script = ExtResource("hand_slots")
+expanded_side_margin = 44.0
 places = [NodePath("../Slot1"), NodePath("../Slot2"), NodePath("../Slot3"), NodePath("../Slot4"), NodePath("../Slot5")]
 
 [node name="Orb" type="Panel" parent="."]
@@ -544,13 +569,20 @@ offset_bottom = 706.0
 alignment = 2
 theme_override_constants/separation = 4
 
+[node name="Difficulty" type="OptionButton" parent="."]
+offset_left = 1076.0
+offset_top = 617.0
+offset_right = 1268.0
+offset_bottom = 651.0
+
 [node name="ChoicesStone" type="PanelContainer" parent="."]
 offset_left = 288.0
-offset_top = 176.0
+offset_top = 135.0
 offset_right = 993.0
-offset_bottom = 378.0
+offset_bottom = 399.0
 theme_type_variation = &"ChoiceFrame"
 mouse_filter = 2
+script = ExtResource("run_choices")
 
 [node name="Insets" type="MarginContainer" parent="ChoicesStone"]
 mouse_filter = 2
@@ -581,6 +613,34 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/separation = 14
 alignment = 1
+
+[node name="TargetPanel" type="VBoxContainer" parent="ChoicesStone/Insets/Row"]
+visible = false
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="Hint" type="Label" parent="ChoicesStone/Insets/Row/TargetPanel"]
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="ChoicesStone/Insets/Row/TargetPanel"]
+custom_minimum_size = Vector2(0, 115)
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Targets" type="VBoxContainer" parent="ChoicesStone/Insets/Row/TargetPanel/Scroll"]
+size_flags_horizontal = 3
+
+[node name="Footer" type="HBoxContainer" parent="ChoicesStone/Insets/Row/TargetPanel"]
+alignment = 1
+
+[node name="Back" type="Button" parent="ChoicesStone/Insets/Row/TargetPanel/Footer"]
+text = "Назад"
+
+[node name="Confirm" type="Button" parent="ChoicesStone/Insets/Row/TargetPanel/Footer"]
+text = "Видалити обране"
+disabled = true
 
 [node name="OrbGlaze" type="ColorRect" parent="Orb"]
 show_behind_parent = false
@@ -676,5 +736,8 @@ discard_top = NodePath("../DiscardIcon")
 
 [node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label") instance=ExtResource("battle_journal")]
 info_label = NodePath("../Info")
+
+[connection signal="pressed" from="ChoicesStone/Insets/Row/TargetPanel/Footer/Back" to="ChoicesStone" method="go_back"]
+[connection signal="pressed" from="ChoicesStone/Insets/Row/TargetPanel/Footer/Confirm" to="ChoicesStone" method="confirm_targets"]
 
 [editable path="RightHearth"]
