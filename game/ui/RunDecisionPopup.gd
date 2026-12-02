@@ -30,7 +30,7 @@ var target_limit := 0
 var corruption_shortage := false
 
 func covers(run: DungeonRun) -> bool:
-	return run.phase in [Phase.EVENT, Phase.TARGET] or (run.phase == Phase.REWARD and run.reward_source == "diary")
+	return run.phase in [Phase.EVENT, Phase.REWARD, Phase.TARGET]
 
 func render(run: DungeonRun) -> void:
 	visible = covers(run)
@@ -49,18 +49,18 @@ func render(run: DungeonRun) -> void:
 	var diary_step := run.reward_source == "diary" and run.phase in [Phase.REWARD, Phase.TARGET]
 	event_body.visible = run.phase == Phase.EVENT
 	rewards.visible = run.phase == Phase.REWARD
-	reward_hint.visible = diary_step
+	reward_hint.visible = rewards.visible or diary_step
 	target_hint.visible = run.phase == Phase.TARGET
 	footer.visible = target_hint.visible
 	target_scroll.hide()
 	shortage_hint.hide()
-	if diary_step:
-		reward_hint.text = diary_notice(run)
+	if reward_hint.visible:
+		reward_hint.text = diary_notice(run) if diary_step else "Бій виграно. Оберіть одну нагороду."
 	var first: Button
 	match run.phase:
 		Phase.EVENT: first = render_event(run)
 		Phase.REWARD:
-			heading.text = Registry.get_event(run.current_room().id).name
+			heading.text = Registry.get_event(run.current_room().id).name if diary_step else "Нагорода"
 			first = rewards.render(run)
 		Phase.TARGET: first = render_targets(run, diary_step)
 	focus_mode = Control.FOCUS_CLICK if first == null else Control.FOCUS_NONE

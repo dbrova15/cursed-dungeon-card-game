@@ -33,6 +33,7 @@ func verify(main: Node, hud: Control) -> void:
 	await verify_expanded_hand(main, hud)
 	await verify_decisions(main, hud, bounds)
 	await verify_diary(main, hud, bounds)
+	await verify_battle_rewards(main, hud, bounds)
 	await verify_shortage(main, hud)
 	await verify_battle_hud(main, hud)
 
@@ -63,6 +64,14 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		and escape.icon != null and finish.icon != null and escape.icon != finish.icon
 		and escape.accessibility_name == "Втекти" and finish.accessibility_name == "Кінець ходу",
 		"Піктограми замінюють підписи, назви дій у підказках і доступності")
+	var finish_rect := finish.get_global_rect()
+	var escape_rect := escape.get_global_rect()
+	var viewport := hud.get_viewport_rect()
+	var corruption: Control = hud.get_node("BlightStone")
+	check.call(finish_rect.size == Vector2(112, 112) and escape_rect.size == Vector2(56, 56)
+		and viewport.encloses(finish_rect) and viewport.encloses(escape_rect)
+		and not finish_rect.intersects(corruption.get_global_rect()) and not finish_rect.intersects(escape_rect),
+		"Кінець ходу вдвічі більший за втечу й вміщується під показником Скверни")
 	await move_pointer(hud.get_viewport(), escape.get_global_rect().get_center())
 	await tree.process_frame
 	var hint: PanelContainer = battle_actions.hint
@@ -224,8 +233,48 @@ func verify_forced_diary(main: Node, hud: Control) -> void:
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible
 		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text,
 		"Примусове читання одразу відкриває модальні нагороди")
-	run.reward_source = "battle"
-	await verify_reward_art(main, hud.choice_panel)
+
+func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
+	var run: DungeonRun = main.run
+	run.start(19)
+	run.route[1] = {"kind":"battle", "id":"enemy_rotting_guard"}
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	run.battle.hp = 1
+	run.battle.deck.hand.assign(["strike"])
+	run.command("card", 0, run.revision)
+	run.command("end", null, run.revision)
+	main.refresh()
+	await tree.process_frame
+	var popup = hud.decision_popup
+	var panel: Rect2 = popup.panel.get_global_rect()
+	check.call(run.phase == P.REWARD and run.reward_source == "battle" and popup.visible
+		and popup.heading.text == "Нагорода" and "Бій виграно" in popup.reward_hint.text
+		and bounds.encloses(panel) and absf(panel.get_area() / bounds.get_area() - 0.70) < 0.02
+		and not hud.choice_panel.visible and not hud.battle_actions.visible,
+		"Перемога відкриває великий попап нагород із заблокованим бойовим HUD")
+	if run.phase != P.REWARD or not popup.visible:
+		return
+	check.call(await modal_blocks_input(hud, run), "Післябойові нагороди блокують фоновий ввід")
+	run.hero.hp = run.hero.hp_max
+	await verify_reward_art(main, popup)
+	run.reward_ids.assign(["purified_vow", "purification_scroll", "restrained_step"])
+	main.refresh()
+	await tree.process_frame
+	var offers := run.reward_ids.duplicate()
+	var deck := run.cards.duplicate()
+	var hp := run.hero.hp
+	await click.call(popup.rewards.get_child(0).get_child(0))
+	check.call(run.phase == P.TARGET and popup.visible and "Очищений Обіт" == popup.heading.text,
+		"Післябойова нагорода відкриває вибір карти в тому самому попапі")
+	await click.call(popup.back)
+	check.call(run.phase == P.REWARD and popup.visible and popup.heading.text == "Нагорода"
+		and run.reward_ids == offers and run.cards == deck and run.hero.hp == hp,
+		"Назад повертає ті самі післябойові нагороди без витрати HP")
+	await click.call(popup.rewards.get_child(2).get_child(0))
+	check.call(run.room == 1 and run.phase == P.ROLL_INTENT and not popup.visible and "restrained_step" in run.cards,
+		"Вибрана післябойова нагорода додається до колоди й відкриває наступну кімнату")
 
 func verify_shortage(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -308,7 +357,7 @@ func verify_reward_art(main: Node, panel: Control) -> void:
 		run.reward_ids.assign(group)
 		main.refresh()
 		await tree.process_frame
-		check.call(panel.visible and not main.hud.decision_popup.visible and panel.rewards.get_child_count() == group.size(),
+		check.call(panel.visible and panel.rewards.get_child_count() == group.size(),
 			"Кількість карт у післябойовій пропозиції · " + group[0])
 		for index in mini(panel.rewards.get_child_count(), group.size()):
 			var id: String = group[index]

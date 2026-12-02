@@ -15,7 +15,6 @@
 [ext_resource type="Script" path="res://game/ui/DeckMotion.gd" id="deck_motion"]
 [ext_resource type="Script" path="res://game/ui/HandSlots.gd" id="hand_slots"]
 [ext_resource type="Script" path="res://game/ui/RunChoicePanel.gd" id="run_choices"]
-[ext_resource type="Script" path="res://game/ui/RunRewardCards.gd" id="reward_cards"]
 [ext_resource type="PackedScene" path="res://game/ui/RunDecisionPopup.tscn" id="decision_popup"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleActions.tscn" id="battle_actions"]
 [sub_resource type="ShaderMaterial" id="arch"]
@@ -575,9 +574,9 @@ theme_override_constants/separation = 4
 [node name="BattleActions" parent="." instance=ExtResource("battle_actions")]
 layout_mode = 0
 offset_left = 1076.0
-offset_top = 650.0
+offset_top = 606.0
 offset_right = 1259.0
-offset_bottom = 706.0
+offset_bottom = 718.0
 
 [node name="Difficulty" type="OptionButton" parent="."]
 offset_left = 1076.0
@@ -609,15 +608,6 @@ theme_override_constants/separation = 14
 size_flags_horizontal = 3
 alignment = 1
 theme_override_constants/separation = 3
-
-[node name="RewardCards" type="HBoxContainer" parent="ChoicesStone/Insets/Row"]
-visible = false
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("reward_cards")
-theme_override_constants/separation = 14
-alignment = 1
 
 [node name="OrbGlaze" type="ColorRect" parent="Orb"]
 show_behind_parent = false
@@ -722,7 +712,5 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[connection signal="action" from="ChoicesStone/Insets/Row/RewardCards" to="ChoicesStone" method="forward_reward"]
 
 [editable path="RightHearth"]

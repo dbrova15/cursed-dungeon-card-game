@@ -104,7 +104,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			deck_motion.bind_return_targets(hand)
 		Phase.ESCAPE:
 			info.text = "Втеча додасть Скверну (+%d) і завершить бій без нагороди." % run.escape_price()
-		Phase.REWARD: info.text = "" if decision_popup.visible else "Бій виграно. Оберіть одну нагороду."
+		Phase.REWARD: info.text = ""
 		Phase.EVENT:
 			info.text = Registry.get_event(run.current_room().id).name
 		Phase.TARGET:
@@ -117,7 +117,7 @@ func render_decisions(run: DungeonRun) -> void:
 	var modal_open: bool = decision_popup.covers(run)
 	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if modal_open else scene_mouse_behavior
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
-	choice_panel.render(run, modal_open)
+	choice_panel.render(run)
 	decision_popup.render(run)
 
 func update_vitality(current_hp: int, maximum_hp: int) -> void:

@@ -14,10 +14,10 @@ region = Rect2(448, 0, 64, 64)
 
 [node name="BattleActions" type="Control"]
 visible = false
-custom_minimum_size = Vector2(122, 56)
+custom_minimum_size = Vector2(178, 112)
 layout_mode = 0
 offset_right = 183.0
-offset_bottom = 56.0
+offset_bottom = 112.0
 mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("actions")
@@ -32,6 +32,7 @@ alignment = 2
 
 [node name="Escape" type="Button" parent="Buttons"]
 custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 8
 accessibility_name = "Втекти"
 accessibility_description = "Після підтвердження втеча додає Скверну й позбавляє нагороди за бій."
 theme_type_variation = &"BattleAction"
@@ -40,10 +41,11 @@ icon_alignment = 1
 expand_icon = true
 
 [node name="EndTurn" type="Button" parent="Buttons"]
-custom_minimum_size = Vector2(56, 56)
+custom_minimum_size = Vector2(112, 112)
 accessibility_name = "Кінець ходу"
 accessibility_description = "Розіграти підготовлені карти й завершити хід."
 theme_type_variation = &"BattleAction"
+theme_override_constants/icon_max_width = 80
 icon = SubResource("end_turn_icon")
 icon_alignment = 1
 expand_icon = true
