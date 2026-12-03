@@ -1,6 +1,8 @@
 extends Node
 
 const P := DungeonRun.Phase
+const PLAYER_BACK := preload("res://game/assets/art/catacombs/card_backs/ui/card_back_player.png")
+const DUNGEON_BACK := preload("res://game/assets/art/catacombs/card_backs/ui/card_back_dungeon.png")
 var errors: Array[String] = []
 var checks := 0
 
@@ -27,24 +29,24 @@ func check_ui() -> void:
 	check(hud.get_node("DungeonBackIcon").visible and not hud.get_node("DiscardIcon").visible,
 		"На старті видно сорочку підземелля, порожній скид приховує карти")
 	check_dungeon_stack_phases(hud, main.run)
+	check_discard_stack_sizes(hud)
 	var timings: Array[float] = [hud.arena.arrival_seconds, hud.arena.approach_seconds, hud.arena.discard_seconds,
 		hud.deck_motion.deal_seconds, hud.deck_motion.return_seconds, hud.deck_motion.discard_seconds]
 	check(timings.all(func(seconds: float): return is_equal_approx(seconds, 1.0)), "Усі рухи карт налаштовано на одну секунду")
-	var start: Button = hud.actions.get_child(0)
-	hud.difficulty_picker.select(0)
-	await click(start)
-	check(main.run.phase == P.ROLL_INTENT and main.run.difficulty == "easy", "Клік початку з обраною складністю")
+	check(main.start_new_run("easy", 11) and main.run.phase == P.ROLL_INTENT and main.run.difficulty == "easy",
+		"Старт забігу з переданою складністю")
 	await get_tree().create_timer(0.83).timeout
 	check(hud.hand.get_child_count()==5 and main.run.phase == P.MULLIGAN,"Сигнал кубика та п’ять карт")
 	await check_deal_and_mulligan(main, hud)
 	var intent: Button = hud.get_node("Intent")
 	var intent_title: String = main.run.battle.intent.name
 	check(intent.visible and intent.get_node("Name").text == intent_title, "Оголошена карта ворога")
-	check(main.run.battle.intent_description() in intent.tooltip_text, "Ефект наміру в підказці")
+	check(RunText.intent(main.run.battle.intent) in intent.tooltip_text, "Ефект наміру в підказці")
 	check(main.run.phase == P.PLAY,"Клік підтвердження руки")
 	check(hud.get_node("DungeonBackIcon").visible
-		and hud.get_node("DungeonBackIcon").texture == hud.get_node("DrawIcon").texture,
-		"Під час бою колода підземелля показує сорочку")
+		and hud.get_node("DungeonBackIcon").texture == DUNGEON_BACK
+		and hud.get_node("DrawIcon").texture == PLAYER_BACK,
+		"Під час бою підземелля має зелену сорочку, а колода гравця золоту")
 	main.run.battle.deck.hand.assign(["defend","vow","strike","strike","defend"])
 	main.run.battle.block = 2
 	main.refresh()
@@ -109,7 +111,8 @@ func check_ui() -> void:
 	await click(hud.hand.get_child(-1))
 	check(hud.arena.arrivals.size() == 1, "Остання карта ще летить перед завершенням ходу")
 	await check_exchange(main, hud, intent, intent_title)
-	await check_journal(main, hud)
+	main = await check_journal(main, hud)
+	hud = main.hud
 	await check_clash_layout(hud.arena)
 	await preload("res://tests/RulesUi.gd").new(check, click, get_tree()).verify(main, hud)
 	main.queue_free()
@@ -121,7 +124,6 @@ func check_ui() -> void:
 func check_dungeon_stack_phases(hud: Control, current_run: DungeonRun) -> void:
 	var sample := DungeonRun.new()
 	sample.start(11)
-	var card_back: Texture2D = hud.get_node("DrawIcon").texture
 	for entry: Array in [
 		[P.ROLL_INTENT, 0, 3], [P.MULLIGAN, 0, 3], [P.PLAY, 0, 3], [P.ESCAPE, 0, 3],
 		[P.REWARD, 0, 3], [P.EVENT, 1, 3], [P.TARGET, 3, 3], [P.WON, 7, 0], [P.LOST, 7, 1],
@@ -132,12 +134,25 @@ func check_dungeon_stack_phases(hud: Control, current_run: DungeonRun) -> void:
 		var matches := true
 		for i in hud.dungeon_backs.size():
 			var card: Texture2D = hud.dungeon_backs[i].texture
-			matches = matches and hud.dungeon_backs[i].visible == (i < entry[2]) and card == card_back
+			matches = matches and hud.dungeon_backs[i].visible == (i < entry[2]) and card == DUNGEON_BACK
 		check(matches, "Висота стосу підземелля · " + String(P.find_key(sample.phase)))
 		var hint: String = hud.get_node("Dungeon").tooltip_text
 		check(hint.get_slice("\n", 1).contains("%d/8" % (sample.room + 1)) and hint.get_slice_count("\n") == 3,
 			"Підказка відкриває лише поточну кімнату · " + String(P.find_key(sample.phase)))
 	hud.show_dungeon_stack(current_run)
+
+func check_discard_stack_sizes(hud: Control) -> void:
+	var ids: Array[String] = ["strike", "defend", "vow"]
+	for count in [1, 3, 0]:
+		hud.show_discard_stack(ids.slice(0, count))
+		var layers_match := true
+		for index in hud.discard_cards.size():
+			var layer: TextureRect = hud.discard_cards[index]
+			layers_match = layers_match and layer.visible == (index < count) and layer.texture == PLAYER_BACK
+		var label: Label = hud.get_node("Discard")
+		check(layers_match and label.text == "Скид\n%d" % count
+			and label.tooltip_text.is_empty() == (count == 0),
+			"Золоті шари, лічильник і підказка скиду · %d карт" % count)
 
 func check_return(main: Node, hud: Control, card: Button, original_slot: Vector2) -> void:
 	var from := card.get_global_rect()
@@ -242,8 +257,13 @@ func check_deal_and_mulligan(main: Node, hud: Control) -> void:
 	var motion = hud.get_node("DeckMotion")
 	check(main.resolving and motion.get_child_count() == 5 and hud.hand.get_child(0).modulate.a == 0.0, "Стартова рука летить сорочкою догори")
 	var draw_top: TextureRect = hud.get_node("DrawIcon")
+	var flying_back: TextureRect = motion.get_child(0)
 	check(draw_top.visible and hud.get_node("DrawMiddle").visible and hud.get_node("DrawBottom").visible
-		and motion.get_child(0).texture == draw_top.texture, "Колода показує справжню сорочку й шари")
+		and draw_top.texture == PLAYER_BACK and hud.get_node("DrawMiddle").texture == PLAYER_BACK
+		and hud.get_node("DrawBottom").texture == PLAYER_BACK and flying_back.texture == PLAYER_BACK
+		and flying_back.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		and is_equal_approx(flying_back.scale.x, flying_back.scale.y),
+		"Стос добору й роздача показують золоту сорочку зі збереженням пропорцій")
 	await get_tree().create_timer(motion.deal_seconds + 4 * motion.interval + 0.08).timeout
 	check(not main.resolving and motion.get_child_count() == 0 and hud.hand.get_child(4).modulate.a == 1.0, "Роздача відкриває усі карти")
 	var selected: Button = hud.hand.get_child(0)
@@ -258,13 +278,23 @@ func check_deal_and_mulligan(main: Node, hud: Control) -> void:
 	check(not main.resolving and hud.hand.get_child_count() == 5 and hud.hand.get_child(4).modulate.a == 1.0
 		and main.run.battle.deck.draw_pile.size() == before - 2, "Стартова заміна відкриває добрані карти")
 	var discard: Array[String] = main.run.battle.deck.discard_pile
-	var discard_top: Button = hud.get_node("DiscardIcon")
+	var discard_top: TextureRect = hud.get_node("DiscardIcon")
+	var names := PackedStringArray()
+	for i in range(discard.size() - 1, -1, -1):
+		names.append(Registry.get_card(discard[i]).name)
 	check(discard.size() == 2 and discard_top.visible and hud.get_node("DiscardMiddle").visible
-		and not hud.get_node("DiscardBottom").visible and discard_top.get_node("Name").text == Registry.get_card(discard[-1]).name
-		and discard_top.get_node("Picture").texture.resource_path.ends_with("/" + discard[-1] + ".webp"),
-		"У скиді видно дві фактично замінені карти в правильному порядку")
+		and not hud.get_node("DiscardBottom").visible and discard_top.texture == PLAYER_BACK
+		and hud.get_node("Discard").tooltip_text == "\n".join(names),
+		"Дві карти скиду показано золотими сорочками з іменами в підказці")
+	var flight := create_tween().set_parallel()
+	motion.recycle(flight, draw_top.get_global_rect(), 0.0)
+	var recycled_back: TextureRect = motion.get_child(0)
+	check(recycled_back.texture == PLAYER_BACK and recycled_back.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		and recycled_back.get_global_rect().get_center().is_equal_approx(discard_top.get_global_rect().get_center()),
+		"Перетасування починається над скидом із золотою сорочкою")
+	await flight.finished
 
-func check_journal(main: Node, hud: Control) -> void:
+func check_journal(main: Node, hud: Control) -> Node:
 	var journal = hud.get_node("BattleJournal")
 	check(journal.summary.visible and "Хід 1" in journal.summary.text and not hud.info.visible, "Підсумок в інформаційній рамці")
 	var hero_block: Label = journal.get_node("Floats/HeroBlock")
@@ -290,11 +320,22 @@ func check_journal(main: Node, hud: Control) -> void:
 	await hud.arena.settled
 	await get_tree().process_frame
 	await click(journal.button)
-	check(main.run.phase == P.LOST and "Поразка · Ходів 2 · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
+	check(main.run.phase == P.LOST and "Поразка · 2 ходи · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
 	check(hud.get_node("Vital").text == "HP\n0/32"
 		and is_zero_approx(hud.vitality_material.get_shader_parameter("fill_ratio")), "Під час поразки сфера порожня і показує нуль HP")
+	var menu_requests: Array[bool] = []
+	main.main_menu_requested.connect(func(): menu_requests.append(true))
 	await click(hud.actions.get_child(0))
-	check(not journal.panel.visible and journal.battle.turn_history.is_empty(), "Новий забіг очищає журнал і закриває панель")
+	remove_child(main)
+	main.queue_free()
+	main = preload("res://game/Main.tscn").instantiate()
+	add_child(main)
+	hud = main.hud
+	journal = hud.journal
+	enemy_block = journal.get_node("Floats/EnemyBlock")
+	check(menu_requests.size() == 1 and main.start_new_run("easy", 11)
+		and not journal.panel.visible and journal.battle.turn_history.is_empty(),
+		"Повернення до меню і новий забіг відкривають порожній журнал")
 	var absorbed := DungeonBattle.TurnResult.new()
 	absorbed.enemy_block_used = 6
 	journal.show_floats(absorbed)
@@ -323,7 +364,8 @@ func check_journal(main: Node, hud: Control) -> void:
 	await hud.arena.settled
 	await get_tree().process_frame
 	await click(journal.button)
-	check(main.run.phase == P.WON and "Перемога · Ходів 1 · HP героя 16" in journal.history.text, "Журнал зберігає підсумок перемоги")
+	check(main.run.phase == P.WON and "Перемога · 1 хід · HP героя 16" in journal.history.text, "Журнал зберігає підсумок перемоги")
+	return main
 
 func wait_for_hand(main: Node) -> void:
 	var deadline := get_tree().create_timer(6.0)

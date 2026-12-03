@@ -62,8 +62,7 @@ func render(ids: Array[String], version: int, planning: bool, retain_row: bool =
 	for i in ids.size():
 		if i == staged.size():
 			var id := ids[i]
-			var model := Registry.get_card(id)
-			var new_card := make_card(id, model.name, model.description, {}, true)
+			var new_card := make_card(id, ContentText.title.bind("card", id), ContentText.field.bind("card", id, "description"), {}, true)
 			new_card.pressed.connect(func(): returned.emit(staged.find(new_card), revision))
 			staged.append(new_card)
 		var card := staged[i]
@@ -144,14 +143,17 @@ func remove_returned_card(index: int) -> void:
 	remove_child(card)
 	card.queue_free()
 
-func make_card(id: String, title: String, detail: String, effects: Dictionary, returnable: bool = false) -> Button:
+func make_card(id: String, title: Callable, detail: Callable, effects: Dictionary, returnable: bool = false) -> Button:
 	var card := CARD.instantiate() as Button
 	add_child(card)
 	card.scale = TABLE_SCALE
-	card.show_card(id, title, detail, -1, effects, returnable)
+	card.show_localized_card(id, title, detail, -1, effects, returnable)
 	return card
 
 func resolve(art_id: String, title: String, intent: String, origin: Vector2, effects: Dictionary) -> void:
+	await resolve_localized(art_id, func(): return title, func(): return intent, origin, effects)
+
+func resolve_localized(art_id: String, title: Callable, intent: Callable, origin: Vector2, effects: Dictionary) -> void:
 	enabled = false
 	var enemy := make_card(art_id, title, intent, effects)
 	enemy.position = origin

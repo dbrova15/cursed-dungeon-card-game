@@ -1,7 +1,8 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://game/ui/HUD.gd" id="script"]
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://game/assets/art/ПрототипЗворотКарти_26012026.png" id="back"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_backs/ui/card_back_player.png" id="back_player"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_backs/ui/card_back_dungeon.png" id="back_dungeon"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hero.webp" id="hero"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
 [ext_resource type="Shader" path="res://game/ui/VitalOrb.gdshader" id="glass"]
@@ -15,7 +16,6 @@
 [ext_resource type="Script" path="res://game/ui/DeckMotion.gd" id="deck_motion"]
 [ext_resource type="Script" path="res://game/ui/HandSlots.gd" id="hand_slots"]
 [ext_resource type="Script" path="res://game/ui/RunChoicePanel.gd" id="run_choices"]
-[ext_resource type="Script" path="res://game/ui/RunRewardCards.gd" id="reward_cards"]
 [ext_resource type="PackedScene" path="res://game/ui/RunDecisionPopup.tscn" id="decision_popup"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleActions.tscn" id="battle_actions"]
 [sub_resource type="ShaderMaterial" id="arch"]
@@ -52,48 +52,61 @@ anchor_bottom = 1.0
 theme = ExtResource("theme")
 script = ExtResource("script")
 
-[node name="PhaseStone" type="Panel" parent="."]
+[node name="TopStrip" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
 offset_left = 204.0
 offset_top = 20.0
-offset_right = 446.0
+offset_right = -214.0
 offset_bottom = 63.0
 mouse_filter = 2
+theme_override_constants/separation = 8
 
+[node name="PhaseStone" type="PanelContainer" parent="TopStrip"]
+custom_minimum_size = Vector2(242, 43)
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
 
-[node name="Title" type="Label" parent="."]
-offset_left = 214.0
-offset_top = 25.0
-offset_right = 436.0
-offset_bottom = 58.0
-text = ""
+[node name="Title" type="Label" parent="TopStrip/PhaseStone"]
+layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 22
 theme_type_variation = &"Heading"
 
-[node name="NoticeStone" type="Panel" parent="."]
+[node name="JournalToggle" type="Button" parent="TopStrip"]
 visible = false
-offset_left = 454.0
-offset_top = 20.0
-offset_right = 900.0
-offset_bottom = 94.0
-mouse_filter = 2
+custom_minimum_size = Vector2(116, 43)
+size_flags_vertical = 0
+text = "Журнал"
+tooltip_text = "Історія поточного бою"
 
-[node name="Notice" type="Label" parent="NoticeStone"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 4.0
-offset_right = -10.0
-offset_bottom = -4.0
+[node name="NoticeStone" type="PanelContainer" parent="TopStrip"]
+visible = false
+custom_minimum_size = Vector2(0, 74)
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Notice" type="Label" parent="TopStrip/NoticeStone"]
+layout_mode = 2
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
+
+[node name="NoticeSpace" type="Control" parent="TopStrip"]
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PauseSlot" type="Control" parent="TopStrip"]
+custom_minimum_size = Vector2(43, 43)
+size_flags_vertical = 0
+mouse_filter = 2
 
 [node name="MessageStone" type="Panel" parent="."]
 offset_left = 310.0
@@ -132,7 +145,7 @@ offset_bottom = 144.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_dungeon")
 
 [node name="DungeonBackMiddle" type="TextureRect" parent="."]
 visible = false
@@ -144,7 +157,7 @@ offset_bottom = 139.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_dungeon")
 
 [node name="DungeonBackIcon" type="TextureRect" parent="."]
 visible = false
@@ -155,7 +168,7 @@ offset_bottom = 134.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_dungeon")
 
 [node name="Dungeon" type="Label" parent="."]
 mouse_filter = 1
@@ -178,37 +191,40 @@ offset_bottom = 367.0
 mouse_filter = 2
 
 
-[node name="DiscardBottom" parent="." instance=ExtResource("intent_card")]
+[node name="DiscardBottom" type="TextureRect" parent="."]
 visible = false
 modulate = Color(0.55, 0.54, 0.46, 1)
 offset_left = 57.0
 offset_top = 212.0
-offset_right = 172.0
-offset_bottom = 381.0
-scale = Vector2(0.67, 0.67)
-focus_mode = 0
+offset_right = 134.05
+offset_bottom = 325.23
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back_player")
 
-[node name="DiscardMiddle" parent="." instance=ExtResource("intent_card")]
+[node name="DiscardMiddle" type="TextureRect" parent="."]
 visible = false
 modulate = Color(0.75, 0.73, 0.65, 1)
 offset_left = 62.0
 offset_top = 207.0
-offset_right = 177.0
-offset_bottom = 376.0
-scale = Vector2(0.67, 0.67)
-focus_mode = 0
+offset_right = 139.05
+offset_bottom = 320.23
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back_player")
 
-[node name="DiscardIcon" parent="." instance=ExtResource("intent_card")]
+[node name="DiscardIcon" type="TextureRect" parent="."]
 visible = false
 offset_left = 67.0
 offset_top = 202.0
-offset_right = 182.0
-offset_bottom = 371.0
-scale = Vector2(0.67, 0.67)
-focus_mode = 0
+offset_right = 144.05
+offset_bottom = 315.23
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("back_player")
 
 [node name="Discard" type="Label" parent="."]
 mouse_filter = 1
@@ -240,7 +256,7 @@ offset_bottom = 506.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_player")
 
 [node name="DrawMiddle" type="TextureRect" parent="."]
 modulate = Color(0.75, 0.73, 0.65, 1)
@@ -251,7 +267,7 @@ offset_bottom = 501.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_player")
 
 [node name="DrawIcon" type="TextureRect" parent="."]
 offset_left = 67.0
@@ -261,7 +277,7 @@ offset_bottom = 496.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("back")
+texture = ExtResource("back_player")
 
 [node name="Draw" type="Label" parent="."]
 offset_left = 49.0
@@ -382,8 +398,23 @@ offset_left = 644.0
 offset_top = 463.0
 offset_right = 770.0
 offset_bottom = 499.0
-mouse_filter = 2
+mouse_filter = 1
 
+[node name="StatusHelp" type="PanelContainer" parent="StatusStone"]
+visible = false
+z_index = 1
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Explanation" type="Label" parent="StatusStone/StatusHelp"]
+layout_mode = 2
+mouse_filter = 2
+text = "Знак Витримки · діє на перший удар"
 
 [node name="Status" type="Label" parent="."]
 offset_left = 673.0
@@ -575,15 +606,9 @@ theme_override_constants/separation = 4
 [node name="BattleActions" parent="." instance=ExtResource("battle_actions")]
 layout_mode = 0
 offset_left = 1076.0
-offset_top = 650.0
-offset_right = 1259.0
-offset_bottom = 706.0
-
-[node name="Difficulty" type="OptionButton" parent="."]
-offset_left = 1076.0
 offset_top = 617.0
-offset_right = 1268.0
-offset_bottom = 651.0
+offset_right = 1259.0
+offset_bottom = 718.0
 
 [node name="ChoicesStone" type="PanelContainer" parent="."]
 offset_left = 288.0
@@ -609,15 +634,6 @@ theme_override_constants/separation = 14
 size_flags_horizontal = 3
 alignment = 1
 theme_override_constants/separation = 3
-
-[node name="RewardCards" type="HBoxContainer" parent="ChoicesStone/Insets/Row"]
-visible = false
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("reward_cards")
-theme_override_constants/separation = 14
-alignment = 1
 
 [node name="OrbGlaze" type="ColorRect" parent="Orb"]
 show_behind_parent = false
@@ -712,8 +728,15 @@ script = ExtResource("deck_motion")
 draw_top = NodePath("../DrawIcon")
 discard_top = NodePath("../DiscardIcon")
 
-[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label") instance=ExtResource("battle_journal")]
+[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 info_label = NodePath("../Info")
+button = NodePath("../TopStrip/JournalToggle")
 
 [node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
 layout_mode = 1
@@ -723,6 +746,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[connection signal="action" from="ChoicesStone/Insets/Row/RewardCards" to="ChoicesStone" method="forward_reward"]
+[connection signal="pressed" from="TopStrip/JournalToggle" to="BattleJournal" method="toggle_history"]
+[connection signal="mouse_entered" from="StatusStone" to="." method="show_status_help"]
+[connection signal="mouse_exited" from="StatusStone" to="StatusStone/StatusHelp" method="hide"]
 
 [editable path="RightHearth"]

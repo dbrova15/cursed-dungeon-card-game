@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Cursed Dungeon Card Game"
-run/main_scene="uid://emp4j20vnb11"
+run/main_scene="res://game/bootstrap/GameShell.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -25,3 +25,8 @@ GameRoot="*res://game/bootstrap/Autoloads/GameRoot.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://game/localization/uk.po", "res://game/localization/en.po")
+locale/fallback="uk"

@@ -26,8 +26,13 @@ func deal(cards: Array[Node], available: int) -> void:
 		return
 	for card in cards:
 		card.modulate.a = 0.0
-	await get_tree().process_frame
-	await get_tree().process_frame
+	var tree := get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	while is_inside_tree() and tree.paused:
+		await tree.process_frame
+	if not is_inside_tree():
+		return
 	var flight := create_tween().set_parallel()
 	var origin := draw_top.get_global_rect()
 	var flip := minf(flip_seconds, deal_seconds * 0.25)
@@ -42,7 +47,8 @@ func deal(cards: Array[Node], available: int) -> void:
 		destination -= pivot * (Vector2.ONE - target_scale)
 		var back := make_back(card.size)
 		back.position = centered_position(origin, card.size)
-		back.scale = origin.size / card.size
+		var scale_to_origin := origin.size / card.size
+		back.scale = Vector2.ONE * minf(scale_to_origin.x, scale_to_origin.y)
 		back.modulate.a = 0.0
 		var delay := i * interval + (deal_seconds if i >= available else 0.0)
 		flight.tween_callback(reveal_card.bind(back)).set_delay(delay)
@@ -94,6 +100,7 @@ func discard(cards: Array[Node]) -> Tween:
 
 func make_proxy(card: Control) -> Control:
 	var proxy := card.duplicate(0) as Control
+	BattleText.copy_sources(card, proxy)
 	add_child(proxy)
 	proxy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	proxy.focus_mode = Control.FOCUS_NONE
@@ -161,6 +168,7 @@ func make_back(dimensions: Vector2) -> TextureRect:
 	var back := TextureRect.new()
 	back.texture = draw_top.texture
 	back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	back.size = dimensions
 	back.pivot_offset = dimensions / 2.0

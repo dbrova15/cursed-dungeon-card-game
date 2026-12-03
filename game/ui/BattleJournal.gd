@@ -1,9 +1,9 @@
 extends Control
 
 @export var info_label: Label
+@export var button: Button
 @export_range(0.3, 3.0) var float_seconds := 1.0
 
-@onready var button: Button = $Toggle
 @onready var panel: PanelContainer = $HistoryPanel
 @onready var heading: Label = $HistoryPanel/Column/Header/Heading
 @onready var history: RichTextLabel = $HistoryPanel/Column/History
@@ -12,13 +12,29 @@ extends Control
 @onready var floats: Control = $Floats
 
 var battle: DungeonBattle
-var outcome_line := ""
+var last_outcome: Dictionary = {}
 var float_animation: Tween
+
+func _ready() -> void:
+	localize_labels()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not get_tree().paused:
+		refresh_locale()
+
+func refresh_locale() -> void:
+	localize_labels()
+	if panel.visible and battle != null:
+		update_history()
+
+func localize_labels() -> void:
+	heading.text = Localization.text("journal.battle")
+	$HistoryPanel/Column/Header/Close.text = Localization.text("journal.close")
 
 func sync_battle(current: DungeonBattle, show_summary: bool) -> void:
 	if current != battle:
 		battle = current
-		outcome_line = ""
+		last_outcome.clear()
 		panel.hide()
 		clear_summary()
 		clear_floats()
@@ -30,22 +46,23 @@ func announce(current: DungeonBattle, outcome: String, hero_hp: int) -> void:
 	sync_battle(current, true)
 	var result := current.turn_history.back() as DungeonBattle.TurnResult
 	if not outcome.is_empty():
-		outcome_line = "%s · Ходів %d · HP героя %d" % [outcome, current.turn_history.size(), hero_hp]
+		last_outcome = {"phase": outcome, "count": current.turn_history.size(), "hp": hero_hp}
 	if panel.visible:
 		update_history()
-	summary.text = turn_line(result)
+	BattleText.bind(summary, &"text", turn_line.bind(result))
 	info_label.hide()
 	summary.show()
 	summary_timer.start()
 	show_floats(result)
 
 func turn_line(result: DungeonBattle.TurnResult) -> String:
-	var line := "Хід %d · Ворог %s HP · Герой %s HP" % [
-		result.number, hp_change(result.enemy_hp_lost), hp_change(result.hero_hp_lost)]
+	var line := Localization.text("journal.turn", {
+		"turn": result.number, "enemy": hp_change(result.enemy_hp_lost), "hero": hp_change(result.hero_hp_lost),
+	})
 	if result.hero_block_used > 0:
-		line += " · Герой заблокував %d" % result.hero_block_used
+		line += " · " + Localization.text("journal.hero_blocked", {"count": result.hero_block_used})
 	if result.enemy_block_used > 0:
-		line += " · Ворог заблокував %d" % result.enemy_block_used
+		line += " · " + Localization.text("journal.enemy_blocked", {"count": result.enemy_block_used})
 	return line
 
 func hp_change(lost: int) -> String:
@@ -64,9 +81,9 @@ func clear_floats() -> void:
 func show_floats(result: DungeonBattle.TurnResult) -> void:
 	clear_floats()
 	$Floats/Enemy.text = "−%d HP" % result.enemy_hp_lost if result.enemy_hp_lost > 0 else ""
-	$Floats/EnemyBlock.text = block_text(result.enemy_block_used)
+	BattleText.bind($Floats/EnemyBlock, &"text", block_text.bind(result.enemy_block_used))
 	$Floats/Hero.text = "−%d HP" % result.hero_hp_lost if result.hero_hp_lost > 0 else ""
-	$Floats/HeroBlock.text = block_text(result.hero_block_used)
+	BattleText.bind($Floats/HeroBlock, &"text", block_text.bind(result.hero_block_used))
 	floats.position.y = 0
 	floats.modulate.a = 1.0
 	floats.show()
@@ -76,7 +93,7 @@ func show_floats(result: DungeonBattle.TurnResult) -> void:
 	float_animation.finished.connect(floats.hide)
 
 func block_text(absorbed: int) -> String:
-	return "%d заблоковано" % absorbed if absorbed > 0 else ""
+	return Localization.text("journal.blocked", {"count": absorbed}) if absorbed > 0 else ""
 
 func toggle_history() -> void:
 	if panel.visible:
@@ -86,20 +103,23 @@ func toggle_history() -> void:
 		update_history()
 
 func update_history() -> void:
-	heading.text = battle.enemy.name
+	heading.text = ContentText.title("enemy", battle.enemy.id)
 	var lines: PackedStringArray = []
 	for result in battle.turn_history:
 		lines.append(turn_line(result))
 		if result.seal_broken:
-			lines.append("Печать зруйновано")
+			lines.append(Localization.text("journal.seal_broken"))
 		if result.block_breach:
-			lines.append("Пролом захисту · втрачено %d блоку між ударами" % result.hero_block_broken)
+			lines.append(Localization.text("journal.breach", {"block": result.hero_block_broken}))
 		if result.corruption_gained > 0:
-			lines.append("Скверна +%d" % result.corruption_gained)
+			lines.append(Localization.text("hud.blight_gain", {"count": result.corruption_gained}))
 		lines.append("")
 	if lines.is_empty():
-		lines.append("Розіграні ходи з’являться тут.")
-	if not outcome_line.is_empty():
-		lines.append(outcome_line)
+		lines.append(Localization.text("journal.empty"))
+	if not last_outcome.is_empty():
+		lines.append(Localization.quantity("journal.outcome", last_outcome.count, {
+			"outcome": Localization.text("phase." + str(last_outcome.phase)),
+			"hp": last_outcome.hp,
+		}))
 	history.text = "\n".join(lines)
 	history.scroll_to_line(history.get_line_count() - 1)

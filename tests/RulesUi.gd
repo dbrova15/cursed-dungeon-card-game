@@ -33,17 +33,20 @@ func verify(main: Node, hud: Control) -> void:
 	await verify_expanded_hand(main, hud)
 	await verify_decisions(main, hud, bounds)
 	await verify_diary(main, hud, bounds)
+	await verify_battle_rewards(main, hud, bounds)
 	await verify_shortage(main, hud)
 	await verify_battle_hud(main, hud)
 
 func verify_battle_hud(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
 	run.start(19)
+	run.equipment.append("endurance_mark")
 	run.encounter("enemy_fallen_acolyte")
 	run.finish_roll(run.roll_id)
 	run.command("keep", [], run.revision)
 	main.refresh()
 	await tree.process_frame
+	await verify_top_strip(main, hud)
 	var foe: Label = hud.get_node("Foe")
 	var portrait: Rect2 = hud.get_node("EnemyNiche").get_global_rect()
 	var health: Rect2 = hud.get_node("HealthFrame").get_global_rect()
@@ -56,6 +59,13 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		"Довге ім’я повністю вміщується над окремою шкалою HP")
 	check.call(health.end.y < intent.get_global_rect().position.y
 		and intent.get_global_rect().end.y < orb.get_global_rect().position.y, "Шкала, намір і сфера розташовані з проміжками")
+	var status: Control = hud.get_node("StatusStone")
+	var sigil: Control = hud.get_node("StatusSigil")
+	await move_pointer(hud.get_viewport(), sigil.get_global_rect().get_center())
+	var sign_help: Control = hud.status_help
+	var sign_shown := hud.get_viewport().gui_get_hovered_control() == status and sign_help.visible
+	await move_pointer(hud.get_viewport(), Vector2(1060, 430))
+	check.call(sign_shown and not sign_help.visible, "Підказка Знака з’являється над піктограмою й ховається після відведення")
 	var battle_actions = hud.battle_actions
 	var escape: Button = battle_actions.escape_button
 	var finish: Button = battle_actions.end_turn_button
@@ -63,6 +73,14 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		and escape.icon != null and finish.icon != null and escape.icon != finish.icon
 		and escape.accessibility_name == "Втекти" and finish.accessibility_name == "Кінець ходу",
 		"Піктограми замінюють підписи, назви дій у підказках і доступності")
+	var finish_rect := finish.get_global_rect()
+	var escape_rect := escape.get_global_rect()
+	var viewport := hud.get_viewport_rect()
+	var corruption: Control = hud.get_node("BlightStone")
+	check.call(finish_rect.size == Vector2(101, 101) and escape_rect.size == Vector2(56, 56)
+		and viewport.encloses(finish_rect) and viewport.encloses(escape_rect)
+		and not finish_rect.intersects(corruption.get_global_rect()) and not finish_rect.intersects(escape_rect),
+		"Кінець ходу має розмір 101×101 й вміщується під показником Скверни")
 	await move_pointer(hud.get_viewport(), escape.get_global_rect().get_center())
 	await tree.process_frame
 	var hint: PanelContainer = battle_actions.hint
@@ -93,6 +111,29 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	await tree.process_frame
 	check.call(not escape.is_visible_in_tree() and finish.is_visible_in_tree(),
 		"У бою з Вартовим Печаті доступна лише кнопка кінця ходу")
+
+func verify_top_strip(main: Node, hud: Control) -> void:
+	var run: DungeonRun = main.run
+	run.notices.assign([
+		{"kind": "no_rewards"},
+		{"kind": "event", "event_id": "temple", "choice_id": "leave",
+			"cause": {"kind": "no_target"}, "values": {"hp_cost": 0, "corruption": 0}},
+	])
+	main.refresh()
+	await tree.process_frame
+	await tree.process_frame
+	var strip: Control = hud.get_node("TopStrip")
+	var phase: Rect2 = hud.get_node("TopStrip/PhaseStone").get_global_rect()
+	var journal: Rect2 = hud.journal.button.get_global_rect()
+	var notice: Rect2 = hud.notice_stone.get_global_rect()
+	check.call(strip.get_global_rect().encloses(phase.merge(journal).merge(notice))
+		and phase.end.x < journal.position.x and journal.end.x < notice.position.x
+		and is_equal_approx(phase.position.y, journal.position.y)
+		and hud.notice.get_visible_line_count() == hud.notice.get_line_count(),
+		"Фаза, журнал і довге повідомлення вміщуються у верхньому ряду")
+	run.notices.clear()
+	main.refresh()
+	await tree.process_frame
 
 func verify_expanded_hand(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -150,8 +191,34 @@ func verify_decisions(main: Node, hud: Control, bounds: Rect2) -> void:
 	var ineligible: Button = popup.target_grid.get_child(-1)
 	check.call(run.phase == P.TARGET and popup.target_grid.get_child_count() == run.cards.size()
 		and ineligible.disabled and ineligible.get_node("Name").text == "Скверна", "Звичайне видалення показує всю колоду і блокує Скверну")
+	await verify_target_grid_layout(popup)
 	await click.call(popup.back)
 	check.call(run.phase == P.EVENT and run.hero.hp == 32, "Назад повертає попап події без оплати")
+
+func verify_target_grid_layout(popup: Control) -> void:
+	var panel: PanelContainer = popup.panel
+	var grid: GridContainer = popup.target_grid
+	var wide_columns := grid.columns
+	var wide_bounds := grid.get_global_rect()
+	var panel_center := panel.get_global_rect().get_center().x
+	var scrollbar_width: float = popup.target_scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	check.call(absf(wide_bounds.get_center().x - panel_center) <= scrollbar_width,
+		"Сітка карт відцентрована у попапі з урахуванням смуги прокручування")
+	var left := panel.offset_left
+	var right := panel.offset_right
+	var inset := panel.size.x * 0.15
+	panel.offset_left += inset
+	panel.offset_right -= inset
+	await tree.process_frame
+	await tree.process_frame
+	var narrow_columns := grid.columns
+	var fits: bool = grid.size.x <= popup.target_scroll.size.x
+	panel.offset_left = left
+	panel.offset_right = right
+	await tree.process_frame
+	await tree.process_frame
+	check.call(narrow_columns < wide_columns and fits and grid.columns == wide_columns,
+		"Кількість колонок зменшується у вузькому попапі й відновлюється після розширення")
 
 func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run
@@ -203,7 +270,8 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Обрана карта підсвічена, підтвердження доступне")
 	await click.call(popup.back)
 	check.call(run.phase == P.REWARD and popup.visible and run.reward_ids == before and run.hero.hp == 32
-		and run.cards == deck and run.rng.state == rng_state, "Назад зберігає нагороди, HP, колоду й RNG")
+		and run.cards == deck and run.rng.state == rng_state and hud.get_viewport().gui_get_focus_owner() == popup,
+		"Назад зберігає нагороди, HP, колоду й RNG та повертає нейтральний фокус")
 	await click.call(popup.rewards.get_child(0).get_child(0))
 	await click.call(popup.target_grid.get_child(0))
 	await click.call(popup.confirm)
@@ -222,10 +290,63 @@ func verify_forced_diary(main: Node, hud: Control) -> void:
 	await tree.process_frame
 	var popup = hud.decision_popup
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible
-		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text,
-		"Примусове читання одразу відкриває модальні нагороди")
-	run.reward_source = "battle"
-	await verify_reward_art(main, hud.choice_panel)
+		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text
+		and hud.get_viewport().gui_get_focus_owner() == popup,
+		"Примусове читання відкриває модальні нагороди без фокуса на карті")
+
+func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
+	var run: DungeonRun = main.run
+	run.start(19)
+	run.route[1] = {"kind":"battle", "id":"enemy_rotting_guard"}
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	main.refresh()
+	await click.call(hud.journal.button)
+	check.call(hud.journal.panel.visible, "Журнал відкривається під час бою")
+	run.battle.hp = 1
+	run.battle.deck.hand.assign(["strike"])
+	run.command("card", 0, run.revision)
+	run.command("end", null, run.revision)
+	main.refresh()
+	await tree.process_frame
+	var popup = hud.decision_popup
+	var panel: Rect2 = popup.panel.get_global_rect()
+	check.call(run.phase == P.REWARD and run.reward_source == "battle" and popup.visible
+		and popup.heading.text == "Нагорода" and "Бій виграно" in popup.reward_hint.text
+		and bounds.encloses(panel) and absf(panel.get_area() / bounds.get_area() - 0.70) < 0.02
+		and not hud.choice_panel.visible and not hud.battle_actions.visible and not hud.journal.panel.visible,
+		"Перемога відкриває великий попап нагород із заблокованим бойовим HUD")
+	if run.phase != P.REWARD or not popup.visible:
+		return
+	var revision := run.revision
+	var viewport := hud.get_viewport()
+	var initial_focus := viewport.gui_get_focus_owner()
+	await press_key(viewport, KEY_ENTER)
+	check.call(initial_focus == popup and run.phase == P.REWARD and run.revision == revision,
+		"Початковий Enter у попапі не обирає нагороду")
+	check.call(await modal_blocks_input(hud, run), "Післябойові нагороди блокують фоновий ввід")
+	run.hero.hp = run.hero.hp_max
+	await verify_reward_art(main, popup)
+	run.reward_ids.assign(["purified_vow", "purification_scroll", "restrained_step"])
+	main.refresh()
+	await tree.process_frame
+	var offers := run.reward_ids.duplicate()
+	var deck := run.cards.duplicate()
+	var hp := run.hero.hp
+	await press_key(viewport, KEY_TAB)
+	check.call(viewport.gui_get_focus_owner() == popup.rewards.get_child(0).get_child(0),
+		"Tab переводить фокус із рамки попапа на першу нагороду")
+	await press_key(viewport, KEY_ENTER)
+	check.call(run.phase == P.TARGET and popup.visible and "Очищений Обіт" == popup.heading.text,
+		"Післябойова нагорода відкриває вибір карти в тому самому попапі")
+	await click.call(popup.back)
+	check.call(run.phase == P.REWARD and popup.visible and popup.heading.text == "Нагорода"
+		and run.reward_ids == offers and run.cards == deck and run.hero.hp == hp,
+		"Назад повертає ті самі післябойові нагороди без витрати HP")
+	await click.call(popup.rewards.get_child(2).get_child(0))
+	check.call(run.room == 1 and run.phase == P.ROLL_INTENT and not popup.visible and "restrained_step" in run.cards,
+		"Вибрана післябойова нагорода додається до колоди й відкриває наступну кімнату")
 
 func verify_shortage(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -308,7 +429,7 @@ func verify_reward_art(main: Node, panel: Control) -> void:
 		run.reward_ids.assign(group)
 		main.refresh()
 		await tree.process_frame
-		check.call(panel.visible and not main.hud.decision_popup.visible and panel.rewards.get_child_count() == group.size(),
+		check.call(panel.visible and panel.rewards.get_child_count() == group.size(),
 			"Кількість карт у післябойовій пропозиції · " + group[0])
 		for index in mini(panel.rewards.get_child_count(), group.size()):
 			var id: String = group[index]
@@ -321,3 +442,18 @@ func verify_reward_art(main: Node, panel: Control) -> void:
 			if id in ["rest", "bitter_potion"]:
 				var summary: Label = column.get_child(1)
 				check.call("0 HP" in summary.text, "Нуль лікування при 32 HP · " + id)
+			elif id == "dark_resolve":
+				verify_draw_caption(column.get_child(0))
+
+func verify_draw_caption(card: Control) -> void:
+	var footer: Control = card.get_node("Footer")
+	var effects: Control = footer.get_node("Effects")
+	var draw_cell: Control = effects.get_child(0)
+	var draw_label: Label = draw_cell.get_node("Content/Caption")
+	var blight_label: Label = effects.get_child(1).get_node("Content/Caption")
+	var draw_icon: TextureRect = draw_cell.get_node("Content/Metric/Icon")
+	var draw_bounds := draw_label.get_global_rect()
+	var blight_bounds := blight_label.get_global_rect()
+	check.call(draw_icon.visible and draw_icon.texture != null and draw_label.text == "наст. хід"
+		and blight_label.text == "зараз" and footer.get_global_rect().encloses(draw_bounds.merge(blight_bounds))
+		and not draw_bounds.intersects(blight_bounds), "Підписи добору карт і Скверни не накладаються")

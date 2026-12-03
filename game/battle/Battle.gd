@@ -22,6 +22,7 @@ var hp: int
 var block := 0
 var seal := false
 var seal_broken_this_round := false
+var intent_slot := 0
 var intent: Dictionary
 var round_number := 0
 var carry: int
@@ -87,6 +88,7 @@ func draw(count: int) -> void:
 func begin_turn(action: int) -> void:
 	round_number += 1
 	seal_broken_this_round = false
+	intent_slot = action
 	intent = EnemyIntent.snapshot(enemy.actions[action], first_hit_reduction, round_number > 1 and not previous_attacked, seal)
 	player.start_turn()
 	var scheduled := scheduled_energy[round_number - 1] if round_number <= scheduled_energy.size() else 0
@@ -100,18 +102,18 @@ func begin_turn(action: int) -> void:
 
 func mulligan_preview(indices: Array) -> Dictionary:
 	if round_number != 1 or mulligan_closed:
-		return {"cost":0, "reason":"Стартову заміну вже завершено."}
+		return {"cost":0, "reason":"mulligan.closed"}
 	if indices.size() > mini(mulligan_limit, deck.draw_pile.size() + deck.discard_pile.size()):
-		return {"cost":0, "reason":"Бракує карт для заміни або досягнуто ліміту."}
+		return {"cost":0, "reason":"mulligan.limit"}
 	var seen := {}
 	var corruption := 0
 	for index in indices:
 		if not index is int or index < 0 or index >= deck.hand.size() or seen.has(index):
-			return {"cost":0, "reason":"Некоректний вибір карт."}
+			return {"cost":0, "reason":"mulligan.invalid"}
 		seen[index] = true
 		corruption += int(deck.hand[index] == CORRUPTION)
 	var cost := (maxi(0, indices.size() - corruption - mulligan_free) + corruption) * mulligan_hp_cost
-	return {"cost":cost, "reason":"Після заміни має залишитися щонайменше 1 HP." if cost >= player.hp else ""}
+	return {"cost":cost, "reason":"mulligan.health" if cost >= player.hp else ""}
 
 func mulligan(indices: Array) -> bool:
 	var preview := mulligan_preview(indices)
@@ -183,9 +185,6 @@ func add_corruption_cards(count: int) -> void:
 	for unused in count:
 		collection.append(CORRUPTION)
 		deck.discard_pile.append(CORRUPTION)
-
-func intent_description() -> String:
-	return EnemyIntent.describe(intent)
 
 func incoming_damage() -> int:
 	var damage := 0

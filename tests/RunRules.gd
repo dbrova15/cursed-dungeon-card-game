@@ -12,6 +12,7 @@ func verify() -> void:
 		and Registry.events_by_id.size() == 7 and Registry.rewards_by_id.size() == 14, "Повний пакет v11")
 	validate_data()
 	check_routes()
+	check_intent_streaks()
 	check_events()
 	check_rewards()
 	check_corruption_confirmation()
@@ -77,6 +78,54 @@ func check_routes() -> void:
 	check.call(not run.start(12, "unknown") and run.revision == revision, "Некоректний режим відхилено без зміни забігу")
 	run.finish_roll(run.roll_id - 1)
 	check.call(run.phase == P.ROLL_INTENT, "Застарілий кубик не відкриває руку")
+
+func check_intent_streaks() -> void:
+	var replayed := true
+	for id in Registry.enemies_by_id:
+		var trace := intent_trace(id, 19)
+		check.call(trace.valid and trace.saw_pair, "Наміри збігаються з d6 та не повторюються тричі · " + id)
+		replayed = replayed and trace.faces == intent_trace(id, 19).faces
+	check.call(replayed, "Однаковий seed відтворює послідовність обмежених кидків")
+	var first_faces := {}
+	var reset := true
+	for seed in 64:
+		var run := DungeonRun.new()
+		run.start(seed)
+		run.face = 1
+		run.finish_roll(run.roll_id)
+		run.roll_intent()
+		run.face = 2
+		run.finish_roll(run.roll_id)
+		reset = reset and run.intent_streak == 2
+		run.encounter(FOE)
+		reset = reset and run.intent_streak == 0 and run.last_intent_action == -1
+		first_faces[run.face] = true
+	check.call(reset and first_faces.size() == 6, "Новий бій скидає серію й відновлює всі шість граней")
+
+func intent_trace(enemy: String, run_seed: int) -> Dictionary:
+	var run := DungeonRun.new()
+	run.start(run_seed)
+	run.encounter(enemy)
+	var previous := -1
+	var consecutive := 0
+	var saw_pair := false
+	var valid := true
+	var faces := PackedInt32Array()
+	for round_number in 192:
+		var action := (run.face - 1) >> 1
+		consecutive = consecutive + 1 if action == previous else 1
+		previous = action
+		saw_pair = saw_pair or consecutive == 2
+		valid = valid and run.face >= 1 and run.face <= 6 and consecutive <= 2
+		var before := run.intent_streak
+		run.finish_roll(run.roll_id - 1)
+		valid = valid and run.intent_streak == before and run.phase == P.ROLL_INTENT
+		run.finish_roll(run.roll_id)
+		valid = (valid and run.intent_streak == consecutive and run.battle.round_number == round_number + 1
+			and run.battle.intent.name == run.battle.enemy.actions[action].name)
+		faces.append(run.face)
+		run.roll_intent()
+	return {"valid":valid, "saw_pair":saw_pair, "faces":faces}
 
 func route_shape(r: DungeonRun) -> String:
 	var shape := ""
@@ -194,7 +243,7 @@ func check_rewards() -> void:
 		sample.rules.rewards = ["rest","blade","endurance_mark"].slice(0, count)
 		sample.open_rewards("battle")
 		check.call(sample.reward_ids.size() == count and sample.room == (0 if count else 1)
-			and (count > 0 or "Немає доступних нагород" in sample.notice), "Розмір пропозиції · %d" % count)
+			and (count > 0 or sample.notices == [{"kind": "no_rewards"}]), "Розмір пропозиції · %d" % count)
 	var chained := DungeonRun.new()
 	chained.start(9)
 	chained.rules = chained.rules.duplicate()
@@ -202,8 +251,8 @@ func check_rewards() -> void:
 	chained.route[1] = {"kind":"event","id":"oath_hall","risky":true}
 	chained.route[2] = {"kind":"battle","id":FOE}
 	chained.open_rewards("battle")
-	check.call(chained.room == 2 and "Немає доступних нагород" in chained.notice
-		and "Зал Присяг" in chained.notice, "Порожня пропозиція та обов’язкова подія зберігають повідомлення")
+	check.call(chained.room == 2 and chained.notices.size() == 2 and chained.notices[0].kind == "no_rewards"
+		and chained.notices[1].event_id == "oath_hall", "Порожня пропозиція та обов’язкова подія зберігають повідомлення")
 	var gear := DungeonRun.new()
 	gear.start(10)
 	gear.phase = P.REWARD

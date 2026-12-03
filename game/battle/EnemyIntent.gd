@@ -48,20 +48,3 @@ static func damage_text(intent: Dictionary) -> String:
 	for hit in hits:
 		values.append(str(hit))
 	return " + ".join(values)
-
-static func describe(intent: Dictionary) -> String:
-	var text := "%s шкоди" % damage_text(intent)
-	if int(intent.block) > 0:
-		text += " · +%d блоку" % intent.block
-	if intent.has("first_hit_reduction"):
-		text += "\nЗнак Витримки · −%d шкоди першого удару" % intent.first_hit_reduction
-	if intent.get("break_block", false):
-		text += "\nПролом · перед другим ударом залишок блоку зменшується вдвічі (округлення вниз)."
-	if intent.has("energy_loss_on_hit"):
-		text += "\nПри втраті HP: −%d енергії наступного ходу" % intent.energy_loss_on_hit
-	var corruption := int(intent.get("corruption_on_survival", 0)) + int(intent.get("corruption_after_seal", 0))
-	if corruption > 0:
-		text += "\nЗа виживання: +%d Скверна" % corruption
-	if intent.has("corruption_on_hit"):
-		text += "\nПри втраті HP і виживанні: +%d Скверна" % intent.corruption_on_hit
-	return text

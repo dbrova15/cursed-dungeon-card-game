@@ -3,6 +3,10 @@ extends Control
 signal action(key: String, value: Variant, version: int)
 const Card := preload("res://game/ui/CardView.tscn")
 const Phase := DungeonRun.Phase
+const PHASE_LABELS := [
+	"menu.title", "phase.intent", "phase.mulligan", "phase.play", "phase.escape",
+	"phase.reward", "phase.event", "phase.target", "phase.won", "phase.lost"
+]
 
 @onready var actions := $Actions
 @onready var battle_actions := $BattleActions
@@ -10,18 +14,25 @@ const Phase := DungeonRun.Phase
 @onready var decision_popup := $RunDecisionPopup
 @onready var scene_mouse_behavior := mouse_behavior_recursive
 @onready var scene_focus_behavior := focus_behavior_recursive
-@onready var difficulty_picker: OptionButton = $Difficulty
 @onready var hand := $Hand
 @onready var info := $Info
+@onready var pause_slot: Control = $TopStrip/PauseSlot
+@onready var title: Label = $TopStrip/PhaseStone/Title
+@onready var notice_stone: PanelContainer = $TopStrip/NoticeStone
+@onready var notice: Label = $TopStrip/NoticeStone/Notice
+@onready var status_help: PanelContainer = $StatusStone/StatusHelp
 @onready var intent_card := $Intent
 @onready var journal := $BattleJournal
 @onready var deck_motion := $DeckMotion
 @onready var dungeon_backs: Array[TextureRect] = [$DungeonBackIcon, $DungeonBackMiddle, $DungeonBackBottom]
-@onready var discard_cards: Array[Button] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
+@onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
 @onready var vitality_material: ShaderMaterial = $Orb/OrbGlaze.material
 var selected: Array[int] = []
 var mulligan_confirm: Button
+var sign_active := false
+var focus_before_pause: int
+var popup_focus_before_pause: int
 
 func _ready() -> void:
 	arena.prepared.connect(func(index: int, version: int): action.emit("card", index, version))
@@ -29,13 +40,34 @@ func _ready() -> void:
 	choice_panel.action.connect(action.emit)
 	decision_popup.action.connect(action.emit)
 	battle_actions.action.connect(action.emit)
-	for id in ContentCheck.PROFILES:
-		if not Registry.difficulty_profiles.has(id):
-			continue
-		difficulty_picker.add_item(Registry.difficulty_profiles[id].name)
-		difficulty_picker.set_item_metadata(difficulty_picker.item_count - 1, id)
-		if id == "normal":
-			difficulty_picker.select(difficulty_picker.item_count - 1)
+	localize_static_text()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not get_tree().paused:
+		localize_static_text()
+
+func localize_static_text() -> void:
+	journal.button.text = Localization.text("hud.journal")
+	journal.button.tooltip_text = Localization.text("hud.journal_hint")
+	$StatusStone/StatusHelp/Explanation.text = Localization.text("hud.status_mark_hint")
+	$ArenaPlay/DropHint.text = Localization.text("hud.drop")
+	$Hero.text = ContentText.title("hero", "oathbearer")
+	$Hero.tooltip_text = ContentText.field("hero", "oathbearer", "description")
+
+func set_pause_focus_blocked(blocked: bool) -> void:
+	if blocked:
+		focus_before_pause = focus_behavior_recursive
+		popup_focus_before_pause = decision_popup.focus_behavior_recursive
+		focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+		decision_popup.focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
+	else:
+		focus_behavior_recursive = focus_before_pause
+		decision_popup.focus_behavior_recursive = popup_focus_before_pause
+
+func relocalize_battle() -> void:
+	localize_static_text()
+	BattleText.refresh_tree(self)
+	journal.refresh_locale()
 
 func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	journal.sync_battle(run.battle, run.phase != Phase.ESCAPE)
@@ -54,71 +86,72 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	arena.visible = run.phase == Phase.PLAY
 	render_decisions(run)
 	battle_actions.render(run)
-	difficulty_picker.visible = GameRoot.ready_to_play and run.phase in [Phase.START, Phase.WON, Phase.LOST]
-	$Title.text = "Забуті Катакомби"
+	BattleText.message(title, PHASE_LABELS[run.phase])
 	show_dungeon_stack(run)
-	$NoticeStone.visible = not run.notice.is_empty() and not decision_popup.visible
-	$NoticeStone/Notice.text = run.notice
-	$Draw.text = "Колода гравця"
+	notice_stone.visible = not run.notices.is_empty() and not decision_popup.visible
+	$TopStrip/NoticeSpace.visible = not notice_stone.visible
+	BattleText.bind(notice, &"text", RunText.notices.bind(run.notices.duplicate(true)))
+	BattleText.message($Draw, "hud.draw")
 	if run.battle == null:
 		show_draw_stack(3)
 		show_discard_stack([])
-	$Blight.text = "Скверна · 0"
-	$Energy.text = "Енергія"
-	$Block.text = "Блок"
-	$Attack.text = "Атака"
-	$Status.text = "Стан"
-	$Status.tooltip_text = ""
+		sign_active = false
+		status_help.hide()
+	update_blight(0)
+	BattleText.message($Energy, "hud.energy")
+	BattleText.message($Block, "hud.block")
+	BattleText.message($Attack, "hud.attack")
+	BattleText.message($Status, "hud.status")
 	$EnemyHP.value = 0
-	$EnemyVital.text = ""
-	$Foe.text = "Ворог"
+	BattleText.clear($EnemyVital)
+	BattleText.message($Foe, "hud.enemy")
 	intent_card.hide()
 	var oath := run.oath
 	if oath.is_empty():
 		oath = Registry.get_oath(Registry.get_player_archetype("oathbearer").get("starting_oath", ""))
 	$Oath.visible = not oath.is_empty()
 	if $Oath.visible:
-		$Oath.show_card("vow", oath.name, "За 1 збережену енергію перенесіть до %d одиниць блоку." % oath.carry,
+		$Oath.show_localized_card("vow", ContentText.title.bind("oath", oath.id),
+			Localization.text.bind("hud.oath_detail", {"block": int(oath.carry)}),
 			-1, {"carry": oath.carry})
 	$Portrait.texture = null
 	if run.phase == Phase.START:
 		update_vitality(0, 0)
-		if GameRoot.ready_to_play:
-			info.text = "Оберіть складність і почніть забіг."
-			offer_start("Почати забіг", run)
-		else:
-			info.text = "Помилка даних · " + Registry.error
+		BattleText.clear(info)
 		return
-	var phases := ["", "Намір ворога", "Стартова рука", "Хід героя", "Втеча", "Нагорода",
-		"Подія", "Вибір карти", "Перемога", "Поразка"]
-	$Title.text = phases[run.phase]
 	update_vitality(run.hero.hp, run.hero.hp_max)
-	$Blight.text = "Скверна · %d" % run.cards.count("corruption")
+	update_blight(run.cards.count("corruption"))
 	if run.battle != null:
 		display_battle(run)
 		show_discard_stack(run.battle.deck.discard_pile)
 	match run.phase:
-		Phase.ROLL_INTENT: info.text = "Визначення наміру ворога…"
+		Phase.ROLL_INTENT: BattleText.message(info, "hud.rolling")
 		Phase.MULLIGAN, Phase.PLAY:
 			display_hand(run)
 			deck_motion.bind_return_targets(hand)
 		Phase.ESCAPE:
-			info.text = "Втеча додасть Скверну (+%d) і завершить бій без нагороди." % run.escape_price()
-		Phase.REWARD: info.text = "" if decision_popup.visible else "Бій виграно. Оберіть одну нагороду."
+			BattleText.message(info, "hud.escape_cost", {"count": run.escape_price()})
+		Phase.REWARD: BattleText.clear(info)
 		Phase.EVENT:
-			info.text = Registry.get_event(run.current_room().id).name
+			BattleText.bind(info, &"text", ContentText.title.bind("event", run.current_room().id))
 		Phase.TARGET:
-			info.text = "Оберіть карти для видалення."
+			BattleText.message(info, "hud.target_hint")
 		Phase.WON, Phase.LOST:
-			info.text = "Перемога · Печать зруйновано." if run.phase == Phase.WON else "Поразка · Носій Клятви поліг."
-			offer_start("Почати знову", run)
+			BattleText.message(info, "hud.won" if run.phase == Phase.WON else "hud.lost")
+			option("menu.main", "main_menu", null, run)
 
 func render_decisions(run: DungeonRun) -> void:
 	var modal_open: bool = decision_popup.covers(run)
+	if modal_open:
+		journal.panel.hide()
+		status_help.hide()
 	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if modal_open else scene_mouse_behavior
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
-	choice_panel.render(run, modal_open)
+	choice_panel.render(run)
 	decision_popup.render(run)
+
+func update_blight(count: int) -> void:
+	BattleText.message($Blight, "hud.blight", {"count": count})
 
 func update_vitality(current_hp: int, maximum_hp: int) -> void:
 	var level := clampf(float(current_hp) / maximum_hp, 0.0, 1.0) if maximum_hp > 0 else 1.0
@@ -128,24 +161,33 @@ func update_vitality(current_hp: int, maximum_hp: int) -> void:
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle
 	$Portrait.texture = CatacombArt.texture(b.enemy.id)
-	$Foe.text = b.enemy.name
+	BattleText.bind($Foe, &"text", ContentText.title.bind("enemy", b.enemy.id))
 	$EnemyHP.max_value = b.enemy.hp
 	$EnemyHP.value = b.hp
-	$EnemyVital.text = "%d / %d   ·   Блок %d" % [b.hp,b.enemy.hp,b.block]
-	$Block.text = "Блок · %d" % run.hero.block
-	$Attack.text = "Атака · %+d" % (b.empower + b.attack_modifier)
-	$Status.text = "Знак" if b.first_hit_reduction > 0 else "Стан · —"
-	$Status.tooltip_text = "Знак Витримки · діє на перший удар" if b.first_hit_reduction > 0 else ""
-	$Draw.text = "Колода гравця\n%d" % b.deck.draw_pile.size()
+	BattleText.message($EnemyVital, "hud.enemy_vital", {"hp": b.hp, "max": int(b.enemy.hp), "block": b.block})
+	BattleText.message($Block, "hud.block_value", {"count": run.hero.block})
+	BattleText.message($Attack, "hud.attack_value", {"amount": "%+d" % (b.empower + b.attack_modifier)})
+	sign_active = b.first_hit_reduction > 0
+	BattleText.message($Status, "hud.status_mark" if sign_active else "hud.status_empty")
+	if not sign_active:
+		status_help.hide()
+	BattleText.bind($Draw, &"text", stack_caption.bind("hud.draw", b.deck.draw_pile.size()))
 	show_draw_stack(b.deck.draw_pile.size())
-	$Energy.text = "Енергія    %s    %d" % ["◆ ".repeat(run.hero.energy),run.hero.energy]
+	BattleText.message($Energy, "hud.energy_value", {"marks": "◆ ".repeat(run.hero.energy), "energy": run.hero.energy})
 	$Energy.modulate = Color("#e5cd72")
 	intent_card.visible = not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY]
 	if intent_card.visible:
-		var detail := "Намір ворога · d6 %d\n%s" % [run.face, b.intent_description()]
-		if b.enemy.seal:
-			detail += "\nПечать готова" if b.seal else "\nПечать витрачена"
-		intent_card.show_card(intent_art_id(b), b.intent.name, detail, -1, b.intent)
+		var detail := intent_detail.bind(run.face, b.intent.duplicate(true), b.enemy.seal, b.seal)
+		intent_card.show_localized_card(intent_art_id(b), ContentText.intent.bind(b.enemy.id, b.intent_slot), detail, -1, b.intent)
+
+func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bool) -> String:
+	var detail := Localization.text("hud.intent_detail", {"face": face, "detail": RunText.intent(intent)})
+	if has_seal:
+		detail += "\n" + Localization.text("hud.seal_ready" if seal_ready else "hud.seal_spent")
+	return detail
+
+func show_status_help() -> void:
+	status_help.visible = sign_active and not decision_popup.visible
 
 func intent_art_id(battle: DungeonBattle) -> String:
 	return battle.intent.get("art_id", battle.enemy.id)
@@ -153,7 +195,7 @@ func intent_art_id(battle: DungeonBattle) -> String:
 func display_hand(run: DungeonRun) -> void:
 	var deck := run.battle.deck
 	var changing := run.phase == Phase.MULLIGAN
-	info.text = "Хід %d · Перетягніть карти на арену і підтвердьте ряд" % run.battle.round_number
+	BattleText.message(info, "hud.turn", {"turn": run.battle.round_number})
 	for i in deck.hand.size():
 		var c := Registry.get_card(deck.hand[i])
 		var button := Card.instantiate() as Button
@@ -162,14 +204,14 @@ func display_hand(run: DungeonRun) -> void:
 		var reason := ""
 		if not changing:
 			if c.card_type == "corruption":
-				reason = "Лише скид"
+				reason = "card.discard_only"
 			elif not run.hero.can_pay_energy(c.cost):
-				reason = "Бракує енергії"
-		button.show_card(c.id, c.name, c.description, int(c.cost))
+				reason = "card.no_energy"
+		button.show_localized_card(c.id, ContentText.title.bind("card", c.id), ContentText.field.bind("card", c.id, "description"), int(c.cost))
 		button.disabled = not reason.is_empty()
 		if button.disabled:
 			button.get_node("Picture").modulate = Color(0.52,0.52,0.52)
-			button.tooltip_text += "\n" + reason
+			BattleText.bind(button, &"tooltip_text", BattleText.join.bind(BattleText.source_for(button, &"tooltip_text"), Localization.text.bind(reason)))
 		if changing:
 			button.toggle_mode = true
 			button.toggled.connect(select_card.bind(i, button, run))
@@ -177,7 +219,7 @@ func display_hand(run: DungeonRun) -> void:
 			button.drag_payload = {"source":arena, "index":i, "revision":run.revision, "scale":button.scale}
 			button.pressed.connect(prepare_from_hand.bind(i, run.revision, button))
 	if changing:
-		mulligan_confirm = option("Залишити руку", "keep", selected, run)
+		mulligan_confirm = option("hud.keep", "keep", selected, run)
 		update_mulligan(run)
 
 func prepare_from_hand(index: int, version: int, button: Button) -> void:
@@ -199,20 +241,20 @@ func select_card(on: bool, index: int, button: Button, run: DungeonRun) -> void:
 			selected.append(index)
 		else:
 			button.set_pressed_no_signal(false)
-			rejected = "Досягнуто ліміту заміни або бракує карт."
+			rejected = "mulligan.limit"
 	button.set_selection_highlight(index in selected)
 	update_mulligan(run, rejected)
 
 func update_mulligan(run: DungeonRun, hint := "") -> void:
 	var preview := run.battle.mulligan_preview(selected)
 	mulligan_confirm.disabled = not preview.reason.is_empty()
-	mulligan_confirm.text = "Залишити руку" if selected.is_empty() else "Замінити · %d HP" % preview.cost
+	BattleText.message(mulligan_confirm, "hud.keep" if selected.is_empty() else "hud.replace", {"cost": preview.cost})
 	if not preview.reason.is_empty():
 		hint = preview.reason
-	elif hint.is_empty():
-		hint = "%s звичайні карти безкоштовно · решта й Скверна по %d HP" % [
-			"Дві" if run.battle.mulligan_free == 2 else str(run.battle.mulligan_free), run.battle.mulligan_hp_cost]
-	info.text = hint
+	if hint.is_empty():
+		BattleText.bind(info, &"text", Localization.quantity.bind("hud.mulligan_hint", run.battle.mulligan_free, {"hp": run.battle.mulligan_hp_cost}))
+	else:
+		BattleText.message(info, hint)
 
 func show_draw_stack(count: int) -> void:
 	$DrawIcon.visible = count > 0
@@ -222,18 +264,19 @@ func show_draw_stack(count: int) -> void:
 func show_discard_stack(ids: Array[String]) -> void:
 	var top_first: Array[String] = ids.duplicate()
 	top_first.reverse()
-	var names := PackedStringArray()
 	for i in discard_cards.size():
 		discard_cards[i].visible = i < top_first.size()
-	for i in top_first.size():
-		var id := top_first[i]
-		var model := Registry.get_card(id)
-		var title := String(model.get("name", id))
-		names.append(title)
-		if i < discard_cards.size():
-			discard_cards[i].show_card(id, title, "", int(model.cost))
-	$Discard.text = "Скид\n%d" % ids.size()
-	$Discard.tooltip_text = "\n".join(names)
+	BattleText.bind($Discard, &"text", stack_caption.bind("hud.discard", ids.size()))
+	BattleText.bind($Discard, &"tooltip_text", discard_names.bind(top_first))
+
+func stack_caption(key: String, count: int) -> String:
+	return Localization.text("hud.stack_count", {"title": Localization.text(key), "count": count})
+
+func discard_names(ids: Array[String]) -> String:
+	var names := PackedStringArray()
+	for id in ids:
+		names.append(ContentText.title("card", id))
+	return "\n".join(names)
 
 func show_dungeon_stack(run: DungeonRun) -> void:
 	var entry := run.current_room()
@@ -244,13 +287,17 @@ func show_dungeon_stack(run: DungeonRun) -> void:
 		remaining -= 1
 	for i in dungeon_backs.size():
 		dungeon_backs[i].visible = i < remaining
-	$Dungeon.text = "Колода\nпідземелля"
+	BattleText.message($Dungeon, "hud.dungeon_stack")
 	if not entry.is_empty():
-		var name: String = Registry.get_event(entry.id).name if entry.kind == "event" else Registry.get_enemy(entry.id).name
-		$Dungeon.text = "Кімната %d/%d\n%s" % [run.room + 1, run.route.size(), run.profile.name]
-		$Dungeon.tooltip_text = name + "\n" + $Dungeon.text
+		var name := ContentText.title.bind("event" if entry.kind == "event" else "enemy", entry.id)
+		var room := room_caption.bind(run.room + 1, run.route.size(), run.difficulty)
+		BattleText.bind($Dungeon, &"text", room)
+		BattleText.bind($Dungeon, &"tooltip_text", BattleText.join.bind(name, room))
 	else:
-		$Dungeon.tooltip_text = "Колода підземелля"
+		BattleText.message($Dungeon, "hud.dungeon_hint", {}, &"tooltip_text")
+
+func room_caption(room: int, total: int, difficulty: String) -> String:
+	return Localization.text("hud.room", {"room": room, "total": total, "difficulty": ContentText.difficulty(difficulty)})
 
 func deal_hand(first: int, available: int) -> void:
 	await deck_motion.deal(hand.get_children().slice(first), available)
@@ -275,34 +322,25 @@ func discard_hand(indices: Variant = null) -> Tween:
 		selected_cards.append(cards[index])
 	return deck_motion.discard(selected_cards)
 
-func option(title: String, key: String, value: Variant, run: DungeonRun) -> Button:
+func option(title_key: String, key: String, value: Variant, run: DungeonRun) -> Button:
 	var button := Button.new()
-	button.text = title
+	BattleText.message(button, title_key)
 	actions.add_child(button)
 	button.pressed.connect(action.emit.bind(key, value, run.revision))
 	return button
 
-func offer_start(title: String, run: DungeonRun) -> void:
-	var button := Button.new()
-	button.text = title
-	actions.add_child(button)
-	var version := run.revision
-	button.pressed.connect(func():
-		action.emit("start", difficulty_picker.get_selected_metadata(), version)
-	)
-
 func show_exchange(run: DungeonRun) -> void:
 	journal.clear_summary()
-	info.text = "Зіткнення карт"
+	BattleText.message(info, "hud.exchange")
 	var origin: Vector2 = arena.get_global_transform().affine_inverse() * intent_card.global_position
 	intent_card.hide()
 	var battle := run.battle
-	arena.resolve(intent_art_id(battle), battle.intent.name, battle.intent_description(), origin, battle.intent)
+	arena.resolve_localized(intent_art_id(battle), ContentText.intent.bind(battle.enemy.id, battle.intent_slot), RunText.intent.bind(battle.intent.duplicate(true)), origin, battle.intent)
 
 func show_turn_result(run: DungeonRun, finished_battle: DungeonBattle) -> void:
 	var outcome := ""
 	if finished_battle.hp == 0 and run.hero.hp > 0:
-		outcome = "Перемога"
+		outcome = "won"
 	elif run.phase == Phase.LOST:
-		outcome = "Поразка"
+		outcome = "lost"
 	journal.announce(finished_battle, outcome, run.hero.hp)

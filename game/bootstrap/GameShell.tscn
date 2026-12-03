@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/bootstrap/GameShell.gd" id="shell"]
+[ext_resource type="PackedScene" path="res://game/ui/menu/MainMenu.tscn" id="menu"]
+[ext_resource type="PackedScene" path="res://game/ui/menu/PauseMenu.tscn" id="pause"]
+[ext_resource type="Script" path="res://game/ui/menu/PauseAccess.gd" id="access"]
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/menu.svg" id="icon"]
+
+[node name="GameShell" type="Node"]
+process_mode = 3
+script = ExtResource("shell")
+
+[node name="MainMenu" parent="." instance=ExtResource("menu")]
+
+[node name="PauseAccess" type="CanvasLayer" parent="."]
+process_mode = 1
+layer = 5
+visible = false
+script = ExtResource("access")
+
+[node name="MenuButton" type="Button" parent="PauseAccess"]
+offset_right = 43.0
+offset_bottom = 43.0
+mouse_force_pass_scroll_events = false
+theme = ExtResource("theme")
+theme_type_variation = &"BattleAction"
+icon = ExtResource("icon")
+icon_alignment = 1
+tooltip_text = "Меню · Esc"
+accessibility_name = "Меню паузи"
+
+[node name="PauseLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("pause")]
+
+[connection signal="start_requested" from="MainMenu" to="." method="start_run"]
+[connection signal="quit_requested" from="MainMenu" to="." method="quit_from_main_menu"]
+[connection signal="pressed" from="PauseAccess/MenuButton" to="PauseAccess" method="request"]
+[connection signal="requested" from="PauseAccess" to="." method="open_pause"]
+[connection signal="resume_requested" from="PauseLayer/PauseMenu" to="." method="resume_run"]
+[connection signal="transition_requested" from="PauseLayer/PauseMenu" to="." method="do_pause_transition"]
