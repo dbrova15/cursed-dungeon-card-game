@@ -356,17 +356,17 @@ focus_mode = 0
 mouse_filter = 1
 
 [node name="BlockStone" type="Panel" parent="."]
-offset_left = 384.0
+offset_left = 447.0
 offset_top = 463.0
-offset_right = 510.0
+offset_right = 573.0
 offset_bottom = 499.0
 mouse_filter = 2
 
 
 [node name="Block" type="Label" parent="."]
-offset_left = 413.0
+offset_left = 476.0
 offset_top = 467.0
-offset_right = 504.0
+offset_right = 567.0
 offset_bottom = 495.0
 text = ""
 horizontal_alignment = 1
@@ -375,17 +375,17 @@ autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 
 [node name="AttackStone" type="Panel" parent="."]
-offset_left = 514.0
+offset_left = 577.0
 offset_top = 463.0
-offset_right = 640.0
+offset_right = 703.0
 offset_bottom = 499.0
 mouse_filter = 2
 
 
 [node name="Attack" type="Label" parent="."]
-offset_left = 543.0
+offset_left = 606.0
 offset_top = 467.0
-offset_right = 634.0
+offset_right = 697.0
 offset_bottom = 495.0
 text = ""
 horizontal_alignment = 1
@@ -394,9 +394,9 @@ autowrap_mode = 3
 theme_override_font_sizes/font_size = 16
 
 [node name="StatusStone" type="Panel" parent="."]
-offset_left = 644.0
+offset_left = 707.0
 offset_top = 463.0
-offset_right = 770.0
+offset_right = 833.0
 offset_bottom = 499.0
 mouse_filter = 1
 
@@ -417,9 +417,9 @@ mouse_filter = 2
 text = "Знак Витримки · діє на перший удар"
 
 [node name="Status" type="Label" parent="."]
-offset_left = 673.0
+offset_left = 736.0
 offset_top = 467.0
-offset_right = 764.0
+offset_right = 827.0
 offset_bottom = 495.0
 text = ""
 horizontal_alignment = 1
@@ -448,15 +448,15 @@ theme_override_font_sizes/font_size = 19
 theme_type_variation = &"Heading"
 
 [node name="LeftHearth" parent="." instance=ExtResource("hud_brazier")]
-offset_left = 162.0
+offset_left = 151.0
 offset_top = 360.0
-offset_right = 338.0
+offset_right = 327.0
 offset_bottom = 720.0
 
 [node name="RightHearth" parent="." instance=ExtResource("hud_brazier")]
-offset_left = 965.0
+offset_left = 953.0
 offset_top = 360.0
-offset_right = 1141.0
+offset_right = 1129.0
 offset_bottom = 720.0
 
 [node name="Bowl" parent="RightHearth/Preview" index="4"]
@@ -643,9 +643,9 @@ mouse_filter = 2
 material = SubResource("glaze")
 
 [node name="BlockSigil" type="TextureRect" parent="."]
-offset_left = 391.0
+offset_left = 454.0
 offset_top = 472.0
-offset_right = 415.0
+offset_right = 478.0
 offset_bottom = 490.0
 mouse_filter = 2
 expand_mode = 1
@@ -653,9 +653,9 @@ texture = SubResource("shield")
 
 
 [node name="AttackSigil" type="TextureRect" parent="."]
-offset_left = 521.0
+offset_left = 584.0
 offset_top = 472.0
-offset_right = 545.0
+offset_right = 608.0
 offset_bottom = 490.0
 mouse_filter = 2
 expand_mode = 1
@@ -663,9 +663,9 @@ texture = SubResource("blade")
 
 
 [node name="StatusSigil" type="TextureRect" parent="."]
-offset_left = 651.0
+offset_left = 714.0
 offset_top = 472.0
-offset_right = 675.0
+offset_right = 738.0
 offset_bottom = 490.0
 mouse_filter = 2
 expand_mode = 1
