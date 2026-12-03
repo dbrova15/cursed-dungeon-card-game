@@ -14,13 +14,13 @@ func render(run: DungeonRun) -> void:
 		child.queue_free()
 	visible = run.phase == Phase.ESCAPE
 	if visible:
-		option("Залишитися", "", "cancel", null)
-		option("Підтвердити втечу", "Скверна +%d. Нагороду втрачено." % run.escape_price(), "flee", null)
+		option("action.stay", "cancel")
+		option("action.confirm_escape", "flee", Localization.text.bind("action.escape_detail", {"count": run.escape_price()}))
 
-func option(title: String, detail: String, key: String, value: Variant) -> Button:
+func option(title_key: String, key: String, detail := Callable()) -> void:
 	var button := Button.new()
-	button.text = title if detail.is_empty() else "%s\n%s" % [title, detail]
+	var title := Localization.text.bind(title_key)
+	BattleText.bind(button, &"text", BattleText.join.bind(title, detail) if detail.is_valid() else title)
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.pressed.connect(action.emit.bind(key, value, version))
+	button.pressed.connect(action.emit.bind(key, null, version))
 	choices.add_child(button)
-	return button

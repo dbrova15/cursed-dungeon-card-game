@@ -1,0 +1,812 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "action.confirm_escape"
+msgstr "Confirm Escape"
+
+msgid "action.end_turn"
+msgstr "End Turn"
+
+msgid "action.end_turn_hint"
+msgstr "Play the prepared cards and end the turn."
+
+msgid "action.escape"
+msgstr "Flee"
+
+msgid "action.escape_detail"
+msgstr "Blight +{count}. The reward is forfeited."
+
+msgid "action.escape_hint"
+msgstr "Confirming adds Blight and forfeits the battle reward."
+
+msgid "action.stay"
+msgstr "Stay"
+
+msgid "card.cannot_remove"
+msgstr "This action cannot remove this card."
+
+msgid "card.corruption.description"
+msgstr "Occupies a slot until the end of the turn."
+
+msgid "card.corruption.name"
+msgstr "Blight"
+
+msgid "card.corruption.tooltip"
+msgstr "Takes up one slot in your hand. It can be replaced for HP at the start of battle and cannot be prepared."
+
+msgid "card.dark_resolve.description"
+msgstr "Draw 2 extra cards next turn and gain 1 Blight now."
+
+msgid "card.dark_resolve.name"
+msgstr "Dark Resolve"
+
+msgid "card.defend.description"
+msgstr "Gain 5 block."
+
+msgid "card.defend.name"
+msgstr "Guard"
+
+msgid "card.defend.tooltip"
+msgstr "Gain 5 block. It absorbs damage from the enemy’s action in this exchange."
+
+msgid "card.discard_only"
+msgstr "Discard only"
+
+msgid "card.empowered_defend.description"
+msgstr "Gain 8 block."
+
+msgid "card.empowered_defend.name"
+msgstr "Empowered Guard"
+
+msgid "card.empowered_strike.description"
+msgstr "Deal 9 damage."
+
+msgid "card.empowered_strike.name"
+msgstr "Empowered Strike"
+
+msgid "card.empowered_strike.tooltip"
+msgstr "Deal 9 damage to the enemy. Enemy block absorbs damage first."
+
+msgid "card.forbidden_technique.description"
+msgstr "Deal 20 damage and gain 1 Blight."
+
+msgid "card.forbidden_technique.name"
+msgstr "Forbidden Technique"
+
+msgid "card.guarded_step.description"
+msgstr "Gain 6 block. If you make no attacks, gain 1 energy next turn (once)."
+
+msgid "card.guarded_step.name"
+msgstr "Guarded Step"
+
+msgid "card.guarded_step.tooltip"
+msgstr "Gain 6 block. If you make no attacks this turn, gain 1 energy at the start of the next turn. Multiple copies grant this bonus only once."
+
+msgid "card.lunge.description"
+msgstr "Deal 4 damage, or 8 if the enemy has block."
+
+msgid "card.lunge.name"
+msgstr "Lunge"
+
+msgid "card.lunge.tooltip"
+msgstr "Deal 4 damage. If the enemy has block just before this attack, deal 8 instead. Enemy block absorbs damage first."
+
+msgid "card.no_energy"
+msgstr "Not enough energy"
+
+msgid "card.oath_strike.description"
+msgstr "Deal 6 damage, or 11 with an active oath and at least 1 block."
+
+msgid "card.oath_strike.name"
+msgstr "Oath Strike"
+
+msgid "card.restrained_step.description"
+msgstr "Gain 6 block. If you make no attacks, draw 1 extra card next turn."
+
+msgid "card.restrained_step.name"
+msgstr "Measured Step"
+
+msgid "card.return"
+msgstr "Click to return the card to your hand."
+
+msgid "card.step_back.description"
+msgstr "Draw 2 extra cards next turn."
+
+msgid "card.step_back.name"
+msgstr "Step Back"
+
+msgid "card.strike.description"
+msgstr "Deal 6 damage."
+
+msgid "card.strike.name"
+msgstr "Strike"
+
+msgid "card.strike.tooltip"
+msgstr "Deal 6 damage to the enemy. Enemy block absorbs damage first."
+
+msgid "card.vow.description"
+msgstr "Gain 3 block. Your next attack this turn deals +3 damage."
+
+msgid "card.vow.name"
+msgstr "Vow"
+
+msgid "card.vow.tooltip"
+msgstr "Gain 3 block in this exchange. Your next attack in the prepared row deals 3 extra damage. Bonuses stack and expire at the end of the turn if unused."
+
+msgid "choice.attack"
+msgstr "{amount} damage per hit in the next battle"
+
+msgid "choice.encounter"
+msgstr "Immediate battle"
+
+msgid "choice.energy_first_turn"
+msgstr "+{energy} energy on the first turn of battle"
+
+msgid "choice.energy_two_turns"
+msgstr "+{energy} energy on turns 1 and 2 of the next battle"
+
+msgid "choice.first_hit"
+msgstr "Enemy’s first hit each battle: −{damage} damage before block"
+
+msgid "choice.heal"
+msgstr "Restore {heal} of up to {maximum} HP"
+
+msgid "choice.hp_cost"
+msgstr "−{hp} HP"
+
+msgid "choice.minimum_hp"
+msgstr "Requires at least {hp} HP."
+
+msgid "choice.no_target"
+msgstr "Your deck has no card this action can remove."
+
+msgid "choice.none"
+msgstr "No effect."
+
+msgid "choice.remove_many_any"
+msgstr "Remove up to {count} cards of any type"
+
+msgid "choice.remove_many_corruption"
+msgstr "Remove up to {count} Blight cards"
+
+msgid "choice.remove_many_ordinary"
+msgstr "Remove up to {count} regular cards"
+
+msgid "choice.remove_one_any"
+msgstr "Remove any 1 card"
+
+msgid "choice.remove_one_corruption"
+msgstr "Remove 1 Blight card"
+
+msgid "choice.remove_one_ordinary"
+msgstr "Remove 1 regular card"
+
+msgid "choice.reward"
+msgstr "Choose one reward"
+
+msgid "decision.accept"
+msgstr "Accept"
+
+msgid "decision.battle_reward"
+msgstr "Battle won. Choose one reward."
+
+msgid "decision.choose_reward"
+msgstr "Choose one reward."
+
+msgid "decision.diary_read"
+msgstr "Diary read. Blight +{count}."
+
+msgid "decision.diary_required"
+msgstr "You must read the diary. Blight +{count}."
+
+msgid "decision.remove_selected"
+msgstr "Remove Selected"
+
+msgid "decision.shortage"
+msgstr "Requested Blight cards — {requested}.\nAvailable to remove — {available}.\n\nApply the action?"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.against_block"
+msgstr "vs block"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.carry"
+msgstr "carry block"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.discard_only"
+msgstr "discard only"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.next_attack"
+msgstr "next hit"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.next_turn"
+msgstr "next turn"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.no_attacks"
+msgstr "no attacks"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.no_seal"
+msgstr "seal spent"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.now"
+msgstr "now"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.oath_block"
+msgstr "oath + block"
+
+#. Короткий підпис у нижній частині карти.
+msgid "effect.on_hit"
+msgstr "on HP loss"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_bone_hound.intent.a.name"
+msgstr "Double Bite"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_bone_hound.intent.b.name"
+msgstr "Hound’s Leap"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_bone_hound.intent.c.name"
+msgstr "Pounce"
+
+msgid "enemy.enemy_bone_hound.name"
+msgstr "Bone Hound"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_catacomb_whisper.intent.a.name"
+msgstr "Infected Whisper"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_catacomb_whisper.intent.b.name"
+msgstr "Spectral Strike"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_catacomb_whisper.intent.c.name"
+msgstr "Rot Wave"
+
+msgid "enemy.enemy_catacomb_whisper.name"
+msgstr "Catacomb Whisper"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_fallen_acolyte.intent.a.name"
+msgstr "Acolyte’s Strike"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_fallen_acolyte.intent.b.name"
+msgstr "Vow Guard"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_fallen_acolyte.intent.c.name"
+msgstr "Punishment"
+
+msgid "enemy.enemy_fallen_acolyte.name"
+msgstr "Fallen Acolyte"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_forgotten_slave.intent.a.name"
+msgstr "Shackle Lunge"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_forgotten_slave.intent.b.name"
+msgstr "Chain Strike"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_forgotten_slave.intent.c.name"
+msgstr "Frenzied Assault"
+
+msgid "enemy.enemy_forgotten_slave.name"
+msgstr "Forgotten Thrall"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_rotting_guard.intent.a.name"
+msgstr "Guard’s Strike"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_rotting_guard.intent.b.name"
+msgstr "Guarded Strike"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_rotting_guard.intent.c.name"
+msgstr "Heavy Swing"
+
+msgid "enemy.enemy_rotting_guard.name"
+msgstr "Rotting Guard"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_seal_warden.intent.a.name"
+msgstr "Warden’s Strike"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_seal_warden.intent.b.name"
+msgstr "Stone Barrier"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "enemy.enemy_seal_warden.intent.c.name"
+msgstr "Fractured Seal"
+
+msgid "enemy.enemy_seal_warden.name"
+msgstr "Seal Warden"
+
+msgid "event.bone_altar.choice.leave.name"
+msgstr "Walk Away"
+
+msgid "event.bone_altar.choice.pass_altar.name"
+msgstr "Pass Through"
+
+msgid "event.bone_altar.choice.sacrifice.name"
+msgstr "Sacrifice"
+
+msgid "event.bone_altar.description"
+msgstr "An altar of human bones stands beneath the vault. A ritual dagger rests on its slab. The altar will take a blood sacrifice in exchange for lifting a burden."
+
+msgid "event.bone_altar.name"
+msgstr "Bone Altar"
+
+msgid "event.broken_seals.choice.ignore.name"
+msgstr "Ignore"
+
+msgid "event.broken_seals.choice.leave.name"
+msgstr "Walk Away"
+
+msgid "event.broken_seals.choice.touch.name"
+msgstr "Touch"
+
+msgid "event.broken_seals.description"
+msgstr "The protective seal on the stone doors has cracked. Blight seeps through the fissures. Touching the fracture may strengthen your attacks in the next battle."
+
+msgid "event.broken_seals.name"
+msgstr "Broken Seals"
+
+msgid "event.corridor.choice.detour.name"
+msgstr "Take the Safe Route"
+
+msgid "event.corridor.choice.shortcut.name"
+msgstr "Take the Shortcut"
+
+msgid "event.corridor.description"
+msgstr "The dark corridor offers a shorter route into the catacombs. An enemy may be waiting beyond the grate."
+
+msgid "event.corridor.name"
+msgstr "Dark Corridor"
+
+msgid "event.dim_stream.choice.detour.name"
+msgstr "Go Around"
+
+msgid "event.dim_stream.choice.drink.name"
+msgstr "Drink"
+
+msgid "event.dim_stream.description"
+msgstr "Cool water flows between the stones. Dark traces are visible in the reflections near the bank."
+
+msgid "event.dim_stream.name"
+msgstr "Dim Stream"
+
+msgid "event.forgotten_diary.choice.leave.name"
+msgstr "Leave It"
+
+msgid "event.forgotten_diary.choice.read.name"
+msgstr "Read"
+
+msgid "event.forgotten_diary.description"
+msgstr "A previous traveler’s diary lies on the stone. Traces of Blight seep through its sketches of the catacombs. The notes may point to a reward."
+
+msgid "event.forgotten_diary.name"
+msgstr "Forgotten Diary"
+
+msgid "event.oath_hall.choice.accept.name"
+msgstr "Accept"
+
+msgid "event.oath_hall.choice.decline.name"
+msgstr "Decline"
+
+msgid "event.oath_hall.description"
+msgstr "The swords of those who once swore their oaths lie beside an obelisk in the abandoned hall. The runes still glow faintly, and Blight spreads at its foot."
+
+msgid "event.oath_hall.name"
+msgstr "Hall of Oaths"
+
+msgid "event.temple.choice.leave.name"
+msgstr "Walk Away"
+
+msgid "event.temple.choice.pray.name"
+msgstr "Pray"
+
+msgid "event.temple.description"
+msgstr "Candles still burn in the temple alcove. Here you can cleanse Blight at the cost of some of your health."
+
+msgid "event.temple.name"
+msgstr "Silent Temple"
+
+msgid "help.choices.body"
+msgstr "In events, read the cost and outcome of each option. Risky events may require a particular action. Winning a regular battle lets you choose one available reward. Fleeing, when available, adds Blight and forfeits the reward.\n\nBlight takes up space in your hand and goes to the discard pile. An effect that allows cleansing can remove it from your run deck. If there are too few Blight cards for a chosen cleanse, the game shows how many can be removed and asks for confirmation."
+
+msgid "help.choices.title"
+msgstr "Events, Rewards, and Blight"
+
+msgid "help.combat.body"
+msgstr "Click or drag a card onto the arena to prepare it and reserve its energy cost. Click a prepared card to return it to your hand and recover its cost. End Turn resolves the row in preparation order, then the enemy performs its revealed intent. Block absorbs damage before HP. If at least 1 energy remains, the Oath of Resolve carries up to 3 block into the next turn."
+
+msgid "help.combat.title"
+msgstr "Cards, Energy, and Block"
+
+msgid "help.goal.body"
+msgstr "Explore eight rooms in the Forgotten Catacombs and defeat the Seal Warden in the last one. You start with 32 HP and the Oath of Resolve. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
+
+msgid "help.goal.title"
+msgstr "Goal of a Run"
+
+msgid "help.hud.body"
+msgstr "Difficulty affects how many events are risky and the costs of actions such as fleeing and replacing opening cards. It applies for the whole run. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Open Journal to review the current battle."
+
+msgid "help.hud.title"
+msgstr "Difficulty and HUD Symbols"
+
+msgid "help.opening.body"
+msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–2 select action A, 3–4 select B, and 5–6 select C. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Additional regular cards and every Blight card cost HP based on difficulty. The full cost appears before you confirm."
+
+msgid "help.opening.title"
+msgstr "Starting a Turn and Reading Intent"
+
+msgid "hero.oathbearer.description"
+msgstr "A warrior bound by an ancient oath, whose strength comes from restraint and discipline."
+
+msgid "hero.oathbearer.name"
+msgstr "Oathbearer"
+
+msgid "hud.attack"
+msgstr "Attack"
+
+msgid "hud.attack_value"
+msgstr "Attack · {amount}"
+
+msgid "hud.blight"
+msgstr "Blight · {count}"
+
+msgid "hud.blight_gain"
+msgstr "Blight +{count}"
+
+msgid "hud.block"
+msgstr "Block"
+
+msgid "hud.block_value"
+msgstr "Block · {count}"
+
+msgid "hud.discard"
+msgstr "Discard"
+
+msgid "hud.draw"
+msgstr "Player Deck"
+
+msgid "hud.drop"
+msgstr "Release to prepare the card"
+
+msgid "hud.dungeon_hint"
+msgstr "Dungeon Deck"
+
+msgid "hud.dungeon_stack"
+msgstr "Dungeon\nDeck"
+
+msgid "hud.enemy"
+msgstr "Enemy"
+
+msgid "hud.enemy_vital"
+msgstr "{hp} / {max}   ·   Block {block}"
+
+msgid "hud.energy"
+msgstr "Energy"
+
+msgid "hud.energy_value"
+msgstr "Energy    {marks}    {energy}"
+
+msgid "hud.escape_cost"
+msgstr "Fleeing adds Blight (+{count}) and ends the fight without a reward."
+
+msgid "hud.exchange"
+msgstr "Card Clash"
+
+msgid "hud.intent_detail"
+msgstr "Enemy Intent · d6 {face}\n{detail}"
+
+msgid "hud.journal"
+msgstr "Journal"
+
+msgid "hud.journal_hint"
+msgstr "Current battle history"
+
+msgid "hud.keep"
+msgstr "Keep Hand"
+
+msgid "hud.lost"
+msgstr "Defeat · The Oathbearer has fallen."
+
+msgid "hud.mulligan_hint"
+msgid_plural "hud.mulligan_hint.plural"
+msgstr[0] "{count} regular card is free · other cards and Blight cost {hp} HP each"
+msgstr[1] "{count} regular cards are free · other cards and Blight cost {hp} HP each"
+
+msgid "hud.oath_detail"
+msgstr "Keep 1 energy unspent to carry over up to {block} block."
+
+msgid "hud.replace"
+msgstr "Replace · {cost} HP"
+
+msgid "hud.rolling"
+msgstr "Rolling the enemy’s intent…"
+
+msgid "hud.room"
+msgstr "Room {room}/{total}\n{difficulty}"
+
+msgid "hud.seal_ready"
+msgstr "Seal intact"
+
+msgid "hud.seal_spent"
+msgstr "Seal spent"
+
+msgid "hud.stack_count"
+msgstr "{title}\n{count}"
+
+msgid "hud.status"
+msgstr "Status"
+
+msgid "hud.status_empty"
+msgstr "Status · —"
+
+msgid "hud.status_mark"
+msgstr "Mark"
+
+msgid "hud.status_mark_hint"
+msgstr "Mark of Endurance · affects the first hit"
+
+msgid "hud.target_hint"
+msgstr "Choose cards to remove."
+
+msgid "hud.turn"
+msgstr "Turn {turn} · Drag cards onto the arena and confirm the row"
+
+msgid "hud.won"
+msgstr "Victory · The Seal is shattered."
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "intent.blight_hit"
+msgstr "If you lose HP and survive: +{count} Blight"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "intent.blight_survive"
+msgstr "If you survive: +{count} Blight"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "intent.block"
+msgstr "+{count} block"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "intent.breach"
+msgstr "Breach · Before the second hit, remaining block is halved (rounded down)."
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "intent.damage"
+msgstr "{damage} damage"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "intent.energy_loss"
+msgstr "On HP loss: −{energy} energy next turn"
+
+#. Намір та його наслідки показано до підтвердження ходу.
+msgid "intent.first_hit"
+msgstr "Mark of Endurance · First hit deals {damage} less damage"
+
+msgid "journal.battle"
+msgstr "Battle Journal"
+
+msgid "journal.blocked"
+msgstr "{count} blocked"
+
+msgid "journal.breach"
+msgstr "Breach · {block} block lost between hits"
+
+msgid "journal.close"
+msgstr "Close"
+
+msgid "journal.empty"
+msgstr "Completed turns appear here."
+
+msgid "journal.enemy_blocked"
+msgstr "Enemy blocked {count}"
+
+msgid "journal.hero_blocked"
+msgstr "Hero blocked {count}"
+
+msgid "journal.outcome"
+msgid_plural "journal.outcome.plural"
+msgstr[0] "{outcome} · {count} turn · Hero HP {hp}"
+msgstr[1] "{outcome} · {count} turns · Hero HP {hp}"
+
+msgid "journal.seal_broken"
+msgstr "Seal shattered"
+
+msgid "journal.turn"
+msgstr "Turn {turn} · Enemy {enemy} HP · Hero {hero} HP"
+
+msgid "menu.back"
+msgstr "Back"
+
+msgid "menu.help"
+msgstr "Help"
+
+msgid "menu.load"
+msgstr "Load Game"
+
+msgid "menu.load_placeholder"
+msgstr "Loading saved games is in development"
+
+msgid "menu.main"
+msgstr "Main Menu"
+
+msgid "menu.new_game"
+msgstr "New Game"
+
+msgid "menu.settings"
+msgstr "Settings"
+
+msgid "menu.start_unavailable"
+msgstr "Game data could not be prepared. A new run is currently unavailable."
+
+msgid "menu.title"
+msgstr "Forgotten Catacombs"
+
+msgid "mulligan.closed"
+msgstr "The opening hand has already been confirmed."
+
+msgid "mulligan.health"
+msgstr "You must have at least 1 HP after replacing cards."
+
+msgid "mulligan.invalid"
+msgstr "Invalid card selection."
+
+msgid "mulligan.limit"
+msgstr "The replacement limit has been reached or there are too few cards."
+
+msgid "notice.fallback"
+msgstr "{event} · {reason} {choice}. {detail}"
+
+msgid "notice.no_rewards"
+msgstr "No rewards are available."
+
+msgid "notice.required"
+msgstr "{event} · Required: {choice}. {detail}"
+
+msgid "oath.oath_fortitude.name"
+msgstr "Oath of Resolve"
+
+msgid "phase.escape"
+msgstr "Escape"
+
+msgid "phase.event"
+msgstr "Event"
+
+msgid "phase.intent"
+msgstr "Enemy Intent"
+
+msgid "phase.lost"
+msgstr "Defeat"
+
+msgid "phase.mulligan"
+msgstr "Opening Hand"
+
+msgid "phase.play"
+msgstr "Hero’s Turn"
+
+msgid "phase.reward"
+msgstr "Reward"
+
+msgid "phase.target"
+msgstr "Choose a Card"
+
+msgid "phase.won"
+msgstr "Victory"
+
+msgid "reward.bitter_potion.name"
+msgstr "Bitter Potion"
+
+msgid "reward.blade.name"
+msgstr "Empowered Strike"
+
+msgid "reward.dark_resolve.name"
+msgstr "Dark Resolve"
+
+msgid "reward.empowered_defend.name"
+msgstr "Empowered Guard"
+
+msgid "reward.endurance_mark.name"
+msgstr "Mark of Endurance"
+
+msgid "reward.forbidden_ritual.name"
+msgstr "Forbidden Ritual"
+
+msgid "reward.forbidden_technique.name"
+msgstr "Forbidden Technique"
+
+msgid "reward.hollow_gaze.name"
+msgstr "Hollow Gaze"
+
+msgid "reward.oath_strike.name"
+msgstr "Oath Strike"
+
+msgid "reward.purification_scroll.name"
+msgstr "Purification Scroll"
+
+msgid "reward.purified_vow.name"
+msgstr "Purified Vow"
+
+msgid "reward.rest.name"
+msgstr "Blood Potion"
+
+msgid "reward.restrained_step.name"
+msgstr "Measured Step"
+
+msgid "reward.step_back.name"
+msgstr "Step Back"
+
+msgid "settings.difficulty"
+msgstr "Difficulty"
+
+msgid "settings.difficulty.easy"
+msgstr "Easy"
+
+msgid "settings.difficulty.hardcore"
+msgstr "Hardcore"
+
+msgid "settings.difficulty.normal"
+msgstr "Standard"
+
+msgid "settings.language"
+msgstr "Language"
+
+msgid "settings.save_failed"
+msgstr "The change applies for this session. Settings could not be saved."
+
+msgid "settings.sound"
+msgstr "Sound and Music"
+
+msgid "settings.sound_placeholder"
+msgstr "Sound and music settings are in development"
+
+msgid "menu.quit"
+msgstr "Quit Game"
+
+msgid "pause.title"
+msgstr "Pause Menu"
+
+msgid "pause.tooltip"
+msgstr "Menu · Esc"
+
+msgid "pause.resume"
+msgstr "Resume Run"
+
+msgid "pause.return"
+msgstr "Return to Main Menu"
+
+msgid "pause.cancel"
+msgstr "Cancel"
+
+msgid "pause.warning.restart"
+msgstr "Progress in this run will be lost. Start a new game?"
+
+msgid "pause.warning.return"
+msgstr "Progress in this run will be lost. Return to the main menu?"
+
+msgid "pause.warning.quit"
+msgstr "Progress in this run will be lost. Quit the game?"
+
+msgid "pause.difficulty_hint"
+msgstr "Difficulty applies to the next run."

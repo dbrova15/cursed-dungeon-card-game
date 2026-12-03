@@ -30,9 +30,9 @@ var reward_ids: Array[String] = []
 var reward_source := ""
 var selection_effects: Dictionary
 var selection_origin := Phase.START
-var selection_name := ""
+var selection_id := ""
 var selection_forced := false
-var notice := ""
+var notices: Array[Dictionary] = []
 
 func start(run_seed: int, difficulty_id := "normal") -> bool:
 	if not GameRoot.ready_to_play or not Registry.difficulty_profiles.has(difficulty_id):
@@ -54,7 +54,7 @@ func start(run_seed: int, difficulty_id := "normal") -> bool:
 	reward_ids.clear()
 	reward_source = ""
 	clear_selection()
-	notice = ""
+	notices.clear()
 	next_room()
 	revision += 1
 	return true
@@ -119,7 +119,7 @@ func apply_command(action: String, arg: Variant) -> bool:
 		Phase.MULLIGAN:
 			if action == "keep" and arg is Array and battle.mulligan(arg):
 				phase = Phase.PLAY
-				notice = ""
+				notices.clear()
 				return true
 		Phase.PLAY:
 			match action:
@@ -142,11 +142,11 @@ func apply_command(action: String, arg: Variant) -> bool:
 				return true
 		Phase.EVENT:
 			if action == "event" and arg is String and arg in event_choice_ids():
-				if choose(Registry.get_event(current_room().id).choices[arg], Phase.EVENT, false):
+				if choose(Registry.get_event(current_room().id).choices[arg], arg, Phase.EVENT, false):
 					return true
 		Phase.REWARD:
 			if action == "reward" and arg is String and arg in reward_ids and reward_available(arg):
-				return choose(Registry.get_reward(arg), Phase.REWARD, false)
+				return choose(Registry.get_reward(arg), arg, Phase.REWARD, false)
 		Phase.TARGET:
 			if action == "target" and arg is Array:
 				return confirm_targets(arg)
@@ -174,16 +174,20 @@ func enter_event(event: Dictionary, risky: bool) -> void:
 	phase = Phase.EVENT
 	if not risky:
 		return
-	var choice: Dictionary = event.choices[event.forced]
+	var choice_id: String = event.forced
+	var choice: Dictionary = event.choices[choice_id]
 	var reason := RunChoices.unavailable(choice.effects, hero, cards, profile, true)
 	if not reason.is_empty():
-		choice = event.choices[event.fallback]
-	var message := "%s · %s обов’язково." % [event.name, choice.name]
-	if not reason.is_empty():
-		message = "%s · %s %s." % [event.name, reason, choice.name]
-	var detail := RunChoices.describe(choice.effects, hero, profile, difficulty)
-	add_notice(message + " " + detail.replace("\n", " · "))
-	choose(choice, Phase.EVENT, true)
+		choice_id = event.fallback
+		choice = event.choices[choice_id]
+	notices.append({
+		"kind": "event",
+		"event_id": event.id,
+		"choice_id": choice_id,
+		"cause": reason,
+		"values": RunChoices.effect_values(choice.effects, hero, profile, difficulty),
+	})
+	choose(choice, choice_id, Phase.EVENT, true)
 
 func event_choice_ids() -> Array:
 	var event := Registry.get_event(current_room().id)
@@ -192,7 +196,7 @@ func event_choice_ids() -> Array:
 		ids.erase(event.safe)
 	return ids
 
-func choose(choice: Dictionary, origin: Phase, forced: bool) -> bool:
+func choose(choice: Dictionary, choice_id: String, origin: Phase, forced: bool) -> bool:
 	var effects: Dictionary = choice.effects
 	if not RunChoices.unavailable(effects, hero, cards, profile, forced).is_empty():
 		return false
@@ -204,7 +208,7 @@ func choose(choice: Dictionary, origin: Phase, forced: bool) -> bool:
 	if effects.has("remove"):
 		selection_effects = effects
 		selection_origin = origin
-		selection_name = choice.name
+		selection_id = choice_id
 		selection_forced = forced
 		phase = Phase.TARGET
 	else:
@@ -241,7 +245,7 @@ func apply_removal(indices: Array, effects: Dictionary) -> void:
 func clear_selection() -> void:
 	selection_effects = {}
 	selection_origin = Phase.START
-	selection_name = ""
+	selection_id = ""
 	selection_forced = false
 
 func apply_choice(effects: Dictionary) -> void:
@@ -275,10 +279,7 @@ func open_rewards(source: String) -> void:
 	reward_ids.assign(RouteGenerator.sample(available, count, rng) if available.size() > count else available)
 	reward_source = source
 	if reward_ids.is_empty():
-		add_notice("Немає доступних нагород.")
+		notices.append({"kind": "no_rewards"})
 		next_room()
 	else:
 		phase = Phase.REWARD
-
-func add_notice(message: String) -> void:
-	notice = message if notice.is_empty() else notice + " " + message

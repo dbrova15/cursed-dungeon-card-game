@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/menu/PauseMenu.gd" id="pause"]
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://game/ui/menu/SettingsPage.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://game/ui/menu/HelpPage.tscn" id="help"]
+[ext_resource type="PackedScene" path="res://game/ui/menu/LoadPage.tscn" id="load"]
+
+[node name="PauseMenu" type="Control"]
+process_mode = 2
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+mouse_force_pass_scroll_events = false
+theme = ExtResource("theme")
+script = ExtResource("pause")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.008, 0.007, 0.006, 0.73)
+
+[node name="Frame" type="PanelContainer" parent="."]
+anchor_left = 0.23
+anchor_top = 0.13
+anchor_right = 0.77
+anchor_bottom = 0.87
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Padding" type="MarginContainer" parent="Frame"]
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="Stack" type="VBoxContainer" parent="Frame/Padding"]
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Frame/Padding/Stack"]
+theme_override_constants/separation = 8
+
+[node name="TitleInset" type="Control" parent="Frame/Padding/Stack/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 0)
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Frame/Padding/Stack/Header"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 31
+text = "Меню паузи"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Close" type="Button" parent="Frame/Padding/Stack/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 41)
+theme_override_font_sizes/font_size = 25
+text = "×"
+
+[node name="Actions" type="VBoxContainer" parent="Frame/Padding/Stack"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="NewGame" type="Button" parent="Frame/Padding/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Нова гра"
+
+[node name="LoadGame" type="Button" parent="Frame/Padding/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Завантаження"
+
+[node name="OpenSettings" type="Button" parent="Frame/Padding/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Налаштування"
+
+[node name="OpenHelp" type="Button" parent="Frame/Padding/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Довідка"
+
+[node name="ReturnToMenu" type="Button" parent="Frame/Padding/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Вийти в головне меню"
+
+[node name="QuitGame" type="Button" parent="Frame/Padding/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+text = "Вийти з гри"
+
+[node name="StartError" type="Label" parent="Frame/Padding/Stack"]
+unique_name_in_owner = true
+visible = false
+theme_override_colors/font_color = Color(0.98, 0.72, 0.57, 1)
+autowrap_mode = 3
+
+[node name="LoadNote" parent="Frame/Padding/Stack" instance=ExtResource("load")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Settings" parent="Frame/Padding/Stack" instance=ExtResource("settings")]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 3
+show_next_run_hint = true
+
+[node name="Help" parent="Frame/Padding/Stack" instance=ExtResource("help")]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 3
+
+[node name="Confirmation" type="VBoxContainer" parent="Frame/Padding/Stack"]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 3
+theme_override_constants/separation = 23
+alignment = 1
+
+[node name="Warning" type="Label" parent="Frame/Padding/Stack/Confirmation"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Frame/Padding/Stack/Confirmation"]
+theme_override_constants/separation = 8
+
+[node name="Cancel" type="Button" parent="Frame/Padding/Stack/Confirmation/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+
+[node name="Confirm" type="Button" parent="Frame/Padding/Stack/Confirmation/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+
+[node name="Back" type="Button" parent="Frame/Padding/Stack"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(144, 43)
+size_flags_horizontal = 4
+text = "Назад"
+
+[connection signal="pressed" from="Frame/Padding/Stack/Header/Close" to="." method="go_back"]
+[connection signal="pressed" from="Frame/Padding/Stack/Actions/NewGame" to="." method="restart"]
+[connection signal="pressed" from="Frame/Padding/Stack/Actions/LoadGame" to="." method="open_load"]
+[connection signal="pressed" from="Frame/Padding/Stack/Actions/OpenSettings" to="." method="open_settings"]
+[connection signal="pressed" from="Frame/Padding/Stack/Actions/OpenHelp" to="." method="open_help"]
+[connection signal="pressed" from="Frame/Padding/Stack/Actions/ReturnToMenu" to="." method="return_to_menu"]
+[connection signal="pressed" from="Frame/Padding/Stack/Actions/QuitGame" to="." method="quit_game"]
+[connection signal="pressed" from="Frame/Padding/Stack/Confirmation/Buttons/Cancel" to="." method="go_back"]
+[connection signal="pressed" from="Frame/Padding/Stack/Confirmation/Buttons/Confirm" to="." method="confirm_transition"]
+[connection signal="pressed" from="Frame/Padding/Stack/Back" to="." method="go_back"]

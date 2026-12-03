@@ -99,6 +99,15 @@ vertical_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 
+[node name="NoticeSpace" type="Control" parent="TopStrip"]
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PauseSlot" type="Control" parent="TopStrip"]
+custom_minimum_size = Vector2(43, 43)
+size_flags_vertical = 0
+mouse_filter = 2
+
 [node name="MessageStone" type="Panel" parent="."]
 offset_left = 310.0
 offset_top = 410.0
@@ -601,12 +610,6 @@ offset_top = 617.0
 offset_right = 1259.0
 offset_bottom = 718.0
 
-[node name="Difficulty" type="OptionButton" parent="."]
-offset_left = 1076.0
-offset_top = 617.0
-offset_right = 1268.0
-offset_bottom = 651.0
-
 [node name="ChoicesStone" type="PanelContainer" parent="."]
 offset_left = 288.0
 offset_top = 135.0
@@ -726,6 +729,12 @@ draw_top = NodePath("../DrawIcon")
 discard_top = NodePath("../DiscardIcon")
 
 [node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 info_label = NodePath("../Info")
 button = NodePath("../TopStrip/JournalToggle")
 

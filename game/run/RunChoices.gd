@@ -32,13 +32,13 @@ static func corruption(effects: Dictionary, difficulty: String) -> int:
 	var ordinary := int(effects.get("corruption", 0))
 	return int(effects.get("hardcore_corruption", ordinary)) if difficulty == "hardcore" else ordinary
 
-static func unavailable(effects: Dictionary, hero: PlayerState, cards: Array[String], profile: Dictionary, forced := false) -> String:
+static func unavailable(effects: Dictionary, hero: PlayerState, cards: Array[String], profile: Dictionary, forced := false) -> Dictionary:
 	var price := cost(effects, profile)
 	if price >= hero.hp:
-		return "Потрібно щонайменше %d HP." % (price + 1)
+		return {"kind": "minimum_hp", "arguments": {"hp": price + 1}}
 	if effects.has("remove") and (forced or effects.remove != CORRUPTION) and candidates(cards, effects).is_empty():
-		return "У колоді немає карти, яку можна видалити за цією дією."
-	return ""
+		return {"kind": "no_target"}
+	return {}
 
 static func valid_targets(indices: Array, cards: Array[String], effects: Dictionary) -> bool:
 	var limit := mini(int(effects.get("remove_max", 0)), cards.size() - 1)
@@ -52,30 +52,14 @@ static func valid_targets(indices: Array, cards: Array[String], effects: Diction
 		seen[index] = true
 	return true
 
-static func describe(effects: Dictionary, hero: PlayerState, profile: Dictionary, difficulty: String) -> String:
-	var lines: PackedStringArray = []
-	var hp := cost(effects, profile)
-	if hp > 0:
-		lines.append("−%d HP" % hp)
+static func effect_values(effects: Dictionary, hero: PlayerState, profile: Dictionary, difficulty: String) -> Dictionary:
+	var values := effects.duplicate()
+	values.hp_cost = cost(effects, profile)
+	values.corruption = corruption(effects, difficulty)
+	for key in ["remove_max", "energy_first", "energy_second", "attack_modifier", "first_hit_reduction"]:
+		if values.has(key):
+			values[key] = int(values[key])
 	if effects.has("heal"):
-		lines.append("+%d HP з %d можливих" % [mini(int(effects.heal), hero.hp_max - hero.hp), effects.heal])
-	var spoil := corruption(effects, difficulty)
-	if spoil > 0:
-		lines.append("Скверна +%d" % spoil)
-	if effects.has("remove"):
-		var number := "до %d" % effects.remove_max if int(effects.remove_max) > 1 else "1"
-		var category: String = {"any":"будь-яку карту", "ordinary":"звичайну карту", "corruption":"Скверну"}[effects.remove]
-		lines.append("Видалити %s · %s" % [number, category])
-	if effects.has("energy_second"):
-		lines.append("+%d енергія на 1-му й 2-му ходах наступного бою" % effects.energy_first)
-	elif effects.has("energy_first"):
-		lines.append("+%d енергія на першому ході бою" % effects.energy_first)
-	if effects.has("attack_modifier"):
-		lines.append("%+d шкоди за удар у наступному бою" % effects.attack_modifier)
-	if effects.has("encounter"):
-		lines.append("Негайний бій")
-	if effects.has("reward"):
-		lines.append("Обрати одну нагороду")
-	if effects.has("first_hit_reduction"):
-		lines.append("Перший удар ворога в кожному бою: −%d шкоди до блоку" % effects.first_hit_reduction)
-	return "\n".join(lines) if not lines.is_empty() else "Без наслідків."
+		values.maximum_heal = int(effects.heal)
+		values.heal = mini(values.maximum_heal, hero.hp_max - hero.hp)
+	return values

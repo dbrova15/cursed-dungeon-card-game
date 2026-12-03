@@ -5,7 +5,6 @@ signal action(key: String, value: Variant, version: int)
 const Card := preload("res://game/ui/CardView.tscn")
 const Phase := DungeonRun.Phase
 
-@export var event_descriptions: Dictionary[String, String] = {}
 @export_range(28.0, 96.0) var choice_minimum_height := 54.0
 
 @onready var panel: PanelContainer = $Panel
@@ -29,6 +28,7 @@ var selected: Array[int] = []
 var version := 0
 var target_limit := 0
 var corruption_shortage := false
+var default_focus: Control
 
 func covers(run: DungeonRun) -> bool:
 	return run.phase in [Phase.EVENT, Phase.REWARD, Phase.TARGET]
@@ -36,6 +36,7 @@ func covers(run: DungeonRun) -> bool:
 func render(run: DungeonRun) -> void:
 	visible = covers(run)
 	version = run.revision
+	default_focus = null
 	selected.clear()
 	for container in [event_choices, target_grid]:
 		for child in container.get_children():
@@ -44,6 +45,7 @@ func render(run: DungeonRun) -> void:
 	rewards.clear_cards()
 	if not visible:
 		return
+	BattleText.message(back, "menu.back")
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null:
 		focused.release_focus()
@@ -56,47 +58,58 @@ func render(run: DungeonRun) -> void:
 	target_scroll.hide()
 	shortage_hint.hide()
 	if reward_hint.visible:
-		reward_hint.text = diary_notice(run) if diary_step else "Бій виграно. Оберіть одну нагороду."
+		if diary_step:
+			BattleText.bind(reward_hint, &"text", diary_notice_source(run))
+		else:
+			BattleText.message(reward_hint, "decision.battle_reward")
 	var first: Button
 	match run.phase:
 		Phase.EVENT: first = render_event(run)
 		Phase.REWARD:
-			heading.text = Registry.get_event(run.current_room().id).name if diary_step else "Нагорода"
+			if diary_step:
+				BattleText.bind(heading, &"text", ContentText.title.bind("event", run.current_room().id))
+			else:
+				BattleText.message(heading, "phase.reward")
 			rewards.render(run)
 		Phase.TARGET: first = render_targets(run, diary_step)
 	focus_mode = Control.FOCUS_CLICK if first == null else Control.FOCUS_NONE
-	if first == null:
-		grab_focus()
-	else:
-		first.grab_focus()
+	default_focus = self if first == null else first
+	restore_default_focus()
+
+func restore_default_focus() -> void:
+	if is_instance_valid(default_focus):
+		default_focus.grab_focus()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if visible and event.is_action("ui_cancel"):
 		get_viewport().set_input_as_handled()
 
-func diary_notice(run: DungeonRun) -> String:
+func diary_notice_source(run: DungeonRun) -> Callable:
 	var diary := Registry.get_event(run.current_room().id)
 	var amount := RunChoices.corruption(diary.choices[diary.forced].effects, run.difficulty)
-	var reading := "Прочитати обов’язково." if run.current_room().risky else "Щоденник прочитано."
-	var notice := "%s Скверна +%d." % [reading, amount]
-	if run.phase == Phase.REWARD:
-		notice += " Оберіть одну нагороду."
+	var key := "decision.diary_required" if run.current_room().risky else "decision.diary_read"
+	return diary_notice.bind(key, amount, run.phase == Phase.REWARD)
+
+func diary_notice(key: String, amount: int, choosing_reward: bool) -> String:
+	var notice := Localization.text(key, {"count": amount})
+	if choosing_reward:
+		notice += " " + Localization.text("decision.choose_reward")
 	return notice
 
 func render_event(run: DungeonRun) -> Button:
 	var event := Registry.get_event(run.current_room().id)
-	heading.text = event.name
+	BattleText.bind(heading, &"text", ContentText.title.bind("event", event.id))
 	event_art.texture = CatacombArt.texture(event.get("art_id", event.id))
-	event_description.text = event_descriptions.get(event.id, "")
+	BattleText.bind(event_description, &"text", ContentText.field.bind("event", event.id, "description"))
 	var first: Button
 	for id in run.event_choice_ids():
 		var choice: Dictionary = event.choices[id]
-		var detail := RunChoices.describe(choice.effects, run.hero, run.profile, run.difficulty)
+		var detail := effect_summary_source(choice.effects, run)
 		var reason := RunChoices.unavailable(choice.effects, run.hero, run.cards, run.profile)
 		if not reason.is_empty():
-			detail += "\n" + reason
+			detail = BattleText.join.bind(detail, RunText.reason.bind(reason))
 		var button := Button.new()
-		button.text = "%s\n%s" % [choice.name, detail]
+		BattleText.bind(button, &"text", BattleText.join.bind(ContentText.choice.bind(event.id, id), detail))
 		button.custom_minimum_size.y = choice_minimum_height
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.disabled = not reason.is_empty()
@@ -109,26 +122,35 @@ func render_event(run: DungeonRun) -> Button:
 	return first
 
 func render_targets(run: DungeonRun, diary_step: bool) -> Button:
-	heading.text = run.selection_name
+	var selection_title := ContentText.title.bind("reward", run.selection_id)
+	if run.selection_origin == Phase.EVENT:
+		selection_title = ContentText.choice.bind(run.current_room().id, run.selection_id)
+	var heading_source := selection_title
 	if run.selection_origin == Phase.EVENT or diary_step:
-		heading.text = Registry.get_event(run.current_room().id).name
-	target_hint.text = RunChoices.describe(run.selection_effects, run.hero, run.profile, run.difficulty)
+		heading_source = ContentText.title.bind("event", run.current_room().id)
+	BattleText.bind(heading, &"text", heading_source)
+	var detail := effect_summary_source(run.selection_effects, run)
 	if diary_step:
-		target_hint.text = "%s · %s" % [run.selection_name, target_hint.text]
+		detail = BattleText.join.bind(selection_title, detail, " · ")
+	BattleText.bind(target_hint, &"text", detail)
 	corruption_shortage = run.selection_effects.get("remove") == RunChoices.CORRUPTION
 	back.visible = not run.selection_forced
 	set_confirmation_available(corruption_shortage)
-	confirm.text = "Погодитися" if corruption_shortage else "Видалити обране"
+	BattleText.message(confirm, "decision.accept" if corruption_shortage else "decision.remove_selected")
 	var first: Button
 	if corruption_shortage:
 		var count := RunChoices.corruption_targets(run.cards, run.selection_effects).size()
-		shortage_hint.text = "Запитана кількість карт Скверни — %d.\nМожна видалити — %d.\n\nПогоджуєтеся застосувати дію?" % [
-			int(run.selection_effects.remove_max), count]
+		BattleText.message(shortage_hint, "decision.shortage", {
+			"requested": int(run.selection_effects.remove_max), "available": count,
+		})
 		shortage_hint.show()
 		first = confirm
 	else:
 		first = render_card_grid(run)
 	return back if back.visible else first
+
+func effect_summary_source(effects: Dictionary, run: DungeonRun) -> Callable:
+	return RunText.effect_summary.bind(RunChoices.effect_values(effects, run.hero, run.profile, run.difficulty))
 
 func render_card_grid(run: DungeonRun) -> Button:
 	var candidates := RunChoices.candidates(run.cards, run.selection_effects)
@@ -140,13 +162,13 @@ func render_card_grid(run: DungeonRun) -> Button:
 		var model := Registry.get_card(run.cards[index])
 		var card := Card.instantiate() as Button
 		target_grid.add_child(card)
-		card.show_card(model.id, model.name, model.description, int(model.cost))
+		card.show_localized_card(model.id, ContentText.title.bind("card", model.id), ContentText.field.bind("card", model.id, "description"), int(model.cost))
 		card.toggle_mode = true
 		card.disabled = index not in candidates
 		if card.disabled:
 			card.modulate = Color(0.57, 0.57, 0.57)
 			card.focus_mode = Control.FOCUS_NONE
-			card.tooltip_text += "\nЦю карту не можна видалити цією дією."
+			BattleText.bind(card, &"tooltip_text", BattleText.join.bind(BattleText.source_for(card, &"tooltip_text"), Localization.text.bind("card.cannot_remove")))
 		else:
 			if first_choice == null:
 				first_choice = card

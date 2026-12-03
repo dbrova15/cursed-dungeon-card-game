@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/menu/HelpPage.gd" id="help"]
+
+[node name="HelpPage" type="ScrollContainer"]
+focus_mode = 2
+horizontal_scroll_mode = 0
+script = ExtResource("help")
+
+[node name="Sections" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 17
+
+[node name="Goal" type="VBoxContainer" parent="Sections"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Sections/Goal"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+text = "Мета забігу"
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="Sections/Goal"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="Opening" type="VBoxContainer" parent="Sections"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Sections/Opening"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+text = "Початок ходу й намір ворога"
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="Sections/Opening"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="Combat" type="VBoxContainer" parent="Sections"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Sections/Combat"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+text = "Карти, енергія і блок"
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="Sections/Combat"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="Choices" type="VBoxContainer" parent="Sections"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Sections/Choices"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+text = "Події, нагороди і Скверна"
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="Sections/Choices"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="Hud" type="VBoxContainer" parent="Sections"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Sections/Hud"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+text = "Складність і позначки HUD"
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="Sections/Hud"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3

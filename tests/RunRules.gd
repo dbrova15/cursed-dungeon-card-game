@@ -243,7 +243,7 @@ func check_rewards() -> void:
 		sample.rules.rewards = ["rest","blade","endurance_mark"].slice(0, count)
 		sample.open_rewards("battle")
 		check.call(sample.reward_ids.size() == count and sample.room == (0 if count else 1)
-			and (count > 0 or "Немає доступних нагород" in sample.notice), "Розмір пропозиції · %d" % count)
+			and (count > 0 or sample.notices == [{"kind": "no_rewards"}]), "Розмір пропозиції · %d" % count)
 	var chained := DungeonRun.new()
 	chained.start(9)
 	chained.rules = chained.rules.duplicate()
@@ -251,8 +251,8 @@ func check_rewards() -> void:
 	chained.route[1] = {"kind":"event","id":"oath_hall","risky":true}
 	chained.route[2] = {"kind":"battle","id":FOE}
 	chained.open_rewards("battle")
-	check.call(chained.room == 2 and "Немає доступних нагород" in chained.notice
-		and "Зал Присяг" in chained.notice, "Порожня пропозиція та обов’язкова подія зберігають повідомлення")
+	check.call(chained.room == 2 and chained.notices.size() == 2 and chained.notices[0].kind == "no_rewards"
+		and chained.notices[1].event_id == "oath_hall", "Порожня пропозиція та обов’язкова подія зберігають повідомлення")
 	var gear := DungeonRun.new()
 	gear.start(10)
 	gear.phase = P.REWARD

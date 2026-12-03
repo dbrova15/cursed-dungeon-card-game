@@ -1,0 +1,187 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/menu/MainMenu.gd" id="menu"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/hall.webp" id="hall"]
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://game/ui/menu/SettingsPage.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://game/ui/menu/HelpPage.tscn" id="help"]
+
+[ext_resource type="PackedScene" path="res://game/ui/menu/LoadPage.tscn" id="load"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("menu")
+
+[node name="Hall" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("hall")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.031, 0.023, 0.35)
+
+[node name="Home" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.079
+anchor_top = 0.08
+anchor_right = 0.435
+anchor_bottom = 0.92
+
+[node name="Frame" type="PanelContainer" parent="Home"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Padding" type="MarginContainer" parent="Home/Frame"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 27
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 27
+
+[node name="Stack" type="VBoxContainer" parent="Home/Frame/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Brand" type="Label" parent="Home/Frame/Padding/Stack"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.76, 0.66, 0.44, 1)
+text = "Cursed Dungeon"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 36
+text = "Забуті Катакомби"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NewGame" type="Button" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Нова гра"
+
+[node name="LoadGame" type="Button" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Завантаження"
+
+[node name="OpenSettings" type="Button" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Налаштування"
+
+[node name="OpenHelp" type="Button" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Довідка"
+
+[node name="QuitGame" type="Button" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Вийти з гри"
+
+[node name="StartError" type="Label" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.72, 0.57, 1)
+autowrap_mode = 3
+
+[node name="Submenu" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 0.185
+anchor_top = 0.09
+anchor_right = 0.815
+anchor_bottom = 0.91
+
+[node name="Frame" type="PanelContainer" parent="Submenu"]
+layout_mode = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Padding" type="MarginContainer" parent="Submenu/Frame"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Stack" type="VBoxContainer" parent="Submenu/Frame/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="PageTitle" type="Label" parent="Submenu/Frame/Padding/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="LoadNote" parent="Submenu/Frame/Padding/Stack" instance=ExtResource("load")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Settings" parent="Submenu/Frame/Padding/Stack" instance=ExtResource("settings")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Help" parent="Submenu/Frame/Padding/Stack" instance=ExtResource("help")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Back" type="Button" parent="Submenu/Frame/Padding/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 43)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "Назад"
+
+[connection signal="pressed" from="Home/Frame/Padding/Stack/NewGame" to="." method="request_start"]
+[connection signal="pressed" from="Home/Frame/Padding/Stack/LoadGame" to="." method="open_load"]
+[connection signal="pressed" from="Home/Frame/Padding/Stack/OpenSettings" to="." method="open_settings"]
+[connection signal="pressed" from="Home/Frame/Padding/Stack/OpenHelp" to="." method="open_help"]
+[connection signal="pressed" from="Submenu/Frame/Padding/Stack/Back" to="." method="show_home"]
+[connection signal="pressed" from="Home/Frame/Padding/Stack/QuitGame" to="." method="request_quit"]

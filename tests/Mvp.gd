@@ -33,17 +33,15 @@ func check_ui() -> void:
 	var timings: Array[float] = [hud.arena.arrival_seconds, hud.arena.approach_seconds, hud.arena.discard_seconds,
 		hud.deck_motion.deal_seconds, hud.deck_motion.return_seconds, hud.deck_motion.discard_seconds]
 	check(timings.all(func(seconds: float): return is_equal_approx(seconds, 1.0)), "Усі рухи карт налаштовано на одну секунду")
-	var start: Button = hud.actions.get_child(0)
-	hud.difficulty_picker.select(0)
-	await click(start)
-	check(main.run.phase == P.ROLL_INTENT and main.run.difficulty == "easy", "Клік початку з обраною складністю")
+	check(main.start_new_run("easy", 11) and main.run.phase == P.ROLL_INTENT and main.run.difficulty == "easy",
+		"Старт забігу з переданою складністю")
 	await get_tree().create_timer(0.83).timeout
 	check(hud.hand.get_child_count()==5 and main.run.phase == P.MULLIGAN,"Сигнал кубика та п’ять карт")
 	await check_deal_and_mulligan(main, hud)
 	var intent: Button = hud.get_node("Intent")
 	var intent_title: String = main.run.battle.intent.name
 	check(intent.visible and intent.get_node("Name").text == intent_title, "Оголошена карта ворога")
-	check(main.run.battle.intent_description() in intent.tooltip_text, "Ефект наміру в підказці")
+	check(RunText.intent(main.run.battle.intent) in intent.tooltip_text, "Ефект наміру в підказці")
 	check(main.run.phase == P.PLAY,"Клік підтвердження руки")
 	check(hud.get_node("DungeonBackIcon").visible
 		and hud.get_node("DungeonBackIcon").texture == DUNGEON_BACK
@@ -113,7 +111,8 @@ func check_ui() -> void:
 	await click(hud.hand.get_child(-1))
 	check(hud.arena.arrivals.size() == 1, "Остання карта ще летить перед завершенням ходу")
 	await check_exchange(main, hud, intent, intent_title)
-	await check_journal(main, hud)
+	main = await check_journal(main, hud)
+	hud = main.hud
 	await check_clash_layout(hud.arena)
 	await preload("res://tests/RulesUi.gd").new(check, click, get_tree()).verify(main, hud)
 	main.queue_free()
@@ -295,7 +294,7 @@ func check_deal_and_mulligan(main: Node, hud: Control) -> void:
 		"Перетасування починається над скидом із золотою сорочкою")
 	await flight.finished
 
-func check_journal(main: Node, hud: Control) -> void:
+func check_journal(main: Node, hud: Control) -> Node:
 	var journal = hud.get_node("BattleJournal")
 	check(journal.summary.visible and "Хід 1" in journal.summary.text and not hud.info.visible, "Підсумок в інформаційній рамці")
 	var hero_block: Label = journal.get_node("Floats/HeroBlock")
@@ -321,11 +320,22 @@ func check_journal(main: Node, hud: Control) -> void:
 	await hud.arena.settled
 	await get_tree().process_frame
 	await click(journal.button)
-	check(main.run.phase == P.LOST and "Поразка · Ходів 2 · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
+	check(main.run.phase == P.LOST and "Поразка · 2 ходи · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
 	check(hud.get_node("Vital").text == "HP\n0/32"
 		and is_zero_approx(hud.vitality_material.get_shader_parameter("fill_ratio")), "Під час поразки сфера порожня і показує нуль HP")
+	var menu_requests: Array[bool] = []
+	main.main_menu_requested.connect(func(): menu_requests.append(true))
 	await click(hud.actions.get_child(0))
-	check(not journal.panel.visible and journal.battle.turn_history.is_empty(), "Новий забіг очищає журнал і закриває панель")
+	remove_child(main)
+	main.queue_free()
+	main = preload("res://game/Main.tscn").instantiate()
+	add_child(main)
+	hud = main.hud
+	journal = hud.journal
+	enemy_block = journal.get_node("Floats/EnemyBlock")
+	check(menu_requests.size() == 1 and main.start_new_run("easy", 11)
+		and not journal.panel.visible and journal.battle.turn_history.is_empty(),
+		"Повернення до меню і новий забіг відкривають порожній журнал")
 	var absorbed := DungeonBattle.TurnResult.new()
 	absorbed.enemy_block_used = 6
 	journal.show_floats(absorbed)
@@ -354,7 +364,8 @@ func check_journal(main: Node, hud: Control) -> void:
 	await hud.arena.settled
 	await get_tree().process_frame
 	await click(journal.button)
-	check(main.run.phase == P.WON and "Перемога · Ходів 1 · HP героя 16" in journal.history.text, "Журнал зберігає підсумок перемоги")
+	check(main.run.phase == P.WON and "Перемога · 1 хід · HP героя 16" in journal.history.text, "Журнал зберігає підсумок перемоги")
+	return main
 
 func wait_for_hand(main: Node) -> void:
 	var deadline := get_tree().create_timer(6.0)

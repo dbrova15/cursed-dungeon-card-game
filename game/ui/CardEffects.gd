@@ -20,22 +20,22 @@ func show_effects(effects: Dictionary, unplayable: bool = false) -> void:
 	var block := int(effects.get("block", 0))
 	if block > 0:
 		add_metric("block", str(block))
-	add_conditional(effects, "empower", "damage", "наст. атаці")
-	add_conditional(effects, "vs_block", "damage", "проти блоку")
-	add_conditional(effects, "reserve", "energy", "без атак")
-	add_conditional(effects, "with_oath_block", "damage", "клятва й блок")
-	add_conditional(effects, "next_draw", "draw", "наст. хід")
-	add_conditional(effects, "draw_without_attacks", "draw", "без атак")
-	add_conditional(effects, "corruption", "corruption", "зараз")
-	add_conditional(effects, "energy_loss_on_hit", "energy", "при шкоді", "−")
-	add_conditional(effects, "corruption_after_seal", "corruption", "без Печаті")
-	add_conditional(effects, "carry", "carry", "блок далі", "")
+	add_conditional(effects, "empower", "damage", "effect.next_attack")
+	add_conditional(effects, "vs_block", "damage", "effect.against_block")
+	add_conditional(effects, "reserve", "energy", "effect.no_attacks")
+	add_conditional(effects, "with_oath_block", "damage", "effect.oath_block")
+	add_conditional(effects, "next_draw", "draw", "effect.next_turn")
+	add_conditional(effects, "draw_without_attacks", "draw", "effect.no_attacks")
+	add_conditional(effects, "corruption", "corruption", "effect.now")
+	add_conditional(effects, "energy_loss_on_hit", "energy", "effect.on_hit", "−")
+	add_conditional(effects, "corruption_after_seal", "corruption", "effect.no_seal")
+	add_conditional(effects, "carry", "carry", "effect.carry", "")
 	if effects.has("heal"):
 		add_metric("heal", "+%d" % effects.heal)
 	if effects.has("hp"):
 		add_metric("health", str(int(effects.hp)))
 	if unplayable:
-		add_metric("corruption", "", "лише скид")
+		add_metric("corruption", "", "effect.discard_only")
 
 func add_conditional(effects: Dictionary, key: String, symbol: String, caption: String, prefix: String = "+") -> void:
 	var amount := int(effects.get(key, 0))
@@ -56,8 +56,8 @@ func add_metric(symbol: String, value: String, caption: String = "", highlighted
 	if highlighted:
 		number.add_theme_color_override("font_color", BONUS_COLOR)
 	var note := cell.get_node("Content/Caption") as Label
-	note.text = caption
 	note.visible = not caption.is_empty()
 	if note.visible:
+		BattleText.message(note, caption)
 		number.add_theme_font_size_override("font_size", COMPACT_FONT_SIZE)
 	cell.get_node("Divider").visible = cell.get_index() > 0

@@ -114,7 +114,11 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 
 func verify_top_strip(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
-	run.notice = "Мовчазний Храм · Помолитися обов’язково. Скверна відступила. Довге повідомлення лишається поруч із журналом."
+	run.notices.assign([
+		{"kind": "no_rewards"},
+		{"kind": "event", "event_id": "temple", "choice_id": "leave",
+			"cause": {"kind": "no_target"}, "values": {"hp_cost": 0, "corruption": 0}},
+	])
 	main.refresh()
 	await tree.process_frame
 	await tree.process_frame
@@ -127,7 +131,7 @@ func verify_top_strip(main: Node, hud: Control) -> void:
 		and is_equal_approx(phase.position.y, journal.position.y)
 		and hud.notice.get_visible_line_count() == hud.notice.get_line_count(),
 		"Фаза, журнал і довге повідомлення вміщуються у верхньому ряду")
-	run.notice = ""
+	run.notices.clear()
 	main.refresh()
 	await tree.process_frame
 

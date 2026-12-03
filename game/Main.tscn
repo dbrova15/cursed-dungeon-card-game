@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/HUD.tscn" id="hud"]
 [ext_resource type="Script" path="res://game/Main.gd" id="main"]
 [node name="Main" type="Node2D"]
+process_mode = 1
 script = ExtResource("main")
 [node name="Board" parent="." instance=ExtResource("board")]
 [node name="Interface" type="CanvasLayer" parent="."]

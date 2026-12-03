@@ -26,8 +26,13 @@ func deal(cards: Array[Node], available: int) -> void:
 		return
 	for card in cards:
 		card.modulate.a = 0.0
-	await get_tree().process_frame
-	await get_tree().process_frame
+	var tree := get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	while is_inside_tree() and tree.paused:
+		await tree.process_frame
+	if not is_inside_tree():
+		return
 	var flight := create_tween().set_parallel()
 	var origin := draw_top.get_global_rect()
 	var flip := minf(flip_seconds, deal_seconds * 0.25)
@@ -95,6 +100,7 @@ func discard(cards: Array[Node]) -> Tween:
 
 func make_proxy(card: Control) -> Control:
 	var proxy := card.duplicate(0) as Control
+	BattleText.copy_sources(card, proxy)
 	add_child(proxy)
 	proxy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	proxy.focus_mode = Control.FOCUS_NONE

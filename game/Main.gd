@@ -1,5 +1,7 @@
 extends Node2D
 
+signal main_menu_requested
+
 var run := DungeonRun.new()
 var displayed_roll := -1
 var resolving := false
@@ -8,8 +10,14 @@ var resolving := false
 func _ready() -> void:
 	refresh()
 
+func start_new_run(difficulty_id: String, seed_value: int) -> bool:
+	if run.phase != DungeonRun.Phase.START or not run.start(seed_value, difficulty_id):
+		return false
+	refresh()
+	return true
+
 func _on_action(key: String, value: Variant, version: int) -> void:
-	if resolving or version != run.revision:
+	if get_tree().paused or resolving or version != run.revision:
 		return
 	if key == "card" and value is int and hud.deck_motion.is_returning(value):
 		return
@@ -18,10 +26,10 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 		resolving = true
 		await hud.deck_motion.returns_finished
 		resolving = false
-	if key == "start" and value is String and run.phase in [DungeonRun.Phase.START,DungeonRun.Phase.WON,DungeonRun.Phase.LOST]:
-		if not run.start(randi(), value):
-			return
-	elif key == "end" and run.phase == DungeonRun.Phase.PLAY:
+	if key == "main_menu" and run.phase in [DungeonRun.Phase.WON, DungeonRun.Phase.LOST]:
+		main_menu_requested.emit()
+		return
+	if key == "end" and run.phase == DungeonRun.Phase.PLAY:
 		await finish_exchange(version)
 		return
 	elif key == "keep" and run.phase == DungeonRun.Phase.MULLIGAN and value is Array:
@@ -81,7 +89,7 @@ func finish_exchange(version: int) -> void:
 	if run.battle == finished_battle:
 		hud.display_battle(run)
 	hud.update_vitality(run.hero.hp, run.hero.hp_max)
-	hud.get_node("Blight").text = "Скверна · %d" % run.cards.count("corruption")
+	hud.update_blight(run.cards.count("corruption"))
 	hud.show_turn_result(run, finished_battle)
 	await hud.arena.settled
 	if discard and discard.is_running():

@@ -1,0 +1,339 @@
+extends Node
+
+const P := DungeonRun.Phase
+const SHELL := preload("res://game/bootstrap/GameShell.tscn")
+
+var shell: Node
+var battle: Node
+var hud: Control
+var pause_menu: Control
+var run: DungeonRun
+var checks := 0
+var failures := 0
+
+func _ready() -> void:
+	verify.call_deferred()
+
+func verify() -> void:
+	var initial: GamePreferences = GameRoot.preferences
+	var path := "user://pause-mvp-%d.cfg" % Time.get_ticks_usec()
+	GameRoot.preferences = GamePreferences.new(path)
+	Localization.apply_locale("uk")
+	shell = SHELL.instantiate()
+	add_child(shell)
+	pause_menu = shell.pause_menu
+	await frames()
+	check(shell.menu.get_node("%QuitGame").text == "Вийти з гри", "Вихід є в головному меню")
+	shell.start_run()
+	battle = shell.battle
+	if battle != null:
+		hud = battle.hud
+		run = battle.run
+		await verify_roll_and_deal()
+		if run.phase == P.MULLIGAN:
+			await verify_mulligan_and_settings()
+		if run.phase == P.PLAY:
+			await verify_exchange()
+			await verify_decisions()
+		verify_transitions()
+	else:
+		check(false, "Забіг запустився")
+	GameRoot.preferences = initial
+	Localization.apply_locale(initial.locale)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	print("Меню паузи · перевірок %d · помилок %d" % [checks, failures])
+	get_tree().quit(int(failures > 0))
+
+func verify_roll_and_deal() -> void:
+	await frames()
+	var slot: Control = hud.pause_slot
+	var button: Button = shell.pause_access.button
+	check(button.get_global_rect().is_equal_approx(slot.get_global_rect())
+		and button.tooltip_text == "Меню · Esc", "Кнопка меню відповідає слоту HUD")
+	var roll: Tween = battle.get_node("Board").motion
+	var roll_time := roll.get_total_elapsed_time()
+	var before := snapshot()
+	click(button)
+	check(get_tree().paused and pause_menu.visible and not shell.pause_access.visible,
+		"Клік по піктограмі відкриває одну модальну паузу")
+	shell.open_pause()
+	battle._on_action("end", null, run.revision)
+	await get_tree().create_timer(0.15).timeout
+	check(snapshot() == before and roll.get_total_elapsed_time() == roll_time,
+		"Кубик, випадковість і стан забігу завмерли")
+	escape()
+	check(not get_tree().paused and not pause_menu.visible, "Esc відновлює забіг")
+	if not await wait_until(func(): return run.phase == P.MULLIGAN):
+		return
+	# Роздача чекає кадрів компонування перед створенням руху.
+	escape()
+	var hand_before: Control = hud.hand.get_child(0)
+	var hand_position := hand_before.position
+	await get_tree().create_timer(0.15).timeout
+	check(battle.resolving and hud.hand.get_child(0) == hand_before
+		and hand_before.modulate.a == 0.0 and hand_before.position == hand_position,
+		"Відкладена роздача не починає рух під паузою")
+	escape()
+	if await wait_until(func(): return hud.deck_motion.get_child_count() > 0):
+		var flying_back: TextureRect = hud.deck_motion.get_child(0)
+		await get_tree().create_timer(0.12).timeout
+		var flight_position := flying_back.position
+		escape()
+		await get_tree().create_timer(0.12).timeout
+		check(flying_back.position == flight_position and battle.resolving,
+			"Пауза зупиняє вже запущену роздачу")
+		escape()
+	await wait_until(func(): return not battle.resolving)
+	check(hand_before.modulate.a == 1.0 and run.phase == P.MULLIGAN, "Роздача завершилася після паузи")
+
+func verify_mulligan_and_settings() -> void:
+	var card: Button = hud.hand.get_child(0)
+	card.button_pressed = true
+	card.grab_focus()
+	var name_before: String = card.get_node("Name").text
+	var before := snapshot()
+	escape()
+	click(card)
+	battle._on_action("keep", [], run.revision)
+	check(snapshot() == before and hud.selected == [0] and not card.has_focus(),
+		"Фон не приймає ні клік, ні команду, а вибір збережено")
+	pause_menu.get_node("%LoadGame").pressed.emit()
+	check(pause_menu.load_note.visible and pause_menu.load_note.text.contains("розробці"), "Пауза має заглушку завантаження")
+	escape()
+	check(pause_menu.get_node("%LoadGame").has_focus(), "Esc повертає фокус з підекрана")
+	pause_menu.get_node("%OpenHelp").pressed.emit()
+	check(pause_menu.help.visible and pause_menu.help.has_focus(), "Довідка в паузі приймає фокус")
+	escape()
+	pause_menu.get_node("%OpenSettings").pressed.emit()
+	var settings: Control = pause_menu.settings
+	settings.get_node("%English").pressed.emit()
+	settings.get_node("%Hardcore").pressed.emit()
+	await frames()
+	check(pause_menu.get_node("%Title").text == "Settings"
+		and "next run" in settings.get_node("%NextRun").text and GameRoot.preferences.difficulty_id == "hardcore",
+		"Налаштування перекладаються й пояснюють, коли застосовується складність")
+	check(card.get_node("Name").text == name_before, "Тексти фону очікують на продовження")
+	escape()
+	check(pause_menu.get_node("%OpenSettings").has_focus(), "Повернення з налаштувань відновлює фокус")
+	escape()
+	check(snapshot() == before and run.difficulty == "normal" and hud.selected == [0]
+		and hud.hand.get_child(0) == card and card.button_pressed and card.has_focus(),
+		"Зміна локалі не створила нові карти, не скинула вибір і фокус")
+	check(hud.title.text == "Opening Hand" and card.get_node("Name").text != name_before
+		and card.tooltip_text.begins_with(card.get_node("Name").text) and "HP" in hud.mulligan_confirm.text,
+		"Стартова рука, підказки і ціна заміни перекладені на місці")
+	card.button_pressed = false
+	hud.mulligan_confirm.pressed.emit()
+	await wait_until(func(): return run.phase == P.PLAY and not battle.resolving)
+
+func verify_exchange() -> void:
+	var card := find_playable()
+	check(card != null, "У стартовій руці є доступна карта")
+	if card == null:
+		return
+	card.force_drag(card.drag_payload, Control.new())
+	await frames()
+	check(get_viewport().gui_is_dragging(), "Запущено перетягування карти")
+	escape()
+	check(not get_viewport().gui_is_dragging() and not hud.arena.get_node("DropHint").visible
+		and run.battle.prepared.is_empty(), "Пауза скасовує лише незавершене перетягування")
+	escape()
+	card.pressed.emit()
+	if hud.arena.staged.is_empty():
+		check(false, "Карта полетіла на арену")
+		return
+	var staged: Button = hud.arena.staged[0]
+	var flight: Tween = hud.arena.arrivals[staged]
+	var position := staged.position
+	var flight_time := flight.get_total_elapsed_time()
+	var prepared := snapshot()
+	escape()
+	await get_tree().create_timer(0.15).timeout
+	check(snapshot() == prepared and staged.position == position
+		and flight.get_total_elapsed_time() == flight_time, "Політ підготовленої карти завмер")
+	change_language("Ukrainian")
+	escape()
+	check(hud.arena.staged[0] == staged and staged.get_node("Name").text == ContentText.title("card", run.battle.prepared[0])
+		and snapshot() == prepared, "Підготовлена карта лишилася на місці й переклалася")
+	await wait_until(func(): return hud.arena.arrivals.is_empty())
+	var finished := run.battle
+	var count := finished.turn_history.size()
+	hud.battle_actions.end_turn_button.pressed.emit()
+	var enemy: Button = hud.arena.get_child(-1)
+	var enemy_position := enemy.position
+	escape()
+	await get_tree().create_timer(0.15).timeout
+	check(enemy.position == enemy_position and finished.turn_history.size() == count,
+		"Протягом паузи зіткнення не завдає шкоди")
+	escape()
+	await wait_until(func(): return finished.turn_history.size() > count)
+	var proxy: Control = hud.deck_motion.get_child(0)
+	var proxy_position := proxy.position
+	var after_contact := snapshot()
+	escape()
+	await get_tree().create_timer(0.12).timeout
+	check(is_instance_valid(proxy) and proxy.position == proxy_position and snapshot() == after_contact,
+		"Пауза після зіткнення зберігає рух до скиду та бойові числа")
+	change_language("English")
+	escape()
+	check(proxy.position == proxy_position and RegEx.create_from_string("[A-Za-z]").search(proxy.get_node("Name").text) != null and snapshot() == after_contact,
+		"Рухома копія карти переклалася без перебудови")
+	await wait_until(func(): return not battle.resolving and run.phase != P.ROLL_INTENT)
+	check(finished.turn_history.size() == count + 1, "Обмін завершився рівно один раз")
+	await verify_journal(finished)
+
+func verify_journal(finished: DungeonBattle) -> void:
+	var journal: Control = hud.journal
+	for i in range(2, 42):
+		var record := DungeonBattle.TurnResult.new()
+		record.number = i
+		record.enemy_hp_lost = 2
+		finished.turn_history.append(record)
+	journal.button.pressed.emit()
+	await frames()
+	var area := get_viewport().get_visible_rect()
+	var rect: Rect2 = journal.panel.get_global_rect()
+	check(rect.get_center().is_equal_approx(area.get_center())
+		and rect.size.is_equal_approx(area.size * Vector2(0.62, 0.5)), "Журнал центровано у 62% × 50% сцени")
+	var scroll: VScrollBar = journal.history.get_v_scroll_bar()
+	scroll.value = scroll.max_value * 0.25
+	var prior_scroll := scroll.value
+	var close: Button = journal.panel.get_node("Column/Header/Close")
+	close.grab_focus()
+	escape()
+	await frames()
+	escape()
+	check(journal.panel.visible and scroll.value == prior_scroll and prior_scroll > 0.0 and close.has_focus(),
+		"Пауза поверх журналу відновлює прокрутку й фокус")
+	close.pressed.emit()
+	check(not journal.panel.visible, "Кнопка закриття ховає журнал")
+
+func verify_decisions() -> void:
+	run.route[run.room] = {"kind": "event", "id": "bone_altar", "risky": false}
+	run.phase = P.EVENT
+	battle.refresh()
+	await frames()
+	var popup: Control = hud.decision_popup
+	var event_choice: Button = popup.event_choices.get_child(0)
+	event_choice.grab_focus()
+	click(shell.pause_access.button)
+	check(pause_menu.visible and popup.visible and not event_choice.has_focus(), "Пауза відкрилась над модальною подією")
+	var before := snapshot()
+	click(event_choice)
+	check(snapshot() == before, "Клік під паузою не приймає подію")
+	change_language("Ukrainian")
+	escape()
+	check(event_choice.has_focus() and popup.event_choices.get_child(0) == event_choice
+		and popup.heading.text == "Кістяний Вівтар", "Та сама подія відновилася українською")
+	run.reward_ids.assign(["purified_vow", "endurance_mark", "blade"])
+	run.reward_source = "battle"
+	run.phase = P.REWARD
+	battle.refresh()
+	await frames()
+	var reward: Button = popup.rewards.get_child(0).get_child(0)
+	check(popup.has_focus(), "Нагорода має нейтральний початковий фокус")
+	click(shell.pause_access.button)
+	check(pause_menu.visible and popup.rewards.visible, "Пауза відкрилась над нагородою")
+	escape()
+	check(popup.has_focus() and popup.rewards.get_child(0).get_child(0) == reward, "Відновився нейтральний фокус тієї самої нагороди")
+	reward.pressed.emit()
+	if run.phase != P.TARGET:
+		check(false, "Відкрився вибір карти")
+		return
+	var target: Button = popup.target_grid.get_child(0)
+	target.button_pressed = true
+	target.grab_focus()
+	before = snapshot()
+	escape()
+	change_language("English")
+	escape()
+	check(popup.visible and popup.selected == [0] and popup.target_grid.get_child(0) == target
+		and target.has_focus() and popup.confirm.text == "Remove Selected" and snapshot() == before,
+		"Вибір видалення карти, фокус і стан збережені після перекладу")
+
+func verify_transitions() -> void:
+	shell.open_pause()
+	var old_battle := battle
+	var before := snapshot()
+	for name in ["%NewGame", "%ReturnToMenu", "%QuitGame"]:
+		var opener: Button = pause_menu.get_node(name)
+		opener.pressed.emit()
+		check(pause_menu.confirmation.visible and pause_menu.cancel.has_focus()
+			and "progress" in pause_menu.get_node("%Warning").text.to_lower() and shell.battle == old_battle,
+			"Підтвердження попереджає про прогрес і фокусує скасування · " + name)
+		escape()
+		check(opener.has_focus() and snapshot() == before and get_tree().paused,
+			"Скасування зберігає забіг · " + name)
+	pause_menu.get_node("%NewGame").pressed.emit()
+	GameRoot.ready_to_play = false
+	pause_menu.confirm.pressed.emit()
+	GameRoot.ready_to_play = true
+	check(pause_menu.get_node("%StartError").visible and shell.battle == old_battle
+		and snapshot() == before and get_tree().paused, "Відхилений старт зберігає старий забіг і паузу")
+	pause_menu.get_node("%NewGame").pressed.emit()
+	pause_menu.confirm.pressed.emit()
+	var replacement: Node = shell.battle
+	pause_menu.confirm.pressed.emit()
+	check(replacement != old_battle and shell.battle == replacement and not get_tree().paused
+		and replacement.run.difficulty == "hardcore", "Підтвердження створює один новий забіг із новою складністю")
+	shell.open_pause()
+	pause_menu.get_node("%ReturnToMenu").pressed.emit()
+	pause_menu.confirm.pressed.emit()
+	check(shell.battle == null and shell.menu.visible and not get_tree().paused, "Підтвердження повертає до головного меню")
+	shell.start_run()
+	shell.battle.run.phase = P.WON
+	shell.battle.refresh()
+	shell.open_pause()
+	pause_menu.get_node("%ReturnToMenu").pressed.emit()
+	check(shell.battle == null and shell.menu.visible and not get_tree().paused, "Із підсумку можна повернутися одразу")
+
+func change_language(button_name: String) -> void:
+	pause_menu.get_node("%OpenSettings").pressed.emit()
+	pause_menu.settings.get_node("%" + button_name).pressed.emit()
+	escape()
+
+func snapshot() -> Array:
+	return [run.phase, run.revision, run.rng.state, run.face, run.hero.hp, run.hero.energy,
+		run.cards.duplicate(), run.reward_ids.duplicate(), run.battle.deck.hand.duplicate(),
+		run.battle.deck.draw_pile.duplicate(), run.battle.prepared.duplicate(), run.battle.intent.duplicate()]
+
+func find_playable() -> Button:
+	for card: Button in hud.hand.get_children():
+		if not card.disabled:
+			return card
+	return null
+
+func click(control: Control) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = control.get_global_rect().get_center()
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+func escape() -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.pressed = pressed
+		get_viewport().push_input(event)
+
+func frames() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+func wait_until(condition: Callable) -> bool:
+	var deadline := get_tree().create_timer(5.0)
+	while not condition.call() and deadline.time_left > 0.0:
+		await get_tree().process_frame
+	if condition.call():
+		return true
+	check(false, "Стан не настав після відновлення")
+	return false
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)

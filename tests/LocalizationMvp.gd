@@ -1,0 +1,232 @@
+extends Node
+
+const P := DungeonRun.Phase
+const Shell := preload("res://game/bootstrap/GameShell.tscn")
+const Simulation := preload("res://tests/Balance.gd")
+const UK := preload("res://game/localization/uk.po")
+const EN := preload("res://game/localization/en.po")
+const PLURALS := ["hud.mulligan_hint", "journal.outcome"]
+
+var checks := 0
+var failures := 0
+
+func _ready() -> void:
+	verify.call_deferred()
+
+func check(condition: bool, description: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(description)
+
+func verify() -> void:
+	var initial: GamePreferences = GameRoot.preferences
+	var path := "user://localization-test-%d.cfg" % Time.get_ticks_usec()
+	verify_catalogs()
+	verify_rules()
+	verify_preferences(path)
+	GameRoot.preferences = GamePreferences.new(path)
+	Localization.apply_locale("uk")
+	await verify_menu()
+	GameRoot.preferences = initial
+	Localization.apply_locale(initial.locale)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	print("Локалізація й меню · перевірок %d · помилок %d" % [checks, failures])
+	get_tree().quit(int(failures > 0))
+
+func verify_catalogs() -> void:
+	var uk_keys := Array(UK.get_message_list())
+	var en_keys := Array(EN.get_message_list())
+	uk_keys.sort()
+	en_keys.sort()
+	check(UK.get_locale() == "uk" and EN.get_locale() == "en", "Обидві локалі визначено в каталогах")
+	check(not uk_keys.is_empty() and uk_keys == en_keys, "Однаковий набір ключів у двох каталогах")
+	var placeholders := RegEx.create_from_string("\\{[a-z_]+\\}")
+	for raw in uk_keys:
+		var key := String(raw)
+		if key in PLURALS:
+			continue
+		var uk := String(UK.get_message(key))
+		var en := String(EN.get_message(key))
+		var uk_tokens: Array = placeholders.search_all(uk).map(func(item: RegExMatch): return item.get_string())
+		var en_tokens: Array = placeholders.search_all(en).map(func(item: RegExMatch): return item.get_string())
+		uk_tokens.sort()
+		en_tokens.sort()
+		check(not uk.is_empty() and not en.is_empty() and uk_tokens == en_tokens, "Повний переклад і параметри · " + key)
+	for id in Registry.cards_by_id:
+		var model := Registry.get_card(id)
+		require_keys(uk_keys, "card." + str(id), ["name", "description", "tooltip"] if model.has("tooltip") else ["name", "description"])
+	for id in Registry.enemies_by_id:
+		require_keys(uk_keys, "enemy." + str(id), ["name", "intent.a.name", "intent.b.name", "intent.c.name"])
+	for id in Registry.events_by_id:
+		require_keys(uk_keys, "event." + str(id), ["name", "description"])
+		for choice_id in Registry.get_event(id).choices:
+			require_keys(uk_keys, "event." + str(id) + ".choice." + str(choice_id), ["name"])
+	for id in Registry.rewards_by_id:
+		require_keys(uk_keys, "reward." + str(id), ["name"])
+	for id in Registry.oaths_by_id:
+		require_keys(uk_keys, "oath." + str(id), ["name"])
+	for id in Registry.player_archetypes_by_id:
+		require_keys(uk_keys, "hero." + str(id), ["name", "description"])
+
+	var numbers := [0, 1, 2, 5, 11, 21, 22]
+	var forms := [["ходів", "хід", "ходи", "ходів", "ходів", "хід", "ходи"],
+		["turns", "turn", "turns", "turns", "turns", "turns", "turns"]]
+	for lang in Localization.LOCALES.size():
+		Localization.apply_locale(Localization.LOCALES[lang])
+		for index in numbers.size():
+			var outcome := Localization.quantity("journal.outcome", numbers[index], {"outcome": "•", "hp": 12})
+			check("%d %s ·" % [numbers[index], forms[lang][index]] in outcome and "{hp}" not in outcome,
+				"Форма числа й підстановка · %s · %d" % [Localization.LOCALES[lang], numbers[index]])
+	TranslationServer.remove_translation(EN)
+	Localization.apply_locale("en")
+	check(Localization.text("menu.new_game") == "Нова гра", "При відсутньому англійському записі працює український fallback")
+	check(Localization.text("test.absent_key") == "Text unavailable", "Ключ без перекладу дає локалізований маркер")
+	TranslationServer.add_translation(EN)
+	check(Localization.text("menu.new_game") == "New Game", "Англійський каталог відновлено")
+
+func require_keys(keys: Array, prefix: String, suffixes: Array) -> void:
+	check(suffixes.all(func(suffix: String): return prefix + "." + suffix in keys), "Каталог контенту · " + prefix)
+
+func verify_preferences(path: String) -> void:
+	var preferences := GamePreferences.new(path)
+	preferences.load_values()
+	check(preferences.locale == "uk" and preferences.difficulty_id == "normal"
+		and not FileAccess.file_exists(path), "Перший запуск не записує файл")
+	check(preferences.set_language("en") == OK and preferences.set_difficulty("hardcore") == OK, "Записано обидва параметри")
+	var restarted := GamePreferences.new(path)
+	restarted.load_values()
+	check(restarted.locale == "en" and restarted.difficulty_id == "hardcore", "Параметри завантажено повторно")
+	var broken := ConfigFile.new()
+	broken.set_value("preferences", "locale", 999)
+	broken.set_value("preferences", "difficulty_id", "easy")
+	check(broken.save(path) == OK, "Створено приклад частково некоректних налаштувань")
+	restarted.load_values()
+	check(restarted.locale == "uk" and restarted.difficulty_id == "easy", "Невалідне поле не скидає коректне")
+	check(restarted.set_language("pl") == ERR_INVALID_PARAMETER and restarted.locale == "uk", "Відхилення непідтримуваної мови")
+	check(restarted.set_difficulty("absent") == ERR_INVALID_PARAMETER and restarted.difficulty_id == "easy", "Відхилення невідомої складності")
+	var denied := GamePreferences.new(path + "/settings.cfg")
+	check(denied.set_language("en") != OK and denied.locale == "en", "При відмові запису налаштування сеансу діє")
+	var invalid := FileAccess.open(path, FileAccess.WRITE)
+	invalid.store_string("[preferences\nlocale=\"en\"")
+	invalid.close()
+	restarted.load_values()
+	check(restarted.locale == "uk" and restarted.difficulty_id == "normal", "Непридатний для розбору файл відновлює обидва дефолти")
+
+func verify_rules() -> void:
+	var simulator := Simulation.new()
+	for profile: String in ContentCheck.PROFILES:
+		Localization.apply_locale("uk")
+		var uk := simulator.simulate(11, profile, "tactical")
+		Localization.apply_locale("en")
+		var en := simulator.simulate(11, profile, "tactical")
+		check(uk == en and uk.status != "interrupted", "Однакові наслідки повного забігу у двох локалях · " + profile)
+	simulator.free()
+
+func verify_menu() -> void:
+	var shell := Shell.instantiate()
+	add_child(shell)
+	await get_tree().process_frame
+	var menu: Control = shell.get_node("MainMenu")
+	var new_game: Button = menu.get_node("%NewGame")
+	var load_game: Button = menu.get_node("%LoadGame")
+	var open_settings: Button = menu.get_node("%OpenSettings")
+	var open_help: Button = menu.get_node("%OpenHelp")
+	var back: Button = menu.get_node("%Back")
+	var settings: Control = menu.get_node("%Settings")
+	var help: ScrollContainer = menu.get_node("%Help")
+	check(new_game.text == "Нова гра" and shell.battle == null, "Перший екран українською без забігу")
+	load_game.pressed.emit()
+	check(menu.get_node("%LoadNote").is_visible_in_tree() and shell.battle == null, "Завантаження відкриває заглушку")
+	await press_escape()
+	check(menu.get_node("%Home").is_visible_in_tree() and load_game.has_focus(), "Esc повертає фокус на Завантаження")
+	open_settings.pressed.emit()
+	check(settings.is_visible_in_tree() and settings.get_node("%SoundNote").text == "Налаштування звуків і музики в розробці",
+		"Заглушка звуку в налаштуваннях")
+	var language: Button = settings.get_node("%English")
+	language.pressed.emit()
+	await get_tree().process_frame
+	check(language.button_pressed and not settings.get_node("%Ukrainian").button_pressed
+		and settings.is_visible_in_tree() and menu.get_node("%PageTitle").text == "Settings"
+		and settings.get_node("%SoundNote").text == "Sound and music settings are in development", "Екран налаштувань негайно переходить на англійську")
+	var difficulty: Button = settings.get_node("%Hardcore")
+	difficulty.set_pressed(true)
+	difficulty.pressed.emit()
+	back.pressed.emit()
+	open_help.pressed.emit()
+	await get_tree().process_frame
+	check(help.is_visible_in_tree() and help.has_focus()
+		and help.get_node("Sections/Opening/Body").text.contains("twice in a row"),
+		"Англійська довідка з правилами та фокусом")
+	var scroll := InputEventKey.new()
+	scroll.keycode = KEY_PAGEDOWN
+	scroll.pressed = true
+	get_viewport().push_input(scroll)
+	await get_tree().process_frame
+	check(help.scroll_vertical > 0, "Довідка прокручується клавіатурою")
+	back.pressed.emit()
+	if new_game.disabled:
+		check(false, "Нова гра доступна з коректними даними")
+		return
+	new_game.pressed.emit()
+	var battle: Node = shell.battle
+	new_game.pressed.emit()
+	check(battle != null and shell.battle == battle and battle.run.difficulty == "hardcore"
+		and battle.run.current_room().kind == "battle", "Подвійний старт запускає один забіг із потрібним профілем")
+	if battle == null:
+		return
+	var run: DungeonRun = battle.run
+	run.finish_roll(run.roll_id)
+	battle.refresh()
+	await get_tree().process_frame
+	var hud: Control = battle.hud
+	check(hud.title.text == "Opening Hand" and hud.get_node("Dungeon").text.ends_with("Hardcore"),
+		"Перша рука й складність англійською")
+	check(hud.intent_card.get_node("Name").text == ContentText.intent(run.battle.enemy.id, run.battle.intent_slot)
+		and "damage" in hud.intent_card.tooltip_text, "Ім’я та розрахований опис наміру перекладено")
+	run.route[run.room] = {"kind": "event", "id": "bone_altar", "risky": false}
+	run.phase = P.EVENT
+	battle.refresh()
+	await get_tree().process_frame
+	check(hud.decision_popup.heading.text == "Bone Altar" and "ritual dagger" in hud.decision_popup.event_description.text,
+		"Англійський опис події")
+	run.reward_ids.assign(["purification_scroll", "endurance_mark", "blade"])
+	run.reward_source = "battle"
+	run.phase = P.REWARD
+	battle.refresh()
+	await get_tree().process_frame
+	check(hud.decision_popup.heading.text == "Reward" and hud.decision_popup.reward_hint.text.begins_with("Battle won"),
+		"Англійська післябойова нагорода")
+	var mark_summary: Label = hud.decision_popup.rewards.get_child(1).get_child(1)
+	check("−2 damage" in mark_summary.text and "2.0" not in mark_summary.text, "Цілі числа в описі ефекту JSON")
+	run.phase = P.LOST
+	battle.refresh()
+	await get_tree().process_frame
+	var return_button: Button = hud.actions.get_child(0)
+	check(return_button.text == "Main Menu", "Дія повернення з підсумку перекладена")
+	return_button.pressed.emit()
+	check(menu.visible and shell.battle == null and GameRoot.preferences.locale == "en"
+		and GameRoot.preferences.difficulty_id == "hardcore", "Меню після завершення зберігає налаштування")
+	new_game.pressed.emit()
+	battle = shell.battle
+	battle.run.phase = P.WON
+	battle.refresh()
+	battle.hud.actions.get_child(0).pressed.emit()
+	check(menu.visible and shell.battle == null, "Перемога також повертає до меню")
+	GameRoot.ready_to_play = false
+	menu.show_home()
+	shell.start_run()
+	check(new_game.disabled and shell.battle == null and menu.get_node("%StartError").is_visible_in_tree(),
+		"Помилка даних залишає меню доступним і блокує створення забігу")
+	open_help.pressed.emit()
+	check(help.is_visible_in_tree(), "При помилці даних доступна довідка")
+	GameRoot.ready_to_play = true
+	shell.queue_free()
+
+func press_escape() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_ESCAPE
+	event.pressed = true
+	get_viewport().push_input(event)
+	await get_tree().process_frame

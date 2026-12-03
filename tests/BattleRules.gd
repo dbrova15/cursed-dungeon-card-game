@@ -35,7 +35,7 @@ func check_intents() -> void:
 		check.call(run.battle.intent.name == run.battle.enemy.actions[(face - 1) >> 1].name,
 			"Намір за гранню %d" % face)
 	var normal := make_run(HOUND, 1, true).battle
-	check.call(normal.intent.hit_damage == [5, 7] and "5 + 7" in normal.intent_description(),
+	check.call(normal.intent.hit_damage == [5, 7] and EnemyIntent.damage_text(normal.intent) == "5 + 7",
 		"Пес і Знак показують два різні значення")
 	normal.player.block = 6
 	normal.end_turn()

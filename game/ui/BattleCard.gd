@@ -25,19 +25,30 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	$Badge/Cost.visible = not returnable
 	$Badge/Cost.text = str(cost)
 	set_card_title(title)
-	detail = model.get("tooltip", detail)
+	if model.has("tooltip"):
+		detail = ContentText.field("card", id, "tooltip")
+	BattleText.clear(self, &"tooltip_text")
 	tooltip_text = title if detail.is_empty() else "%s\n%s" % [title, detail]
 	if returnable:
-		tooltip_text += "\nКлацніть, щоб повернути карту в руку."
+		tooltip_text += "\n" + Localization.text("card.return")
 
 func set_card_title(title: String) -> void:
 	var heading := $Name as Label
 	heading.offset_right = title_right_with_badge if $Badge.visible else $Badge.offset_right
-	var font := heading.get_theme_font("font")
-	var single_line_width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font_size).x
-	var font_size := title_font_size if single_line_width <= heading.size.x else mini(title_font_size, wrapped_title_size)
-	heading.add_theme_font_size_override("font_size", font_size)
+	BattleText.clear(heading)
+	heading.set_meta(BattleText.TITLE_SIZES, Vector2i(title_font_size, wrapped_title_size))
+	BattleText.fit_card_title(heading, title)
 	heading.text = title
+
+func show_localized_card(id: String, title: Callable, detail: Callable, cost: int = -1, effects: Dictionary = {}, returnable: bool = false) -> void:
+	show_card(id, title.call(), detail.call(), cost, effects, returnable)
+	if effects.is_empty() and Registry.get_card(id).has("tooltip"):
+		detail = ContentText.field.bind("card", id, "tooltip")
+	BattleText.bind($Name, &"text", title)
+	var tooltip := BattleText.join.bind(title, detail)
+	if returnable:
+		tooltip = BattleText.join.bind(tooltip, Localization.text.bind("card.return"))
+	BattleText.bind(self, &"tooltip_text", tooltip)
 
 func set_selection_highlight(marked: bool) -> void:
 	modulate = Color(1, 0.83, 0.55) if marked else Color.WHITE

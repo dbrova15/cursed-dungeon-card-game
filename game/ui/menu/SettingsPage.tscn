@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/menu/SettingsPage.gd" id="settings"]
+
+[sub_resource type="ButtonGroup" id="difficulty"]
+resource_local_to_scene = true
+allow_unpress = false
+
+[sub_resource type="ButtonGroup" id="language"]
+resource_local_to_scene = true
+allow_unpress = false
+
+[node name="SettingsPage" type="ScrollContainer"]
+horizontal_scroll_mode = 0
+follow_focus = true
+script = ExtResource("settings")
+
+[node name="Fields" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="DifficultyLabel" type="Label" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Складність"
+
+[node name="Difficulty" type="HBoxContainer" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Easy" type="Button" parent="Fields/Difficulty"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("difficulty")
+text = "Легкий"
+
+[node name="Standard" type="Button" parent="Fields/Difficulty"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("difficulty")
+text = "Стандартний"
+
+[node name="Hardcore" type="Button" parent="Fields/Difficulty"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("difficulty")
+text = "Хардкорний"
+
+[node name="NextRun" type="Label" parent="Fields"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.76, 0.64, 1)
+autowrap_mode = 3
+
+[node name="LanguageLabel" type="Label" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Мова"
+
+[node name="Language" type="HBoxContainer" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Ukrainian" type="Button" parent="Fields/Language"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("language")
+text = "Українська"
+
+[node name="English" type="Button" parent="Fields/Language"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("language")
+text = "English"
+
+[node name="SoundLabel" type="Label" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Звуки й музика"
+
+[node name="SoundNote" type="Label" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.76, 0.64, 1)
+text = "Налаштування звуків і музики в розробці"
+autowrap_mode = 3
+
+[node name="SaveStatus" type="Label" parent="Fields"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.72, 0.57, 1)
+autowrap_mode = 3
+
+[connection signal="pressed" from="Fields/Difficulty/Easy" to="." method="choose_difficulty" binds=["easy"]]
+[connection signal="pressed" from="Fields/Difficulty/Standard" to="." method="choose_difficulty" binds=["normal"]]
+[connection signal="pressed" from="Fields/Difficulty/Hardcore" to="." method="choose_difficulty" binds=["hardcore"]]
+[connection signal="pressed" from="Fields/Language/Ukrainian" to="." method="choose_language" binds=["uk"]]
+[connection signal="pressed" from="Fields/Language/English" to="." method="choose_language" binds=["en"]]
