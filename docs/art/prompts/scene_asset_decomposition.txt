@@ -1,0 +1,62 @@
+# TASK: GAME ENVIRONMENT ASSET DECOMPOSITION
+
+Project: Cursed Dungeon. Scene: The Last Prayer. Prepare independent graphical assets for an animated 2.5D main menu in Godot. The supplied master image is the reference. This is a decomposition and reconstruction task, not a redesign.
+
+Preserve camera, perspective, composition, scale, positions, knight pose, armor, architecture, color, material, lighting direction, atmospheric perspective and Controlled Painterly Realism. Do not rotate, rescale or restyle. Reconstruct hidden regions only where needed. Use genuine alpha for isolated assets, not a painted checkerboard. Keep the original 2048 x 1152 canvas and original pixel coordinates for positioned assets whenever supported; use the actual supplied master dimensions if changed. If cropping is necessary, preserve scale and record crop origin externally. Generate ONE requested asset per request. Never return a collage, contact sheet or sprite atlas unless specifically requested. Return an image, not a simulated file preview. Do not claim exact pixel alignment or genuine alpha if the system cannot provide it. Do not silently alter the master.
+
+## ASSET 01 — background_clean.png
+Remove knight, cape, sword, knight contact shadow, brazier, brazier shadow, flames, glowing coals, sparks, smoke, local dynamic firelight/reflections, green corruption fog and candle flames. Preserve architecture, gate bars, walls, columns, stone floor, large roots, moss, banners, candle bodies, distant silhouettes, ambient haze and static ambient lighting. Reconstruct all previously occluded floor and wall regions with matching perspective, materials and painterly style. No residual silhouettes, frozen effects or obvious removal artifacts. Full canvas, opaque. If full light neutralization is impractical, preserve a restrained static ambient base and flag the limitation for manual correction.
+
+## ASSET 02 — knight_body.png
+Extract the kneeling knight without cape, sword, background, contact shadow or atmospheric effects. Preserve helmet, armor, pose, orientation, size and lighting direction. Reconstruct back, shoulders, hips and hidden rear leg, ankle and foot under the cape. Exactly two arms and two legs for this character; plausible joints and left/right orientation; one foot planted forward, opposite knee grounded, rear shin extending backward. Use original articulated mitten gauntlets with separate thumb armor. Maintain both hands in the correct grip position for the sword. No new ornamentation. Genuine alpha.
+
+## ASSET 03 — knight_cape.png
+Isolate the muted dark burgundy cape, preserving folds, shape, scale, texture, light, attachment at shoulders, natural weight and perspective. Reconstruct hidden fabric only where needed for deformation. The free edge must fit within the canvas, with motion margin. No armor, helmet, legs, sword, floor or shadow. Genuine alpha. Preserve the original visible cape pixels whenever possible.
+
+## ASSET 04 — knight_sword.png
+Isolate the complete original vertical longsword, blade, guard, grip and pommel. Reconstruct the handle portions occluded by the gauntlets. Preserve geometry, scale, orientation, light and perspective; keep a natural ground contact. Genuine alpha. The final compositing must respect hand occlusion; if a single sword layer cannot reproduce it, prepare a separate hand occlusion matte manually instead of changing the sword shape.
+
+## ASSET 05 — knight_shadow.png
+Isolate/reconstruct the knight and cape contact shadow. Preserve ground perspective and light direction. Soft transparent falloff and stronger contact areas. No visible floor texture or character. Genuine alpha, full alignment.
+
+## ASSET 06 — brazier.png
+Isolate the original simple medieval forged iron brazier, including the bowl, rim, legs and any visible interior. Preserve scale, construction, metal, orientation and perspective. Remove flames, smoke, sparks, coals, ground shadow and dynamic glow. Reconstruct the bowl interior where needed. Genuine alpha. The rim may require a separate occlusion matte for compositing flame and coals.
+
+## ASSET 07 — brazier_shadow.png
+Isolate or reconstruct the brazier contact shadow with original size, position, perspective, light direction and smooth transparency. No floor texture or brazier. Genuine alpha.
+
+## ASSET 08 — brazier_coals.png
+Isolate/reconstruct glowing charcoal fitting the original bowl's geometry and camera angle. Restrained red-orange glow, no flames, metal bowl, smoke or sparks. Genuine alpha; preserve bowl occlusion in the final composite.
+
+## ASSET 09 — fire.png
+Isolate/reconstruct the fire above the brazier, matching original approximate volume, location, scale and palette. Natural orange-yellow flame with pale yellow core, irregular shapes and soft translucent edges. Restrained glow. No bowl, coals, background, smoke or sparks. Genuine alpha if supported. This is a static reference, not a finished animation. Avoid a black/white baked background or residual flame silhouettes.
+
+## ASSET 10 — smoke.png
+Create an isolated soft diffuse irregular grey-brown smoke texture, gradual transparency, no hard edges or other objects. Suitable for particle or shader-based movement. Genuine alpha. A reusable local texture may be cropped rather than full canvas.
+
+## ASSET 11 — ember.png
+Create one small irregular orange ember with warm core and subtle soft glow, no other particles. Genuine alpha. Reusable local particle texture; preserve appearance at small size.
+
+## ASSET 12 — corruption_fog.png
+Create a diffuse low-contrast supernatural ground-hugging fog in muted olive green, organic horizontal cloud shapes, gradual transparency, restrained luminosity. Ancient, poisonous and threatening, not neon lightning, ribbons, hard outlines or energy tendrils. No scenery. Genuine alpha or a suitable grayscale density texture with explicit intended use. Suitable for slow shader movement; tileable texture preferred only if requested and verified.
+
+## ASSET 13 — gate_mask.png
+Full-canvas grayscale occlusion mask matching original central gate geometry precisely. White = solid bars/architecture that occlude fog behind the gate; black = openings where behind-gate fog may appear. Preserve exact registration, antialias boundaries without excessive blur. Outside the intended gate fog region, mark white or additionally restrict fog to a separate region mask. No scenery texture. Generate as a technical mask; manually trace the source if pixel accuracy is not possible. Do not invert the convention.
+
+## ASSET 14 — candle_flame.png
+Single natural small warm yellow-orange wax candle flame with restrained glow and soft translucent edges. No candle body. Genuine alpha; reusable local texture for multiple candles. Match distant candles' appearance.
+
+## ASSET 15 — firelight_mask.png
+Full-canvas grayscale lighting influence mask aligned to the brazier position. White = maximum warm-light influence; black = none. Smooth intermediate values, believable light falloff, ground perspective, geometry and occlusion on floor, nearby wall and architectural surfaces. No colored light, visible fire, objects or textures. For shader-controlled environment lighting; separate character light control may be needed. Mask is a proposed approximation requiring manual visual validation, not measured lighting data.
+
+## ASSET 16 — banner_left.png
+Extract the original left burgundy medieval banner separately, preserving its original damage, ornamentation, fabric, proportions, hanging position and perspective. No wall or supporting architecture. Reconstruct only needed hidden fabric. Genuine alpha. If animated, the clean environment must also remove this banner and reconstruct the wall behind it.
+
+## ASSET 17 — banner_right.png
+Same requirements as Asset 16, but for the original right banner. Keep the two banners independent. If animated, remove its baked image from the clean environment as well.
+
+# QUALITY AND OUTPUT
+
+When recombined in original positions, assets must match the master composition and painterly style as closely as possible. Avoid style drift, changed perspective, malformed anatomy, extra fingers/limbs, altered armor, inconsistent scale/color/light, excess micro-detail, oversharpening, artificial HDR, residual background, white/dark halos, baked checkerboard, missing parts, clipped edges and unnecessary redesign. Keep the master unchanged. Pixel-precise alignment, alpha and masks require external validation; use Krita to extract visible pixels, create masks and align outputs when possible. Reconstruct only missing pixels with generative tools. Hidden geometry and unbaked light are estimates from a flattened image, not uniquely recoverable original layers.
+
+Current requested asset: [ASSET_NUMBER — FILENAME]. Generate only that asset. If no asset is specified, generate Asset 01 first. Do not generate the other assets until individually requested.

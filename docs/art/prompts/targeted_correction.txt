@@ -1,0 +1,9 @@
+Edit the supplied artwork, not the style reference. Make ONLY the following targeted changes:
+[CONFIRMED_DEFECT_1, LOCATION, REQUIRED_CORRECTION]
+[CONFIRMED_DEFECT_2, LOCATION, REQUIRED_CORRECTION]
+
+Preserve all other successful elements: [LOCKED_COMPOSITION / CAMERA / SUBJECT / POSE / GEOMETRY / PALETTE / LIGHTING / FRAME / OTHER]. Preserve the approved aspect ratio and original pixel dimensions whenever supported. Keep Controlled Painterly Realism, natural materials, readable forms, selective detail, edge hierarchy, restrained contrast and atmospheric perspective. Do not reintroduce excessive micro-detail, artificial HDR, strong global blur, excessive ornamentation, incorrect anatomy or over-simplified materials.
+
+Do not modify areas outside the specified region unless necessary for seamless integration. Do not redesign the artwork or change the background, pose or layout unless listed as a required correction. Do not invent hidden anatomy defects; reconstruct hidden portions only if explicitly needed for the asset. Return the corrected image without additional UI, text, logos or watermarks unless requested.
+
+Targeted negatives: [DEFECT-SPECIFIC NEGATIVES].
