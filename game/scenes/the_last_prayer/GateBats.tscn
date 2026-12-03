@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/the_last_prayer/GateBats.gd" id="flight"]
+[ext_resource type="PackedScene" path="res://game/scenes/the_last_prayer/GateBat.tscn" id="bat"]
+
+[sub_resource type="Curve2D" id="Curve2D_Outbound"]
+bake_interval = 3.0
+_data = {
+"points": PackedVector2Array(
+    0, 0, 20.65, 38.84, 289.6, -83.2,
+    -20.03, -39.54, 21.13, 41.72, 356.4, 30.6,
+    -28.01, -35.88, 21.66, 27.73, 419.9, 154.5,
+    -27.33, -24.06, 35.55, 31.31, 498.7, 227.8,
+    -38.41, -25.36, 35.1, 23.18, 604, 320.1,
+    -43.1, -8.72, 42.84, 8.67, 723.2, 366.6,
+    -39.45, 12.63, 65.21, -20.88, 850.4, 365.5,
+    -69.41, 16.09, 18.91, -4.38, 1035.3, 265.3,
+    -18.06, -4.97, 29.54, 8.13, 1092.6, 265,
+    -25.92, -18.68, 57.06, 41.12, 1171.5, 315.6,
+    -68.27, -11.73, 18.48, 3.18, 1365.9, 384.8,
+    -18.59, -0.39, 34.06, 0.71, 1421.4, 391.2,
+    -31.32, 14.9, 55.71, -26.49, 1521.4, 369.5,
+    -22.62, 57.26, 25.93, -65.65, 1645, 235.9,
+    -29.51, 61.15, 20.24, -41.94, 1696.6, 33.7,
+    -26.43, 39.72, 0, 0, 1779.2, -83.2
+)
+}
+point_count = 16
+
+[sub_resource type="Curve2D" id="Curve2D_Return"]
+bake_interval = 3.0
+_data = {
+"points": PackedVector2Array(
+    0, 0, -16.29, 59.55, 1654.4, -83.2,
+    13.24, -60.95, -9.23, 42.5, 1598.9, 93.5,
+    -21.66, -41.48, 21.84, 41.83, 1608.3, 222.3,
+    9.6, -35.72, -6.21, 23.11, 1667.5, 338.3,
+    29.23, -8.13, -21.45, 5.96, 1602.2, 391.5,
+    19.25, 5.47, -75.34, -21.42, 1540.4, 390.5,
+    76.87, 33.36, -9.19, -3.99, 1341.2, 253.3,
+    9.2, -0.07, -20.84, 0.17, 1313.2, 246.1,
+    15.28, -18.31, -45.17, 54.13, 1258.4, 282,
+    50.61, -42.64, -15.36, 12.94, 1147.2, 440.6,
+    19.24, -0.89, -17.43, 0.81, 1094, 465.6,
+    15.12, 10.08, -48.57, -32.38, 1043.5, 448.7,
+    5.79, 64.33, -4.65, -51.67, 969.8, 294.3,
+    32.03, 25.86, -20.79, -16.79, 937.2, 160.8,
+    31.2, -6.29, -41.94, 8.46, 849.2, 146.2,
+    20.41, -36.69, -18.04, 32.43, 753.6, 218.6,
+    27.44, -19.26, -20.25, 14.22, 700.1, 310.1,
+    26.21, 5.14, -21.96, -4.3, 622.8, 322.2,
+    22.43, 3.37, -26.94, -4.04, 559.7, 304.5,
+    18.26, 15.22, -16.14, -13.46, 482.2, 290.8,
+    -4, 24.23, 6.47, -39.16, 464.9, 223.4,
+    -10.32, 38.1, 8.29, -30.61, 512.1, 121.3,
+    20.32, 19.03, -25.06, -23.47, 495.4, 32.5,
+    32.68, 16.19, -32.57, -16.13, 388.8, 0,
+    24.52, 27.74, 0, 0, 315.2, -83.2
+)
+}
+point_count = 25
+
+[node name="GateBats" type="Node2D"]
+z_index = 13
+z_as_relative = false
+script = ExtResource("flight")
+
+[node name="Outbound" type="Path2D" parent="."]
+curve = SubResource("Curve2D_Outbound")
+
+[node name="Return" type="Path2D" parent="."]
+curve = SubResource("Curve2D_Return")
+
+[node name="Flock" type="Node2D" parent="."]
+
+[node name="Near" parent="Flock" instance=ExtResource("bat")]
+position = Vector2(36, -3)
+scale = Vector2(0.87, 0.87)
+flap_rate = 5.35
+
+[node name="Far" parent="Flock" instance=ExtResource("bat")]
+modulate = Color(1, 1, 1, 0.78)
+position = Vector2(7, -32)
+scale = Vector2(0.58, 0.58)
+flap_rate = 6.65
+
+[node name="Middle" parent="Flock" instance=ExtResource("bat")]
+modulate = Color(1, 1, 1, 0.9)
+scale = Vector2(0.69, 0.69)
+flap_rate = 5.9
+
+[node name="Low" parent="Flock" instance=ExtResource("bat")]
+modulate = Color(1, 1, 1, 0.93)
+position = Vector2(8, 33)
+scale = Vector2(0.77, 0.77)
+flap_rate = 5.65
+
+[node name="High" parent="Flock" instance=ExtResource("bat")]
+modulate = Color(1, 1, 1, 0.82)
+position = Vector2(-35, 1)
+scale = Vector2(0.63, 0.63)
+flap_rate = 6.35
+
+[node name="LeadingUpper" parent="Flock" instance=ExtResource("bat")]
+modulate = Color(1, 1, 1, 0.81)
+position = Vector2(33, -29)
+scale = Vector2(0.61, 0.61)
+flap_rate = 6.5
+
+[node name="LeadingLower" parent="Flock" instance=ExtResource("bat")]
+modulate = Color(1, 1, 1, 0.89)
+position = Vector2(32, 26)
+scale = Vector2(0.73, 0.73)
+flap_rate = 6.05
+
+[node name="TrailingUpper" parent="Flock" instance=ExtResource("bat")]
+modulate = Color(1, 1, 1, 0.76)
+position = Vector2(-29, -28)
+scale = Vector2(0.57, 0.57)
+flap_rate = 6.85
+
+[node name="TrailingLower" parent="Flock" instance=ExtResource("bat")]
+modulate = Color(1, 1, 1, 0.86)
+position = Vector2(-27, 28)
+scale = Vector2(0.7, 0.7)
+flap_rate = 5.75

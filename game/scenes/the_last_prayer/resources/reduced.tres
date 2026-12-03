@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/scenes/the_last_prayer/PrayerMotionProfile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+cloth_motion = 0.39
+fire_motion = 0.53
+fog_motion = 0.58
+candle_motion = 0.58
+flicker = 0.44
+particle_ratio = 0.41

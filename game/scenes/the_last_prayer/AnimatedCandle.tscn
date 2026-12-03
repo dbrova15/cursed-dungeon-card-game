@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/the_last_prayer/AnimatedCandle.gd" id="candle"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/candle_flame.png" id="flame"]
+[ext_resource type="Shader" path="res://game/scenes/the_last_prayer/shaders/glow.gdshader" id="glow"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+resource_local_to_scene = true
+shader = ExtResource("glow")
+shader_parameter/amber = Color(1, 0.58, 0.25, 1)
+
+[node name="AnimatedCandle" type="Node2D"]
+script = ExtResource("candle")
+
+[node name="Glow" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_glow")
+offset_left = -21.0
+offset_top = -28.0
+offset_right = 21.0
+offset_bottom = 15.0
+mouse_filter = 2
+
+[node name="Flame" type="Sprite2D" parent="."]
+scale = Vector2(0.0765, 0.0765)
+texture = ExtResource("flame")
+centered = false
+offset = Vector2(-63.5, -106)
