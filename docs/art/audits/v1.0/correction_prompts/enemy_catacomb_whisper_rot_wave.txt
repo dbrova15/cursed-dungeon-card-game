@@ -1,0 +1,5 @@
+Target asset: game/assets/art/catacombs/overgrown/enemy_catacomb_whisper_rot_wave.webp
+
+Mask the whitish crest and the repetitive curls in the lower and middle thirds. Preserve the large crest shape, upper ghost face, main arch, and floor contact. Keep one readable broad olive wave; combine the smaller strands into darker grouped fog masses that diminish with depth, with one restrained highlight on the crest. Keep the ghost faint but identifiable at card size. Avoid an opaque wall of neon, a photographic blur, added outlines, and new faces.
+
+Review the unchanged composition beside the original and compare at gameplay card size. Keep the Controlled Painterly Realism of Cursed Dungeon. Export only a candidate for review.

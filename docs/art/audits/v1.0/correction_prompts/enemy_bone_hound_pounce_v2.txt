@@ -1,0 +1,5 @@
+Target asset: game/assets/art/catacombs/overgrown/enemy_bone_hound_pounce_v2.webp
+
+Mask the nearest paw in the lower left and the immediate green splash. Preserve the head, rib cage, collar, chain, hind silhouette, landing pose, and floor geometry. Reduce the nearest paw’s apparent bulk while retaining strong but plausible foreshortening and ground contact. Keep the existing established claw count and articulation. Group the splash into a few dark olive shapes and tiny accents. Keep the skull the principal focal point. Avoid adding digits, crossing claws, floating pads, and bright outlines.
+
+Review the unchanged composition beside the original and compare at gameplay card size. Keep the Controlled Painterly Realism of Cursed Dungeon. Export only a candidate for review.

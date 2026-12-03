@@ -1,0 +1,5 @@
+Target asset: game/assets/art/catacombs/overgrown/empowered_strike.webp
+
+Mask the red effect around the sword and the fine red lines over the steel only. Keep the diagonal sword, exact bronze guard silhouette, grip and gauntlet, existing shadows, and dark background. Replace the dense luminous red loops with a restrained dark crimson halo and one short faded sweep following the current motion. Keep the steel facets opaque and readable, with a selective metallic highlight. Avoid transparent crystal, new ornaments, strong bloom, added sparks, or any change to the blade shape.
+
+Review the unchanged composition beside the original and compare at gameplay card size. Keep the Controlled Painterly Realism of Cursed Dungeon. Export only a candidate for review.

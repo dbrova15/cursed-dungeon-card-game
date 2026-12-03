@@ -1,0 +1,5 @@
+Target asset: game/assets/art/catacombs/overgrown/enemy_bone_hound_double_bite_v2.webp
+
+Mask the right-side arc behind the open mouth and the brightest strands of slime across the mouth opening. Keep the Bone Hound skull, ears, tooth placement, angle, iron collar, and chain from the input. Keep one materially solid skull and jaw pair. If retaining the double-bite cue, express it as a broad faint atmospheric motion trace with no tooth-shaped repeats. Reduce yellow-green intensity while keeping a few gravity-drawn olive droplets. Preserve the close crop and contrast of the interior of the mouth. Do not add teeth, skulls, limbs, or luminous filaments.
+
+Review the unchanged composition beside the original and compare at gameplay card size. Keep the Controlled Painterly Realism of Cursed Dungeon. Export only a candidate for review.

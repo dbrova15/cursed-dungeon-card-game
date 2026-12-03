@@ -1,0 +1,5 @@
+Target asset: game/assets/art/catacombs/overgrown/enemy_catacomb_whisper_spectral_strike.webp
+
+Mask the bright tips and flanks of the three diagonal spectral claws. Preserve the direction of the strike, the existing three large shapes, the stone floor, arch, and dim source face near the upper right. Retain three distinguishable claw-like silhouettes in a lower-luminance olive mist. Make the transition between the hand-shaped vapor and source face continuous through selective contrast, with the stone visible below. Avoid neon edging, new physical anatomy, lightning and extra tendrils.
+
+Review the unchanged composition beside the original and compare at gameplay card size. Keep the Controlled Painterly Realism of Cursed Dungeon. Export only a candidate for review.
