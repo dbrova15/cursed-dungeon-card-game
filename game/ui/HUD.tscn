@@ -20,6 +20,9 @@
 [ext_resource type="PackedScene" path="res://game/ui/BattleActions.tscn" id="battle_actions"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
+[sub_resource type="ShaderMaterial" id="enemy_arch"]
+shader = ExtResource("arch_shader")
+shader_parameter/arch_center = 0.40
 [sub_resource type="AtlasTexture" id="shield"]
 atlas = ExtResource("insignia")
 region = Rect2(192,0,64,64)
@@ -306,7 +309,7 @@ offset_right = 1252.0
 offset_bottom = 166.0
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 5
 
 [node name="Foe" type="Label" parent="."]
 offset_left = 1091.0
@@ -482,14 +485,14 @@ texture = ExtResource("hero")
 
 [node name="Hero" type="Label" parent="."]
 offset_left = 99.0
-offset_top = 660.0
+offset_top = 658.0
 offset_right = 188.0
-offset_bottom = 698.0
+offset_bottom = 694.0
 text = "Носій Клятви"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 theme_type_variation = &"Heading"
 
 [node name="Oath" parent="." instance=ExtResource("intent_card")]
@@ -680,7 +683,7 @@ offset_bottom = 166.0
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("stone_art")
-material = SubResource("arch")
+material = SubResource("enemy_arch")
 
 [node name="HeroArchivolt" type="TextureRect" parent="."]
 offset_left = 100.0
