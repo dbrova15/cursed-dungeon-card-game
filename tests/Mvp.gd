@@ -300,9 +300,14 @@ func check_journal(main: Node, hud: Control) -> Node:
 	var hero_block: Label = journal.get_node("Floats/HeroBlock")
 	var enemy_block: Label = journal.get_node("Floats/EnemyBlock")
 	check(hero_block.text == "3 заблоковано" and enemy_block.text == "2 заблоковано", "Спливають цифри блоку обох сторін")
-	var midpoint := hud.size / 2.0
-	check(hero_block.global_position.x < midpoint.x and hero_block.global_position.y > midpoint.y
-		and enemy_block.global_position.x > midpoint.x and enemy_block.global_position.y < midpoint.y, "Цифри прив’язані до кутів сторін")
+	var hud_bounds := hud.get_global_rect()
+	var midpoint := hud_bounds.get_center()
+	var hero_numbers := hero_block.get_global_rect().merge(journal.get_node("Floats/Hero").get_global_rect())
+	var enemy_numbers := enemy_block.get_global_rect().merge(journal.get_node("Floats/Enemy").get_global_rect())
+	check(hud_bounds.encloses(hero_numbers) and hud_bounds.encloses(enemy_numbers)
+		and hero_numbers.end.x <= midpoint.x and enemy_numbers.position.x >= midpoint.x
+		and hero_numbers.end.y <= midpoint.y and enemy_numbers.end.y <= midpoint.y,
+		"Спливні цифри героя вгорі ліворуч, ворога — вгорі праворуч")
 	check("Ворог заблокував 2" in journal.summary.text
 		and journal.summary.get_visible_line_count() == journal.summary.get_line_count(), "Підсумок вміщує блок обох сторін")
 	await click(journal.button)

@@ -11,12 +11,14 @@
 [ext_resource type="Shader" path="res://game/board/SealRelief.gdshader" id="seal_material"]
 [sub_resource type="ShaderMaterial" id="etch"]
 shader = ExtResource("seal_material")
+shader_parameter/patina = Color(0.36, 0.345, 0.31, 1)
+shader_parameter/worn_edge = Color(0.41, 0.39, 0.35, 1)
 [sub_resource type="ShaderMaterial" id="masonry"]
 shader = ExtResource("moss_shader")
 shader_parameter/masonry = ExtResource("masonry_art")
 shader_parameter/footing = ExtResource("stone")
 shader_parameter/surface_value = 1.38
-shader_parameter/rim_value = 0.54
+shader_parameter/rim_value = 0.70
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 background_canvas_max_layer = -1
@@ -57,7 +59,7 @@ mesh = ExtResource("arena")
 [node name="Seal" type="MeshInstance3D" parent="Platform"]
 mesh = ExtResource("seal")
 position = Vector3(0,0.002,0)
-scale = Vector3(1.68,0.23,1.30)
+scale = Vector3(1.68,0.10,1.30)
 material_override = SubResource("etch")
 
 [node name="Start" type="Marker3D" parent="Platform"]
