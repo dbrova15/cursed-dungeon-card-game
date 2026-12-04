@@ -342,7 +342,7 @@ func check_journal(main: Node, hud: Control) -> Node:
 	check(enemy_block.text == "6 заблоковано" and journal.get_node("Floats/Enemy").text.is_empty(), "Повний блок ворога видно без втрати HP")
 	await wait_for_hand(main)
 	main.run.room = 7
-	main.run.encounter("enemy_seal_warden")
+	main.run.encounter("enemy_bone_priest")
 	main.run.face = 1
 	main.run.finish_roll(main.run.roll_id)
 	main.run.command("keep", [], main.run.revision)
@@ -365,6 +365,11 @@ func check_journal(main: Node, hud: Control) -> Node:
 	await get_tree().process_frame
 	await click(journal.button)
 	check(main.run.phase == P.WON and "Перемога · 1 хід · HP героя 16" in journal.history.text, "Журнал зберігає підсумок перемоги")
+	check("Дотик гниття" in journal.history.text and "Темний ритуал перервано." in journal.history.text,
+		"Журнал фінального бою називає виконану дію й перерваний ритуал")
+	check(hud.demo_ending.visible and not hud.decision_popup.visible
+		and hud.actions.get_child(0).text == Localization.text("menu.main"),
+		"Фінал після бою оминає нагороди й зберігає кнопку головного меню")
 	return main
 
 func wait_for_hand(main: Node) -> void:

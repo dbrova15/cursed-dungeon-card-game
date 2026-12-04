@@ -30,7 +30,7 @@ func show_effects(effects: Dictionary, unplayable: bool = false) -> void:
 	add_conditional(effects, "draw_without_attacks", "draw", "effect.no_attacks")
 	add_conditional(effects, "corruption", "corruption", "effect.now")
 	add_conditional(effects, "energy_loss_on_hit", "energy", "effect.on_hit", "−")
-	add_conditional(effects, "corruption_after_seal", "corruption", "effect.no_seal")
+	add_conditional(effects, "corruption_after_seal", "corruption", "effect.on_survival")
 	add_conditional(effects, "carry", "carry", "effect.carry", "")
 	if effects.has("heal"):
 		add_metric("heal", "+%d" % effects.heal)

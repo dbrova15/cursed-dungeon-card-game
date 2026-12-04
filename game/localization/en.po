@@ -233,8 +233,8 @@ msgid "effect.no_attacks"
 msgstr "no attacks"
 
 #. Короткий підпис у нижній частині карти.
-msgid "effect.no_seal"
-msgstr "seal spent"
+msgid "effect.on_survival"
+msgstr "if alive"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.now"
@@ -324,19 +324,26 @@ msgid "enemy.enemy_rotting_guard.name"
 msgstr "Rotting Guard"
 
 #. Намір та його наслідки показано до підтвердження ходу.
-msgid "enemy.enemy_seal_warden.intent.a.name"
-msgstr "Warden’s Strike"
+msgid "enemy.enemy_bone_priest.intent.a.name"
+msgstr "Touch of Rot"
 
 #. Намір та його наслідки показано до підтвердження ходу.
-msgid "enemy.enemy_seal_warden.intent.b.name"
-msgstr "Stone Barrier"
+msgid "enemy.enemy_bone_priest.intent.b.name"
+msgstr "Bone Ward"
 
 #. Намір та його наслідки показано до підтвердження ходу.
-msgid "enemy.enemy_seal_warden.intent.c.name"
-msgstr "Fractured Seal"
+msgid "enemy.enemy_bone_priest.intent.c.name"
+msgstr "Wrath of the Rotting God"
 
-msgid "enemy.enemy_seal_warden.name"
-msgstr "Seal Warden"
+msgid "enemy.enemy_bone_priest.name"
+msgstr "Bone Priest"
+
+msgid "enemy.enemy_bone_priest.description"
+msgstr ""
+"A servant of the Rotting God, entombed beneath\n"
+"the mountains after the ancient war. When the seals\n"
+"weakened, he awoke and resumed a ritual that spreads\n"
+"Blight and brings his master closer to freedom."
 
 msgid "event.bone_altar.choice.leave.name"
 msgstr "Walk Away"
@@ -441,7 +448,7 @@ msgid "help.combat.title"
 msgstr "Cards, Energy, and Block"
 
 msgid "help.goal.body"
-msgstr "Explore eight rooms in the Forgotten Catacombs and defeat the Seal Warden in the last one. You start with 32 HP and the Oath of Resolve. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
+msgstr "Explore eight rooms in the Forgotten Catacombs and defeat the Bone Priest in the last one. You start with 32 HP and the Oath of Resolve. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
 
 msgid "help.goal.title"
 msgstr "Goal of a Run"
@@ -547,11 +554,17 @@ msgstr "Rolling the enemy’s intent…"
 msgid "hud.room"
 msgstr "Room {room}/{total}\n{difficulty}"
 
-msgid "hud.seal_ready"
-msgstr "Seal intact"
+msgid "hud.enemy_phase_one"
+msgstr "I · Servant of the Rotting God"
 
-msgid "hud.seal_spent"
-msgstr "Seal spent"
+msgid "hud.enemy_phase_two"
+msgstr "II · Possessed"
+
+msgid "hud.passive_ready"
+msgstr "{name} · available"
+
+msgid "hud.passive_spent"
+msgstr "{name} · spent"
 
 msgid "hud.stack_count"
 msgstr "{title}\n{count}"
@@ -575,7 +588,7 @@ msgid "hud.turn"
 msgstr "Turn {turn} · Drag cards onto the arena and confirm the row"
 
 msgid "hud.won"
-msgstr "Victory · The Seal is shattered."
+msgstr "The dark ritual has been interrupted."
 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.blight_hit"
@@ -631,8 +644,11 @@ msgid_plural "journal.outcome.plural"
 msgstr[0] "{outcome} · {count} turn · Hero HP {hp}"
 msgstr[1] "{outcome} · {count} turns · Hero HP {hp}"
 
-msgid "journal.seal_broken"
-msgstr "Seal shattered"
+msgid "journal.priest_transition"
+msgstr "The Will of the Rotting God keeps the Bone Priest alive. The Bone Priest enters the Possessed phase."
+
+msgid "journal.enemy_action"
+msgstr "{enemy} uses “{action}”."
 
 msgid "journal.turn"
 msgstr "Turn {turn} · Enemy {enemy} HP · Hero {hero} HP"
@@ -810,3 +826,19 @@ msgstr "Progress in this run will be lost. Quit the game?"
 
 msgid "pause.difficulty_hint"
 msgstr "Difficulty applies to the next run."
+
+msgid "passive.will_of_the_rotten_god.name"
+msgstr "Will of the Rotting God"
+
+msgid "passive.will_of_the_rotten_god.description"
+msgstr ""
+"After the first lethal blow, the Bone Priest stays at 1 HP,\n"
+"gives the hero 1 Blight, and enters phase II.\n"
+"Further attacks deal no HP damage to him during this\n"
+"exchange. His announced action stays the same."
+
+msgid "ending.title"
+msgstr "Silence Before the Dark"
+
+msgid "ending.story"
+msgstr "The Bone Priest fell, and his dark ritual came to an end.\n\nYet he was only one servant of the Rotting God. Deep beneath the mountains, an ancient evil still awaits its release.\n\nYour oath remains unfulfilled."

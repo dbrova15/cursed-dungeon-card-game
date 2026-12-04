@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://game/ui/RunChoicePanel.gd" id="run_choices"]
 [ext_resource type="PackedScene" path="res://game/ui/RunDecisionPopup.tscn" id="decision_popup"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleActions.tscn" id="battle_actions"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/enemy_seal_warden.webp" id="bone_priest_portrait"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
@@ -54,6 +55,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("theme")
 script = ExtResource("script")
+enemy_portrait_overrides = Dictionary[String, Texture2D]({
+"enemy_bone_priest": ExtResource("bone_priest_portrait")
+})
 
 [node name="TopStrip" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -105,6 +109,22 @@ theme_override_font_sizes/font_size = 15
 [node name="NoticeSpace" type="Control" parent="TopStrip"]
 size_flags_horizontal = 3
 mouse_filter = 2
+
+[node name="EnemyPhaseStone" type="PanelContainer" parent="TopStrip"]
+visible = false
+custom_minimum_size = Vector2(229, 43)
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="EnemyPhase" type="Label" parent="TopStrip/EnemyPhaseStone"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_colors/font_color = Color(0.91, 0.81, 0.58, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="PauseSlot" type="Control" parent="TopStrip"]
 custom_minimum_size = Vector2(43, 43)
@@ -316,6 +336,7 @@ offset_left = 1091.0
 offset_top = 170.0
 offset_right = 1253.0
 offset_bottom = 214.0
+mouse_filter = 1
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -743,6 +764,44 @@ mouse_filter = 2
 script = ExtResource("deck_motion")
 draw_top = NodePath("../DrawIcon")
 discard_top = NodePath("../DiscardIcon")
+
+[node name="DemoEnding" type="PanelContainer" parent="."]
+visible = false
+offset_left = 310.0
+offset_top = 149.0
+offset_right = 970.0
+offset_bottom = 378.0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Insets" type="MarginContainer" parent="DemoEnding"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 14
+
+[node name="Text" type="VBoxContainer" parent="DemoEnding/Insets"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Heading" type="Label" parent="DemoEnding/Insets/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Story" type="Label" parent="DemoEnding/Insets/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
 layout_mode = 1
