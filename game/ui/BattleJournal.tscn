@@ -86,9 +86,9 @@ horizontal_alignment = 1
 
 [node name="Hero" type="Label" parent="Floats"]
 offset_left = 177.0
-offset_top = 479.0
+offset_top = 106.0
 offset_right = 373.0
-offset_bottom = 514.0
+offset_bottom = 141.0
 mouse_filter = 2
 theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(1, 0.55, 0.46, 1)
@@ -98,9 +98,9 @@ horizontal_alignment = 1
 
 [node name="HeroBlock" type="Label" parent="Floats"]
 offset_left = 177.0
-offset_top = 516.0
+offset_top = 142.0
 offset_right = 373.0
-offset_bottom = 546.0
+offset_bottom = 172.0
 mouse_filter = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.81, 0.87, 0.63, 1)

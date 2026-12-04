@@ -505,6 +505,9 @@ scale = Vector2(0.73, 0.73)
 focus_mode = 0
 mouse_filter = 1
 
+[node name="Effects" parent="Oath/Footer" index="1"]
+caption_font_size = 11
+
 
 [node name="Slot1" type="Panel" parent="."]
 offset_left = 344.0
@@ -695,6 +698,16 @@ expand_mode = 1
 texture = ExtResource("stone_art")
 material = SubResource("arch")
 
+[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+info_label = NodePath("../Info")
+button = NodePath("../TopStrip/JournalToggle")
+
 [node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target")]
 offset_left = 421.0
 offset_top = 182.0
@@ -731,16 +744,6 @@ script = ExtResource("deck_motion")
 draw_top = NodePath("../DrawIcon")
 discard_top = NodePath("../DiscardIcon")
 
-[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-info_label = NodePath("../Info")
-button = NodePath("../TopStrip/JournalToggle")
-
 [node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
 layout_mode = 1
 anchors_preset = 15
@@ -754,3 +757,4 @@ grow_vertical = 2
 [connection signal="mouse_exited" from="StatusStone" to="StatusStone/StatusHelp" method="hide"]
 
 [editable path="RightHearth"]
+[editable path="Oath"]

@@ -7,6 +7,8 @@ const SYMBOL_INDEX := {"damage": 0, "block": 1, "energy": 2, "carry": 3, "corrup
 const BONUS_COLOR := Color("#e9cb7e")
 const COMPACT_FONT_SIZE := 15
 
+@export_range(0, 18, 1) var caption_font_size := 0
+
 func show_effects(effects: Dictionary, unplayable: bool = false) -> void:
 	for child in get_children():
 		remove_child(child)
@@ -58,6 +60,8 @@ func add_metric(symbol: String, value: String, caption: String = "", highlighted
 	var note := cell.get_node("Content/Caption") as Label
 	note.visible = not caption.is_empty()
 	if note.visible:
+		if caption_font_size > 0:
+			note.add_theme_font_size_override("font_size", caption_font_size)
 		BattleText.message(note, caption)
 		number.add_theme_font_size_override("font_size", COMPACT_FONT_SIZE)
 	cell.get_node("Divider").visible = cell.get_index() > 0
