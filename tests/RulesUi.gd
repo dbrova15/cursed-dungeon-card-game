@@ -116,15 +116,15 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 func verify_bone_priest(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
 	var battle := run.battle
-	var art_ids := ["enemy_seal_warden_strike_thrust", "enemy_seal_warden_stone_barrier_slab",
-		"enemy_seal_warden_seal_crack_fragments"]
+	var art_ids := ["enemy_bone_priest_touch_of_rot", "enemy_bone_priest_bone_ward",
+		"enemy_bone_priest_wrath_of_the_rotting_god"]
 	var picture: TextureRect = hud.intent_card.get_node("Picture")
 	for action in 3:
 		battle.begin_turn(action)
 		main.refresh()
 		check.call(picture.texture.resource_path == CatacombArt.ART_PATH % art_ids[action]
 			and hud.intent_card.get_node("Name").text == ContentText.intent(battle.enemy.id, action),
-			"Кістяний Жрець успадковує потрібний арт і має нову назву дії · %d" % action)
+			"Карта наміру Жерця має відповідні текстуру й назву · %d" % action)
 	var foe: Label = hud.get_node("Foe")
 	var portrait: TextureRect = hud.get_node("Portrait")
 	check.call(foe.text == "Кістяний Жрець" and "печаті" in foe.tooltip_text

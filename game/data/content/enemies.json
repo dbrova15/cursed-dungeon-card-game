@@ -66,21 +66,21 @@
     "actions": [
       {
         "name": "Дотик гниття",
-        "art_id": "enemy_seal_warden_strike_thrust",
+        "art_id": "enemy_bone_priest_touch_of_rot",
         "damage": 16,
         "hits": 1,
         "block": 0
       },
       {
         "name": "Кістяний оберіг",
-        "art_id": "enemy_seal_warden_stone_barrier_slab",
+        "art_id": "enemy_bone_priest_bone_ward",
         "damage": 7,
         "hits": 1,
         "block": 3
       },
       {
         "name": "Гнів Гнилого Бога",
-        "art_id": "enemy_seal_warden_seal_crack_fragments",
+        "art_id": "enemy_bone_priest_wrath_of_the_rotting_god",
         "damage": 14,
         "hits": 1,
         "block": 0,
