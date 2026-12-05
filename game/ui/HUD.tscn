@@ -195,14 +195,14 @@ texture = ExtResource("back_dungeon")
 
 [node name="Dungeon" type="Label" parent="."]
 mouse_filter = 1
-offset_left = 47.0
+offset_left = 51.0
 offset_top = 144.0
-offset_right = 157.0
-offset_bottom = 183.0
+offset_right = 153.0
+offset_bottom = 178.0
 text = "Колода\nпідземелля"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 14
 theme_type_variation = &"Heading"
 
@@ -251,15 +251,15 @@ texture = ExtResource("back_player")
 
 [node name="Discard" type="Label" parent="."]
 mouse_filter = 1
-offset_left = 49.0
-offset_top = 323.0
-offset_right = 155.0
-offset_bottom = 362.0
+offset_left = 51.0
+offset_top = 325.0
+offset_right = 153.0
+offset_bottom = 359.0
 text = "Скид\n0"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 14
 theme_type_variation = &"Heading"
 
 [node name="DrawStone" type="Panel" parent="."]
@@ -303,15 +303,15 @@ stretch_mode = 5
 texture = ExtResource("back_player")
 
 [node name="Draw" type="Label" parent="."]
-offset_left = 49.0
-offset_top = 507.0
-offset_right = 155.0
-offset_bottom = 548.0
+offset_left = 51.0
+offset_top = 506.0
+offset_right = 153.0
+offset_bottom = 544.0
 text = "Колода гравця"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 17
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 14
 theme_type_variation = &"Heading"
 
 [node name="EnemyNiche" type="Panel" parent="."]
@@ -333,14 +333,15 @@ stretch_mode = 5
 
 [node name="Foe" type="Label" parent="."]
 offset_left = 1091.0
-offset_top = 170.0
+offset_top = 169.0
 offset_right = 1253.0
-offset_bottom = 214.0
+offset_bottom = 213.0
 mouse_filter = 1
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 19
 theme_type_variation = &"Heading"
 
@@ -506,14 +507,15 @@ texture = ExtResource("hero")
 
 [node name="Hero" type="Label" parent="."]
 offset_left = 99.0
-offset_top = 658.0
+offset_top = 655.0
 offset_right = 188.0
-offset_bottom = 694.0
+offset_bottom = 696.0
 text = "Носій Клятви"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 17
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 16
 theme_type_variation = &"Heading"
 
 [node name="Oath" parent="." instance=ExtResource("intent_card")]
@@ -525,9 +527,7 @@ offset_bottom = 744.0
 scale = Vector2(0.73, 0.73)
 focus_mode = 0
 mouse_filter = 1
-
-[node name="Effects" parent="Oath/Footer" index="1"]
-caption_font_size = 11
+effect_caption_font_size = 11
 
 
 [node name="Slot1" type="Panel" parent="."]
@@ -816,4 +816,3 @@ grow_vertical = 2
 [connection signal="mouse_exited" from="StatusStone" to="StatusStone/StatusHelp" method="hide"]
 
 [editable path="RightHearth"]
-[editable path="Oath"]
