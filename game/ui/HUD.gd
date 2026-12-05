@@ -119,7 +119,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		oath = Registry.get_oath(Registry.get_player_archetype("oathbearer").get("starting_oath", ""))
 	$Oath.visible = not oath.is_empty()
 	if $Oath.visible:
-		$Oath.show_localized_card("vow", ContentText.title.bind("oath", oath.id),
+		$Oath.show_localized_card(oath.id, ContentText.title.bind("oath", oath.id),
 			Localization.text.bind("hud.oath_detail", {"block": int(oath.carry)}),
 			-1, {"carry": oath.carry})
 	$Portrait.texture = null
