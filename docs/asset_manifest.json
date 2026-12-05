@@ -1,0 +1,424 @@
+{
+  "scene": "The Last Prayer",
+  "version": "1.0",
+  "design_size": [
+    2048,
+    1152
+  ],
+  "coordinate_system": "origin top-left; bbox max exclusive; alpha bbox alpha > 0; masks have no alpha",
+  "runtime_asset_count": 17,
+  "assets": [
+    {
+      "id": 0,
+      "filename": "the_last_prayer_v5.png",
+      "group": "reference",
+      "runtime": false,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "transparent_pixel_fraction": 0.0,
+      "bytes": 3047818,
+      "sha256": "ba382b4fe68fbf215b130d138973ed618d7caacc408b21d12876310602687c2a"
+    },
+    {
+      "id": 1,
+      "filename": "background_clean.png",
+      "group": "environment",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "transparent_pixel_fraction": 0.0,
+      "bytes": 2955164,
+      "sha256": "2af21e8919bca5d99cd73406fc32bf587056dd2038cd468ec86e172801c38b7b"
+    },
+    {
+      "id": 2,
+      "filename": "knight_body.png",
+      "group": "knight",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        1425,
+        443,
+        1843,
+        949
+      ],
+      "transparent_pixel_fraction": 0.9561,
+      "bytes": 266374,
+      "sha256": "add3b26e06bd653300a5af5608ac3daeba6f931679a55ab347825a6083967c38"
+    },
+    {
+      "id": 3,
+      "filename": "knight_cape.png",
+      "group": "knight",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        1533,
+        496,
+        1951,
+        953
+      ],
+      "transparent_pixel_fraction": 0.974421,
+      "bytes": 128912,
+      "sha256": "18c9f02fc61e80da4435e00f11e67a1af80d60ebc38d6eb80b2b3676d5908dcd"
+    },
+    {
+      "id": 4,
+      "filename": "knight_sword.png",
+      "group": "knight",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        1402,
+        547,
+        1493,
+        939
+      ],
+      "transparent_pixel_fraction": 0.995908,
+      "bytes": 43028,
+      "sha256": "c3346916289ab6b363bffff946ff17a85959d38953365fbab0370ef511732411"
+    },
+    {
+      "id": 5,
+      "filename": "knight_shadow.png",
+      "group": "knight",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 216,
+      "alpha_bbox": [
+        1234,
+        914,
+        1974,
+        1019
+      ],
+      "transparent_pixel_fraction": 0.973094,
+      "bytes": 30556,
+      "sha256": "5e95e96ab491c7b83ab52f82a2d4ec5661d7514acb105d3fb4023b105ed51a55"
+    },
+    {
+      "id": 6,
+      "filename": "brazier.png",
+      "group": "brazier",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        1772,
+        578,
+        1961,
+        769
+      ],
+      "transparent_pixel_fraction": 0.989848,
+      "bytes": 60628,
+      "sha256": "5a6bcae7fdac42d0e0ff64d601cc1f066254bb0550ea3892846b6aaf025d9af2"
+    },
+    {
+      "id": 7,
+      "filename": "brazier_shadow.png",
+      "group": "brazier",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 205,
+      "alpha_bbox": [
+        1753,
+        746,
+        2003,
+        787
+      ],
+      "transparent_pixel_fraction": 0.996016,
+      "bytes": 16413,
+      "sha256": "e2dc3b3323a4ad5c3beeb42a4f8f4101cfce7b25abe0318d01aa66c2797a0b29"
+    },
+    {
+      "id": 8,
+      "filename": "brazier_coals.png",
+      "group": "brazier",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        1782,
+        580,
+        1951,
+        589
+      ],
+      "transparent_pixel_fraction": 0.999466,
+      "bytes": 17123,
+      "sha256": "9dd2f422a6f991b0dd5e4ca9bf2822e1a0ce0eeb6aaaabc9ae06a87188a1035a"
+    },
+    {
+      "id": 9,
+      "filename": "fire.png",
+      "group": "brazier",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        1803,
+        493,
+        1928,
+        589
+      ],
+      "transparent_pixel_fraction": 0.99782,
+      "bytes": 28616,
+      "sha256": "01695a31dd762d9e2b645890e36d2444423d70c167c712c25fb132d363acb4e3"
+    },
+    {
+      "id": 10,
+      "filename": "smoke.png",
+      "group": "effects",
+      "runtime": true,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 123,
+      "alpha_bbox": [
+        77,
+        67,
+        433,
+        442
+      ],
+      "transparent_pixel_fraction": 0.630188,
+      "bytes": 29890,
+      "sha256": "d7914f337c3050cf87394f50153e2727b25eda319501034c53cf1452a7839d3e"
+    },
+    {
+      "id": 11,
+      "filename": "ember.png",
+      "group": "effects",
+      "runtime": true,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 251,
+      "alpha_bbox": [
+        33,
+        36,
+        94,
+        92
+      ],
+      "transparent_pixel_fraction": 0.853271,
+      "bytes": 9126,
+      "sha256": "d718e46ba56550c1f69e3efe05c88ea5182f4ad59840848083bd1490e39a8090"
+    },
+    {
+      "id": 12,
+      "filename": "corruption_fog.png",
+      "group": "effects",
+      "runtime": true,
+      "size": [
+        1024,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 123,
+      "alpha_bbox": [
+        114,
+        126,
+        913,
+        355
+      ],
+      "transparent_pixel_fraction": 0.763903,
+      "bytes": 39328,
+      "sha256": "a747f69e823efcfe2d19a125603b018beb3bf7a421335080af08612eef7c2bd9"
+    },
+    {
+      "id": 13,
+      "filename": "gate_mask.png",
+      "group": "environment",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "L",
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "transparent_pixel_fraction": 0.0,
+      "bytes": 26783,
+      "sha256": "02fb2253b729e2989b201663e0d5bb102bd19560c170687b3dfa7fcafa7b0762",
+      "mask_bbox": [
+        851,
+        140,
+        1202,
+        623
+      ],
+      "mask_bbox_rule": "value < 128",
+      "mask_convention": "white=occlusion, black=open"
+    },
+    {
+      "id": 14,
+      "filename": "candle_flame.png",
+      "group": "effects",
+      "runtime": true,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "alpha_bbox": [
+        50,
+        22,
+        79,
+        107
+      ],
+      "transparent_pixel_fraction": 0.908142,
+      "bytes": 7092,
+      "sha256": "0e91187c85b07c5abb085db2ca1187569ff1b18b15d095f2e58dc9f968f7b924"
+    },
+    {
+      "id": 15,
+      "filename": "firelight_mask.png",
+      "group": "effects",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "L",
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "transparent_pixel_fraction": 0.0,
+      "bytes": 50623,
+      "sha256": "8b606c78b4b7f46c049b76babe85110df5d383c0f71367ddacfd85ed1cc9f9d8",
+      "mask_bbox": [
+        1207,
+        341,
+        2048,
+        1126
+      ],
+      "mask_bbox_rule": "value > 0",
+      "mask_convention": "white=maximum light influence, black=none"
+    },
+    {
+      "id": 16,
+      "filename": "banner_left.png",
+      "group": "environment",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        538,
+        109,
+        663,
+        493
+      ],
+      "transparent_pixel_fraction": 0.985554,
+      "bytes": 68418,
+      "sha256": "682048b5189002fca1bcf187a67f8f69c9707b9de70f54e65e0fe426f60d9de2"
+    },
+    {
+      "id": 17,
+      "filename": "banner_right.png",
+      "group": "environment",
+      "runtime": true,
+      "size": [
+        2048,
+        1152
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_bbox": [
+        1391,
+        109,
+        1516,
+        500
+      ],
+      "transparent_pixel_fraction": 0.98563,
+      "bytes": 71661,
+      "sha256": "af2c20fb5fb3c17a887f25a668c8479cc611cc8de2eb440e0dae606733778443"
+    }
+  ]
+}

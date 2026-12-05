@@ -1,0 +1,19 @@
+Create one game artwork for Cursed Dungeon — a medieval dark fantasy roguelike deckbuilder.
+
+Asset ID / name: [ASSET_NAME]
+Asset type: [ENEMY_CARD / PLAYER_CARD / EVENT / REWARD / ITEM / ENVIRONMENT / MENU / CHARACTER]
+Purpose and target display size: [PURPOSE_AND_DIMENSIONS]
+Subject and lore: [APPROVED_BRIEF]
+Required visual elements: [MUST_INCLUDE]
+Deliberate mutations, magical features or exceptions: [EXCEPTIONS_OR_NONE]
+Pose / action / object construction: [POSE_OR_CONSTRUCTION]
+Composition, camera and safe areas: [COMPOSITION_AND_UI_CONSTRAINTS]
+Environment: [ENVIRONMENT]
+Light sources and palette: [LIGHTING]
+Technical output: [ASPECT_RATIO / RESOLUTION / ALPHA_IF_NEEDED]
+
+Treat the provided master artwork as a style reference only, not a composition template unless explicitly requested. Treat the supplied asset brief and frame as content and layout constraints. Do not invent lore-critical details or change the role of the asset. If a card frame is provided and designated as foreground, keep every illustrated object behind it. Make the primary silhouette readable at its intended display size.
+
+Use Controlled Painterly Realism: believable anatomy, functional construction, realistic materials and spatial depth, natural lighting, restrained painterly overpaint, large readable forms, selective sharpness, purposeful small details, coherent light and shadow, controlled texture density and natural atmospheric perspective. Reduce detail and local contrast with distance without artificial heavy blur. Preserve material definition; avoid both hyper-detailed rendering and excessively broad painterly simplification. Keep the palette appropriate to the brief, not uniformly green or orange.
+
+Apply relevant negative constraints from the project's negative_prompt.txt. Return a single coherent image, not a collage, contact sheet, caption or mockup, unless explicitly requested.

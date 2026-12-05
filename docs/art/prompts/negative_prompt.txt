@@ -1,0 +1,19 @@
+Use only applicable blocks. For systems without a separate negative prompt field, append relevant restrictions as plain-language instructions to the positive prompt. Intentional lore-driven deviations are allowed when explicitly specified.
+
+[STYLE AND DETAIL]
+uniform sharpness, uniform texture density, excessive micro-detail, excessive visual noise, oversharpening, crunchy textures, artificial HDR, excessive specular highlights, procedural-looking textures, random ornaments, excessive scratches, fractal patterns, overdecorated surfaces, heavy photographic depth-of-field blur, global blur, excessive impasto, broad strokes destroying material definition, flat lighting, cartoon style, raw 3D render, plastic materials, unjustified neon, oversaturated grading
+
+[ANATOMY AND POSE]
+extra or missing fingers, duplicated fingers, fused hands, malformed grip, fingers through objects, twisted wrists, duplicated limbs, extra limbs, two left hands, two right hands, two left feet, two right feet, reversed knees, twisted ankles, dislocated joints, impossible pose, floating feet, incorrect weight distribution, broken anatomy, incorrect limb connections
+
+[ARMOR, WEAPONS AND CLOTH]
+nonfunctional armor, fused armor plates, impossible articulation, excessive armor segmentation, oversized joints, decorative metal fragments, broken crossguard, malformed sword grip, floating equipment, weapon intersecting body, cape intersecting armor, implausible fabric attachments, excessive tiny folds, excessive embroidery, weightless cloth
+
+[ENVIRONMENT]
+contradictory vanishing points, floating stones, impossible arches, inconsistent gate geometry, excessive distant architectural detail, equally sharp foreground and background, artificial symmetric root growth, spiral roots, tangled wire-like vines, repeated cracks, excessive surface damage, uniform haze flattening the scene
+
+[CORRUPTION FOG AND EFFECTS]
+unjustified bright neon green, glowing energy ribbons replacing ground fog, excessive magical tendrils, unnecessary lightning, excessive bloom, noisy particles, conflicting light sources, implausible reflections, residual static fire under animated flames
+
+[OUTPUT AND COMPOSITION — SELECT AS NEEDED]
+unintended cropping, unreadable silhouette, frame overlap where prohibited, unsolicited text, logos, user interface, extraction halos, background residue, baked checkerboard, clipped animated edges, mismatched layer scale, inconsistent perspective

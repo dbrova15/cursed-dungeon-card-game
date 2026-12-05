@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/the_last_prayer/GateBat.gd" id="flight"]
+
+[node name="GateBat" type="Node2D"]
+script = ExtResource("flight")
+
+[node name="Wings" type="Node2D" parent="."]
+
+[node name="Right" type="Polygon2D" parent="Wings"]
+color = Color(0.043, 0.041, 0.038, 1)
+antialiased = true
+polygon = PackedVector2Array(0, -3, 5, -4, 9, -7, 15, -8, 13.5, -4, 14.5, 0, 17, 2.5, 12.6, 1, 9.5, 4.7, 6.3, 3.3, 3.6, 5.8, 0, 2)
+
+[node name="Left" type="Polygon2D" parent="Wings"]
+color = Color(0.047, 0.044, 0.04, 1)
+antialiased = true
+polygon = PackedVector2Array(0, -3, -4.8, -4.4, -8.5, -7, -14.8, -8.3, -13.2, -3.6, -14.5, 0.2, -16.8, 2.8, -11.8, 1.2, -9.1, 4.6, -5.5, 3.6, -3, 5.5, 0, 2)
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.055, 0.05, 0.045, 1)
+antialiased = true
+polygon = PackedVector2Array(-3.1, 0.6, -2.1, -3, -2.4, -6.6, -0.5, -4.6, 0.7, -4.5, 2.5, -6.2, 2.3, -2.9, 3, 0.5, 1.7, 3.4, 0, 5.8, -1.8, 3.1)

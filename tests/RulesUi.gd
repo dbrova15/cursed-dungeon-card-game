@@ -36,6 +36,7 @@ func verify(main: Node, hud: Control) -> void:
 	await verify_battle_rewards(main, hud, bounds)
 	await verify_shortage(main, hud)
 	await verify_battle_hud(main, hud)
+	await verify_bone_priest(main, hud)
 
 func verify_battle_hud(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -104,13 +105,68 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	await click.call(hud.choice_panel.choices.get_child(0))
 	check.call(run.phase == P.PLAY and escape.is_visible_in_tree() and finish.is_visible_in_tree(),
 		"Після скасування втечі доступні обидві бойові кнопки")
-	run.encounter("enemy_seal_warden")
+	run.encounter("enemy_bone_priest")
 	run.finish_roll(run.roll_id)
 	run.command("keep", [], run.revision)
 	main.refresh()
 	await tree.process_frame
 	check.call(not escape.is_visible_in_tree() and finish.is_visible_in_tree(),
-		"У бою з Вартовим Печаті доступна лише кнопка кінця ходу")
+		"У бою з Кістяним Жерцем доступна лише кнопка кінця ходу")
+
+func verify_bone_priest(main: Node, hud: Control) -> void:
+	var run: DungeonRun = main.run
+	var battle := run.battle
+	var art_ids := ["enemy_bone_priest_touch_of_rot", "enemy_bone_priest_bone_ward",
+		"enemy_bone_priest_wrath_of_the_rotting_god"]
+	var picture: TextureRect = hud.intent_card.get_node("Picture")
+	for action in 3:
+		battle.begin_turn(action)
+		main.refresh()
+		check.call(picture.texture.resource_path == CatacombArt.ART_PATH % art_ids[action]
+			and hud.intent_card.get_node("Name").text == ContentText.intent(battle.enemy.id, action),
+			"Карта наміру Жерця має відповідні текстуру й назву · %d" % action)
+	var foe: Label = hud.get_node("Foe")
+	var portrait: TextureRect = hud.get_node("Portrait")
+	check.call(foe.text == "Кістяний Жрець" and "печаті" in foe.tooltip_text
+		and portrait.texture.resource_path == CatacombArt.ART_PATH % "enemy_seal_warden"
+		and hud.enemy_phase.is_visible_in_tree()
+		and hud.get_node("TopStrip").get_global_rect().encloses(hud.enemy_phase.get_global_rect())
+		and hud.enemy_phase.get_visible_line_count() == hud.enemy_phase.get_line_count()
+		and hud.enemy_phase.text == "I · Служитель Гнилого Бога"
+		and "Воля Гнилого Бога" in hud.enemy_phase.tooltip_text,
+		"HUD Жерця показує успадкований портрет, лор, фазу I та пасивну здібність")
+	battle.hp = 1
+	battle.prepared.assign(["strike", "strike"])
+	battle.player.block = 14
+	run.command("end", null, run.revision)
+	run.face = 5
+	run.finish_roll(run.roll_id)
+	main.refresh()
+	hud.journal.toggle_history()
+	check.call(hud.enemy_phase.text == "II · Одержимий" and "18" in hud.intent_card.tooltip_text
+		and "вичерпана" in hud.enemy_phase.tooltip_text and "Гнів Гнилого Бога" in hud.journal.history.text
+		and "переходить у фазу Одержимого" in hud.journal.history.text
+		and picture.texture.resource_path == CatacombArt.ART_PATH % art_ids[2],
+		"Перехід Жерця оновлює фазу, показує намір на 18 і зберігає попередню дію в журналі")
+	run.hero.hp = 32
+	battle.prepared.assign(["strike"])
+	run.command("end", null, run.revision)
+	await verify_bone_priest_ending(main, hud)
+
+func verify_bone_priest_ending(main: Node, hud: Control) -> void:
+	var heading: Label = hud.get_node("DemoEnding/Insets/Text/Heading")
+	var story: Label = hud.get_node("DemoEnding/Insets/Text/Story")
+	for locale in ["uk", "en"]:
+		Localization.apply_locale(locale)
+		main.refresh()
+		await tree.process_frame
+		await tree.process_frame
+		check.call(hud.demo_ending.visible and heading.text == Localization.text("ending.title")
+			and story.text == Localization.text("ending.story") and story.get_line_count() == story.get_visible_line_count()
+			and hud.demo_ending.get_global_rect().encloses(story.get_global_rect()) and not hud.decision_popup.visible,
+			"Текст фіналу повністю доступний без нагород · " + locale)
+	Localization.apply_locale("uk")
+	main.refresh()
 
 func verify_top_strip(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run

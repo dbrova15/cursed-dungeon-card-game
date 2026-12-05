@@ -1,0 +1,5 @@
+Target asset: game/assets/art/catacombs/overgrown/enemy_catacomb_whisper_infected_whisper.webp
+
+Mask the narrow yellow line from the lips to the right edge. Retain the exact profile, grey-olive mist hair, stone arches and dark values from the source. Replace the uniform luminous line with an uneven, soft, directional olive exhalation that starts near the mouth and thins into the right-hand shadow. Preserve a legible breath direction at card size without covering the face. Avoid neon, laser-like edges, particles, or new faces.
+
+Review the unchanged composition beside the original and compare at gameplay card size. Keep the Controlled Painterly Realism of Cursed Dungeon. Export only a candidate for review.

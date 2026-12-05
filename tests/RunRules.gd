@@ -63,7 +63,7 @@ func check_routes() -> void:
 					actual += shape[-1]
 			templates[shape] = true
 			valid = (valid and ContentCheck.valid_template(shape) and visited.size() == 8
-				and r.route.back().id == "enemy_seal_warden" and r.reserve_enemy not in visited
+				and r.route.back().id == "enemy_bone_priest" and r.reserve_enemy not in visited
 				and risky == int(r.profile.risky_event_count) and RouteGenerator.longest_battle_streak(actual) <= 3)
 			if run_seed == 77:
 				var replay := DungeonRun.new()
@@ -72,6 +72,15 @@ func check_routes() -> void:
 					and r.battle.deck.draw_pile == replay.battle.deck.draw_pile and r.cards.size() == 14 and r.hero.hp == 32)
 	check.call(templates.size() == 4 and positions.size() == 6 and valid, "384 маршрути · чотири шаблони, шість позицій, квоти й унікальність")
 	check.call(replayed, "Seed відтворює маршрут, першу колоду та намір всіх режимів")
+	for level: String in ContentCheck.PROFILES:
+		var final_run := DungeonRun.new()
+		final_run.start(19, level)
+		final_run.room = 6
+		final_run.next_room()
+		check.call(final_run.current_room().kind == "boss" and final_run.battle.enemy.id == "enemy_bone_priest"
+			and final_run.battle.hp == 30 and final_run.battle.seal and not final_run.can_escape()
+			and not Registry.get_dungeon("cursed_dungeon").enemies.has("enemy_bone_priest"),
+			"Маршрут відкриває того самого мінібоса у восьмій кімнаті · " + level)
 	var run := DungeonRun.new()
 	run.start(11)
 	var revision := run.revision
@@ -317,7 +326,7 @@ func run_boss_escape() -> void:
 	var run := DungeonRun.new()
 	run.start(5)
 	run.room = 7
-	run.encounter("enemy_seal_warden")
+	run.encounter("enemy_bone_priest")
 	run.finish_roll(run.roll_id)
 	send(run, "keep", [])
 	check.call(not send(run, "escape") and run.phase == P.PLAY, "Втеча від Вартового недоступна")

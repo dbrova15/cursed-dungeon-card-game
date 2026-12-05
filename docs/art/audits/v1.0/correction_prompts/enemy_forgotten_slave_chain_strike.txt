@@ -1,0 +1,5 @@
+Target asset: game/assets/art/catacombs/overgrown/enemy_forgotten_slave_chain_strike.webp
+
+Mask the chain only along the sweep from the outstretched fist at the upper right down across the foreground to the lower left where it merges with the tunic. Keep the same man, face, pose, shackles, drapery, light, and stone arch. Reconstruct one unbroken sequence of interlocked iron links, with continuous perspective scaling, visible negative spaces, and believable overlap. At the lower-left tunic crossing use an explicit clean occlusion or shadow to separate the iron and cloth. Match the existing worn metal and protect the wrist, fingers and cuff. Do not add another chain, new limb, text, floating links, or cloth-metal fusion.
+
+Review the unchanged composition beside the original and compare at gameplay card size. Keep the Controlled Painterly Realism of Cursed Dungeon. Export only a candidate for review.

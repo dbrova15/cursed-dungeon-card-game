@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/smoke.png" id="smoke"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/ember.png" id="ember"]
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.14, 0.46, 0.81, 1)
+colors = PackedColorArray(0.8, 0.76, 0.69, 0, 0.83, 0.79, 0.73, 0.47, 0.8, 0.77, 0.72, 0.44, 0.71, 0.71, 0.68, 0.17, 0.68, 0.68, 0.64, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_smoke"]
+gradient = SubResource("Gradient_smoke")
+
+[sub_resource type="Curve" id="Curve_smoke"]
+_data = [Vector2(0, 0.48), 0.0, 0.0, 0, 0, Vector2(0.42, 0.81), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_smoke"]
+curve = SubResource("Curve_smoke")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(15, 3, 0)
+direction = Vector3(0.16, -1, 0)
+spread = 16.0
+initial_velocity_min = 9.0
+initial_velocity_max = 17.0
+gravity = Vector3(0.8, -0.5, 0)
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -10.0
+angular_velocity_max = 14.0
+scale_min = 0.075
+scale_max = 0.13
+scale_curve = SubResource("CurveTexture_smoke")
+color_ramp = SubResource("GradientTexture_smoke")
+lifetime_randomness = 0.2
+
+[sub_resource type="Gradient" id="Gradient_ember"]
+offsets = PackedFloat32Array(0, 0.075, 0.39, 0.8, 1)
+colors = PackedColorArray(1, 0.94, 0.79, 0, 1, 0.86, 0.64, 0.95, 1, 0.65, 0.4, 0.75, 0.64, 0.29, 0.19, 0.27, 0.46, 0.16, 0.10, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_ember"]
+gradient = SubResource("Gradient_ember")
+
+[sub_resource type="Curve" id="Curve_ember"]
+_data = [Vector2(0, 0.94), 0.0, 0.0, 0, 0, Vector2(0.64, 0.67), 0.0, 0.0, 0, 0, Vector2(1, 0.32), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_ember"]
+curve = SubResource("Curve_ember")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ember"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(29, 3, 0)
+direction = Vector3(0.18, -1, 0)
+spread = 22.0
+initial_velocity_min = 22.0
+initial_velocity_max = 43.0
+gravity = Vector3(1.5, -4.0, 0)
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -39.0
+angular_velocity_max = 45.0
+scale_min = 0.025
+scale_max = 0.048
+scale_curve = SubResource("CurveTexture_ember")
+color_ramp = SubResource("GradientTexture_ember")
+lifetime_randomness = 0.42
+
+[node name="Particles" type="Node2D"]
+
+[node name="Smoke" type="GPUParticles2D" parent="."]
+z_index = 35
+z_as_relative = false
+position = Vector2(1865, 523)
+emitting = false
+amount = 16
+lifetime = 6.8
+preprocess = 1.25
+fixed_fps = 30
+visibility_rect = Rect2(-95, -185, 205, 239)
+local_coords = true
+use_fixed_seed = true
+seed = 17017
+process_material = SubResource("ParticleProcessMaterial_smoke")
+texture = ExtResource("smoke")
+
+[node name="Embers" type="GPUParticles2D" parent="."]
+z_index = 36
+z_as_relative = false
+position = Vector2(1865, 561)
+emitting = false
+amount = 15
+lifetime = 3.6
+preprocess = 0.75
+randomness = 0.63
+fixed_fps = 30
+visibility_rect = Rect2(-128, -213, 278, 244)
+local_coords = true
+use_fixed_seed = true
+seed = 40777
+process_material = SubResource("ParticleProcessMaterial_ember")
+texture = ExtResource("ember")

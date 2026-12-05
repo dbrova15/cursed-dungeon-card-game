@@ -7,9 +7,14 @@ const APPROVED_ART := {
 }
 const CARD_THEME := preload("res://game/ui/Catacombs.tres")
 @export_range(8, 18, 1) var wrapped_title_size := 13
+@export_range(0, 18, 1) var effect_caption_font_size := 0
 var drag_payload: Dictionary = {}
 @onready var title_right_with_badge: float = $Name.offset_right
 @onready var title_font_size: int = $Name.get_theme_font_size("font_size")
+
+func _ready() -> void:
+	if effect_caption_font_size > 0:
+		$Footer/Effects.caption_font_size = effect_caption_font_size
 
 func show_card(id: String, title: String, detail: String, cost: int = -1, effects: Dictionary = {}, returnable: bool = false) -> void:
 	var picture := $Picture as TextureRect

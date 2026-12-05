@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/scenes/the_last_prayer/AnimatedCandle.tscn" id="candle"]
+
+[node name="Candles" type="Node2D"]
+z_index = 12
+z_as_relative = false
+
+[node name="LeftLowA" parent="." instance=ExtResource("candle")]
+position = Vector2(154.4, 503.2)
+flame_height = 5.6
+intensity = 0.81
+phase = 0.49
+
+[node name="LeftLowB" parent="." instance=ExtResource("candle")]
+position = Vector2(163.2, 500.8)
+flame_height = 7.5
+intensity = 0.85
+phase = 2.74
+
+[node name="LeftLowC" parent="." instance=ExtResource("candle")]
+position = Vector2(172.0, 505.1)
+flame_height = 5.9
+intensity = 0.8
+phase = 4.08
+
+[node name="LeftHighA" parent="." instance=ExtResource("candle")]
+position = Vector2(242.3, 482.8)
+flame_height = 7.7
+intensity = 0.86
+phase = 1.25
+
+[node name="LeftHighB" parent="." instance=ExtResource("candle")]
+position = Vector2(250.0, 483.3)
+flame_height = 8.3
+intensity = 0.88
+phase = 4.63
+
+[node name="GateA" parent="." instance=ExtResource("candle")]
+position = Vector2(493.9, 564.7)
+flame_height = 5.1
+intensity = 0.79
+phase = 3.13
+
+[node name="GateB" parent="." instance=ExtResource("candle")]
+position = Vector2(502.4, 564.1)
+flame_height = 5.5
+intensity = 0.8
+phase = 5.21
+
+[node name="RightA" parent="." instance=ExtResource("candle")]
+position = Vector2(1768.0, 477.4)
+flame_height = 9.0
+intensity = 0.91
+phase = 5.69
+
+[node name="RightB" parent="." instance=ExtResource("candle")]
+position = Vector2(1777.1, 477.4)
+flame_height = 8.8
+intensity = 0.9
+phase = 2.11
