@@ -54,7 +54,7 @@ func check_tactics() -> bool:
 	var mark := policy.select(probe.battle, "tactical", probe.rng)
 	if 0 not in mark or 1 not in mark:
 		return false
-	probe.encounter("enemy_seal_warden")
+	probe.encounter("enemy_bone_priest")
 	probe.battle.begin_turn(1)
 	probe.hero.hp = 32
 	probe.battle.hp = 12
@@ -76,7 +76,7 @@ func simulate(run_seed: int, mode: String, strategy: String) -> Dictionary:
 	for step in COMMAND_LIMIT:
 		if run.phase in [P.WON, P.LOST]:
 			trial.status = "won" if run.phase == P.WON else "lost"
-			trial.reason = "hero_hp" if run.phase == P.LOST else "warden_defeated"
+			trial.reason = "hero_hp" if run.phase == P.LOST else "bone_priest_defeated"
 			break
 		if run.battle != active:
 			active = run.battle

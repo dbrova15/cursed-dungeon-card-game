@@ -13,7 +13,7 @@
     "enemy_catacomb_whisper",
     "enemy_fallen_acolyte"
   ],
-  "boss": "enemy_seal_warden",
+  "boss": "enemy_bone_priest",
   "events": [
     "oath_hall",
     "bone_altar",

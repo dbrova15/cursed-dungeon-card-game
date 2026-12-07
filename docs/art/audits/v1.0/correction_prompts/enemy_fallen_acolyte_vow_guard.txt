@@ -1,0 +1,5 @@
+Target asset: game/assets/art/catacombs/overgrown/enemy_fallen_acolyte_vow_guard.webp
+
+Mask the luminous shield rim and the interior spirals only. Preserve the hooded acolyte, exact face, hand pose, medallion, fabric, candle and camera. Keep a shield-shaped barrier readable through grouped diffuse olive vapor and a few selective, broken contours. Reveal the existing hand silhouette and medallion through the vapor without repainting them. Avoid neon, uniform glass-like outlines, visible lightning, new fingers, or alteration of the costume.
+
+Review the unchanged composition beside the original and compare at gameplay card size. Keep the Controlled Painterly Realism of Cursed Dungeon. Export only a candidate for review.

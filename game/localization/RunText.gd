@@ -64,3 +64,10 @@ static func intent(intent_data: Dictionary) -> String:
 	if intent_data.has("corruption_on_hit"):
 		details += "\n" + Localization.text("intent.blight_hit", {"count": int(intent_data.corruption_on_hit)})
 	return details
+
+static func lethal_passive_status(ready: bool) -> String:
+	var ability := Localization.text("passive.will_of_the_rotten_god.name")
+	return Localization.text("hud.passive_ready" if ready else "hud.passive_spent", {"name": ability})
+
+static func lethal_passive_detail(ready: bool) -> String:
+	return lethal_passive_status(ready) + "\n" + Localization.text("passive.will_of_the_rotten_god.description")

@@ -73,6 +73,24 @@ content_margin_bottom = 7.0
 axis_stretch_horizontal = 2
 axis_stretch_vertical = 2
 
+[sub_resource type="StyleBoxTexture" id="panel_surface"]
+texture = ExtResource("frame")
+modulate_color = Color(0.8,0.82,0.76,1)
+texture_margin_left = 14.0
+expand_margin_left = 0.0
+content_margin_left = 7.0
+texture_margin_right = 14.0
+expand_margin_right = 0.0
+content_margin_right = 7.0
+texture_margin_top = 14.0
+expand_margin_top = 0.0
+content_margin_top = 7.0
+texture_margin_bottom = 14.0
+expand_margin_bottom = 0.0
+content_margin_bottom = 7.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
 [sub_resource type="SystemFont" id="serif"]
 font_names = PackedStringArray("Liberation Serif","Georgia","DejaVu Serif")
 
@@ -92,7 +110,7 @@ corner_radius_bottom_right = 3
 default_font_size = 16
 Panel/styles/panel = SubResource("slate")
 ChoiceFrame/base_type = &"PanelContainer"
-ChoiceFrame/styles/panel = SubResource("slate")
+ChoiceFrame/styles/panel = SubResource("panel_surface")
 Button/styles/normal = SubResource("slate")
 Button/styles/hover = SubResource("hover")
 Button/styles/pressed = SubResource("selected")

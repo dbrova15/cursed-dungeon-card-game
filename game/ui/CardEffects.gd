@@ -7,6 +7,8 @@ const SYMBOL_INDEX := {"damage": 0, "block": 1, "energy": 2, "carry": 3, "corrup
 const BONUS_COLOR := Color("#e9cb7e")
 const COMPACT_FONT_SIZE := 15
 
+@export_range(0, 18, 1) var caption_font_size := 0
+
 func show_effects(effects: Dictionary, unplayable: bool = false) -> void:
 	for child in get_children():
 		remove_child(child)
@@ -28,7 +30,7 @@ func show_effects(effects: Dictionary, unplayable: bool = false) -> void:
 	add_conditional(effects, "draw_without_attacks", "draw", "effect.no_attacks")
 	add_conditional(effects, "corruption", "corruption", "effect.now")
 	add_conditional(effects, "energy_loss_on_hit", "energy", "effect.on_hit", "−")
-	add_conditional(effects, "corruption_after_seal", "corruption", "effect.no_seal")
+	add_conditional(effects, "corruption_after_seal", "corruption", "effect.on_survival")
 	add_conditional(effects, "carry", "carry", "effect.carry", "")
 	if effects.has("heal"):
 		add_metric("heal", "+%d" % effects.heal)
@@ -58,6 +60,8 @@ func add_metric(symbol: String, value: String, caption: String = "", highlighted
 	var note := cell.get_node("Content/Caption") as Label
 	note.visible = not caption.is_empty()
 	if note.visible:
+		if caption_font_size > 0:
+			note.add_theme_font_size_override("font_size", caption_font_size)
 		BattleText.message(note, caption)
 		number.add_theme_font_size_override("font_size", COMPACT_FONT_SIZE)
 	cell.get_node("Divider").visible = cell.get_index() > 0

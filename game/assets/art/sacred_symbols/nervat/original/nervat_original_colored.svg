@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <title>Звільнення матерії</title>
+  <desc>Старе золото, бронзові тіні та обмежені відблиски.</desc>
+  <defs>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="-54" y1="-66" x2="53" y2="66"><stop offset="0" stop-color="#e6cc96"/><stop offset=".27" stop-color="#bd995f"/><stop offset=".56" stop-color="#9a7548"/><stop offset=".76" stop-color="#c8a770"/><stop offset="1" stop-color="#7a5837"/></linearGradient>
+    <linearGradient id="matter" gradientUnits="userSpaceOnUse" x1="-7" y1="-7" x2="7" y2="7"><stop offset="0" stop-color="#e5ce99"/><stop offset=".63" stop-color="#ad8957"/><stop offset="1" stop-color="#412a1a"/></linearGradient>
+  </defs>
+  <g transform="translate(80 80)">
+    <g fill="none" stroke="#37281e" stroke-width="7.0" stroke-linejoin="round" transform="translate(.35 .65)" opacity=".94">
+        <path d="M-8 -65 L-65 -8 L-8 -8 Z"/>
+        <path d="M-65 8 L-8 65 L-8 8 Z"/>
+        <path d="M8 -65 L65 -8 L8 -8 Z"/>
+        <path d="M65 8 L8 65 L8 8 Z"/>
+    </g>
+    <g fill="none" stroke="#61482e" stroke-width="6.2" stroke-linejoin="round">
+        <path d="M-8 -65 L-65 -8 L-8 -8 Z"/>
+        <path d="M-65 8 L-8 65 L-8 8 Z"/>
+        <path d="M8 -65 L65 -8 L8 -8 Z"/>
+        <path d="M65 8 L8 65 L8 8 Z"/>
+    </g>
+    <g fill="none" stroke="url(#face)" stroke-width="4.25" stroke-linejoin="round">
+        <path d="M-8 -65 L-65 -8 L-8 -8 Z"/>
+        <path d="M-65 8 L-8 65 L-8 8 Z"/>
+        <path d="M8 -65 L65 -8 L8 -8 Z"/>
+        <path d="M65 8 L8 65 L8 8 Z"/>
+    </g>
+      <path d="M0 -7 L7 0 L0 7 L-7 0 Z" fill="url(#matter)" stroke="#61482e" stroke-width="1"/>
+      <path d="M-5 0 L0 -5 L4 -1" fill="none" stroke="#e5ce99" stroke-width=".65" opacity=".72"/>
+      <path d="M-11 -60 L-61 -10 M-62 11 L-11 61 M10 -61 L61 -11 M11 11 L11 61" fill="none" stroke="#e5ce99" stroke-width="0.7" opacity=".6"/>
+      <path d="M-60 -8 L-12 -8 M-10 13 L-10 58 M12 -10 L53 -10 M13 12 L56 9" fill="none" stroke="#412a1a" stroke-width="0.55" opacity=".56"/>
+      <path d="M-27 -48 L-32 -44 M-46 8 L-41 8 M43 -29 L46 -25 M33 41 L36 38" fill="none" stroke="#e5ce99" stroke-width="0.8" opacity=".52"/>
+      <path d="M-34 -40 L-29 -43 L-21 -53 L-27 -47 Z M-44 -11 L-40 -13 L-31 -12 L-35 -11 Z" fill="#e5ce99" opacity=".24"/>
+      <path d="M10 -43 L12 -40 L12 -32 L10 -35 Z M46 -28 L54 -21 L52 -21 L48 -25 Z" fill="#e5ce99" opacity=".24"/>
+      <path d="M-53 19 L-48 23 L-45 28 L-49 25 Z M-11 45 L-12 42 L-12 35 L-10 38 Z" fill="#e5ce99" opacity=".24"/>
+      <path d="M12 44 L13 39 L13 34 L11 36 Z M40 31 L47 21 L46 25 L42 30 Z" fill="#e5ce99" opacity=".24"/>
+      <path d="M-19 -54 L-15 -57 M-33 -7 L-29 -7 M19 -51 L22 -48 M49 -6 L56 -6 M-28 45 L-24 49 M-7 47 L-7 53 M28 7 L33 7 M23 47 L25 44" fill="none" stroke="#412a1a" stroke-width=".8" stroke-linecap="round" opacity=".38"/>
+  </g>
+</svg>

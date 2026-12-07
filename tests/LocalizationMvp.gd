@@ -136,7 +136,13 @@ func verify_menu() -> void:
 	var back: Button = menu.get_node("%Back")
 	var settings: Control = menu.get_node("%Settings")
 	var help: ScrollContainer = menu.get_node("%Help")
+	var background: Control = menu.get_node("TheLastPrayer")
+	var background_view: SubViewport = background.get_node("RenderViewport")
+	var background_stage := background_view.get_node("Stage")
 	check(new_game.text == "Нова гра" and shell.battle == null, "Перший екран українською без забігу")
+	check(background.is_visible_in_tree() and background.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and background_view.gui_disable_input and background_stage.is_processing()
+		and not background_stage.get_node("GateBats").visible, "Анімований фон меню працює без кажанів і не приймає ввід")
 	load_game.pressed.emit()
 	check(menu.get_node("%LoadNote").is_visible_in_tree() and shell.battle == null, "Завантаження відкриває заглушку")
 	await press_escape()
@@ -174,6 +180,9 @@ func verify_menu() -> void:
 	new_game.pressed.emit()
 	check(battle != null and shell.battle == battle and battle.run.difficulty == "hardcore"
 		and battle.run.current_room().kind == "battle", "Подвійний старт запускає один забіг із потрібним профілем")
+	check(not background.is_visible_in_tree() and not background_stage.is_processing()
+		and background_view.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"Під час забігу фон меню зупиняє анімацію й рендер")
 	if battle == null:
 		return
 	var run: DungeonRun = battle.run
@@ -208,6 +217,9 @@ func verify_menu() -> void:
 	return_button.pressed.emit()
 	check(menu.visible and shell.battle == null and GameRoot.preferences.locale == "en"
 		and GameRoot.preferences.difficulty_id == "hardcore", "Меню після завершення зберігає налаштування")
+	check(background.is_visible_in_tree() and background_stage.is_processing()
+		and background_view.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE,
+		"Повернення до меню відновлює анімований фон")
 	new_game.pressed.emit()
 	battle = shell.battle
 	battle.run.phase = P.WON

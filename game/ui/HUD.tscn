@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_backs/ui/card_back_dungeon.png" id="back_dungeon"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hero.webp" id="hero"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
-[ext_resource type="Shader" path="res://game/ui/VitalOrb.gdshader" id="glass"]
+[ext_resource type="PackedScene" path="res://game/ui/HeroVitals.tscn" id="hero_vitals"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/insignia.svg" id="insignia"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone_art"]
 [ext_resource type="Shader" path="res://game/ui/PortraitArch.gdshader" id="arch_shader"]
@@ -18,8 +18,12 @@
 [ext_resource type="Script" path="res://game/ui/RunChoicePanel.gd" id="run_choices"]
 [ext_resource type="PackedScene" path="res://game/ui/RunDecisionPopup.tscn" id="decision_popup"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleActions.tscn" id="battle_actions"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/enemy_seal_warden.webp" id="bone_priest_portrait"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
+[sub_resource type="ShaderMaterial" id="enemy_arch"]
+shader = ExtResource("arch_shader")
+shader_parameter/arch_center = 0.40
 [sub_resource type="AtlasTexture" id="shield"]
 atlas = ExtResource("insignia")
 region = Rect2(192,0,64,64)
@@ -29,28 +33,20 @@ region = Rect2(256,0,64,64)
 [sub_resource type="AtlasTexture" id="spiral"]
 atlas = ExtResource("insignia")
 region = Rect2(320,0,64,64)
-[sub_resource type="ShaderMaterial" id="glaze"]
-resource_local_to_scene = true
-shader = ExtResource("glass")
 [sub_resource type="StyleBoxFlat" id="blood"]
 bg_color = Color(0.49,0.048,0.047,1)
 corner_radius_top_left = 8
 corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxFlat" id="empty"]
 bg_color = Color(0.10,0.05,0.05,1)
-[sub_resource type="StyleBoxFlat" id="orb"]
-bg_color = Color(0.09,0.022,0.02,1)
-corner_radius_top_left = 72
-corner_radius_top_right = 72
-corner_radius_bottom_left = 72
-corner_radius_bottom_right = 72
-corner_detail = 24
-shadow_size = 5
 [node name="HUD" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("theme")
 script = ExtResource("script")
+enemy_portrait_overrides = Dictionary[String, Texture2D]({
+"enemy_bone_priest": ExtResource("bone_priest_portrait")
+})
 
 [node name="TopStrip" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -102,6 +98,22 @@ theme_override_font_sizes/font_size = 15
 [node name="NoticeSpace" type="Control" parent="TopStrip"]
 size_flags_horizontal = 3
 mouse_filter = 2
+
+[node name="EnemyPhaseStone" type="PanelContainer" parent="TopStrip"]
+visible = false
+custom_minimum_size = Vector2(229, 43)
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="EnemyPhase" type="Label" parent="TopStrip/EnemyPhaseStone"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_colors/font_color = Color(0.91, 0.81, 0.58, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="PauseSlot" type="Control" parent="TopStrip"]
 custom_minimum_size = Vector2(43, 43)
@@ -172,14 +184,14 @@ texture = ExtResource("back_dungeon")
 
 [node name="Dungeon" type="Label" parent="."]
 mouse_filter = 1
-offset_left = 47.0
+offset_left = 51.0
 offset_top = 144.0
-offset_right = 157.0
-offset_bottom = 183.0
+offset_right = 153.0
+offset_bottom = 178.0
 text = "Колода\nпідземелля"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 14
 theme_type_variation = &"Heading"
 
@@ -228,15 +240,15 @@ texture = ExtResource("back_player")
 
 [node name="Discard" type="Label" parent="."]
 mouse_filter = 1
-offset_left = 49.0
-offset_top = 323.0
-offset_right = 155.0
-offset_bottom = 362.0
+offset_left = 51.0
+offset_top = 325.0
+offset_right = 153.0
+offset_bottom = 359.0
 text = "Скид\n0"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 14
 theme_type_variation = &"Heading"
 
 [node name="DrawStone" type="Panel" parent="."]
@@ -280,15 +292,15 @@ stretch_mode = 5
 texture = ExtResource("back_player")
 
 [node name="Draw" type="Label" parent="."]
-offset_left = 49.0
-offset_top = 507.0
-offset_right = 155.0
-offset_bottom = 548.0
+offset_left = 51.0
+offset_top = 506.0
+offset_right = 153.0
+offset_bottom = 544.0
 text = "Колода гравця"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 17
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 14
 theme_type_variation = &"Heading"
 
 [node name="EnemyNiche" type="Panel" parent="."]
@@ -306,17 +318,19 @@ offset_right = 1252.0
 offset_bottom = 166.0
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 5
 
 [node name="Foe" type="Label" parent="."]
 offset_left = 1091.0
-offset_top = 170.0
+offset_top = 169.0
 offset_right = 1253.0
-offset_bottom = 214.0
+offset_bottom = 213.0
+mouse_filter = 1
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 19
 theme_type_variation = &"Heading"
 
@@ -482,14 +496,15 @@ texture = ExtResource("hero")
 
 [node name="Hero" type="Label" parent="."]
 offset_left = 99.0
-offset_top = 660.0
+offset_top = 655.0
 offset_right = 188.0
-offset_bottom = 698.0
+offset_bottom = 696.0
 text = "Носій Клятви"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 18
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 16
 theme_type_variation = &"Heading"
 
 [node name="Oath" parent="." instance=ExtResource("intent_card")]
@@ -501,6 +516,7 @@ offset_bottom = 744.0
 scale = Vector2(0.73, 0.73)
 focus_mode = 0
 mouse_filter = 1
+effect_caption_font_size = 11
 
 
 [node name="Slot1" type="Panel" parent="."]
@@ -554,46 +570,11 @@ expanded_left_margin = 44.0
 expanded_right_margin = 126.0
 places = [NodePath("../Slot1"), NodePath("../Slot2"), NodePath("../Slot3"), NodePath("../Slot4"), NodePath("../Slot5")]
 
-[node name="Orb" type="Panel" parent="."]
-offset_left = 1124.0
-offset_top = 443.0
-offset_right = 1244.0
-offset_bottom = 563.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("orb")
-
-[node name="Vital" type="Label" parent="."]
-offset_left = 1132.0
-offset_top = 457.0
-offset_right = 1235.0
-offset_bottom = 550.0
-text = "HP"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_outline_color = Color(0.1, 0.017, 0.012, 1)
-theme_override_constants/outline_size = 5
-theme_type_variation = &"Heading"
-
-[node name="BlightStone" type="Panel" parent="."]
+[node name="HeroVitals" parent="." instance=ExtResource("hero_vitals")]
 offset_left = 1110.0
-offset_top = 568.0
+offset_top = 443.0
 offset_right = 1259.0
 offset_bottom = 604.0
-mouse_filter = 2
-
-
-[node name="Blight" type="Label" parent="."]
-offset_left = 1116.0
-offset_top = 571.0
-offset_right = 1254.0
-offset_bottom = 599.0
-text = "Скверна · 0"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
 
 [node name="Actions" type="VBoxContainer" parent="."]
 offset_left = 1076.0
@@ -635,13 +616,6 @@ size_flags_horizontal = 3
 alignment = 1
 theme_override_constants/separation = 3
 
-[node name="OrbGlaze" type="ColorRect" parent="Orb"]
-show_behind_parent = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-material = SubResource("glaze")
-
 [node name="BlockSigil" type="TextureRect" parent="."]
 offset_left = 454.0
 offset_top = 472.0
@@ -680,7 +654,7 @@ offset_bottom = 166.0
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("stone_art")
-material = SubResource("arch")
+material = SubResource("enemy_arch")
 
 [node name="HeroArchivolt" type="TextureRect" parent="."]
 offset_left = 100.0
@@ -691,6 +665,16 @@ mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("stone_art")
 material = SubResource("arch")
+
+[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+info_label = NodePath("../Info")
+button = NodePath("../TopStrip/JournalToggle")
 
 [node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target")]
 offset_left = 421.0
@@ -728,15 +712,43 @@ script = ExtResource("deck_motion")
 draw_top = NodePath("../DrawIcon")
 discard_top = NodePath("../DiscardIcon")
 
-[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-info_label = NodePath("../Info")
-button = NodePath("../TopStrip/JournalToggle")
+[node name="DemoEnding" type="PanelContainer" parent="."]
+visible = false
+offset_left = 310.0
+offset_top = 149.0
+offset_right = 970.0
+offset_bottom = 378.0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Insets" type="MarginContainer" parent="DemoEnding"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 14
+
+[node name="Text" type="VBoxContainer" parent="DemoEnding/Insets"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Heading" type="Label" parent="DemoEnding/Insets/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Story" type="Label" parent="DemoEnding/Insets/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
 layout_mode = 1

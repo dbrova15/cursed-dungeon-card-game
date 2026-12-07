@@ -14,6 +14,8 @@ const Phase := DungeonRun.Phase
 @onready var event_description: Label = %Description
 @onready var event_choices: VBoxContainer = %Choices
 @onready var reward_hint: Label = %RewardHint
+@onready var reward_body: HBoxContainer = %RewardBody
+@onready var diary_art: TextureRect = %DiaryArt
 @onready var rewards := %RewardCards
 @onready var target_hint: Label = %TargetHint
 @onready var target_scroll: ScrollContainer = %TargetScroll
@@ -51,8 +53,9 @@ func render(run: DungeonRun) -> void:
 		focused.release_focus()
 	var diary_step := run.reward_source == "diary" and run.phase in [Phase.REWARD, Phase.TARGET]
 	event_body.visible = run.phase == Phase.EVENT
-	rewards.visible = run.phase == Phase.REWARD
-	reward_hint.visible = rewards.visible or diary_step
+	reward_body.visible = run.phase == Phase.REWARD
+	diary_art.visible = reward_body.visible and diary_step
+	reward_hint.visible = reward_body.visible or diary_step
 	target_hint.visible = run.phase == Phase.TARGET
 	footer.visible = target_hint.visible
 	target_scroll.hide()
@@ -67,7 +70,7 @@ func render(run: DungeonRun) -> void:
 		Phase.EVENT: first = render_event(run)
 		Phase.REWARD:
 			if diary_step:
-				BattleText.bind(heading, &"text", ContentText.title.bind("event", run.current_room().id))
+				render_event_context(run, diary_art)
 			else:
 				BattleText.message(heading, "phase.reward")
 			rewards.render(run)
@@ -96,10 +99,14 @@ func diary_notice(key: String, amount: int, choosing_reward: bool) -> String:
 		notice += " " + Localization.text("decision.choose_reward")
 	return notice
 
-func render_event(run: DungeonRun) -> Button:
+func render_event_context(run: DungeonRun, illustration: TextureRect) -> Dictionary:
 	var event := Registry.get_event(run.current_room().id)
 	BattleText.bind(heading, &"text", ContentText.title.bind("event", event.id))
-	event_art.texture = CatacombArt.texture(event.get("art_id", event.id))
+	illustration.texture = CatacombArt.texture(event.get("art_id", event.id))
+	return event
+
+func render_event(run: DungeonRun) -> Button:
+	var event := render_event_context(run, event_art)
 	BattleText.bind(event_description, &"text", ContentText.field.bind("event", event.id, "description"))
 	var first: Button
 	for id in run.event_choice_ids():

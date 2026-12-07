@@ -1,20 +1,30 @@
-# Godot 4+ specific ignores
+# Кеш Godot 4 і попередніх версій
 .godot/
+.import/
 .nomedia
 
-# Godot-specific ignores
-.import/
+# Локальні метадані імпорту Godot
+*.import
+
+# Локальні налаштування експорту й тимчасові файли
 export.cfg
 export_credentials.cfg
 *.tmp
 
-# Imported translations (automatically generated from CSV files)
+# Переклади, згенеровані з CSV
 *.translation
 
-# Mono-specific ignores
+# Артефакти Mono
 .mono/
 data_*/
 mono_crash.*.json
 
 # Локальні експортовані збірки та знімки екрана
 /build/
+/*.pck
+/*.x86_64
+
+# Локальні специфікації, вкладення й конфігурація NeuroTrace
+/.specs/
+/.codex-attachments/
+/.neurotrace/backend_bridge.json

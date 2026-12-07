@@ -1,0 +1,349 @@
+{
+  "design_size": [
+    2048,
+    1152
+  ],
+  "layers": [
+    {
+      "file": "game/assets/art/the_last_prayer/generated/knight_body.png",
+      "original": "game/assets/art/the_last_prayer/source/knight_body.png",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "original_sha256": "d592ebd5fd534d1621522c5112b8c9960ae866450782fa99adce78f3c70efa78",
+      "design_offset": [
+        1419,
+        437
+      ],
+      "design_crop": [
+        1419,
+        437,
+        1849,
+        953
+      ],
+      "crop_size": [
+        430,
+        516
+      ],
+      "local_alpha_bounds": [
+        4,
+        4,
+        426,
+        512
+      ],
+      "padding": 4,
+      "sha256": "b91ad6c3c21e2342f1ec374d17ba871791f6aedb81cef9173ffba929328d2cd3"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/knight_cape.png",
+      "original": "game/assets/art/the_last_prayer/source/knight_cape.png",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "original_sha256": "85a25bbe3482e5ab209fe3a102eda145e077e08824194d799e7edd227cf70733",
+      "design_offset": [
+        1508,
+        471
+      ],
+      "design_crop": [
+        1508,
+        471,
+        1975,
+        978
+      ],
+      "crop_size": [
+        467,
+        507
+      ],
+      "local_alpha_bounds": [
+        24,
+        24,
+        443,
+        483
+      ],
+      "padding": 24,
+      "sha256": "918a451f4aea2fdb5beec22f42d6351eed13e9c768402b28a98d47f8a938ea8d"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/knight_sword.png",
+      "original": "game/assets/art/the_last_prayer/source/knight_sword.png",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "original_sha256": "3fbaf96c77cac5aa31c1b990a30564e61ff119b02ca77471407e0891ed70c6cc",
+      "design_offset": [
+        1397,
+        541
+      ],
+      "design_crop": [
+        1397,
+        541,
+        1498,
+        945
+      ],
+      "crop_size": [
+        101,
+        404
+      ],
+      "local_alpha_bounds": [
+        4,
+        4,
+        97,
+        400
+      ],
+      "padding": 4,
+      "sha256": "34d17bcaa37ea991edd15b3305e6fbe1ea6174f4f1fa4fc64062a26ee422cbee"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/knight_shadow.png",
+      "original": "game/assets/art/the_last_prayer/source/knight_shadow.png",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "original_sha256": "f8c1acdca1e4e48ecc333a5f0f9a0eadf643c868372c038d888e0ef031380e8b",
+      "design_offset": [
+        1230,
+        910
+      ],
+      "design_crop": [
+        1230,
+        910,
+        1978,
+        1023
+      ],
+      "crop_size": [
+        748,
+        113
+      ],
+      "local_alpha_bounds": [
+        4,
+        4,
+        744,
+        109
+      ],
+      "padding": 4,
+      "sha256": "61ede6eb00a3f30bc54acc76f8f048b3f4f52013508a5901596d60b2b14cef50"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/brazier.png",
+      "original": "game/assets/art/the_last_prayer/source/brazier.png",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "original_sha256": "3a5cfb2fd53b8f18ff5fbc247c69215905902556b6e3a4eb4a70483daa133d9b",
+      "design_offset": [
+        1766,
+        572
+      ],
+      "design_crop": [
+        1766,
+        572,
+        1967,
+        775
+      ],
+      "crop_size": [
+        201,
+        203
+      ],
+      "local_alpha_bounds": [
+        4,
+        4,
+        197,
+        199
+      ],
+      "padding": 4,
+      "sha256": "bcb6c13d5038b06698c200430979c3a77ffdfded009e542a02bd6b2757d67de3"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/brazier_shadow.png",
+      "original": "game/assets/art/the_last_prayer/source/brazier_shadow.png",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "original_sha256": "05d624bbb47f44b40e163dc482d76cb6174860e835de5b137b34aa62e27c8b62",
+      "design_offset": [
+        1749,
+        742
+      ],
+      "design_crop": [
+        1749,
+        742,
+        2007,
+        791
+      ],
+      "crop_size": [
+        258,
+        49
+      ],
+      "local_alpha_bounds": [
+        4,
+        4,
+        254,
+        45
+      ],
+      "padding": 4,
+      "sha256": "db6f2c71573872d6932bdbfdf07b5eab87f5ed9b236606f0fde2033a41f8285e"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/brazier_coals.png",
+      "original": "game/assets/art/the_last_prayer/source/brazier_coals.png",
+      "original_size": [
+        2048,
+        1152
+      ],
+      "original_sha256": "9dd2f422a6f991b0dd5e4ca9bf2822e1a0ce0eeb6aaaabc9ae06a87188a1035a",
+      "design_offset": [
+        1778,
+        576
+      ],
+      "design_crop": [
+        1778,
+        576,
+        1955,
+        593
+      ],
+      "crop_size": [
+        177,
+        17
+      ],
+      "local_alpha_bounds": [
+        4,
+        4,
+        173,
+        13
+      ],
+      "padding": 4,
+      "sha256": "0c0c52e7223d6a0c6f2f7b7b681b8ebe676b5839543347f274aedc938d36e13e"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/fire.png",
+      "original": "game/assets/art/the_last_prayer/source/fire.png",
+      "original_size": [
+        2048,
+        1152
+      ],
+      "original_sha256": "01695a31dd762d9e2b645890e36d2444423d70c167c712c25fb132d363acb4e3",
+      "design_offset": [
+        1781,
+        471
+      ],
+      "design_crop": [
+        1781,
+        471,
+        1950,
+        611
+      ],
+      "crop_size": [
+        169,
+        140
+      ],
+      "local_alpha_bounds": [
+        22,
+        22,
+        147,
+        118
+      ],
+      "padding": 22,
+      "sha256": "8cd73b8440eaf2b963ac2e491813f552a51d073cb5a538bc6353969e26310c71"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/banner_left.png",
+      "original": "game/assets/art/the_last_prayer/source/banner_left.png",
+      "original_size": [
+        2048,
+        1152
+      ],
+      "original_sha256": "682048b5189002fca1bcf187a67f8f69c9707b9de70f54e65e0fe426f60d9de2",
+      "design_offset": [
+        520,
+        91
+      ],
+      "design_crop": [
+        520,
+        91,
+        681,
+        511
+      ],
+      "crop_size": [
+        161,
+        420
+      ],
+      "local_alpha_bounds": [
+        18,
+        18,
+        143,
+        402
+      ],
+      "padding": 18,
+      "sha256": "5931134a9115c274158bd1fcf2c391c14834a231c2b4b90ced1f461213b21b6c"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/banner_right.png",
+      "original": "game/assets/art/the_last_prayer/source/banner_right.png",
+      "original_size": [
+        2048,
+        1152
+      ],
+      "original_sha256": "af2c20fb5fb3c17a887f25a668c8479cc611cc8de2eb440e0dae606733778443",
+      "design_offset": [
+        1373,
+        91
+      ],
+      "design_crop": [
+        1373,
+        91,
+        1534,
+        518
+      ],
+      "crop_size": [
+        161,
+        427
+      ],
+      "local_alpha_bounds": [
+        18,
+        18,
+        143,
+        409
+      ],
+      "padding": 18,
+      "sha256": "5187559fabe01dfbc7ff563a5ca7f7e5ad235682a9bbabf7404b53500c58a623"
+    },
+    {
+      "file": "game/assets/art/the_last_prayer/generated/brazier_front_rim.png",
+      "original": "game/assets/art/the_last_prayer/source/brazier.png",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "original_sha256": "3a5cfb2fd53b8f18ff5fbc247c69215905902556b6e3a4eb4a70483daa133d9b",
+      "design_offset": [
+        1770,
+        584
+      ],
+      "design_crop": [
+        1770,
+        584,
+        1963,
+        609
+      ],
+      "crop_size": [
+        193,
+        25
+      ],
+      "local_alpha_bounds": [
+        6,
+        3,
+        188,
+        25
+      ],
+      "padding": 0,
+      "sha256": "3fee9caea0fe9be0ed0a647e0e5d99f906498abbf85d9e0987bce33c2686b1ef"
+    }
+  ]
+}

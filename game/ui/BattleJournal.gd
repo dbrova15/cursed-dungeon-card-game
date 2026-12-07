@@ -105,10 +105,16 @@ func toggle_history() -> void:
 func update_history() -> void:
 	heading.text = ContentText.title("enemy", battle.enemy.id)
 	var lines: PackedStringArray = []
+	var is_boss: bool = battle.enemy.get("boss", false)
 	for result in battle.turn_history:
 		lines.append(turn_line(result))
+		if is_boss:
+			lines.append(Localization.text("journal.enemy_action", {
+				"enemy": ContentText.title("enemy", battle.enemy.id),
+				"action": ContentText.intent(battle.enemy.id, result.intent_slot),
+			}))
 		if result.seal_broken:
-			lines.append(Localization.text("journal.seal_broken"))
+			lines.append(Localization.text("journal.priest_transition"))
 		if result.block_breach:
 			lines.append(Localization.text("journal.breach", {"block": result.hero_block_broken}))
 		if result.corruption_gained > 0:
@@ -117,6 +123,8 @@ func update_history() -> void:
 	if lines.is_empty():
 		lines.append(Localization.text("journal.empty"))
 	if not last_outcome.is_empty():
+		if last_outcome.phase == "won" and is_boss:
+			lines.append(Localization.text("hud.won"))
 		lines.append(Localization.quantity("journal.outcome", last_outcome.count, {
 			"outcome": Localization.text("phase." + str(last_outcome.phase)),
 			"hp": last_outcome.hp,

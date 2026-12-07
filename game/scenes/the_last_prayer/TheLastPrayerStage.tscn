@@ -1,0 +1,281 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/the_last_prayer/TheLastPrayerStage.gd" id="stage"]
+[ext_resource type="PackedScene" path="res://game/scenes/the_last_prayer/PrayerCandles.tscn" id="candles"]
+[ext_resource type="PackedScene" path="res://game/scenes/the_last_prayer/GateBats.tscn" id="bats"]
+[ext_resource type="PackedScene" path="res://game/scenes/the_last_prayer/BrazierParticles.tscn" id="particles"]
+[ext_resource type="Shader" path="res://game/scenes/the_last_prayer/shaders/cloth.gdshader" id="shader_cloth"]
+[ext_resource type="Shader" path="res://game/scenes/the_last_prayer/shaders/fire.gdshader" id="shader_fire"]
+[ext_resource type="Shader" path="res://game/scenes/the_last_prayer/shaders/fog.gdshader" id="shader_fog"]
+[ext_resource type="Shader" path="res://game/scenes/the_last_prayer/shaders/firelight.gdshader" id="shader_firelight"]
+[ext_resource type="Shader" path="res://game/scenes/the_last_prayer/shaders/object_light.gdshader" id="shader_object_light"]
+[ext_resource type="Shader" path="res://game/scenes/the_last_prayer/shaders/coals.gdshader" id="shader_coals"]
+[ext_resource type="Shader" path="res://game/scenes/the_last_prayer/shaders/glow.gdshader" id="shader_glow"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/background_clean.png" id="background_clean"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/gate_mask.png" id="gate_mask"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/firelight_mask.png" id="firelight_mask"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/corruption_fog.png" id="corruption_fog"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/knight_body.png" id="knight_body"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/knight_cape.png" id="knight_cape"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/knight_sword.png" id="knight_sword"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/knight_shadow.png" id="knight_shadow"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/brazier.png" id="brazier"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/brazier_shadow.png" id="brazier_shadow"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/brazier_coals.png" id="brazier_coals"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/fire.png" id="fire"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/banner_left.png" id="banner_left"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/banner_right.png" id="banner_right"]
+[ext_resource type="Texture2D" path="res://game/assets/art/the_last_prayer/generated/brazier_front_rim.png" id="brazier_front_rim"]
+
+[sub_resource type="ShaderMaterial" id="Material_environment"]
+resource_local_to_scene = true
+shader = ExtResource("shader_firelight")
+shader_parameter/firelight_mask = ExtResource("firelight_mask")
+
+[sub_resource type="ShaderMaterial" id="Material_behind"]
+resource_local_to_scene = true
+shader = ExtResource("shader_fog")
+shader_parameter/gate_mask = ExtResource("gate_mask")
+shader_parameter/behind_gate = true
+shader_parameter/phase = 0.8
+shader_parameter/phase_rate = 0.46
+shader_parameter/drift = Vector2(0.071, 0.026)
+
+[sub_resource type="ShaderMaterial" id="Material_threshold"]
+resource_local_to_scene = true
+shader = ExtResource("shader_fog")
+shader_parameter/phase = 2.6
+shader_parameter/phase_rate = 0.54
+shader_parameter/drift = Vector2(0.089, 0.038)
+
+[sub_resource type="ShaderMaterial" id="Material_floor"]
+resource_local_to_scene = true
+shader = ExtResource("shader_fog")
+shader_parameter/phase = 5.1
+shader_parameter/phase_rate = 0.41
+shader_parameter/drift = Vector2(0.1, 0.032)
+
+[sub_resource type="ShaderMaterial" id="Material_probe"]
+resource_local_to_scene = true
+shader = ExtResource("shader_fog")
+shader_parameter/gate_mask = ExtResource("gate_mask")
+shader_parameter/behind_gate = true
+shader_parameter/gate_probe = true
+
+[sub_resource type="ShaderMaterial" id="Material_banner_left"]
+resource_local_to_scene = true
+shader = ExtResource("shader_cloth")
+shader_parameter/crop_origin = Vector2(520, 91)
+shader_parameter/crop_extent = Vector2(161, 420)
+shader_parameter/phase = 0.56
+shader_parameter/amplitude = Vector2(3.3, 0.73)
+shader_parameter/fixed_until_y = 146
+shader_parameter/loose_at_y = 472
+
+[sub_resource type="ShaderMaterial" id="Material_banner_right"]
+resource_local_to_scene = true
+shader = ExtResource("shader_cloth")
+shader_parameter/crop_origin = Vector2(1373, 91)
+shader_parameter/crop_extent = Vector2(161, 427)
+shader_parameter/phase = 2.33
+shader_parameter/amplitude = Vector2(3.3, 0.73)
+shader_parameter/fixed_until_y = 146
+shader_parameter/loose_at_y = 472
+
+[sub_resource type="ShaderMaterial" id="Material_cape"]
+resource_local_to_scene = true
+shader = ExtResource("shader_cloth")
+shader_parameter/crop_origin = Vector2(1508, 471)
+shader_parameter/crop_extent = Vector2(467, 507)
+shader_parameter/phase = 1.21
+shader_parameter/amplitude = Vector2(6.4, 1.75)
+shader_parameter/fixed_until_y = 571
+shader_parameter/loose_at_y = 925
+shader_parameter/free_edge_x = Vector2(1612, 1834)
+shader_parameter/base_tone = 0.91
+shader_parameter/warmth_response = 0.38
+
+[sub_resource type="ShaderMaterial" id="Material_knight"]
+resource_local_to_scene = true
+shader = ExtResource("shader_object_light")
+shader_parameter/base_tone = 0.865
+shader_parameter/response = 0.56
+shader_parameter/falloff = Vector2(390, 400)
+
+[sub_resource type="ShaderMaterial" id="Material_brazier"]
+resource_local_to_scene = true
+shader = ExtResource("shader_object_light")
+shader_parameter/base_tone = 0.955
+shader_parameter/response = 0.64
+shader_parameter/falloff = Vector2(148, 240)
+
+[sub_resource type="ShaderMaterial" id="Material_fire"]
+resource_local_to_scene = true
+shader = ExtResource("shader_fire")
+shader_parameter/crop_origin = Vector2(1781, 471)
+shader_parameter/crop_extent = Vector2(169, 140)
+
+[sub_resource type="ShaderMaterial" id="Material_coals"]
+resource_local_to_scene = true
+shader = ExtResource("shader_coals")
+
+[sub_resource type="ShaderMaterial" id="Material_glow"]
+resource_local_to_scene = true
+shader = ExtResource("shader_glow")
+shader_parameter/amber = Color(1, 0.52, 0.18, 1)
+
+[node name="Stage" type="Node2D"]
+script = ExtResource("stage")
+fire_animation_speed = 1.6
+cape_animation_speed = 1.6
+
+[node name="Background" type="Sprite2D" parent="."]
+material = SubResource("Material_environment")
+texture = ExtResource("background_clean")
+centered = false
+
+[node name="FogBehindGate" type="Sprite2D" parent="."]
+z_index = 5
+z_as_relative = false
+modulate = Color(1, 1, 1, 0.56)
+material = SubResource("Material_behind")
+position = Vector2(1024, 572)
+scale = Vector2(0.72, 0.44)
+texture = ExtResource("corruption_fog")
+
+[node name="FogAtGate" type="Sprite2D" parent="."]
+z_index = 15
+z_as_relative = false
+modulate = Color(1, 1, 1, 0.56)
+material = SubResource("Material_threshold")
+position = Vector2(1045, 625)
+scale = Vector2(0.97, 0.37)
+texture = ExtResource("corruption_fog")
+
+[node name="FogAlongFloor" type="Sprite2D" parent="."]
+z_index = 18
+z_as_relative = false
+modulate = Color(1, 1, 1, 0.44)
+material = SubResource("Material_floor")
+position = Vector2(1136, 672)
+scale = Vector2(1.28, 0.29)
+texture = ExtResource("corruption_fog")
+
+[node name="Banners" type="Node2D" parent="."]
+
+[node name="BannerLeft" type="Sprite2D" parent="Banners"]
+z_index = 10
+z_as_relative = false
+position = Vector2(520, 91)
+texture = ExtResource("banner_left")
+centered = false
+material = SubResource("Material_banner_left")
+
+[node name="BannerRight" type="Sprite2D" parent="Banners"]
+z_index = 10
+z_as_relative = false
+position = Vector2(1373, 91)
+texture = ExtResource("banner_right")
+centered = false
+material = SubResource("Material_banner_right")
+
+[node name="Candles" parent="." instance=ExtResource("candles")]
+
+[node name="GateBats" parent="." instance=ExtResource("bats")]
+visible = false
+
+[node name="Shadows" type="Node2D" parent="."]
+
+[node name="BrazierShadow" type="Sprite2D" parent="Shadows"]
+z_index = 20
+z_as_relative = false
+position = Vector2(1749, 742)
+texture = ExtResource("brazier_shadow")
+centered = false
+
+[node name="KnightShadow" type="Sprite2D" parent="Shadows"]
+z_index = 21
+z_as_relative = false
+position = Vector2(1230, 910)
+texture = ExtResource("knight_shadow")
+centered = false
+
+[node name="Brazier" type="Node2D" parent="."]
+
+[node name="Body" type="Sprite2D" parent="Brazier"]
+z_index = 30
+z_as_relative = false
+position = Vector2(1766, 572)
+texture = ExtResource("brazier")
+centered = false
+material = SubResource("Material_brazier")
+
+[node name="Coals" type="Sprite2D" parent="Brazier"]
+z_index = 31
+z_as_relative = false
+position = Vector2(1778, 576)
+texture = ExtResource("brazier_coals")
+centered = false
+material = SubResource("Material_coals")
+
+[node name="Fire" type="Sprite2D" parent="Brazier"]
+z_index = 32
+z_as_relative = false
+position = Vector2(1781, 471)
+texture = ExtResource("fire")
+centered = false
+material = SubResource("Material_fire")
+
+[node name="FrontRim" type="Sprite2D" parent="Brazier"]
+z_index = 33
+z_as_relative = false
+position = Vector2(1770, 584)
+texture = ExtResource("brazier_front_rim")
+centered = false
+material = SubResource("Material_brazier")
+
+[node name="LocalGlow" type="ColorRect" parent="Brazier"]
+z_index = 34
+z_as_relative = false
+material = SubResource("Material_glow")
+offset_left = 1771.0
+offset_top = 489.0
+offset_right = 1953.0
+offset_bottom = 630.0
+mouse_filter = 2
+
+[node name="Particles" parent="Brazier" instance=ExtResource("particles")]
+
+[node name="Knight" type="Node2D" parent="."]
+
+[node name="Sword" type="Sprite2D" parent="Knight"]
+z_index = 40
+z_as_relative = false
+position = Vector2(1397, 541)
+texture = ExtResource("knight_sword")
+centered = false
+
+[node name="Body" type="Sprite2D" parent="Knight"]
+z_index = 41
+z_as_relative = false
+position = Vector2(1419, 437)
+texture = ExtResource("knight_body")
+centered = false
+material = SubResource("Material_knight")
+
+[node name="Cape" type="Sprite2D" parent="Knight"]
+z_index = 42
+z_as_relative = false
+position = Vector2(1508, 471)
+texture = ExtResource("knight_cape")
+centered = false
+material = SubResource("Material_cape")
+
+[node name="GateProbe" type="ColorRect" parent="."]
+visible = false
+z_index = 55
+z_as_relative = false
+material = SubResource("Material_probe")
+offset_right = 2048.0
+offset_bottom = 1152.0
+mouse_filter = 2

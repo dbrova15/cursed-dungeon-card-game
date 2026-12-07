@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/menu/MainMenu.gd" id="menu"]
-[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/hall.webp" id="hall"]
+[ext_resource type="PackedScene" path="res://game/scenes/the_last_prayer/TheLastPrayer.tscn" id="background"]
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://game/ui/menu/SettingsPage.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://game/ui/menu/HelpPage.tscn" id="help"]
@@ -18,27 +18,8 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("menu")
 
-[node name="Hall" type="TextureRect" parent="."]
+[node name="TheLastPrayer" parent="." instance=ExtResource("background")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("hall")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Shade" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.025, 0.031, 0.023, 0.35)
 
 [node name="Home" type="MarginContainer" parent="."]
 unique_name_in_owner = true

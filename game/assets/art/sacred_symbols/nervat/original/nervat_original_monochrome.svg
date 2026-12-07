@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <title>Звільнення матерії</title>
+  <desc>Потовщені контури для малих розмірів і гравіювання.</desc>
+  <g transform="translate(80 80)">
+    <g fill="none" stroke="#27231e" stroke-width="6" stroke-linejoin="round">
+        <path d="M-8 -65 L-65 -8 L-8 -8 Z"/>
+        <path d="M-65 8 L-8 65 L-8 8 Z"/>
+        <path d="M8 -65 L65 -8 L8 -8 Z"/>
+        <path d="M65 8 L8 65 L8 8 Z"/>
+        <path d="M0 -7 L7 0 L0 7 L-7 0 Z" fill="#27231e" stroke="none"/>
+    </g>
+  </g>
+</svg>

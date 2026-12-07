@@ -8,6 +8,11 @@ const PHASE_LABELS := [
 	"phase.reward", "phase.event", "phase.target", "phase.won", "phase.lost"
 ]
 
+@export var enemy_portrait_overrides: Dictionary[String, Texture2D]
+
+@onready var enemy_phase_stone: PanelContainer = $TopStrip/EnemyPhaseStone
+@onready var enemy_phase: Label = $TopStrip/EnemyPhaseStone/EnemyPhase
+@onready var demo_ending: PanelContainer = $DemoEnding
 @onready var actions := $Actions
 @onready var battle_actions := $BattleActions
 @onready var choice_panel := $ChoicesStone
@@ -27,7 +32,7 @@ const PHASE_LABELS := [
 @onready var dungeon_backs: Array[TextureRect] = [$DungeonBackIcon, $DungeonBackMiddle, $DungeonBackBottom]
 @onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
-@onready var vitality_material: ShaderMaterial = $Orb/OrbGlaze.material
+@onready var hero_vitals: HeroVitals = $HeroVitals
 var selected: Array[int] = []
 var mulligan_confirm: Button
 var sign_active := false
@@ -105,13 +110,16 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	$EnemyHP.value = 0
 	BattleText.clear($EnemyVital)
 	BattleText.message($Foe, "hud.enemy")
+	BattleText.clear($Foe, &"tooltip_text")
+	enemy_phase_stone.hide()
+	demo_ending.hide()
 	intent_card.hide()
 	var oath := run.oath
 	if oath.is_empty():
 		oath = Registry.get_oath(Registry.get_player_archetype("oathbearer").get("starting_oath", ""))
 	$Oath.visible = not oath.is_empty()
 	if $Oath.visible:
-		$Oath.show_localized_card("vow", ContentText.title.bind("oath", oath.id),
+		$Oath.show_localized_card(oath.id, ContentText.title.bind("oath", oath.id),
 			Localization.text.bind("hud.oath_detail", {"block": int(oath.carry)}),
 			-1, {"carry": oath.carry})
 	$Portrait.texture = null
@@ -138,6 +146,10 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			BattleText.message(info, "hud.target_hint")
 		Phase.WON, Phase.LOST:
 			BattleText.message(info, "hud.won" if run.phase == Phase.WON else "hud.lost")
+			if run.phase == Phase.WON:
+				BattleText.message($DemoEnding/Insets/Text/Heading, "ending.title")
+				BattleText.message($DemoEnding/Insets/Text/Story, "ending.story")
+				demo_ending.show()
 			option("menu.main", "main_menu", null, run)
 
 func render_decisions(run: DungeonRun) -> void:
@@ -151,17 +163,21 @@ func render_decisions(run: DungeonRun) -> void:
 	decision_popup.render(run)
 
 func update_blight(count: int) -> void:
-	BattleText.message($Blight, "hud.blight", {"count": count})
+	hero_vitals.update_blight(count)
 
 func update_vitality(current_hp: int, maximum_hp: int) -> void:
-	var level := clampf(float(current_hp) / maximum_hp, 0.0, 1.0) if maximum_hp > 0 else 1.0
-	vitality_material.set_shader_parameter("fill_ratio", level)
-	$Vital.text = "HP\n%d/%d" % [current_hp, maximum_hp] if maximum_hp > 0 else "HP"
+	hero_vitals.update_vitality(current_hp, maximum_hp)
 
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle
-	$Portrait.texture = CatacombArt.texture(b.enemy.id)
+	var portrait: Texture2D = enemy_portrait_overrides.get(b.enemy.id)
+	$Portrait.texture = portrait if portrait != null else CatacombArt.texture(b.enemy.id)
 	BattleText.bind($Foe, &"text", ContentText.title.bind("enemy", b.enemy.id))
+	enemy_phase_stone.visible = b.enemy.seal
+	if enemy_phase_stone.visible:
+		BattleText.bind($Foe, &"tooltip_text", ContentText.field.bind("enemy", b.enemy.id, "description"))
+		BattleText.message(enemy_phase, "hud.enemy_phase_one" if b.seal else "hud.enemy_phase_two")
+		BattleText.bind(enemy_phase, &"tooltip_text", RunText.lethal_passive_detail.bind(b.seal))
 	$EnemyHP.max_value = b.enemy.hp
 	$EnemyHP.value = b.hp
 	BattleText.message($EnemyVital, "hud.enemy_vital", {"hp": b.hp, "max": int(b.enemy.hp), "block": b.block})
@@ -183,7 +199,7 @@ func display_battle(run: DungeonRun) -> void:
 func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bool) -> String:
 	var detail := Localization.text("hud.intent_detail", {"face": face, "detail": RunText.intent(intent)})
 	if has_seal:
-		detail += "\n" + Localization.text("hud.seal_ready" if seal_ready else "hud.seal_spent")
+		detail += "\n" + RunText.lethal_passive_status(seal_ready)
 	return detail
 
 func show_status_help() -> void:

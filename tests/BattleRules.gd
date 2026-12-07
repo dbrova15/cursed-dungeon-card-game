@@ -6,7 +6,7 @@ const HOUND := "enemy_bone_hound"
 const SLAVE := "enemy_forgotten_slave"
 const WHISPER := "enemy_catacomb_whisper"
 const ACOLYTE := "enemy_fallen_acolyte"
-const BOSS := "enemy_seal_warden"
+const BOSS := "enemy_bone_priest"
 var check: Callable
 
 func _init(assertion: Callable):
@@ -16,7 +16,8 @@ func verify() -> void:
 	check_intents()
 	check_mulligan()
 	check_preparation()
-	check_warden()
+	check_priest_actions()
+	check_priest_transition()
 	check_whisper()
 
 func make_run(id: String, face := 1, gear := false) -> DungeonRun:
@@ -144,7 +145,36 @@ func check_preparation() -> void:
 	battle.end_turn()
 	check.call(battle.turn_history[0].enemy_hp_lost == 11, "Клятвений Удар бачить вже отриманий блок")
 
-func check_warden() -> void:
+func check_priest_actions() -> void:
+	for face in range(1, 7):
+		var battle := make_run(BOSS, face).battle
+		var action := (face - 1) >> 1
+		check.call(battle.seal and battle.hp == 30 and battle.intent_slot == action
+			and battle.intent.hit_damage == [[16], [7], [14]][action]
+			and battle.intent.block == [0, 3, 0][action]
+			and not battle.intent.has("corruption_after_seal"), "Жрець, фаза I · грань %d" % face)
+	var battle := make_run(BOSS, 3).battle
+	battle.player.block = 7
+	battle.end_turn()
+	check.call(battle.player.hp == 32 and battle.block == 3, "Блок героя поглинає B, Жрець отримує 3 Блоку")
+	battle.begin_turn(0)
+	battle.prepared.assign(["strike"])
+	battle.end_turn()
+	check.call(battle.turn_history[1].enemy_block_used == 3 and battle.block == 0
+		and battle.turn_history[1].hero_hp_lost == 16, "Блок Жерця працює на наступному обміні та скидається")
+	for action in 3:
+		battle = make_run(BOSS).battle
+		battle.seal = false
+		battle.begin_turn(action)
+		battle.player.block = 18
+		battle.end_turn()
+		check.call(battle.intent.hit_damage == [[16], [7], [18]][action]
+			and battle.block == [0, 3, 0][action] and battle.player.hp == 32
+			and battle.collection.count("corruption") == int(action == 2)
+			and battle.deck.discard_pile.count("corruption") == int(action == 2),
+			"Жрець, фаза II · дія %d, Скверна від C проходить крізь повний Блок" % action)
+
+func check_priest_transition() -> void:
 	var run := make_run(BOSS, 5)
 	run.room = 7
 	var battle := run.battle
@@ -153,15 +183,18 @@ func check_warden() -> void:
 	run.hero.block = 14
 	battle.end_turn()
 	check.call(battle.hp == 1 and not battle.seal and battle.intent.hit_damage == [14]
-		and battle.turn_history[0].seal_broken and run.cards.count("corruption") == 1
-		and run.hero.hp == 32, "Печать, захист від решти атак і незмінний оголошений намір")
+		and battle.turn_history[0].seal_broken and battle.turn_history[0].intent_slot == 2
+		and run.cards.count("corruption") == 1 and battle.deck.discard_pile.count("corruption") == 1
+		and run.hero.hp == 32, "Воля Гнилого Бога, захист від решти атак і незмінний намір C")
 	battle.begin_turn(2)
-	check.call(battle.intent.hit_damage == [18], "Тріщина наступного ходу вже на 18")
+	check.call(battle.intent.hit_damage == [18] and not battle.seal_broken_this_round,
+		"З наступного ходу Гнів завдає 18 і захист Жерця зникає")
 	battle.prepared.assign(["strike"])
 	run.hero.hp = 18
 	run.phase = P.PLAY
 	run.command("end", null, run.revision)
-	check.call(run.phase == P.LOST and battle.hp == 0 and run.hero.hp == 0 and run.cards.count("corruption") == 1,
+	check.call(run.phase == P.LOST and battle.hp == 0 and run.hero.hp == 0 and run.cards.count("corruption") == 1
+		and not battle.turn_history[1].seal_broken,
 		"Одночасна смерть · поразка без Скверни за виживання")
 	run = make_run(BOSS, 5)
 	run.room = 7

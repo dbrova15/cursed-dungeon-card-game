@@ -5,6 +5,7 @@ const CORRUPTION := "corruption"
 
 class TurnResult:
 	var number: int
+	var intent_slot: int
 	var enemy_hp_lost: int
 	var hero_hp_lost: int
 	var enemy_block_used: int
@@ -195,6 +196,7 @@ func incoming_damage() -> int:
 func end_turn() -> void:
 	var result := TurnResult.new()
 	result.number = round_number
+	result.intent_slot = intent_slot
 	var enemy_hp_before := hp
 	var enemy_block_before := block
 	var cards_before := collection.size()

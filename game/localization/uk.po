@@ -233,8 +233,8 @@ msgid "effect.no_attacks"
 msgstr "без атак"
 
 #. Короткий підпис у нижній частині карти.
-msgid "effect.no_seal"
-msgstr "без Печаті"
+msgid "effect.on_survival"
+msgstr "виживання"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.now"
@@ -324,19 +324,26 @@ msgid "enemy.enemy_rotting_guard.name"
 msgstr "Гнилий Сторож"
 
 #. Намір та його наслідки показано до підтвердження ходу.
-msgid "enemy.enemy_seal_warden.intent.a.name"
-msgstr "Удар Вартового"
+msgid "enemy.enemy_bone_priest.intent.a.name"
+msgstr "Дотик гниття"
 
 #. Намір та його наслідки показано до підтвердження ходу.
-msgid "enemy.enemy_seal_warden.intent.b.name"
-msgstr "Кам’яний заслін"
+msgid "enemy.enemy_bone_priest.intent.b.name"
+msgstr "Кістяний оберіг"
 
 #. Намір та його наслідки показано до підтвердження ходу.
-msgid "enemy.enemy_seal_warden.intent.c.name"
-msgstr "Тріщина Печаті"
+msgid "enemy.enemy_bone_priest.intent.c.name"
+msgstr "Гнів Гнилого Бога"
 
-msgid "enemy.enemy_seal_warden.name"
-msgstr "Вартовий Печаті"
+msgid "enemy.enemy_bone_priest.name"
+msgstr "Кістяний Жрець"
+
+msgid "enemy.enemy_bone_priest.description"
+msgstr ""
+"Служитель Гнилого Бога, похований під горами\n"
+"після давньої війни. Коли печаті ослабли,\n"
+"він пробудився й відновив ритуал, що поширює\n"
+"Скверну та наближає звільнення його володаря."
 
 msgid "event.bone_altar.choice.leave.name"
 msgstr "Пройти повз"
@@ -441,7 +448,7 @@ msgid "help.combat.title"
 msgstr "Карти, енергія і блок"
 
 msgid "help.goal.body"
-msgstr "Дослідіть вісім кімнат Забутих Катакомб і переможіть Вартового Печаті в останній кімнаті. Ви починаєте з 32 HP і Клятвою Стійкості. Якщо HP падає до нуля, забіг завершується поразкою, навіть коли ворог також загинув."
+msgstr "Дослідіть вісім кімнат Забутих Катакомб і переможіть Кістяного Жерця в останній кімнаті. Ви починаєте з 32 HP і Клятвою Стійкості. Якщо HP падає до нуля, забіг завершується поразкою, навіть коли ворог також загинув."
 
 msgid "help.goal.title"
 msgstr "Мета забігу"
@@ -548,11 +555,17 @@ msgstr "Визначення наміру ворога…"
 msgid "hud.room"
 msgstr "Кімната {room}/{total}\n{difficulty}"
 
-msgid "hud.seal_ready"
-msgstr "Печать готова"
+msgid "hud.enemy_phase_one"
+msgstr "I · Служитель Гнилого Бога"
 
-msgid "hud.seal_spent"
-msgstr "Печать витрачена"
+msgid "hud.enemy_phase_two"
+msgstr "II · Одержимий"
+
+msgid "hud.passive_ready"
+msgstr "{name} · доступна"
+
+msgid "hud.passive_spent"
+msgstr "{name} · вичерпана"
 
 msgid "hud.stack_count"
 msgstr "{title}\n{count}"
@@ -576,7 +589,7 @@ msgid "hud.turn"
 msgstr "Хід {turn} · Перетягніть карти на арену і підтвердьте ряд"
 
 msgid "hud.won"
-msgstr "Перемога · Печать зруйновано."
+msgstr "Темний ритуал перервано."
 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.blight_hit"
@@ -633,8 +646,11 @@ msgstr[0] "{outcome} · {count} хід · HP героя {hp}"
 msgstr[1] "{outcome} · {count} ходи · HP героя {hp}"
 msgstr[2] "{outcome} · {count} ходів · HP героя {hp}"
 
-msgid "journal.seal_broken"
-msgstr "Печать зруйновано"
+msgid "journal.priest_transition"
+msgstr "Воля Гнилого Бога не дозволяє Жерцю померти. Кістяний Жрець переходить у фазу Одержимого."
+
+msgid "journal.enemy_action"
+msgstr "{enemy} застосовує «{action}»."
 
 msgid "journal.turn"
 msgstr "Хід {turn} · Ворог {enemy} HP · Герой {hero} HP"
@@ -812,3 +828,19 @@ msgstr "Прогрес поточного забігу буде втрачено
 
 msgid "pause.difficulty_hint"
 msgstr "Складність застосовується до наступного забігу."
+
+msgid "passive.will_of_the_rotten_god.name"
+msgstr "Воля Гнилого Бога"
+
+msgid "passive.will_of_the_rotten_god.description"
+msgstr ""
+"Після першого смертельного удару Жрець лишається\n"
+"з 1 HP, додає герою 1 Скверну й переходить у фазу II.\n"
+"Решта ударів цього обміну не знімає йому HP.\n"
+"Оголошена дія зберігається."
+
+msgid "ending.title"
+msgstr "Тиша перед мороком"
+
+msgid "ending.story"
+msgstr "Кістяний Жрець упав, і його темний ритуал урвався.\n\nТа це був лише один зі слуг Гнилого Бога. Десь глибоко під горами давнє зло все ще чекає на своє звільнення.\n\nТвоя клятва ще не виконана."
