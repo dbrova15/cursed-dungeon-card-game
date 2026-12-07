@@ -279,7 +279,7 @@ func set_quality_preset(preset: StringName) -> void: # full/reduced/static
 ```bash
 godot --headless --path . --import
 godot --headless --path . --script res://tests/the_last_prayer_smoke_test.gd
-godot --path . res://game/scenes/the_last_prayer/TheLastPrayerPreview.tscn
+godot --path . res://tests/preview/TheLastPrayerPreview.tscn
 ```
 
 Headless тести перевіряють завантаження, логіку та контракти, але не доводять візуальну якість, shader rendering або реальні FPS. Запусти графічний preview поточним renderer (використай наявний CLI/автоматизований спосіб зняття скриншотів). Якщо графічний запуск недоступний, не оголошуй T03–T07, T09, T12–T13 пройденими лише на основі headless. Додай статичний контрольний кадр, повний кадр у русі (кілька скриншотів із різним часом), debug маску воріт, відмітки по профілях; за можливості коротке локальне відео для рев'ю. Знімки зберігати у звітному каталозі, не імпортувати їх у runtime.

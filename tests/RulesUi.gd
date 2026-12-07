@@ -52,7 +52,7 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	var portrait: Rect2 = hud.get_node("EnemyNiche").get_global_rect()
 	var health: Rect2 = hud.get_node("HealthFrame").get_global_rect()
 	var health_label: Label = hud.get_node("EnemyVital")
-	var orb: Control = hud.get_node("Orb")
+	var orb: Control = hud.get_node("HeroVitals/Orb")
 	var intent: Control = hud.intent_card
 	check.call(foe.text == "Падший Послушник" and foe.get_line_count() == 2
 		and foe.get_visible_line_count() == 2 and portrait.encloses(foe.get_global_rect())
@@ -77,7 +77,7 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	var finish_rect := finish.get_global_rect()
 	var escape_rect := escape.get_global_rect()
 	var viewport := hud.get_viewport_rect()
-	var corruption: Control = hud.get_node("BlightStone")
+	var corruption: Control = hud.get_node("HeroVitals/BlightStone")
 	check.call(finish_rect.size == Vector2(101, 101) and escape_rect.size == Vector2(56, 56)
 		and viewport.encloses(finish_rect) and viewport.encloses(escape_rect)
 		and not finish_rect.intersects(corruption.get_global_rect()) and not finish_rect.intersects(escape_rect),
@@ -93,12 +93,12 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		and "підготовлені карти" in battle_actions.hint_detail.text)
 	await move_pointer(hud.get_viewport(), Vector2(1060, 430))
 	check.call(end_hint and not battle_actions.hint.visible, "Підказка кінця ходу змінюється й ховається поза кнопкою")
-	var material: ShaderMaterial = hud.vitality_material
+	var material: ShaderMaterial = hud.get_node("HeroVitals/Orb/OrbGlaze").material
 	check.call(is_equal_approx(material.get_shader_parameter("fill_ratio"), 1.0), "Повна сфера при 32 HP")
 	run.hero.hp = 12
 	main.refresh()
 	await tree.process_frame
-	check.call(hud.get_node("Vital").text == "HP\n12/32"
+	check.call(hud.get_node("HeroVitals/Vital").text == "HP\n12/32"
 		and is_equal_approx(material.get_shader_parameter("fill_ratio"), 0.375), "Рідина й підпис оновлюються разом")
 	await click.call(escape)
 	check.call(run.phase == P.ESCAPE, "Кнопка з піктограмою відкриває штатне підтвердження втечі")

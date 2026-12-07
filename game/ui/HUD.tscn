@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_backs/ui/card_back_dungeon.png" id="back_dungeon"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hero.webp" id="hero"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
-[ext_resource type="Shader" path="res://game/ui/VitalOrb.gdshader" id="glass"]
+[ext_resource type="PackedScene" path="res://game/ui/HeroVitals.tscn" id="hero_vitals"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/insignia.svg" id="insignia"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone_art"]
 [ext_resource type="Shader" path="res://game/ui/PortraitArch.gdshader" id="arch_shader"]
@@ -33,23 +33,12 @@ region = Rect2(256,0,64,64)
 [sub_resource type="AtlasTexture" id="spiral"]
 atlas = ExtResource("insignia")
 region = Rect2(320,0,64,64)
-[sub_resource type="ShaderMaterial" id="glaze"]
-resource_local_to_scene = true
-shader = ExtResource("glass")
 [sub_resource type="StyleBoxFlat" id="blood"]
 bg_color = Color(0.49,0.048,0.047,1)
 corner_radius_top_left = 8
 corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxFlat" id="empty"]
 bg_color = Color(0.10,0.05,0.05,1)
-[sub_resource type="StyleBoxFlat" id="orb"]
-bg_color = Color(0.09,0.022,0.02,1)
-corner_radius_top_left = 72
-corner_radius_top_right = 72
-corner_radius_bottom_left = 72
-corner_radius_bottom_right = 72
-corner_detail = 24
-shadow_size = 5
 [node name="HUD" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -581,46 +570,11 @@ expanded_left_margin = 44.0
 expanded_right_margin = 126.0
 places = [NodePath("../Slot1"), NodePath("../Slot2"), NodePath("../Slot3"), NodePath("../Slot4"), NodePath("../Slot5")]
 
-[node name="Orb" type="Panel" parent="."]
-offset_left = 1124.0
-offset_top = 443.0
-offset_right = 1244.0
-offset_bottom = 563.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("orb")
-
-[node name="Vital" type="Label" parent="."]
-offset_left = 1132.0
-offset_top = 457.0
-offset_right = 1235.0
-offset_bottom = 550.0
-text = "HP"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_outline_color = Color(0.1, 0.017, 0.012, 1)
-theme_override_constants/outline_size = 5
-theme_type_variation = &"Heading"
-
-[node name="BlightStone" type="Panel" parent="."]
+[node name="HeroVitals" parent="." instance=ExtResource("hero_vitals")]
 offset_left = 1110.0
-offset_top = 568.0
+offset_top = 443.0
 offset_right = 1259.0
 offset_bottom = 604.0
-mouse_filter = 2
-
-
-[node name="Blight" type="Label" parent="."]
-offset_left = 1116.0
-offset_top = 571.0
-offset_right = 1254.0
-offset_bottom = 599.0
-text = "Скверна · 0"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
 
 [node name="Actions" type="VBoxContainer" parent="."]
 offset_left = 1076.0
@@ -661,13 +615,6 @@ theme_override_constants/separation = 14
 size_flags_horizontal = 3
 alignment = 1
 theme_override_constants/separation = 3
-
-[node name="OrbGlaze" type="ColorRect" parent="Orb"]
-show_behind_parent = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-material = SubResource("glaze")
 
 [node name="BlockSigil" type="TextureRect" parent="."]
 offset_left = 454.0

@@ -20,9 +20,9 @@
 
 | Архівна ілюстрація | Де видно око |
 | --- | --- |
-| [«Удар Вартового»](../../catacombs/overgrown/enemy_seal_warden_strike_thrust.webp) | На застібці |
-| [«Кам’яний заслін»](../../catacombs/overgrown/enemy_seal_warden_stone_barrier_slab.webp) | На застібці |
-| [«Тріщина Печаті»](../../catacombs/overgrown/enemy_seal_warden_seal_crack_fragments.webp) | На застібці та на розколотій плиті |
+| [«Удар Вартового»](../../../../../docs/art/archive/catacombs/overgrown/enemy_seal_warden_strike_thrust.webp) | На застібці |
+| [«Кам’яний заслін»](../../../../../docs/art/archive/catacombs/overgrown/enemy_seal_warden_stone_barrier_slab.webp) | На застібці |
+| [«Тріщина Печаті»](../../../../../docs/art/archive/catacombs/overgrown/enemy_seal_warden_seal_crack_fragments.webp) | На застібці та на розколотій плиті |
 
 ## Погоджена основа
 

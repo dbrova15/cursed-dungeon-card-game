@@ -81,12 +81,12 @@ Current repository map (inspected `main`); recheck affected paths as the project
 - `game/bootstrap/GameShell.tscn` / `GameShell.gd`: application shell; owns main menu, pause flow, run-scene lifecycle and transitions.
 - `game/bootstrap/Autoloads/Registry.gd`: loads content, archetypes, dungeon rules and difficulty profiles. `GameRoot.gd`: initialization, preferences, content readiness. Preserve existing autoload ownership; do not introduce duplicate global state.
 - `game/bootstrap/GamePreferences.gd`: locale/difficulty settings persistence; default `user://settings.cfg`. Preferences are not saved-run support.
-- `game/Main.tscn` / `Main.gd`: battle/run presentation and orchestration, interaction and animation sequencing. Uses `DungeonRun`; it is not the application's entry scene.
+- `game/RunScreen.tscn` / `RunScreen.gd`: екран забігу, координація взаємодії й анімацій, зв’язок із `DungeonRun` і HUD.
 - `game/run/DungeonRun.gd`, `RouteGenerator.gd`, `RunChoices.gd`: run phase, seeded route, events, rewards, targeting and progression.
 - `game/battle/Battle.gd` (`DungeonBattle`), `EnemyIntent.gd`: combat rules, intent snapshots and resolution.
 - `game/state/PlayerState.gd`, `DeckState.gd`: player and deck state.
 - `game/factories/ContentCheck.gd`, `PlayerFactory.gd`, `DeckFactory.gd`: validation and construction of data-driven entities.
-- `game/data/content/*.json`, `game/data/archetypes/player_archetypes.json`, `game/data/dungeons/dungeon_demo_v11.json`, `game/data/difficulty/demo_profiles.json`: runtime content and active rules. `Registry.load_all()` currently loads `dungeon_demo_v11.json`, not the older `dungeon_demo_v1.json`.
+- `game/data/content/*.json`, `game/data/archetypes/player_archetypes.json`, `game/data/dungeons/dungeon_demo_v11.json`, `game/data/difficulty/demo_profiles.json`: чинні дані гри. `Registry.load_all()` завантажує правила v11. Версія v1 зберігається в `docs/archive/rules/dungeon_demo_v1.json`.
 - `game/ui/`: HUD, card views, arena interaction, deck motion, choice/reward modals and journal. `game/ui/menu/`: main menu, settings, help, load placeholder and pause menu.
 - `game/board/`: existing 3D battle board, die, brazier, meshes/materials and shaders. Preserve the current 2D UI / 3D board integration.
 - `game/localization/`: `uk.po`, `en.po`, `Localization.gd`, `ContentText.gd`, `RunText.gd`.
@@ -222,9 +222,9 @@ If visual or generation tools are unavailable, prepare prompts or authorized pla
 - Respect existing source dimensions, alpha, aspect ratio, compression and rendering behavior. Do not apply K-114 pixel-art filtering to painterly artwork. Avoid unnecessary duplicate textures/atlases or importing full source libraries. Optimize only with actual visual/performance evidence; preserve unmodified source masters. Verify real transparency, not a painted checkerboard.
 - Never download unlicensed assets, ship reference sheets/prompts by accident, expose private material, or use paid generation/services without permission. Do not silently update engine renderer/import conventions for art convenience.
 
-### 6.5 The Last Prayer — future animated menu background
+### 6.5 The Last Prayer — анімований фон меню
 
-Current `game/ui/menu/MainMenu.tscn` uses `Hall` (`res://game/assets/art/catacombs/hall.webp`) and `Shade`; the shell owns navigation. The Last Prayer is a candidate concept, not an implemented animation. Keep background and UI separate and preserve current menu behavior.
+У `game/ui/menu/MainMenu.tscn` підключено анімовану сцену `game/scenes/the_last_prayer/TheLastPrayer.tscn`. Навігацією керує `GameShell`. Попередній статичний фон зберігається в `docs/art/archive/catacombs/hall.webp`. Зберігати поділ фону й UI та чинну поведінку меню.
 
 When approved, follow the decomposition/animation documents. Preserve the static camera, calm left UI area, gate, kneeling knight and brazier. Reconstruct the clean background and hidden areas; use genuine alpha, consistent coordinates, occlusion and light masks. Verify static recomposition before animation. Avoid baked duplicates, extraction halos, wrong depth order and exposed anatomical defects. Generative extraction is not necessarily pixel-exact.
 

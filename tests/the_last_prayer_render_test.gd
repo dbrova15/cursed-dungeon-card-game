@@ -1,7 +1,7 @@
 extends SceneTree
 
-const Preview := preload("res://game/scenes/the_last_prayer/TheLastPrayerPreview.tscn")
-const PreviewController := preload("res://game/scenes/the_last_prayer/TheLastPrayerPreview.gd")
+const Preview := preload("res://tests/preview/TheLastPrayerPreview.tscn")
+const PreviewController := preload("res://tests/preview/TheLastPrayerPreview.gd")
 const Prayer := preload("res://game/scenes/the_last_prayer/TheLastPrayer.gd")
 const RESOLUTIONS := [
 	Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160),

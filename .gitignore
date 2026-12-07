@@ -3,6 +3,9 @@
 .import/
 .nomedia
 
+# Локальні метадані імпорту Godot
+*.import
+
 # Локальні налаштування експорту й тимчасові файли
 export.cfg
 export_credentials.cfg

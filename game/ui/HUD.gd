@@ -32,7 +32,7 @@ const PHASE_LABELS := [
 @onready var dungeon_backs: Array[TextureRect] = [$DungeonBackIcon, $DungeonBackMiddle, $DungeonBackBottom]
 @onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
-@onready var vitality_material: ShaderMaterial = $Orb/OrbGlaze.material
+@onready var hero_vitals: HeroVitals = $HeroVitals
 var selected: Array[int] = []
 var mulligan_confirm: Button
 var sign_active := false
@@ -163,12 +163,10 @@ func render_decisions(run: DungeonRun) -> void:
 	decision_popup.render(run)
 
 func update_blight(count: int) -> void:
-	BattleText.message($Blight, "hud.blight", {"count": count})
+	hero_vitals.update_blight(count)
 
 func update_vitality(current_hp: int, maximum_hp: int) -> void:
-	var level := clampf(float(current_hp) / maximum_hp, 0.0, 1.0) if maximum_hp > 0 else 1.0
-	vitality_material.set_shader_parameter("fill_ratio", level)
-	$Vital.text = "HP\n%d/%d" % [current_hp, maximum_hp] if maximum_hp > 0 else "HP"
+	hero_vitals.update_vitality(current_hp, maximum_hp)
 
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle

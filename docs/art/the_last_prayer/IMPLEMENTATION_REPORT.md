@@ -2,11 +2,13 @@
 
 Дата перевірки — 3 грудня 2026 року.
 
-Автономний 2.5D-прототип запускається з [TheLastPrayerPreview.tscn](../../../game/scenes/the_last_prayer/TheLastPrayerPreview.tscn). Головне меню інстанціює [TheLastPrayer.tscn](../../../game/scenes/the_last_prayer/TheLastPrayer.tscn) як фон. Сцена та її ефекти скомпоновані на полотні 2048 × 1152 із нерухомою камерою. Сцена має власний час і три профілі.
+Автономний 2.5D-прототип запускається з [TheLastPrayerPreview.tscn](../../../tests/preview/TheLastPrayerPreview.tscn). Головне меню інстанціює [TheLastPrayer.tscn](../../../game/scenes/the_last_prayer/TheLastPrayer.tscn) як фон. Сцена та її ефекти скомпоновані на полотні 2048 × 1152 із нерухомою камерою. Сцена має власний час і три профілі.
 
 ## Рушій і структура
 
-Перевірено на Ubuntu 26.04.1 LTS, Godot `4.7.2.stable.official.ed1daf0bf`, Forward Plus, Vulkan 1.4.335. Графічний прогін відбувся через Xvfb на програмному адаптері `llvmpipe (LLVM 21.1.8, 256 bits)`. Апаратний Vulkan-пристрій був недоступний. Використано [ТЗ v1.0](../../The_Last_Prayer_Codex_Spec_v1.0.md), правила репозиторію та арт-документацію для пошарової збірки. Відмінності від рекомендованої структури зводяться до окремих підсцен для свічок і частинок, зберігання вихідних PNG у наявному `catacombs/` та похідних у `the_last_prayer/generated/`.
+Перевірено на Ubuntu 26.04.1 LTS, Godot `4.7.2.stable.official.ed1daf0bf`, Forward Plus, Vulkan 1.4.335. Графічний прогін відбувся через Xvfb на програмному адаптері `llvmpipe (LLVM 21.1.8, 256 bits)`. Апаратний Vulkan-пристрій був недоступний. Для пошарової збірки використано [ТЗ v1.0](../../The_Last_Prayer_Codex_Spec_v1.0.md), правила репозиторію та арт-документацію.
+
+Свічки й частинки мають окремі підсцени. Похідні PNG розміщено в `the_last_prayer/generated/`, їхні вихідні шари — у `the_last_prayer/source/`, а шари з прямими прив’язками до сцени — у `catacombs/`.
 
 | Файли | Призначення |
 |---|---|
@@ -67,7 +69,7 @@ godot --headless --path . --editor --import
 godot --headless --path . --script res://tests/the_last_prayer_smoke_test.gd
 godot --headless --path . res://tests/LocalizationMvp.tscn
 godot --headless --path . res://tests/PauseMvp.tscn
-godot --path . res://game/scenes/the_last_prayer/TheLastPrayerPreview.tscn
+godot --path . res://tests/preview/TheLastPrayerPreview.tscn
 ```
 
 Для графічної перевірки у цьому середовищі застосовано окрему копію проєкту, Xvfb та програмний Vulkan. На машині з дисплеєм можна викликати той самий тест без `xvfb-run` і вибору Vulkan ICD. `bench` вимірює по 30 с на профіль після прогріву, `soak` виконує десять 60-секундних інтервалів.
@@ -110,7 +112,7 @@ PRAYER_QA_TASK=soak xvfb-run -a -s '-screen 0 1920x1080x24' godot --path . \
 
 ## Кадри й Art QC
 
-Кадри й журнали локальні в ігнорованому `build/`. Для порівняння використано наданий `the_last_prayer_v5.png` і технічні похідні із наявних ілюстрацій. [Порівняння з майстром](../../../build/the-last-prayer-qa.RjqK4ANP/frames/master-comparison.png) (майстер згори), [статична збірка](../../../build/the-last-prayer-qa.RjqK4ANP/frames/static-assembly.png), [`full`, фаза 1](../../../build/the-last-prayer-qa.RjqK4ANP/frames/full-01.png), [`full`, фаза 2](../../../build/the-last-prayer-qa.RjqK4ANP/frames/full-02.png), [`reduced`](../../../build/the-last-prayer-qa.RjqK4ANP/frames/reduced.png), [`static`](../../../build/the-last-prayer-qa.RjqK4ANP/frames/static.png), [маска ґрат](../../../build/the-last-prayer-qa.RjqK4ANP/frames/gate-probe.png), [збільшені контакти тканини й обладунку](../../../build/the-last-prayer-qa.RjqK4ANP/frames/detail-qa.png), [10-секундний запис preview](../../../build/the-last-prayer-qa.RjqK4ANP/frames/preview.mp4).
+Кадри й журнали локальні в ігнорованому `build/`. Для порівняння використано наданий [`the_last_prayer_v5.png`](../archive/catacombs/the_last_prayer_v5.png) і технічні похідні із наявних ілюстрацій. [Порівняння з майстром](../../../build/the-last-prayer-qa.RjqK4ANP/frames/master-comparison.png) (майстер згори), [статична збірка](../../../build/the-last-prayer-qa.RjqK4ANP/frames/static-assembly.png), [`full`, фаза 1](../../../build/the-last-prayer-qa.RjqK4ANP/frames/full-01.png), [`full`, фаза 2](../../../build/the-last-prayer-qa.RjqK4ANP/frames/full-02.png), [`reduced`](../../../build/the-last-prayer-qa.RjqK4ANP/frames/reduced.png), [`static`](../../../build/the-last-prayer-qa.RjqK4ANP/frames/static.png), [маска ґрат](../../../build/the-last-prayer-qa.RjqK4ANP/frames/gate-probe.png), [збільшені контакти тканини й обладунку](../../../build/the-last-prayer-qa.RjqK4ANP/frames/detail-qa.png), [10-секундний запис preview](../../../build/the-last-prayer-qa.RjqK4ANP/frames/preview.mp4).
 
 | Критерій | Оцінка / 10 | Спостереження |
 |---|---:|---|

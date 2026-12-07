@@ -23,6 +23,7 @@
 | [prompts/scene_asset_decomposition.txt](prompts/scene_asset_decomposition.txt) | Повна англомовна інструкція для виділення 17 асетів сцени. |
 | [prompts/the_last_prayer_generation.txt](prompts/the_last_prayer_generation.txt) | Специфічний промпт статичної фонової сцени без UI. |
 | [references/README.md](references/README.md) | Пояснення, що є стильовим референсом, що — прикладом дефектів, а що — UI-контекстом. |
+| [Історичний архів ілюстрацій](archive/README.md) | Попередні версії ілюстрацій, ранні прототипи та колишній статичний фон меню. |
 | [ART_REVIEW_TEMPLATE.md](ART_REVIEW_TEMPLATE.md) | Шаблон запису результату перевірки й рішення власника проєкту. |
 
 ## Як користуватися

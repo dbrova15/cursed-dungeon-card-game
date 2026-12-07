@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/HeroVitals.gd" id="script"]
+[ext_resource type="Shader" path="res://game/ui/VitalOrb.gdshader" id="glass"]
+
+[sub_resource type="StyleBoxFlat" id="orb"]
+bg_color = Color(0.09,0.022,0.02,1)
+corner_radius_top_left = 72
+corner_radius_top_right = 72
+corner_radius_bottom_left = 72
+corner_radius_bottom_right = 72
+corner_detail = 24
+shadow_size = 5
+
+[sub_resource type="ShaderMaterial" id="glaze"]
+resource_local_to_scene = true
+shader = ExtResource("glass")
+
+[node name="HeroVitals" type="Control"]
+offset_right = 149.0
+offset_bottom = 161.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Orb" type="Panel" parent="."]
+offset_left = 14.0
+offset_top = 0.0
+offset_right = 134.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("orb")
+
+[node name="OrbGlaze" type="ColorRect" parent="Orb"]
+show_behind_parent = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("glaze")
+
+[node name="Vital" type="Label" parent="."]
+offset_left = 22.0
+offset_top = 14.0
+offset_right = 125.0
+offset_bottom = 107.0
+text = "HP"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_outline_color = Color(0.1, 0.017, 0.012, 1)
+theme_override_constants/outline_size = 5
+theme_type_variation = &"Heading"
+
+[node name="BlightStone" type="Panel" parent="."]
+offset_left = 0.0
+offset_top = 125.0
+offset_right = 149.0
+offset_bottom = 161.0
+mouse_filter = 2
+
+[node name="Blight" type="Label" parent="."]
+offset_left = 6.0
+offset_top = 128.0
+offset_right = 144.0
+offset_bottom = 156.0
+text = "Скверна · 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16

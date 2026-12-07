@@ -6,7 +6,7 @@
   "layers": [
     {
       "file": "game/assets/art/the_last_prayer/generated/knight_body.png",
-      "original": "game/assets/art/catacombs/knight_body.png",
+      "original": "game/assets/art/the_last_prayer/source/knight_body.png",
       "original_size": [
         3840,
         2160
@@ -37,7 +37,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/knight_cape.png",
-      "original": "game/assets/art/catacombs/knight_cape.png",
+      "original": "game/assets/art/the_last_prayer/source/knight_cape.png",
       "original_size": [
         3840,
         2160
@@ -68,7 +68,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/knight_sword.png",
-      "original": "game/assets/art/catacombs/knight_sword.png",
+      "original": "game/assets/art/the_last_prayer/source/knight_sword.png",
       "original_size": [
         3840,
         2160
@@ -99,7 +99,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/knight_shadow.png",
-      "original": "game/assets/art/catacombs/knight_shadow.png",
+      "original": "game/assets/art/the_last_prayer/source/knight_shadow.png",
       "original_size": [
         3840,
         2160
@@ -130,7 +130,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/brazier.png",
-      "original": "game/assets/art/catacombs/brazier.png",
+      "original": "game/assets/art/the_last_prayer/source/brazier.png",
       "original_size": [
         3840,
         2160
@@ -161,7 +161,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/brazier_shadow.png",
-      "original": "game/assets/art/catacombs/brazier_shadow.png",
+      "original": "game/assets/art/the_last_prayer/source/brazier_shadow.png",
       "original_size": [
         3840,
         2160
@@ -192,7 +192,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/brazier_coals.png",
-      "original": "game/assets/art/catacombs/brazier_coals.png",
+      "original": "game/assets/art/the_last_prayer/source/brazier_coals.png",
       "original_size": [
         2048,
         1152
@@ -223,7 +223,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/fire.png",
-      "original": "game/assets/art/catacombs/fire.png",
+      "original": "game/assets/art/the_last_prayer/source/fire.png",
       "original_size": [
         2048,
         1152
@@ -254,7 +254,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/banner_left.png",
-      "original": "game/assets/art/catacombs/banner_left.png",
+      "original": "game/assets/art/the_last_prayer/source/banner_left.png",
       "original_size": [
         2048,
         1152
@@ -285,7 +285,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/banner_right.png",
-      "original": "game/assets/art/catacombs/banner_right.png",
+      "original": "game/assets/art/the_last_prayer/source/banner_right.png",
       "original_size": [
         2048,
         1152
@@ -316,7 +316,7 @@
     },
     {
       "file": "game/assets/art/the_last_prayer/generated/brazier_front_rim.png",
-      "original": "game/assets/art/catacombs/brazier.png",
+      "original": "game/assets/art/the_last_prayer/source/brazier.png",
       "original_size": [
         3840,
         2160

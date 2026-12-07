@@ -1,13 +1,12 @@
 extends Node
 
-const BattleScene := preload("res://game/Main.tscn")
-const Phase := DungeonRun.Phase
+const RunScene := preload("res://game/RunScreen.tscn")
 
 @onready var menu := $MainMenu
 @onready var pause_menu := $PauseLayer/PauseMenu
 @onready var pause_access := $PauseAccess
 
-var battle: Node2D
+var battle: RunScreen
 var battle_focus: WeakRef
 var initial_locale := ""
 var quitting := false
@@ -33,8 +32,8 @@ func start_run() -> void:
 		return
 	install_battle(next)
 
-func prepare_battle() -> Node2D:
-	var next := BattleScene.instantiate() as Node2D
+func prepare_battle() -> RunScreen:
+	var next := RunScene.instantiate() as RunScreen
 	next.hide()
 	add_child(next)
 	if not next.start_new_run(GameRoot.preferences.difficulty_id, randi()):
@@ -43,14 +42,14 @@ func prepare_battle() -> Node2D:
 		return null
 	return next
 
-func install_battle(next: Node2D) -> void:
+func install_battle(next: RunScreen) -> void:
 	remove_battle()
 	battle = next
 	battle.main_menu_requested.connect(return_to_menu)
 	menu.hide()
 	close_pause_layer()
 	battle.show()
-	pause_access.bind_slot(battle.hud.pause_slot)
+	pause_access.bind_slot(battle.get_pause_slot())
 
 func return_to_menu() -> void:
 	if battle == null or quitting:
@@ -81,26 +80,19 @@ func open_pause() -> void:
 	if viewport.gui_is_dragging():
 		viewport.gui_cancel_drag()
 	initial_locale = TranslationServer.get_locale()
-	battle.hud.set_pause_focus_blocked(true)
+	battle.prepare_for_pause()
 	get_tree().paused = true
 	pause_access.visible = false
-	pause_menu.open(battle.run.phase not in [Phase.WON, Phase.LOST])
+	pause_menu.open(battle.has_unfinished_run())
 
 func resume_run() -> void:
 	if battle == null or not pause_menu.visible or quitting:
 		return
-	if initial_locale != TranslationServer.get_locale():
-		battle.hud.relocalize_battle()
-	battle.hud.set_pause_focus_blocked(false)
+	battle.prepare_to_resume(initial_locale != TranslationServer.get_locale())
 	close_pause_layer()
 	pause_access.visible = true
 	var previous := battle_focus.get_ref() as Control if battle_focus != null else null
-	if is_instance_valid(previous) and previous.is_visible_in_tree() and previous.focus_mode != Control.FOCUS_NONE \
-			and not (previous is BaseButton and previous.disabled):
-		previous.grab_focus()
-	elif battle.hud.decision_popup.visible:
-		battle.hud.decision_popup.restore_default_focus()
-	else:
+	if not battle.restore_focus_after_pause(previous):
 		pause_access.button.grab_focus()
 
 func close_pause_layer() -> void:

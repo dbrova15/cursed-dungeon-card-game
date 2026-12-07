@@ -1,7 +1,7 @@
 # enemy_seal_warden_seal_crack_fragments
 
 - Дата огляду — 2026-12-03.
-- Файл — `game/assets/art/catacombs/overgrown/enemy_seal_warden_seal_crack_fragments.webp`.
+- Файл — `docs/art/archive/catacombs/overgrown/enemy_seal_warden_seal_crack_fragments.webp`.
 - Тип і використання — Наміри ворогів. `game/data/content/enemies.json#enemy_seal_warden/actions/2 → EnemyIntent → HUD.intent_art_id → карта наміру й ArenaPlay.resolve_localized`.
 - Стандарт — Art Direction і Art Quality Control v1.0. Масштаби та умови огляду — Окрема мініатюра, повний кадр і збільшена ділянка; Кадр Godot Forward+.
 - Докази — [Доказ 1](../evidence/720-enemies.jpg).

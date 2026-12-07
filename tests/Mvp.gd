@@ -22,7 +22,7 @@ func _ready() -> void:
 	check_ui.call_deferred()
 
 func check_ui() -> void:
-	var main := preload("res://game/Main.tscn").instantiate()
+	var main := preload("res://game/RunScreen.tscn").instantiate()
 	add_child(main)
 	var hud = main.get_node("Interface/HUD")
 	await get_tree().process_frame
@@ -86,8 +86,8 @@ func check_ui() -> void:
 	check(dragged.position.y + card_height <= hud.arena.size.y
 		and dragged.position.y + card_height / 2.0 > hud.arena.size.y / 2.0, "Ряд карт ближче до гравця і в межах арени")
 	check(main.run.battle.hp == original_hp, "Шкода відкладена до зіткнення")
-	check(hud.get_node("Vital").text == "HP\n32/32","Живий індикатор HP")
-	check(hud.get_node("Blight").text == "Скверна · 0","Лічильник Скверни в колоді")
+	check(hud.get_node("HeroVitals/Vital").text == "HP\n32/32","Живий індикатор HP")
+	check(hud.get_node("HeroVitals/Blight").text == "Скверна · 0","Лічильник Скверни в колоді")
 	check(hud.get_node("Energy").text.ends_with("2"),"Енергія після розіграшу")
 	check(hud.get_node("Slot3").visible and hud.hand.get_child_count() == 4,"Порожнє заглиблення після розіграшу")
 	var clicked: Button = hud.hand.get_child(0)
@@ -326,14 +326,14 @@ func check_journal(main: Node, hud: Control) -> Node:
 	await get_tree().process_frame
 	await click(journal.button)
 	check(main.run.phase == P.LOST and "Поразка · 2 ходи · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
-	check(hud.get_node("Vital").text == "HP\n0/32"
-		and is_zero_approx(hud.vitality_material.get_shader_parameter("fill_ratio")), "Під час поразки сфера порожня і показує нуль HP")
+	check(hud.get_node("HeroVitals/Vital").text == "HP\n0/32"
+		and is_zero_approx(hud.get_node("HeroVitals/Orb/OrbGlaze").material.get_shader_parameter("fill_ratio")), "Під час поразки сфера порожня і показує нуль HP")
 	var menu_requests: Array[bool] = []
 	main.main_menu_requested.connect(func(): menu_requests.append(true))
 	await click(hud.actions.get_child(0))
 	remove_child(main)
 	main.queue_free()
-	main = preload("res://game/Main.tscn").instantiate()
+	main = preload("res://game/RunScreen.tscn").instantiate()
 	add_child(main)
 	hud = main.hud
 	journal = hud.journal

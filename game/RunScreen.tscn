@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://emp4j20vnb11"]
+[ext_resource type="PackedScene" path="res://game/board/Board3D.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://game/ui/HUD.tscn" id="hud"]
+[ext_resource type="Script" path="res://game/RunScreen.gd" id="main"]
+[node name="RunScreen" type="Node2D"]
+process_mode = 1
+script = ExtResource("main")
+[node name="Board" parent="." instance=ExtResource("board")]
+[node name="Interface" type="CanvasLayer" parent="."]
+[node name="HUD" parent="Interface" instance=ExtResource("hud")]
+[connection signal="landed" from="Board" to="." method="_on_landed"]
+[connection signal="action" from="Interface/HUD" to="." method="_on_action"]

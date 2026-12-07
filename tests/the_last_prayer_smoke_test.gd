@@ -3,8 +3,13 @@ extends SceneTree
 const Prayer := preload("res://game/scenes/the_last_prayer/TheLastPrayer.gd")
 const Stage := preload("res://game/scenes/the_last_prayer/TheLastPrayerStage.gd")
 const Scene := preload("res://game/scenes/the_last_prayer/TheLastPrayer.tscn")
-const ORIGINAL_DIR := "res://game/assets/art/catacombs/"
+const RUNTIME_DIR := "res://game/assets/art/catacombs/"
+const SOURCE_DIR := "res://game/assets/art/the_last_prayer/source/"
 const GENERATED_DIR := "res://game/assets/art/the_last_prayer/generated/"
+const SOURCE_LAYERS := [
+	"knight_body", "knight_cape", "knight_sword", "knight_shadow", "brazier", "brazier_shadow",
+	"brazier_coals", "fire", "banner_left", "banner_right",
+]
 const ASSETS := {
 	"background_clean": Vector2i(2048, 1152), "knight_body": Vector2i(3840, 2160),
 	"knight_cape": Vector2i(3840, 2160), "knight_sword": Vector2i(3840, 2160),
@@ -45,7 +50,8 @@ func _frames(count: int) -> void:
 
 func _verify_assets() -> void:
 	for key: String in ASSETS:
-		var path := ORIGINAL_DIR + key + ".png"
+		var directory := SOURCE_DIR if key in SOURCE_LAYERS else RUNTIME_DIR
+		var path := directory + key + ".png"
 		var texture := load(path) as Texture2D
 		_check("Розмір " + key, texture != null and Vector2i(texture.get_size()) == ASSETS[key])
 		var original := Image.load_from_file(ProjectSettings.globalize_path(path))
