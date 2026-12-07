@@ -315,7 +315,9 @@ func check_journal(main: Node, hud: Control) -> Node:
 	await click(journal.get_node("HistoryPanel/Column/Header/Close"))
 	check(not journal.panel.visible, "Журнал закривається")
 	await get_tree().create_timer(journal.summary_timer.time_left + 0.1).timeout
-	check(not journal.summary.visible and hud.info.visible and "Перетягніть" in hud.info.text, "Підказка повертається після підсумку")
+	var next_turn_hint := Localization.text("hud.turn", {"turn": 2})
+	check(not journal.summary.visible and hud.info.visible and hud.info.text == next_turn_hint,
+		"Підказка наступного ходу повертається після підсумку")
 	await wait_for_hand(main)
 	check(main.run.battle.round_number == 2 and hud.hand.get_child_count() == 5
 		and hud.hand.get_child(4).modulate.a == 1.0, "Наступна роздача поповнює руку зі скиду")

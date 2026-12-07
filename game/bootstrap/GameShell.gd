@@ -15,7 +15,11 @@ func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(remember_battle_focus)
 
 func _input(event: InputEvent) -> void:
-	if battle == null or quitting or not event.is_action_pressed("ui_cancel"):
+	if battle == null or quitting:
+		return
+	var cancel := event.is_action_pressed("ui_cancel")
+	var pause := event.is_action_pressed("run_pause") or (cancel and not event is InputEventJoypadButton)
+	if not pause and not (pause_menu.visible and cancel):
 		return
 	get_viewport().set_input_as_handled()
 	if pause_menu.visible:

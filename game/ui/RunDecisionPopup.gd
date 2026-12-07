@@ -83,9 +83,21 @@ func restore_default_focus() -> void:
 	if is_instance_valid(default_focus):
 		default_focus.grab_focus()
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if visible and event.is_action("ui_cancel"):
-		get_viewport().set_input_as_handled()
+func _gui_input(event: InputEvent) -> void:
+	if not has_focus() or not reward_body.visible:
+		return
+	for direction in [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]:
+		if event.is_action_pressed(direction, false, true):
+			accept_event()
+			rewards.focus_first_available()
+			return
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if event is InputEventJoypadButton and footer.visible and back.visible:
+		go_back()
 
 func diary_notice_source(run: DungeonRun) -> Callable:
 	var diary := Registry.get_event(run.current_room().id)
@@ -192,6 +204,7 @@ func fit_target_columns() -> void:
 	var available_width := target_scroll.size.x - scrollbar.get_combined_minimum_size().x
 	var columns := floori((available_width + gap) / (card.get_combined_minimum_size().x + gap))
 	target_grid.columns = clampi(columns, 1, target_column_limit)
+	link_target_footer()
 
 func select_target(on: bool, index: int, card: Button) -> void:
 	if not on:
@@ -206,6 +219,27 @@ func select_target(on: bool, index: int, card: Button) -> void:
 func set_confirmation_available(available: bool) -> void:
 	confirm.disabled = not available
 	confirm.focus_mode = Control.FOCUS_ALL if available else Control.FOCUS_NONE
+	link_target_footer()
+
+func link_target_footer() -> void:
+	back.focus_neighbor_top = NodePath()
+	confirm.focus_neighbor_top = NodePath()
+	var first: Button
+	var last_in_column: Dictionary[int, Button] = {}
+	for card: Button in target_grid.get_children():
+		card.focus_neighbor_bottom = NodePath()
+		if not card.disabled:
+			if first == null:
+				first = card
+			last_in_column[card.get_index() % target_grid.columns] = card
+	if first == null:
+		return
+	back.focus_neighbor_top = back.get_path_to(first)
+	confirm.focus_neighbor_top = confirm.get_path_to(first)
+	var destination := confirm if not confirm.disabled else back if back.visible else null
+	if destination != null:
+		for card in last_in_column.values():
+			card.focus_neighbor_bottom = card.get_path_to(destination)
 
 func forward_reward(key: String, value: Variant, revision: int) -> void:
 	action.emit(key, value, revision)

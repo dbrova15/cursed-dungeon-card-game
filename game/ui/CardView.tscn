@@ -35,6 +35,7 @@ oversampling = 3.0
 [node name="Card" type="Button"]
 custom_minimum_size = Vector2(115, 169)
 theme = ExtResource("theme")
+theme_type_variation = &"BattleCard"
 script = ExtResource("card")
 
 [node name="Picture" type="TextureRect" parent="."]

@@ -28,6 +28,7 @@ godot --headless --path . --editor --import
 godot --headless --path . res://tests/Mvp.tscn
 godot --headless --path . res://tests/LocalizationMvp.tscn
 godot --headless --path . res://tests/PauseMvp.tscn
+godot --headless --path . res://tests/GamepadMvp.tscn
 godot --headless --path . res://tests/Balance.tscn
 godot --headless --path . --script res://tests/the_last_prayer_smoke_test.gd
 ```

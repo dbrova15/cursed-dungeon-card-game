@@ -13,6 +13,13 @@ func render(run: DungeonRun) -> void:
 	for id in run.reward_ids:
 		add_reward(run, id)
 
+func focus_first_available() -> void:
+	for column in get_children():
+		var card := column.get_child(0) as Button
+		if not card.disabled:
+			card.grab_focus()
+			return
+
 func add_reward(run: DungeonRun, id: String) -> void:
 	var reward := Registry.get_reward(id)
 	var column := VBoxContainer.new()

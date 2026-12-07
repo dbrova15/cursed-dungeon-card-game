@@ -85,6 +85,8 @@ func launch_staged(origin: Vector2, start_scale: Vector2) -> void:
 
 func land(card: Button, destination: Vector2) -> void:
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var card_focus := card.focus_mode
+	card.focus_mode = Control.FOCUS_NONE
 	var glint := card.get_node("LandingGlint") as Control
 	glint.hide()
 	glint.modulate.a = 1.0
@@ -111,6 +113,7 @@ func land(card: Button, destination: Vector2) -> void:
 		glint.hide()
 		if enabled:
 			card.mouse_filter = Control.MOUSE_FILTER_STOP
+			card.focus_mode = card_focus
 		arrivals.erase(card)
 	)
 
@@ -159,6 +162,7 @@ func resolve_localized(art_id: String, title: Callable, intent: Callable, origin
 	enemy.position = origin
 	enemy.scale = Vector2.ONE
 	enemy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	enemy.focus_mode = Control.FOCUS_NONE
 	for card in staged:
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.focus_mode = Control.FOCUS_NONE

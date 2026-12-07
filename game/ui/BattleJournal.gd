@@ -97,10 +97,31 @@ func block_text(absorbed: int) -> String:
 
 func toggle_history() -> void:
 	if panel.visible:
+		var focused := get_viewport().gui_get_focus_owner()
 		panel.hide()
+		if is_instance_valid(focused) and panel.is_ancestor_of(focused):
+			button.grab_focus()
 	elif battle != null:
 		panel.show()
 		update_history()
+		$HistoryPanel/Column/Header/Close.grab_focus()
+
+func scroll_from_close(event: InputEvent) -> void:
+	var step := 0.0
+	if event.is_action_pressed("ui_up", true, true):
+		step = -1.0
+	elif event.is_action_pressed("ui_down", true, true):
+		step = 1.0
+	else:
+		return
+	var scrollbar: VScrollBar = history.get_v_scroll_bar()
+	scrollbar.value += step * history.get_theme_font_size("normal_font_size")
+	get_viewport().set_input_as_handled()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if panel.visible and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		toggle_history()
 
 func update_history() -> void:
 	heading.text = ContentText.title("enemy", battle.enemy.id)

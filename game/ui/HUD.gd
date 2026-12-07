@@ -33,6 +33,7 @@ const PHASE_LABELS := [
 @onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
 @onready var hero_vitals: HeroVitals = $HeroVitals
+@onready var navigation := $RunFocus
 var selected: Array[int] = []
 var mulligan_confirm: Button
 var sign_active := false
@@ -75,6 +76,7 @@ func relocalize_battle() -> void:
 	journal.refresh_locale()
 
 func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
+	navigation.before_render()
 	journal.sync_battle(run.battle, run.phase != Phase.ESCAPE)
 	for container in [hand, actions]:
 		for child in container.get_children():

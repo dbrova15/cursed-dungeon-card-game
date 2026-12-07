@@ -39,7 +39,12 @@ func restore_focus_after_pause(previous: Control) -> bool:
 	if hud.decision_popup.visible:
 		hud.decision_popup.restore_default_focus()
 		return true
-	return false
+	return hud.navigation.restore_focus()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if run.phase == DungeonRun.Phase.ESCAPE and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_action("cancel", null, run.revision)
 
 func _on_action(key: String, value: Variant, version: int) -> void:
 	if get_tree().paused or resolving or version != run.revision:
@@ -83,6 +88,7 @@ func _on_landed(token: int) -> void:
 	refresh()
 	await hud.deal_hand(first, available)
 	resolving = false
+	hud.navigation.restore_focus()
 
 func replace_hand(indices: Array, version: int) -> void:
 	var kept := run.battle.deck.hand.size() - indices.size()
@@ -97,12 +103,14 @@ func replace_hand(indices: Array, version: int) -> void:
 	refresh()
 	await hud.deal_hand(kept, available)
 	resolving = false
+	hud.navigation.restore_focus()
 
 func return_card(index: int, version: int) -> void:
 	run.command("undo", index, version)
 	if run.revision == version:
 		return
 	hud.return_to_hand(index, run)
+	hud.navigation.restore_focus()
 
 func finish_exchange(version: int) -> void:
 	resolving = true
@@ -123,7 +131,9 @@ func finish_exchange(version: int) -> void:
 	refresh()
 
 func refresh() -> void:
-	$Interface/HUD.render(run)
+	hud.render(run)
+	if not resolving:
+		hud.navigation.restore_focus()
 	if run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id:
 		displayed_roll = run.roll_id
 		$Board.roll(run.face,run.roll_id)

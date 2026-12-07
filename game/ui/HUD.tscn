@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/RunDecisionPopup.tscn" id="decision_popup"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleActions.tscn" id="battle_actions"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/enemy_seal_warden.webp" id="bone_priest_portrait"]
+[ext_resource type="Script" path="res://game/ui/RunFocus.gd" id="run_focus"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
@@ -366,7 +367,7 @@ offset_left = 1115.0
 offset_top = 263.0
 offset_right = 1230.0
 offset_bottom = 432.0
-focus_mode = 0
+focus_mode = 2
 mouse_filter = 1
 
 [node name="BlockStone" type="Panel" parent="."]
@@ -514,7 +515,7 @@ offset_top = 575.0
 offset_right = 312.0
 offset_bottom = 744.0
 scale = Vector2(0.73, 0.73)
-focus_mode = 0
+focus_mode = 2
 mouse_filter = 1
 effect_caption_font_size = 11
 
@@ -757,6 +758,37 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="RunFocus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("run_focus")
+
+[node name="Details" type="PanelContainer" parent="RunFocus"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -310.0
+offset_top = 61.0
+offset_right = 310.0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Insets" type="MarginContainer" parent="RunFocus/Details"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="Description" type="Label" parent="RunFocus/Details/Insets"]
+layout_mode = 2
+autowrap_mode = 3
 
 [connection signal="pressed" from="TopStrip/JournalToggle" to="BattleJournal" method="toggle_history"]
 [connection signal="mouse_entered" from="StatusStone" to="." method="show_status_help"]

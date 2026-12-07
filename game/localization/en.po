@@ -454,7 +454,7 @@ msgid "help.goal.title"
 msgstr "Goal of a Run"
 
 msgid "help.hud.body"
-msgstr "Difficulty affects how many events are risky and the costs of actions such as fleeing and replacing opening cards. It applies for the whole run. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Open Journal to review the current battle."
+msgstr "Difficulty affects how many events are risky and the costs of actions such as fleeing and replacing opening cards. It applies for the whole run. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
 
 msgid "help.hud.title"
 msgstr "Difficulty and HUD Symbols"
@@ -585,7 +585,7 @@ msgid "hud.target_hint"
 msgstr "Choose cards to remove."
 
 msgid "hud.turn"
-msgstr "Turn {turn} · Drag cards onto the arena and confirm the row"
+msgstr "Turn {turn} · Prepare cards, then choose End Turn"
 
 msgid "hud.won"
 msgstr "The dark ritual has been interrupted."

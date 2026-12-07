@@ -109,4 +109,5 @@ theme_override_constants/outline_size = 7
 horizontal_alignment = 1
 
 [connection signal="pressed" from="HistoryPanel/Column/Header/Close" to="." method="toggle_history"]
+[connection signal="gui_input" from="HistoryPanel/Column/Header/Close" to="." method="scroll_from_close"]
 [connection signal="timeout" from="SummaryTimer" to="." method="clear_summary"]
