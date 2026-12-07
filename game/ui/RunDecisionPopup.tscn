@@ -80,10 +80,24 @@ visible = false
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="RewardCards" type="HBoxContainer" parent="Panel/Margin/Content"]
+[node name="RewardBody" type="HBoxContainer" parent="Panel/Margin/Content"]
 unique_name_in_owner = true
 visible = false
-size_flags_vertical = 6
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="DiaryArt" type="TextureRect" parent="Panel/Margin/Content/RewardBody"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(320, 0)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RewardCards" type="HBoxContainer" parent="Panel/Margin/Content/RewardBody"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_constants/separation = 18
 script = ExtResource("reward_cards")
 
@@ -138,5 +152,5 @@ text = "Видалити обране"
 
 [connection signal="pressed" from="Panel/Margin/Content/Footer/Back" to="." method="go_back"]
 [connection signal="pressed" from="Panel/Margin/Content/Footer/Confirm" to="." method="confirm_targets"]
-[connection signal="action" from="Panel/Margin/Content/RewardCards" to="." method="forward_reward"]
+[connection signal="action" from="Panel/Margin/Content/RewardBody/RewardCards" to="." method="forward_reward"]
 [connection signal="resized" from="Panel/Margin/Content/TargetScroll" to="." method="fit_target_columns"]

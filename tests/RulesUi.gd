@@ -1,6 +1,7 @@
 extends RefCounted
 
 const P := DungeonRun.Phase
+const DIARY_ART := "res://game/assets/art/catacombs/overgrown/forgotten_diary.webp"
 
 var check: Callable
 var click: Callable
@@ -32,6 +33,7 @@ func verify(main: Node, hud: Control) -> void:
 	run.command("keep", [], run.revision)
 	await verify_expanded_hand(main, hud)
 	await verify_decisions(main, hud, bounds)
+	await verify_forced_diary(main, hud)
 	await verify_diary(main, hud, bounds)
 	await verify_battle_rewards(main, hud, bounds)
 	await verify_shortage(main, hud)
@@ -302,6 +304,10 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 		for child: Control in column.get_children():
 			display_fits = display_fits and panel_bounds.encloses(child.get_global_rect())
 	var bitter: Label = popup.rewards.get_child(1).get_child(1)
+	var diary_art := (popup as Control).get_node_or_null("%DiaryArt") as TextureRect
+	check.call(shows_diary_art(diary_art) and panel_bounds.encloses(diary_art.get_global_rect())
+		and not diary_art.get_global_rect().intersects(popup.rewards.get_global_rect()),
+		"Після читання ілюстрація Щоденника вміщується поруч із нагородами")
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible and display_fits
 		and popup.heading.text == "Забутий Щоденник" and "Скверна +1" in popup.reward_hint.text
 		and "0 HP" in bitter.text and run.cards.size() == before_read + 7,
@@ -326,8 +332,8 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Обрана карта підсвічена, підтвердження доступне")
 	await click.call(popup.back)
 	check.call(run.phase == P.REWARD and popup.visible and run.reward_ids == before and run.hero.hp == 32
-		and run.cards == deck and run.rng.state == rng_state and hud.get_viewport().gui_get_focus_owner() == popup,
-		"Назад зберігає нагороди, HP, колоду й RNG та повертає нейтральний фокус")
+		and run.cards == deck and run.rng.state == rng_state and hud.get_viewport().gui_get_focus_owner() == popup
+		and shows_diary_art(diary_art), "Назад відновлює ілюстрацію й фокус та зберігає нагороди, HP, колоду й RNG")
 	await click.call(popup.rewards.get_child(0).get_child(0))
 	await click.call(popup.target_grid.get_child(0))
 	await click.call(popup.confirm)
@@ -335,7 +341,6 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 		and run.hero.hp == 29 and run.cards.size() == deck.size() - 1
 		and hud.focus_behavior_recursive == hud.scene_focus_behavior and hud.mouse_behavior_recursive == hud.scene_mouse_behavior,
 		"Підтвердження оплачується один раз, відкриває наступну кімнату й повертає ввід")
-	await verify_forced_diary(main, hud)
 
 func verify_forced_diary(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -345,10 +350,15 @@ func verify_forced_diary(main: Node, hud: Control) -> void:
 	main.refresh()
 	await tree.process_frame
 	var popup = hud.decision_popup
+	var diary_art := (popup as Control).get_node_or_null("%DiaryArt") as TextureRect
+	check.call(shows_diary_art(diary_art), "Примусове читання одразу показує ілюстрацію Щоденника")
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible
 		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text
 		and hud.get_viewport().gui_get_focus_owner() == popup,
 		"Примусове читання відкриває модальні нагороди без фокуса на карті")
+
+func shows_diary_art(art: TextureRect) -> bool:
+	return art != null and art.is_visible_in_tree() and art.texture != null and art.texture.resource_path == DIARY_ART
 
 func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run
@@ -368,6 +378,8 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	await tree.process_frame
 	var popup = hud.decision_popup
 	var panel: Rect2 = popup.panel.get_global_rect()
+	var diary_art := (popup as Control).get_node_or_null("%DiaryArt") as TextureRect
+	check.call(diary_art == null or not diary_art.is_visible_in_tree(), "Післябойові нагороди не показують ілюстрацію Щоденника")
 	check.call(run.phase == P.REWARD and run.reward_source == "battle" and popup.visible
 		and popup.heading.text == "Нагорода" and "Бій виграно" in popup.reward_hint.text
 		and bounds.encloses(panel) and absf(panel.get_area() / bounds.get_area() - 0.70) < 0.02
