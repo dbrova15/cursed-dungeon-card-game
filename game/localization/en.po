@@ -196,6 +196,12 @@ msgstr "Battle won. Choose one reward."
 msgid "decision.choose_reward"
 msgstr "Choose one reward."
 
+msgid "decision.face_down_reward"
+msgstr "Face-down reward {position}"
+
+msgid "decision.reward_ok"
+msgstr "OK"
+
 msgid "decision.diary_read"
 msgstr "Diary read. Blight +{count}."
 

@@ -244,6 +244,14 @@ func verify_decisions() -> void:
 	escape()
 	check(popup.has_focus() and popup.rewards.get_child(0).get_child(0) == reward, "Відновився нейтральний фокус тієї самої нагороди")
 	reward.pressed.emit()
+	if not await wait_until(func(): return popup.reward_result.is_visible_in_tree()):
+		return
+	before = snapshot()
+	escape()
+	escape()
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and "Очищений Обіт" in popup.reward_description.text
+		and snapshot() == before, "Після паузи обрана нагорода й кнопка ОК залишаються доступними")
+	popup.reward_ok.pressed.emit()
 	if run.phase != P.TARGET:
 		check(false, "Відкрився вибір карти")
 		return

@@ -458,20 +458,25 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	for column: VBoxContainer in popup.rewards.get_children():
 		for child: Control in column.get_children():
 			display_fits = display_fits and panel_bounds.encloses(child.get_global_rect())
-	var bitter: Label = popup.rewards.get_child(1).get_child(1)
 	var diary_art := (popup as Control).get_node_or_null("%DiaryArt") as TextureRect
 	check.call(shows_diary_art(diary_art) and panel_bounds.encloses(diary_art.get_global_rect())
 		and not diary_art.get_global_rect().intersects(popup.rewards.get_global_rect()),
 		"Після читання ілюстрація Щоденника вміщується поруч із нагородами")
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible and display_fits
 		and popup.heading.text == "Забутий Щоденник" and "Скверна +1" in popup.reward_hint.text
-		and "0 HP" in bitter.text and run.cards.size() == before_read + 7,
-		"Читання одразу відкриває три нагороди у попапі та застосовує ціну один раз")
+		and face_down_rewards(popup) and run.cards.size() == before_read + 7,
+		"Читання одразу відкриває три закриті нагороди у попапі та застосовує ціну один раз")
 	check.call(await modal_blocks_input(hud, run), "Вибір нагороди Щоденника лишається модальним")
 	var before := run.reward_ids.duplicate()
 	var deck := run.cards.duplicate()
 	var rng_state := run.rng.state
 	await click.call(popup.rewards.get_child(0).get_child(0))
+	if not await wait_for_reward_result(popup):
+		return
+	check.call(run.phase == P.REWARD and revealed_rewards(popup, 0) and run.cards == deck
+		and "Очищений Обіт" in popup.reward_description.text and popup.reward_ok.text == "ОК",
+		"Щоденник відкриває всі три карти й показує опис вибраної до підтвердження")
+	await click.call(popup.reward_ok)
 	check.call(await modal_blocks_input(hud, run), "Вибір карти після нагороди Щоденника лишається модальним")
 	await tree.process_frame
 	var last: Button = popup.target_grid.get_child(-1)
@@ -487,9 +492,10 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Обрана карта підсвічена, підтвердження доступне")
 	await click.call(popup.back)
 	check.call(run.phase == P.REWARD and popup.visible and run.reward_ids == before and run.hero.hp == 32
-		and run.cards == deck and run.rng.state == rng_state and hud.get_viewport().gui_get_focus_owner() == popup
-		and shows_diary_art(diary_art), "Назад відновлює ілюстрацію й фокус та зберігає нагороди, HP, колоду й RNG")
-	await click.call(popup.rewards.get_child(0).get_child(0))
+		and run.cards == deck and run.rng.state == rng_state and popup.reward_ok.has_focus()
+		and shows_diary_art(diary_art) and revealed_rewards(popup, 0),
+		"Назад відновлює відкриті нагороди й той самий вибір зі збереженням HP, колоди й RNG")
+	await click.call(popup.reward_ok)
 	await click.call(popup.target_grid.get_child(0))
 	await click.call(popup.confirm)
 	check.call(run.phase == P.ROLL_INTENT and run.room == 2 and not popup.visible
@@ -557,17 +563,37 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	var offers := run.reward_ids.duplicate()
 	var deck := run.cards.duplicate()
 	var hp := run.hero.hp
+	check.call(face_down_rewards(popup), "Три післябойові нагороди мають однакові сорочки без назв і описів")
 	await press_key(viewport, KEY_TAB)
 	check.call(viewport.gui_get_focus_owner() == popup.rewards.get_child(0).get_child(0),
 		"Tab переводить фокус із рамки попапа на першу нагороду")
 	await press_key(viewport, KEY_ENTER)
+	if not await wait_for_reward_result(popup):
+		return
+	check.call(run.phase == P.REWARD and revealed_rewards(popup, 0) and popup.reward_ok.has_focus()
+		and run.cards == deck and run.hero.hp == hp and bounds.encloses(popup.reward_ok.get_global_rect()),
+		"Відкриті нагороди очікують ОК після вибору клавіатурою")
+	await press_key(viewport, KEY_ENTER)
 	check.call(run.phase == P.TARGET and popup.visible and "Очищений Обіт" == popup.heading.text,
-		"Післябойова нагорода відкриває вибір карти в тому самому попапі")
+		"ОК відкриває вибір карти для післябойової нагороди в тому самому попапі")
 	await click.call(popup.back)
 	check.call(run.phase == P.REWARD and popup.visible and popup.heading.text == "Нагорода"
-		and run.reward_ids == offers and run.cards == deck and run.hero.hp == hp,
-		"Назад повертає ті самі післябойові нагороди без витрати HP")
+		and run.reward_ids == offers and run.cards == deck and run.hero.hp == hp and revealed_rewards(popup, 0),
+		"Назад повертає ті самі відкриті післябойові нагороди зі збереженим вибором")
 	await click.call(popup.rewards.get_child(2).get_child(0))
+	check.call(run.phase == P.REWARD and revealed_rewards(popup, 0)
+		and popup.reward_description.text.begins_with("Очищений Обіт"), "Відкриті карти зберігають перший вибір")
+	run.reward_ids.assign(["blade", "endurance_mark", "restrained_step"])
+	main.refresh()
+	await tree.process_frame
+	check.call(face_down_rewards(popup), "Нова пропозиція починається із закритих карт")
+	var before_confirmation := run.revision
+	await click.call(popup.rewards.get_child(2).get_child(0))
+	if not await wait_for_reward_result(popup):
+		return
+	check.call(run.revision == before_confirmation and run.cards == deck and revealed_rewards(popup, 2)
+		and popup.reward_description.text.begins_with("Стриманий Крок"), "Карта ще не додана до натискання ОК")
+	await click.call(popup.reward_ok)
 	check.call(run.room == 1 and run.phase == P.ROLL_INTENT and not popup.visible and "restrained_step" in run.cards,
 		"Вибрана післябойова нагорода додається до колоди й відкриває наступну кімнату")
 
@@ -639,14 +665,50 @@ func move_pointer(viewport: Viewport, position: Vector2) -> void:
 	viewport.push_input(input, true)
 	await tree.process_frame
 
+func face_down_rewards(panel: Control) -> bool:
+	if panel.rewards.get_child_count() != 3:
+		return false
+	for column: VBoxContainer in panel.rewards.get_children():
+		var card := column.get_child(0) as Button
+		var label := Localization.text("decision.face_down_reward", {"position": column.get_index() + 1})
+		if column.get_child_count() != 1 or card.icon == null \
+			or not card.icon.resource_path.ends_with("/card_back_player.png") \
+			or not card.text.is_empty() or not card.tooltip_text.is_empty() \
+			or not card.accessibility_description.is_empty() or card.accessibility_name != label:
+			return false
+	return true
+
+func wait_for_reward_result(popup: Control) -> bool:
+	var deadline := tree.create_timer(2.0)
+	while not popup.reward_result.is_visible_in_tree() and deadline.time_left > 0.0:
+		await tree.process_frame
+	var ready: bool = popup.reward_result.is_visible_in_tree()
+	if not ready:
+		check.call(false, "Після перевертання видно опис нагороди та кнопку ОК")
+	return ready
+
+func revealed_rewards(panel: Control, chosen: int) -> bool:
+	if panel.rewards.get_child_count() != 3 or not panel.reward_result.is_visible_in_tree():
+		return false
+	for column: VBoxContainer in panel.rewards.get_children():
+		var card := column.get_child(0) as Button
+		var picture := card.get_node_or_null("Picture") as TextureRect
+		if picture == null or picture.texture == null or card.button_pressed != (column.get_index() == chosen) \
+				or card.focus_mode != Control.FOCUS_NONE:
+			return false
+	return true
+
 func verify_reward_art(main: Node, panel: Control) -> void:
 	var run: DungeonRun = main.run
 	var groups := [
-		["empowered_defend", "restrained_step", "step_back"],
-		["blade", "oath_strike", "forbidden_technique"],
-		["rest", "bitter_potion", "dark_resolve"],
-		["purified_vow", "purification_scroll", "forbidden_ritual"],
-		["endurance_mark", "hollow_gaze"],
+		["empowered_defend", "restrained_step"],
+		["step_back", "blade"],
+		["oath_strike", "forbidden_technique"],
+		["rest", "bitter_potion"],
+		["dark_resolve", "purified_vow"],
+		["purification_scroll", "forbidden_ritual"],
+		["endurance_mark"],
+		["hollow_gaze"],
 	]
 	for group: Array in groups:
 		run.reward_ids.assign(group)

@@ -196,6 +196,12 @@ msgstr "Бій виграно. Оберіть одну нагороду."
 msgid "decision.choose_reward"
 msgstr "Оберіть одну нагороду."
 
+msgid "decision.face_down_reward"
+msgstr "Закрита нагорода №{position}"
+
+msgid "decision.reward_ok"
+msgstr "ОК"
+
 msgid "decision.diary_read"
 msgstr "Щоденник прочитано. Скверна +{count}."
 

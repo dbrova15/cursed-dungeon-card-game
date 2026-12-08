@@ -17,6 +17,9 @@ const Phase := DungeonRun.Phase
 @onready var reward_body: HBoxContainer = %RewardBody
 @onready var diary_art: TextureRect = %DiaryArt
 @onready var rewards := %RewardCards
+@onready var reward_result: VBoxContainer = %RewardResult
+@onready var reward_description: Label = %RewardDescription
+@onready var reward_ok: Button = %RewardOk
 @onready var target_hint: Label = %TargetHint
 @onready var target_scroll: ScrollContainer = %TargetScroll
 @onready var target_grid: GridContainer = %TargetGrid
@@ -44,7 +47,9 @@ func render(run: DungeonRun) -> void:
 		for child in container.get_children():
 			container.remove_child(child)
 			child.queue_free()
-	rewards.clear_cards()
+	rewards.prepare(run)
+	reward_result.hide()
+	reward_description.hide()
 	if not visible:
 		return
 	BattleText.message(back, "menu.back")
@@ -73,7 +78,10 @@ func render(run: DungeonRun) -> void:
 				render_event_context(run, diary_art)
 			else:
 				BattleText.message(heading, "phase.reward")
-			rewards.render(run)
+			rewards.render()
+			if rewards.has_revealed_reward():
+				render_reward_result()
+				first = reward_ok
 		Phase.TARGET: first = render_targets(run, diary_step)
 	focus_mode = Control.FOCUS_CLICK if first == null else Control.FOCUS_NONE
 	default_focus = self if first == null else first
@@ -243,6 +251,23 @@ func link_target_footer() -> void:
 
 func forward_reward(key: String, value: Variant, revision: int) -> void:
 	action.emit(key, value, revision)
+
+func render_reward_result() -> void:
+	reward_hint.hide()
+	BattleText.bind(reward_description, &"text", rewards.revealed_description())
+	BattleText.message(reward_ok, "decision.reward_ok")
+	reward_description.show()
+	reward_result.show()
+
+func finish_reward_reveal() -> void:
+	render_reward_result()
+	focus_mode = Control.FOCUS_NONE
+	default_focus = reward_ok
+	reward_ok.grab_focus()
+
+func confirm_reward() -> void:
+	if reward_result.is_visible_in_tree():
+		rewards.confirm_revealed_reward(version)
 
 func confirm_targets() -> void:
 	if corruption_shortage:

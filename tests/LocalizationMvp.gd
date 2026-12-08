@@ -207,6 +207,12 @@ func verify_menu() -> void:
 	await get_tree().process_frame
 	check(hud.decision_popup.heading.text == "Reward" and hud.decision_popup.reward_hint.text.begins_with("Battle won"),
 		"Англійська післябойова нагорода")
+	var hidden: Button = hud.decision_popup.rewards.get_child(1).get_child(0)
+	check(hidden.accessibility_name == "Face-down reward 2" and hidden.tooltip_text.is_empty(),
+		"Англійська назва для доступності приховує вміст закритої нагороди")
+	run.reward_ids.assign(["purification_scroll", "endurance_mark"])
+	battle.refresh()
+	await get_tree().process_frame
 	var mark_summary: Label = hud.decision_popup.rewards.get_child(1).get_child(1)
 	check("−2 damage" in mark_summary.text and "2.0" not in mark_summary.text, "Цілі числа в описі ефекту JSON")
 	run.phase = P.LOST

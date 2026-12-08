@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_backs/ui/card_back_player.png" id="back"]
+
+[node name="RewardCardBack" type="Button"]
+custom_minimum_size = Vector2(115, 169)
+theme = ExtResource("theme")
+theme_type_variation = &"BattleCard"
+icon = ExtResource("back")
+icon_alignment = 1
+expand_icon = true

@@ -184,13 +184,23 @@ func verify_choices(screen: RunScreen) -> void:
 	check(run.phase == P.REWARD and popup.has_focus(), "A без вибраної нагороди не витрачає її")
 	await press(JOY_BUTTON_DPAD_RIGHT)
 	check(popup.rewards.get_child(0).get_child(0).has_focus(), "Хрестовина переводить нейтральний фокус на нагороду")
+	await press(JOY_BUTTON_X)
+	check(run.phase == P.REWARD and not screen.hud.navigation.details.visible
+		and not screen.hud.navigation.inspect_hint.visible, "X не розкриває закриту нагороду")
 	await press(JOY_BUTTON_A)
-	check(run.phase == P.TARGET, "A на нагороді відкриває вибір карти")
+	if not await wait_until(func(): return popup.reward_result.is_visible_in_tree()):
+		check(false, "A відкриває три нагороди й опис вибраної")
+		return
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and "Очищений Обіт" in popup.reward_description.text,
+		"A на закритій карті показує нагороду й фокусує ОК")
+	await press(JOY_BUTTON_B)
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus(), "B залишає вікно відкритим")
+	await press(JOY_BUTTON_A)
+	check(run.phase == P.TARGET, "A на ОК переходить до вибору карти для очищення")
 	if run.phase != P.TARGET:
 		return
 	await press(JOY_BUTTON_B)
-	check(run.phase == P.REWARD and popup.has_focus(), "B у виборі карти повертає до тих самих нагород")
-	await press(JOY_BUTTON_DPAD_RIGHT)
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus(), "B у виборі карти повертає до відкритих нагород і того самого ОК")
 	await press(JOY_BUTTON_A)
 	var target: Button = popup.target_grid.get_child(-1)
 	check(await navigate_to(target), "Остання карта у вікні очищення доступна хрестовиною")
