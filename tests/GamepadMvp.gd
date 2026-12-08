@@ -93,9 +93,35 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(card != null and card.get_parent() == hud.hand and not card.disabled, "Планування фокусує доступну карту")
 	if card == null or card.get_parent() != hud.hand:
 		return
+	var inspect_hint: Label = hud.navigation.inspect_hint
+	check(inspect_hint.is_visible_in_tree() and inspect_hint.text == Localization.text("hud.inspect_hint")
+		and inspect_hint.get_focus_mode_with_override() == Control.FOCUS_NONE, "Вибрана карта показує підказку X без додаткового фокуса")
+	var hint_bounds := inspect_hint.get_global_rect()
+	var screen_center := screen.get_viewport_rect().get_center()
+	check(is_equal_approx(hint_bounds.get_center().x, screen_center.x)
+		and hint_bounds.position.y >= hud.next_turn_view.get_global_rect().end.y
+		and hint_bounds.end.y <= hud.hand.get_global_rect().position.y,
+		"Підказка X розташована між прогнозом і рукою")
+	card.release_focus()
+	check(not inspect_hint.is_visible_in_tree(), "Підказка X зникає, коли фокуса немає")
+	card.grab_focus()
+	var key := InputEventKey.new()
+	key.keycode = KEY_SHIFT
+	key.pressed = true
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+	check(not inspect_hint.is_visible_in_tree(), "Клавіатура приховує підказку геймпада")
+	key = key.duplicate() as InputEventKey
+	key.pressed = false
+	Input.parse_input_event(key)
+	await press(JOY_BUTTON_Y)
+	check(not hud.navigation.details.visible, "Y стандартного геймпада не відкриває опис")
 	await press(JOY_BUTTON_X)
-	check(hud.navigation.details.visible and hud.navigation.description.text == card.tooltip_text,
+	check(inspect_hint.is_visible_in_tree() and hud.navigation.details.visible and hud.navigation.description.text == card.tooltip_text,
 		"X показує повний ефект карти")
+	var details: PanelContainer = hud.navigation.details
+	check(details.get_global_rect().get_center().distance_to(screen_center) <= 1.0,
+		"Відкритий опис карти розташований по центру екрана")
 	await press(JOY_BUTTON_A)
 	check(run.battle.prepared.size() == 1 and not hud.navigation.details.visible and focused() != null,
 		"A готує рівно одну карту й залишає доступний фокус")
@@ -108,15 +134,23 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	await press(JOY_BUTTON_A)
 	check(run.battle.prepared.is_empty() and focused() != null, "A повертає карту з арени")
 	await wait_until(func(): return hud.deck_motion.active_returns.is_empty())
+	for display: Control in [hud.next_turn_view, hud.hero_statuses, hud.enemy_statuses, hud.get_node("Oath")]:
+		check(display.get_focus_mode_with_override() == Control.FOCUS_NONE and not await navigate_to(display),
+			"Хрестовина пропускає інформаційний вузол %s" % display.name)
 	check(await navigate_to(hud.intent_card), "Намір ворога доступний хрестовиною")
 	await press(JOY_BUTTON_X)
 	check(hud.navigation.description.text == hud.intent_card.tooltip_text, "X показує опис наміру ворога")
+	check(details.get_global_rect().get_center().distance_to(screen_center) <= 1.0,
+		"Опис наміру лишається по центру після зміни тексту")
 	check(await navigate_to(hud.journal.button), "Журнал доступний хрестовиною")
 	await press(JOY_BUTTON_A)
 	check(hud.journal.panel.visible, "A відкриває журнал")
+	check(focused() == hud.journal.panel.get_node("Column/Header/Close") and not inspect_hint.is_visible_in_tree(),
+		"Кнопка без опису отримує фокус без підказки X")
 	await press(JOY_BUTTON_B)
 	check(not hud.journal.panel.visible and hud.journal.button.has_focus(), "B закриває журнал і відновлює фокус")
 	check(await navigate_to(hud.battle_actions.escape_button), "Кнопка втечі доступна хрестовиною")
+	check(inspect_hint.is_visible_in_tree(), "Підказка X враховує доступний опис кнопки втечі")
 	await press(JOY_BUTTON_A)
 	check(run.phase == P.ESCAPE, "A відкриває підтвердження втечі")
 	await press(JOY_BUTTON_B)

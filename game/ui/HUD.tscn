@@ -5,8 +5,8 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_backs/ui/card_back_dungeon.png" id="back_dungeon"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hero.webp" id="hero"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/journal.svg" id="journal_icon"]
 [ext_resource type="PackedScene" path="res://game/ui/HeroVitals.tscn" id="hero_vitals"]
-[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/insignia.svg" id="insignia"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone_art"]
 [ext_resource type="Shader" path="res://game/ui/PortraitArch.gdshader" id="arch_shader"]
 [ext_resource type="Script" path="res://game/ui/ArenaPlay.gd" id="arena_play"]
@@ -20,26 +20,21 @@
 [ext_resource type="PackedScene" path="res://game/ui/BattleActions.tscn" id="battle_actions"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/enemy_seal_warden.webp" id="bone_priest_portrait"]
 [ext_resource type="Script" path="res://game/ui/RunFocus.gd" id="run_focus"]
+[ext_resource type="PackedScene" path="res://game/ui/BattleStatusView.tscn" id="battle_status"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
 shader = ExtResource("arch_shader")
 shader_parameter/arch_center = 0.40
-[sub_resource type="AtlasTexture" id="shield"]
-atlas = ExtResource("insignia")
-region = Rect2(192,0,64,64)
-[sub_resource type="AtlasTexture" id="blade"]
-atlas = ExtResource("insignia")
-region = Rect2(256,0,64,64)
-[sub_resource type="AtlasTexture" id="spiral"]
-atlas = ExtResource("insignia")
-region = Rect2(320,0,64,64)
 [sub_resource type="StyleBoxFlat" id="blood"]
 bg_color = Color(0.49,0.048,0.047,1)
 corner_radius_top_left = 8
 corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxFlat" id="empty"]
 bg_color = Color(0.10,0.05,0.05,1)
+[sub_resource type="StyleBoxLine" id="bar_separator"]
+color = Color(0.318, 0.286, 0.196, 1)
+vertical = true
 [node name="HUD" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -49,66 +44,120 @@ enemy_portrait_overrides = Dictionary[String, Texture2D]({
 "enemy_bone_priest": ExtResource("bone_priest_portrait")
 })
 
-[node name="TopStrip" type="HBoxContainer" parent="."]
+[node name="TopStrip" type="Panel" parent="."]
 layout_mode = 1
 anchor_right = 1.0
-offset_left = 204.0
-offset_top = 20.0
-offset_right = -214.0
-offset_bottom = 63.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = 72.0
 mouse_filter = 2
-theme_override_constants/separation = 8
 
-[node name="PhaseStone" type="PanelContainer" parent="TopStrip"]
-custom_minimum_size = Vector2(242, 43)
-size_flags_vertical = 0
+[node name="Content" type="HBoxContainer" parent="TopStrip"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 6.0
+offset_right = -12.0
+offset_bottom = -6.0
 mouse_filter = 2
-theme_type_variation = &"ChoiceFrame"
+theme_override_constants/separation = 0
 
-[node name="Title" type="Label" parent="TopStrip/PhaseStone"]
-layout_mode = 2
+[node name="PhaseStone" type="VBoxContainer" parent="TopStrip/Content"]
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="TopStrip/Content/PhaseStone"]
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 19
 theme_type_variation = &"Heading"
 
-[node name="JournalToggle" type="Button" parent="TopStrip"]
+[node name="Round" type="Label" parent="TopStrip/Content/PhaseStone"]
 visible = false
-custom_minimum_size = Vector2(116, 43)
-size_flags_vertical = 0
-text = "Журнал"
-tooltip_text = "Історія поточного бою"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.776, 0.725, 0.604, 1)
 
-[node name="NoticeStone" type="PanelContainer" parent="TopStrip"]
-visible = false
-custom_minimum_size = Vector2(0, 74)
+[node name="HeroStatuses" parent="TopStrip/Content" instance=ExtResource("battle_status")]
 size_flags_horizontal = 3
-size_flags_vertical = 0
+theme_type_variation = &"TopBarAction"
+value_font_size = 18
+
+[node name="Content" parent="TopStrip/Content/HeroStatuses" index="0"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_right = 0
+
+[node name="Metrics" parent="TopStrip/Content/HeroStatuses/Content/Row" index="1"]
+theme_override_constants/separation = 0
+caption_font_size = 12
+
+[node name="Divider" type="VSeparator" parent="TopStrip/Content/HeroStatuses"]
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = -4.0
+offset_right = 1.0
+mouse_filter = 2
+theme_override_styles/separator = SubResource("bar_separator")
+
+[node name="JournalToggle" type="Button" parent="TopStrip/Content"]
+visible = false
+size_flags_horizontal = 3
+theme_type_variation = &"TopBarAction"
+icon = ExtResource("journal_icon")
+icon_alignment = 1
+tooltip_text = "Історія поточного бою"
+accessibility_name = "Журнал"
+
+[node name="Divider" type="VSeparator" parent="TopStrip/Content/JournalToggle"]
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = -4.0
+offset_right = 1.0
+mouse_filter = 2
+theme_override_styles/separator = SubResource("bar_separator")
+
+[node name="PauseSlot" type="Control" parent="TopStrip/Content"]
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Divider" type="VSeparator" parent="TopStrip/Content/PauseSlot"]
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = -4.0
+offset_right = 1.0
+mouse_filter = 2
+theme_override_styles/separator = SubResource("bar_separator")
+
+[node name="NoticeStone" type="PanelContainer" parent="."]
+visible = false
+offset_left = 170.0
+offset_top = 86.0
+offset_right = 771.0
+offset_bottom = 134.0
 mouse_filter = 2
 theme_type_variation = &"ChoiceFrame"
 
-[node name="Notice" type="Label" parent="TopStrip/NoticeStone"]
-layout_mode = 2
-mouse_filter = 2
+[node name="Notice" type="Label" parent="NoticeStone"]
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 
-[node name="NoticeSpace" type="Control" parent="TopStrip"]
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="EnemyPhaseStone" type="PanelContainer" parent="TopStrip"]
+[node name="EnemyPhaseStone" type="PanelContainer" parent="."]
 visible = false
-custom_minimum_size = Vector2(229, 43)
-size_flags_vertical = 0
+offset_left = 782.0
+offset_top = 77.0
+offset_right = 1011.0
+offset_bottom = 120.0
 mouse_filter = 2
 theme_type_variation = &"ChoiceFrame"
 
-[node name="EnemyPhase" type="Label" parent="TopStrip/EnemyPhaseStone"]
-layout_mode = 2
+[node name="EnemyPhase" type="Label" parent="EnemyPhaseStone"]
 mouse_filter = 1
 theme_override_colors/font_color = Color(0.91, 0.81, 0.58, 1)
 theme_override_font_sizes/font_size = 14
@@ -116,24 +165,26 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="PauseSlot" type="Control" parent="TopStrip"]
-custom_minimum_size = Vector2(43, 43)
-size_flags_vertical = 0
+[node name="TurnHintStone" type="Panel" parent="."]
+visible = false
+offset_left = 409.5
+offset_top = 157.5
+offset_right = 870.5
+offset_bottom = 200.5
 mouse_filter = 2
 
 [node name="MessageStone" type="Panel" parent="."]
 offset_left = 310.0
-offset_top = 410.0
+offset_top = 144.2
 offset_right = 970.0
-offset_bottom = 458.0
+offset_bottom = 213.8
 mouse_filter = 2
-
 
 [node name="Info" type="Label" parent="."]
 offset_left = 322.0
-offset_top = 414.0
+offset_top = 147.2
 offset_right = 958.0
-offset_bottom = 454.0
+offset_bottom = 210.8
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -142,19 +193,20 @@ theme_override_font_sizes/font_size = 17
 
 [node name="DungeonStone" type="Panel" parent="."]
 offset_left = 44.0
-offset_top = 12.0
+offset_top = 86.0
 offset_right = 160.0
-offset_bottom = 186.0
+offset_bottom = 235.64
 mouse_filter = 2
 
 
 [node name="DungeonBackBottom" type="TextureRect" parent="."]
 visible = false
 modulate = Color(0.55, 0.54, 0.46, 1)
-offset_left = 57.0
-offset_top = 31.0
-offset_right = 134.0
-offset_bottom = 144.0
+offset_left = 62.39
+offset_top = 102.34
+offset_right = 139.39
+offset_bottom = 215.34
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -163,10 +215,11 @@ texture = ExtResource("back_dungeon")
 [node name="DungeonBackMiddle" type="TextureRect" parent="."]
 visible = false
 modulate = Color(0.75, 0.73, 0.65, 1)
-offset_left = 62.0
-offset_top = 26.0
-offset_right = 139.0
-offset_bottom = 139.0
+offset_left = 67.39
+offset_top = 98.04
+offset_right = 144.39
+offset_bottom = 211.04
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -174,10 +227,11 @@ texture = ExtResource("back_dungeon")
 
 [node name="DungeonBackIcon" type="TextureRect" parent="."]
 visible = false
-offset_left = 67.0
-offset_top = 21.0
-offset_right = 144.0
-offset_bottom = 134.0
+offset_left = 72.39
+offset_top = 93.74
+offset_right = 149.39
+offset_bottom = 206.74
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -186,9 +240,9 @@ texture = ExtResource("back_dungeon")
 [node name="Dungeon" type="Label" parent="."]
 mouse_filter = 1
 offset_left = 51.0
-offset_top = 144.0
+offset_top = 199.52
 offset_right = 153.0
-offset_bottom = 178.0
+offset_bottom = 228.76
 text = "Колода\nпідземелля"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -198,19 +252,20 @@ theme_type_variation = &"Heading"
 
 [node name="DiscardStone" type="Panel" parent="."]
 offset_left = 44.0
-offset_top = 193.0
+offset_top = 240.0
 offset_right = 160.0
-offset_bottom = 367.0
+offset_bottom = 389.64
 mouse_filter = 2
 
 
 [node name="DiscardBottom" type="TextureRect" parent="."]
 visible = false
 modulate = Color(0.55, 0.54, 0.46, 1)
-offset_left = 57.0
-offset_top = 212.0
-offset_right = 134.05
-offset_bottom = 325.23
+offset_left = 62.394
+offset_top = 256.34
+offset_right = 139.444
+offset_bottom = 369.57
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -219,10 +274,11 @@ texture = ExtResource("back_player")
 [node name="DiscardMiddle" type="TextureRect" parent="."]
 visible = false
 modulate = Color(0.75, 0.73, 0.65, 1)
-offset_left = 62.0
-offset_top = 207.0
-offset_right = 139.05
-offset_bottom = 320.23
+offset_left = 67.394
+offset_top = 252.04
+offset_right = 144.444
+offset_bottom = 365.27
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -230,10 +286,11 @@ texture = ExtResource("back_player")
 
 [node name="DiscardIcon" type="TextureRect" parent="."]
 visible = false
-offset_left = 67.0
-offset_top = 202.0
-offset_right = 144.05
-offset_bottom = 315.23
+offset_left = 72.394
+offset_top = 247.74
+offset_right = 149.444
+offset_bottom = 360.97
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -242,9 +299,9 @@ texture = ExtResource("back_player")
 [node name="Discard" type="Label" parent="."]
 mouse_filter = 1
 offset_left = 51.0
-offset_top = 325.0
+offset_top = 353.52
 offset_right = 153.0
-offset_bottom = 359.0
+offset_bottom = 382.76
 text = "Скид\n0"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -254,18 +311,19 @@ theme_type_variation = &"Heading"
 
 [node name="DrawStone" type="Panel" parent="."]
 offset_left = 44.0
-offset_top = 374.0
+offset_top = 394.0
 offset_right = 160.0
-offset_bottom = 552.0
+offset_bottom = 547.08
 mouse_filter = 2
 
 
 [node name="DrawBottom" type="TextureRect" parent="."]
 modulate = Color(0.55, 0.54, 0.46, 1)
-offset_left = 57.0
-offset_top = 393.0
-offset_right = 137.0
-offset_bottom = 506.0
+offset_left = 62.6
+offset_top = 410.34
+offset_right = 142.6
+offset_bottom = 523.34
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -273,20 +331,22 @@ texture = ExtResource("back_player")
 
 [node name="DrawMiddle" type="TextureRect" parent="."]
 modulate = Color(0.75, 0.73, 0.65, 1)
-offset_left = 62.0
-offset_top = 388.0
-offset_right = 142.0
-offset_bottom = 501.0
+offset_left = 67.6
+offset_top = 406.04
+offset_right = 147.6
+offset_bottom = 519.04
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("back_player")
 
 [node name="DrawIcon" type="TextureRect" parent="."]
-offset_left = 67.0
-offset_top = 383.0
-offset_right = 147.0
-offset_bottom = 496.0
+offset_left = 72.6
+offset_top = 401.74
+offset_right = 152.6
+offset_bottom = 514.74
+scale = Vector2(0.86, 0.86)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -294,9 +354,9 @@ texture = ExtResource("back_player")
 
 [node name="Draw" type="Label" parent="."]
 offset_left = 51.0
-offset_top = 506.0
+offset_top = 507.52
 offset_right = 153.0
-offset_bottom = 544.0
+offset_bottom = 540.2
 text = "Колода гравця"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -306,26 +366,26 @@ theme_type_variation = &"Heading"
 
 [node name="EnemyNiche" type="Panel" parent="."]
 offset_left = 1082.0
-offset_top = 14.0
+offset_top = 77.0
 offset_right = 1262.0
-offset_bottom = 221.0
+offset_bottom = 284.0
 mouse_filter = 2
 
 
 [node name="Portrait" type="TextureRect" parent="."]
 offset_left = 1092.0
-offset_top = 24.0
+offset_top = 87.0
 offset_right = 1252.0
-offset_bottom = 166.0
+offset_bottom = 229.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Foe" type="Label" parent="."]
 offset_left = 1091.0
-offset_top = 169.0
+offset_top = 232.0
 offset_right = 1253.0
-offset_bottom = 213.0
+offset_bottom = 276.0
 mouse_filter = 1
 text = ""
 horizontal_alignment = 1
@@ -337,16 +397,16 @@ theme_type_variation = &"Heading"
 
 [node name="HealthFrame" type="Panel" parent="."]
 offset_left = 1082.0
-offset_top = 227.0
+offset_top = 289.0
 offset_right = 1262.0
-offset_bottom = 255.0
+offset_bottom = 317.0
 mouse_filter = 2
 
 [node name="EnemyHP" type="ProgressBar" parent="."]
 offset_left = 1099.0
-offset_top = 233.0
+offset_top = 295.0
 offset_right = 1245.0
-offset_bottom = 249.0
+offset_bottom = 311.0
 mouse_filter = 2
 show_percentage = false
 theme_override_styles/fill = SubResource("blood")
@@ -354,9 +414,9 @@ theme_override_styles/background = SubResource("empty")
 
 [node name="EnemyVital" type="Label" parent="."]
 offset_left = 1099.0
-offset_top = 227.0
+offset_top = 289.0
 offset_right = 1245.0
-offset_bottom = 255.0
+offset_bottom = 317.0
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 14
@@ -364,103 +424,12 @@ theme_override_font_sizes/font_size = 14
 [node name="Intent" parent="." instance=ExtResource("intent_card")]
 visible = false
 offset_left = 1115.0
-offset_top = 263.0
+offset_top = 322.0
 offset_right = 1230.0
-offset_bottom = 432.0
+offset_bottom = 491.0
+focus_neighbor_top = NodePath("../TopStrip/Content/JournalToggle")
 focus_mode = 2
 mouse_filter = 1
-
-[node name="BlockStone" type="Panel" parent="."]
-offset_left = 447.0
-offset_top = 463.0
-offset_right = 573.0
-offset_bottom = 499.0
-mouse_filter = 2
-
-
-[node name="Block" type="Label" parent="."]
-offset_left = 476.0
-offset_top = 467.0
-offset_right = 567.0
-offset_bottom = 495.0
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
-
-[node name="AttackStone" type="Panel" parent="."]
-offset_left = 577.0
-offset_top = 463.0
-offset_right = 703.0
-offset_bottom = 499.0
-mouse_filter = 2
-
-
-[node name="Attack" type="Label" parent="."]
-offset_left = 606.0
-offset_top = 467.0
-offset_right = 697.0
-offset_bottom = 495.0
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
-
-[node name="StatusStone" type="Panel" parent="."]
-offset_left = 707.0
-offset_top = 463.0
-offset_right = 833.0
-offset_bottom = 499.0
-mouse_filter = 1
-
-[node name="StatusHelp" type="PanelContainer" parent="StatusStone"]
-visible = false
-z_index = 1
-layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_type_variation = &"ChoiceFrame"
-
-[node name="Explanation" type="Label" parent="StatusStone/StatusHelp"]
-layout_mode = 2
-mouse_filter = 2
-text = "Знак Витримки · діє на перший удар"
-
-[node name="Status" type="Label" parent="."]
-offset_left = 736.0
-offset_top = 467.0
-offset_right = 827.0
-offset_bottom = 495.0
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
-
-[node name="EnergyStone" type="Panel" parent="."]
-offset_left = 418.0
-offset_top = 503.0
-offset_right = 862.0
-offset_bottom = 538.0
-mouse_filter = 2
-
-
-[node name="Energy" type="Label" parent="."]
-offset_left = 425.0
-offset_top = 507.0
-offset_right = 855.0
-offset_bottom = 534.0
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 19
-theme_type_variation = &"Heading"
 
 [node name="LeftHearth" parent="." instance=ExtResource("hud_brazier")]
 offset_left = 151.0
@@ -515,7 +484,7 @@ offset_top = 575.0
 offset_right = 312.0
 offset_bottom = 744.0
 scale = Vector2(0.73, 0.73)
-focus_mode = 2
+focus_mode = 0
 mouse_filter = 1
 effect_caption_font_size = 11
 
@@ -572,10 +541,11 @@ expanded_right_margin = 126.0
 places = [NodePath("../Slot1"), NodePath("../Slot2"), NodePath("../Slot3"), NodePath("../Slot4"), NodePath("../Slot5")]
 
 [node name="HeroVitals" parent="." instance=ExtResource("hero_vitals")]
+visible = false
 offset_left = 1110.0
-offset_top = 443.0
+offset_top = 494.0
 offset_right = 1259.0
-offset_bottom = 604.0
+offset_bottom = 614.0
 
 [node name="Actions" type="VBoxContainer" parent="."]
 offset_left = 1076.0
@@ -594,9 +564,9 @@ offset_bottom = 718.0
 
 [node name="ChoicesStone" type="PanelContainer" parent="."]
 offset_left = 288.0
-offset_top = 135.0
+offset_top = 222.0
 offset_right = 993.0
-offset_bottom = 399.0
+offset_bottom = 443.0
 theme_type_variation = &"ChoiceFrame"
 mouse_filter = 2
 script = ExtResource("run_choices")
@@ -617,41 +587,11 @@ size_flags_horizontal = 3
 alignment = 1
 theme_override_constants/separation = 3
 
-[node name="BlockSigil" type="TextureRect" parent="."]
-offset_left = 454.0
-offset_top = 472.0
-offset_right = 478.0
-offset_bottom = 490.0
-mouse_filter = 2
-expand_mode = 1
-texture = SubResource("shield")
-
-
-[node name="AttackSigil" type="TextureRect" parent="."]
-offset_left = 584.0
-offset_top = 472.0
-offset_right = 608.0
-offset_bottom = 490.0
-mouse_filter = 2
-expand_mode = 1
-texture = SubResource("blade")
-
-
-[node name="StatusSigil" type="TextureRect" parent="."]
-offset_left = 714.0
-offset_top = 472.0
-offset_right = 738.0
-offset_bottom = 490.0
-mouse_filter = 2
-expand_mode = 1
-texture = SubResource("spiral")
-
-
 [node name="EnemyArchivolt" type="TextureRect" parent="."]
 offset_left = 1092.0
-offset_top = 24.0
+offset_top = 87.0
 offset_right = 1252.0
-offset_bottom = 166.0
+offset_bottom = 229.0
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("stone_art")
@@ -675,13 +615,36 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 info_label = NodePath("../Info")
-button = NodePath("../TopStrip/JournalToggle")
+button = NodePath("../TopStrip/Content/JournalToggle")
+
+[node name="EnemyStatuses" parent="." instance=ExtResource("battle_status")]
+offset_left = 1021.0
+offset_top = 77.0
+offset_right = 1077.0
+offset_bottom = 115.0
+
+[node name="Content" parent="EnemyStatuses" index="0"]
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="Metrics" parent="EnemyStatuses/Content/Row" index="1"]
+theme_override_constants/separation = 3
+alignment = 0
+vertical = true
+metric_minimum_height = 32
+
+[node name="NextTurn" parent="." instance=ExtResource("battle_status")]
+offset_left = 398.0
+offset_top = 465.0
+offset_right = 882.0
+offset_bottom = 513.0
+heading_key = "forecast.heading"
 
 [node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target")]
 offset_left = 421.0
-offset_top = 182.0
+offset_top = 246.0
 offset_right = 859.0
-offset_bottom = 379.0
+offset_bottom = 443.0
 mouse_filter = 1
 script = ExtResource("arena_play")
 arrival_seconds = 1.0
@@ -716,9 +679,9 @@ discard_top = NodePath("../DiscardIcon")
 [node name="DemoEnding" type="PanelContainer" parent="."]
 visible = false
 offset_left = 310.0
-offset_top = 149.0
+offset_top = 222.0
 offset_right = 970.0
-offset_bottom = 378.0
+offset_bottom = 451.0
 mouse_filter = 2
 theme_type_variation = &"ChoiceFrame"
 
@@ -767,18 +730,40 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("run_focus")
 
-[node name="Details" type="PanelContainer" parent="RunFocus"]
+[node name="InspectHint" type="Label" parent="RunFocus"]
 visible = false
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -310.0
-offset_top = 61.0
-offset_right = 310.0
+offset_left = -64.0
+offset_top = 517.0
+offset_right = 64.0
+offset_bottom = 538.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.86, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DetailsCenter" type="CenterContainer" parent="RunFocus"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Details" type="PanelContainer" parent="RunFocus/DetailsCenter"]
+visible = false
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"ChoiceFrame"
 
-[node name="Insets" type="MarginContainer" parent="RunFocus/Details"]
+[node name="Insets" type="MarginContainer" parent="RunFocus/DetailsCenter/Details"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 16
@@ -786,12 +771,15 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 10
 
-[node name="Description" type="Label" parent="RunFocus/Details/Insets"]
+[node name="Description" type="Label" parent="RunFocus/DetailsCenter/Details/Insets"]
 layout_mode = 2
 autowrap_mode = 3
 
-[connection signal="pressed" from="TopStrip/JournalToggle" to="BattleJournal" method="toggle_history"]
-[connection signal="mouse_entered" from="StatusStone" to="." method="show_status_help"]
-[connection signal="mouse_exited" from="StatusStone" to="StatusStone/StatusHelp" method="hide"]
+[connection signal="pressed" from="TopStrip/Content/JournalToggle" to="BattleJournal" method="toggle_history"]
+[connection signal="visibility_changed" from="Info" to="." method="position_message"]
+[connection signal="resized" from="NoticeStone" to="." method="position_message"]
+[connection signal="visibility_changed" from="NoticeStone" to="." method="position_message"]
 
 [editable path="RightHearth"]
+[editable path="TopStrip/Content/HeroStatuses"]
+[editable path="EnemyStatuses"]

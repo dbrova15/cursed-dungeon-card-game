@@ -34,6 +34,21 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Marker" type="Label" parent="Content/Metric/Icon"]
+visible = false
+layout_mode = 0
+offset_left = 6.0
+offset_top = -5.0
+offset_right = 24.0
+offset_bottom = 8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.61, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.075, 0.045, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = SubResource("sans")
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 2
+
 [node name="Value" type="Label" parent="Content/Metric"]
 layout_mode = 2
 mouse_filter = 2

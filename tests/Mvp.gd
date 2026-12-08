@@ -86,9 +86,9 @@ func check_ui() -> void:
 	check(dragged.position.y + card_height <= hud.arena.size.y
 		and dragged.position.y + card_height / 2.0 > hud.arena.size.y / 2.0, "Ряд карт ближче до гравця і в межах арени")
 	check(main.run.battle.hp == original_hp, "Шкода відкладена до зіткнення")
-	check(hud.get_node("HeroVitals/Vital").text == "HP\n32/32","Живий індикатор HP")
-	check(hud.get_node("HeroVitals/Blight").text == "Скверна · 0","Лічильник Скверни в колоді")
-	check(hud.get_node("Energy").text.ends_with("2"),"Енергія після розіграшу")
+	check(hud.hero_vitals.health_label.text == "HP\n32/32", "Живий індикатор HP")
+	check("Скверна · 0" in hud.hero_statuses.tooltip_text, "Лічильник Скверни в колоді")
+	check("Доступна енергія · 2" in hud.hero_statuses.tooltip_text, "Енергія після підготовки карти")
 	check(hud.get_node("Slot3").visible and hud.hand.get_child_count() == 4,"Порожнє заглиблення після розіграшу")
 	var clicked: Button = hud.hand.get_child(0)
 	var origin := clicked.global_position
@@ -296,7 +296,9 @@ func check_deal_and_mulligan(main: Node, hud: Control) -> void:
 
 func check_journal(main: Node, hud: Control) -> Node:
 	var journal = hud.get_node("BattleJournal")
-	check(journal.summary.visible and "Хід 1" in journal.summary.text and not hud.info.visible, "Підсумок в інформаційній рамці")
+	check(journal.summary.visible and "Хід 1" in journal.summary.text and not hud.info.visible
+		and hud.get_node("MessageStone").get_global_rect().encloses(journal.summary.get_global_rect()),
+		"Підсумок замінює підказку в інформаційній рамці")
 	var hero_block: Label = journal.get_node("Floats/HeroBlock")
 	var enemy_block: Label = journal.get_node("Floats/EnemyBlock")
 	check(hero_block.text == "3 заблоковано" and enemy_block.text == "2 заблоковано", "Спливають цифри блоку обох сторін")
@@ -304,10 +306,12 @@ func check_journal(main: Node, hud: Control) -> Node:
 	var midpoint := hud_bounds.get_center()
 	var hero_numbers := hero_block.get_global_rect().merge(journal.get_node("Floats/Hero").get_global_rect())
 	var enemy_numbers := enemy_block.get_global_rect().merge(journal.get_node("Floats/Enemy").get_global_rect())
+	var message_bounds: Rect2 = hud.get_node("MessageStone").get_global_rect()
 	check(hud_bounds.encloses(hero_numbers) and hud_bounds.encloses(enemy_numbers)
 		and hero_numbers.end.x <= midpoint.x and enemy_numbers.position.x >= midpoint.x
-		and hero_numbers.end.y <= midpoint.y and enemy_numbers.end.y <= midpoint.y,
-		"Спливні цифри героя вгорі ліворуч, ворога — вгорі праворуч")
+		and hero_numbers.end.y <= midpoint.y and enemy_numbers.end.y <= midpoint.y
+		and not hero_numbers.intersects(message_bounds) and not enemy_numbers.intersects(message_bounds),
+		"Спливні числа з боків арени не перекривають підсумок обміну")
 	check("Ворог заблокував 2" in journal.summary.text
 		and journal.summary.get_visible_line_count() == journal.summary.get_line_count(), "Підсумок вміщує блок обох сторін")
 	await click(journal.button)
@@ -315,8 +319,9 @@ func check_journal(main: Node, hud: Control) -> Node:
 	await click(journal.get_node("HistoryPanel/Column/Header/Close"))
 	check(not journal.panel.visible, "Журнал закривається")
 	await get_tree().create_timer(journal.summary_timer.time_left + 0.1).timeout
-	var next_turn_hint := Localization.text("hud.turn", {"turn": 2})
-	check(not journal.summary.visible and hud.info.visible and hud.info.text == next_turn_hint,
+	var next_turn_hint := Localization.text("hud.turn")
+	check(not journal.summary.visible and hud.info.visible and hud.info.text == next_turn_hint
+		and hud.turn_hint_stone.visible and hud.turn_number.text == "Хід 2",
 		"Підказка наступного ходу повертається після підсумку")
 	await wait_for_hand(main)
 	check(main.run.battle.round_number == 2 and hud.hand.get_child_count() == 5
@@ -328,8 +333,9 @@ func check_journal(main: Node, hud: Control) -> Node:
 	await get_tree().process_frame
 	await click(journal.button)
 	check(main.run.phase == P.LOST and "Поразка · 2 ходи · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
-	check(hud.get_node("HeroVitals/Vital").text == "HP\n0/32"
-		and is_zero_approx(hud.get_node("HeroVitals/Orb/OrbGlaze").material.get_shader_parameter("fill_ratio")), "Під час поразки сфера порожня і показує нуль HP")
+	check(hud.hero_vitals.health_label.text == "HP\n0/32"
+		and is_zero_approx(hud.hero_vitals.vitality_material.get_shader_parameter("fill_ratio")),
+		"Під час поразки куля показує нуль HP")
 	var menu_requests: Array[bool] = []
 	main.main_menu_requested.connect(func(): menu_requests.append(true))
 	await click(hud.actions.get_child(0))

@@ -39,6 +39,8 @@ func verify(main: Node, hud: Control) -> void:
 	await verify_shortage(main, hud)
 	await verify_battle_hud(main, hud)
 	await verify_bone_priest(main, hud)
+	await verify_status_forecast(main, hud, bounds)
+	await verify_intent_markers(main, hud)
 
 func verify_battle_hud(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -54,21 +56,25 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	var portrait: Rect2 = hud.get_node("EnemyNiche").get_global_rect()
 	var health: Rect2 = hud.get_node("HealthFrame").get_global_rect()
 	var health_label: Label = hud.get_node("EnemyVital")
-	var orb: Control = hud.get_node("HeroVitals/Orb")
 	var intent: Control = hud.intent_card
+	var orb := hud.hero_vitals.get_node("Orb") as Control
 	check.call(foe.text == "Падший Послушник" and foe.get_line_count() == 2
 		and foe.get_visible_line_count() == 2 and portrait.encloses(foe.get_global_rect())
 		and portrait.end.y < health.position.y and health.encloses(health_label.get_global_rect()),
 		"Довге ім’я повністю вміщується над окремою шкалою HP")
 	check.call(health.end.y < intent.get_global_rect().position.y
-		and intent.get_global_rect().end.y < orb.get_global_rect().position.y, "Шкала, намір і сфера розташовані з проміжками")
-	var status: Control = hud.get_node("StatusStone")
-	var sigil: Control = hud.get_node("StatusSigil")
-	await move_pointer(hud.get_viewport(), sigil.get_global_rect().get_center())
-	var sign_help: Control = hud.status_help
-	var sign_shown := hud.get_viewport().gui_get_hovered_control() == status and sign_help.visible
+		and orb.is_visible_in_tree() and intent.get_global_rect().end.y < orb.get_global_rect().position.y
+		and orb.get_global_rect().end.y < hud.battle_actions.end_turn_button.get_global_rect().position.y
+		and not hud.hero_vitals.blight_label.is_visible_in_tree(),
+		"Куля HP відділена від наміру й кінця ходу, Скверна лишається у верхній планці")
+	var status_metrics: Control = hud.hero_statuses.get_node("Content/Row/Metrics")
+	var sign: Control = status_metrics.get_child(3)
+	await move_pointer(hud.get_viewport(), sign.get_global_rect().get_center())
+	var sign_hovered := hud.get_viewport().gui_get_hovered_control() == sign
 	await move_pointer(hud.get_viewport(), Vector2(1060, 430))
-	check.call(sign_shown and not sign_help.visible, "Підказка Знака з’являється над піктограмою й ховається після відведення")
+	check.call(sign_hovered and hud.get_viewport().gui_get_hovered_control() != sign
+		and "Знак Витримки" in sign.tooltip_text and "на 2" in sign.tooltip_text,
+		"Знак Витримки має власну підказку при наведенні в об’єднаному ряду")
 	var battle_actions = hud.battle_actions
 	var escape: Button = battle_actions.escape_button
 	var finish: Button = battle_actions.end_turn_button
@@ -79,11 +85,10 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	var finish_rect := finish.get_global_rect()
 	var escape_rect := escape.get_global_rect()
 	var viewport := hud.get_viewport_rect()
-	var corruption: Control = hud.get_node("HeroVitals/BlightStone")
 	check.call(finish_rect.size == Vector2(101, 101) and escape_rect.size == Vector2(56, 56)
 		and viewport.encloses(finish_rect) and viewport.encloses(escape_rect)
-		and not finish_rect.intersects(corruption.get_global_rect()) and not finish_rect.intersects(escape_rect),
-		"Кінець ходу має розмір 101×101 й вміщується під показником Скверни")
+		and not finish_rect.intersects(hud.hero_statuses.get_global_rect()) and not finish_rect.intersects(escape_rect),
+		"Кінець ходу має розмір 101×101 і відділений від інших елементів")
 	await move_pointer(hud.get_viewport(), escape.get_global_rect().get_center())
 	await tree.process_frame
 	var hint: PanelContainer = battle_actions.hint
@@ -95,25 +100,163 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		and "підготовлені карти" in battle_actions.hint_detail.text)
 	await move_pointer(hud.get_viewport(), Vector2(1060, 430))
 	check.call(end_hint and not battle_actions.hint.visible, "Підказка кінця ходу змінюється й ховається поза кнопкою")
-	var material: ShaderMaterial = hud.get_node("HeroVitals/Orb/OrbGlaze").material
-	check.call(is_equal_approx(material.get_shader_parameter("fill_ratio"), 1.0), "Повна сфера при 32 HP")
+	check.call(hud.hero_vitals.health_label.text == "HP\n32/32"
+		and status_metrics.get_children().all(func(cell: Control): return cell.get_node("Content/Caption").text != "HP"),
+		"Повне здоров’я показано лише в кулі")
 	run.hero.hp = 12
 	main.refresh()
 	await tree.process_frame
-	check.call(hud.get_node("HeroVitals/Vital").text == "HP\n12/32"
-		and is_equal_approx(material.get_shader_parameter("fill_ratio"), 0.375), "Рідина й підпис оновлюються разом")
+	check.call(hud.hero_vitals.health_label.text == "HP\n12/32"
+		and is_equal_approx(hud.hero_vitals.vitality_material.get_shader_parameter("fill_ratio"), 0.375),
+		"Число HP й заливка кулі оновлюються разом")
 	await click.call(escape)
 	check.call(run.phase == P.ESCAPE, "Кнопка з піктограмою відкриває штатне підтвердження втечі")
+	check.call(hud.get_node("MessageStone").get_global_rect().end.y < hud.choice_panel.get_global_rect().position.y,
+		"Підказка про ціну втечі вміщується над кнопками підтвердження")
 	await click.call(hud.choice_panel.choices.get_child(0))
 	check.call(run.phase == P.PLAY and escape.is_visible_in_tree() and finish.is_visible_in_tree(),
 		"Після скасування втечі доступні обидві бойові кнопки")
 	run.encounter("enemy_bone_priest")
 	run.finish_roll(run.roll_id)
+	await verify_top_strip(main, hud)
 	run.command("keep", [], run.revision)
 	main.refresh()
 	await tree.process_frame
 	check.call(not escape.is_visible_in_tree() and finish.is_visible_in_tree(),
 		"У бою з Кістяним Жерцем доступна лише кнопка кінця ходу")
+
+func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
+	var run: DungeonRun = main.run
+	run.start(19)
+	run.modifiers = {"energy_first": 1, "energy_second": 1, "sources": [
+		{"id": "oath_hall", "energy_first": 1, "energy_second": 1},
+	]}
+	run.encounter("enemy_rotting_guard")
+	run.face = 3
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	if hud.journal.panel.visible:
+		hud.journal.toggle_history()
+	var battle := run.battle
+	battle.deck.hand.assign(["strike", "lunge", "dark_resolve", "vow"])
+	main.refresh()
+	await tree.process_frame
+	var intent_block: Control = hud.intent_card.get_node("Footer/Effects").get_child(1)
+	check.call(battle.block == 0 and intent_block.get_node("Content/Metric/Icon/Marker").text == "◷"
+		and "після виконання" in hud.enemy_statuses.tooltip_text and "Активний" not in hud.enemy_statuses.tooltip_text,
+		"Прикритий удар відділяє запланований блок піктограмою та підказкою")
+	var one_status_height: float = hud.enemy_statuses.size.y
+	battle.block = 2
+	run.command("card", 0, run.revision)
+	run.command("card", 0, run.revision)
+	main.refresh()
+	await tree.process_frame
+	var enemy_metrics: Control = hud.enemy_statuses.get_node("Content/Row/Metrics")
+	var active_block: Rect2 = enemy_metrics.get_child(0).get_global_rect()
+	var planned_block: Rect2 = enemy_metrics.get_child(1).get_global_rect()
+	var portrait: Rect2 = hud.get_node("EnemyNiche").get_global_rect()
+	var status_column: Rect2 = hud.enemy_statuses.get_global_rect()
+	check.call(active_block.end.y <= planned_block.position.y and status_column.encloses(planned_block)
+		and status_column.end.x < portrait.position.x and status_column.position.y < portrait.end.y
+		and status_column.size.y > one_status_height,
+		"Статуси ворога стають у колонку ліворуч від портрета й розширюються донизу")
+	var lunge: Button = hud.arena.staged[1]
+	var footer: Control = lunge.get_node("Footer/Effects")
+	check.call(lunge.get_node("Forecast/Value").text == "→ 4" and footer.get_child(1).get_node("Content/Metric/Value").text == "+4"
+		and "4 шкоди" in lunge.tooltip_text, "Прогноз підготовленої карти окремий від базових ефектів")
+	run.command("undo", 0, run.revision)
+	main.refresh()
+	await tree.process_frame
+	lunge = hud.arena.staged[0]
+	check.call(lunge.get_node("Forecast/Value").text == "→ 8" and "2 поглинуто блоком" in lunge.tooltip_text
+		and "6 втрачено HP" in lunge.tooltip_text, "Повернення карти одразу оновлює результат Випаду")
+	run.command("card", 0, run.revision)
+	run.command("card", 0, run.revision)
+	main.refresh()
+	await tree.process_frame
+	lunge = hud.arena.staged[0]
+	var next_turn: Button = hud.next_turn_view
+	check.call("Підготовлена Обітниця" in hud.hero_statuses.tooltip_text
+		and "Темна Рішучість" not in hud.hero_statuses.tooltip_text
+		and "Темна Рішучість" in next_turn.tooltip_text and "Зал Присяг" in next_turn.tooltip_text,
+		"Поточна Обітниця є у верхній планці, джерела наступного добору й енергії — у прогнозі")
+	var forecast_bounds := next_turn.get_global_rect()
+	var hero_status_bounds: Rect2 = hud.hero_statuses.get_global_rect()
+	var header: Rect2 = hud.get_node("TopStrip").get_global_rect()
+	var message_bounds: Rect2 = hud.turn_hint_stone.get_global_rect()
+	var arena_bounds: Rect2 = hud.arena.get_global_rect()
+	var hand_bounds: Rect2 = hud.hand.get_global_rect()
+	check.call(next_turn.visible and bounds.encloses(forecast_bounds)
+		and message_bounds.end.y < arena_bounds.position.y
+		and is_equal_approx(message_bounds.get_center().x, arena_bounds.get_center().x)
+		and arena_bounds.end.y < forecast_bounds.position.y and forecast_bounds.end.y < hand_bounds.position.y
+		and header.encloses(hero_status_bounds)
+		and header.end.y < hud.enemy_statuses.get_global_rect().position.y,
+		"Підказка над ареною, прогноз між ареною та рукою, статуси героя у верхній планці")
+	check.call(status_contents_fit(next_turn) and status_contents_fit(hud.hero_statuses),
+		"Піктограми, значення й підписи вміщуються у прогноз і верхню планку")
+	var previous_focus := hud.get_viewport().gui_get_focus_owner()
+	await click.call(next_turn)
+	check.call(hud.navigation.details.visible and hud.navigation.description.text == next_turn.tooltip_text
+		and hud.get_viewport().gui_get_focus_owner() == previous_focus,
+		"Клік показує повний прогноз і зберігає поточний фокус")
+	Localization.apply_locale("en")
+	hud.relocalize_battle()
+	check.call("Expected draw" in hud.navigation.description.text and "HP lost" in lunge.tooltip_text,
+		"Зміна мови оновлює вже відкритий прогноз і підказку карти")
+	Localization.apply_locale("uk")
+	hud.relocalize_battle()
+	battle.hp = 1
+	main.refresh()
+	check.call(not next_turn.visible and hud.arena.staged[0].get_node("Forecast").visible,
+		"За прогнозу завершення бою панель наступного ходу ховається, прогноз атаки лишається")
+	check.call("Зал Присяг" in hud.hero_statuses.tooltip_text and "діє наступного" not in hud.hero_statuses.tooltip_text,
+		"Чинний бонус Залу Присяг видно й перед добиванням без обіцянки наступного ходу")
+	run.command("end", null, run.revision)
+	main.refresh()
+	hud.show_turn_result(run, battle)
+	check.call(hud.journal.get_node("Floats/EnemyBlockGained").visible and not hud.enemy_statuses.visible,
+		"Фактично отриманий блок видно в анімації, статуси завершеного бою приховані")
+	hud.journal.update_history()
+	check.call("Бонус енергії від події «Зал Присяг» завершився" in hud.journal.history.text
+		and "Випад — +4 шкоди" in hud.journal.history.text,
+		"Журнал записує завершення бонусу і фактичну умовну шкоду")
+
+func status_contents_fit(view: Control) -> bool:
+	var frame_inset := 0.0 if view.theme_type_variation == &"TopBarAction" else 2.0
+	var inner_bounds := view.get_global_rect().grow(-frame_inset)
+	for cell in view.get_node("Content/Row/Metrics").get_children():
+		for path in ["Content/Metric/Icon", "Content/Metric/Icon/Marker", "Content/Metric/Value", "Content/Caption"]:
+			var item: Control = cell.get_node(path)
+			if item.is_visible_in_tree() and not inner_bounds.encloses(item.get_global_rect()):
+				return false
+	return true
+
+func verify_intent_markers(main: Node, hud: Control) -> void:
+	var run: DungeonRun = main.run
+	for face in [1, 5]:
+		run.start(19)
+		run.encounter("enemy_catacomb_whisper")
+		run.face = face
+		run.finish_roll(run.roll_id)
+		main.refresh()
+		var metrics: Control = hud.intent_card.get_node("Footer/Effects")
+		var effect: Control = metrics.get_child(1)
+		var texture: AtlasTexture = effect.get_node("Content/Metric/Icon").texture
+		check.call(metrics.get_child_count() == 2 and texture.region.position.x == 80
+			and effect.get_node("Content/Metric/Icon/Marker").text == "?"
+			and "Перша карта Скверни" in hud.enemy_statuses.tooltip_text,
+			"Намір Шепоту %d показує умовну Скверну й готовність захисту" % face)
+	run.encounter("enemy_fallen_acolyte")
+	run.face = 5
+	run.finish_roll(run.roll_id)
+	main.refresh()
+	check.call("попередньому ході" not in hud.intent_card.tooltip_text, "Перший намір Послушника не має посилення")
+	run.battle.end_turn()
+	run.battle.begin_turn(2)
+	main.refresh()
+	check.call("з 11 до 15" in hud.intent_card.tooltip_text and "не атакував" in hud.enemy_statuses.tooltip_text,
+		"Посилений намір Послушника показує зміну шкоди та причину")
 
 func verify_bone_priest(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -132,7 +275,8 @@ func verify_bone_priest(main: Node, hud: Control) -> void:
 	check.call(foe.text == "Кістяний Жрець" and "печаті" in foe.tooltip_text
 		and portrait.texture.resource_path == CatacombArt.ART_PATH % "enemy_seal_warden"
 		and hud.enemy_phase.is_visible_in_tree()
-		and hud.get_node("TopStrip").get_global_rect().encloses(hud.enemy_phase.get_global_rect())
+		and hud.enemy_phase_stone.get_global_rect().encloses(hud.enemy_phase.get_global_rect())
+		and not hud.turn_hint_stone.get_global_rect().intersects(hud.enemy_phase.get_global_rect())
 		and hud.enemy_phase.get_visible_line_count() == hud.enemy_phase.get_line_count()
 		and hud.enemy_phase.text == "I · Служитель Гнилого Бога"
 		and "Воля Гнилого Бога" in hud.enemy_phase.tooltip_text,
@@ -181,17 +325,28 @@ func verify_top_strip(main: Node, hud: Control) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	var strip: Control = hud.get_node("TopStrip")
-	var phase: Rect2 = hud.get_node("TopStrip/PhaseStone").get_global_rect()
+	var phase: Rect2 = hud.get_node("TopStrip/Content/PhaseStone").get_global_rect()
 	var journal: Rect2 = hud.journal.button.get_global_rect()
 	var notice: Rect2 = hud.notice_stone.get_global_rect()
-	check.call(strip.get_global_rect().encloses(phase.merge(journal).merge(notice))
-		and phase.end.x < journal.position.x and journal.end.x < notice.position.x
-		and is_equal_approx(phase.position.y, journal.position.y)
+	var message: Control = hud.get_node("MessageStone")
+	var menu: Rect2 = hud.pause_slot.get_global_rect()
+	var metrics: Control = hud.hero_statuses.get_node("Content/Row/Metrics")
+	var slot_width := phase.size.x
+	check.call(strip.get_global_rect().encloses(phase.merge(journal).merge(menu))
+		and phase.end.x <= journal.position.x and journal.end.x <= menu.position.x
+		and absf(journal.size.x - slot_width) <= 1.0 and absf(menu.size.x - slot_width) <= 1.0
+		and metrics.get_children().all(func(cell: Control): return absf(cell.size.x - slot_width) <= 1.0)
+		and hud.journal.button.text.is_empty() and hud.journal.button.icon != null
+		and strip.get_global_rect().end.y < notice.position.y
+		and notice.end.y < message.get_global_rect().position.y
 		and hud.notice.get_visible_line_count() == hud.notice.get_line_count(),
-		"Фаза, журнал і довге повідомлення вміщуються у верхньому ряду")
+		"Верхня планка має рівні секції, а довге сповіщення вміщується між планкою й підказкою")
 	run.notices.clear()
 	main.refresh()
 	await tree.process_frame
+	check.call(is_equal_approx(message.position.y, hud.message_top)
+		and message.get_global_rect().end.y < hud.arena.get_global_rect().position.y,
+		"Підказка залишається над ареною після закриття сповіщення")
 
 func verify_expanded_hand(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run

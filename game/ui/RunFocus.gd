@@ -1,16 +1,26 @@
 extends Control
 
+# Профілі Godot для вбудованого контролера Retroid, у яких фізична X надходить як JOY_BUTTON_Y.
+const RETROID_LABEL_LAYOUT_GUIDS := [
+	"526574726f696420506f636b65742043",
+	"64633735616665613536653363336132",
+]
+
 @onready var hud := get_parent()
-@onready var details: PanelContainer = $Details
-@onready var description: Label = $Details/Insets/Description
+@onready var details: PanelContainer = $DetailsCenter/Details
+@onready var description: Label = $DetailsCenter/Details/Insets/Description
+@onready var inspect_hint: Label = $InspectHint
 
 var hand_slot := -1
+var using_gamepad := false
 
 func _ready() -> void:
+	BattleText.message(inspect_hint, "hud.inspect_hint")
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 
 func before_render() -> void:
 	details.hide()
+	inspect_hint.hide()
 	var focused := get_viewport().gui_get_focus_owner()
 	if is_instance_valid(focused) and focused.get_parent() == hud.hand:
 		hand_slot = focused.get_index()
@@ -22,6 +32,7 @@ func restore_focus() -> bool:
 		return false
 	var focused := get_viewport().gui_get_focus_owner()
 	if is_available(focused) and hud.is_ancestor_of(focused):
+		update_inspect_hint(focused)
 		return true
 	var card := nearest_hand_card()
 	if card != null:
@@ -52,20 +63,53 @@ func is_available(control: Control) -> bool:
 		and control.get_focus_mode_with_override() != Control.FOCUS_NONE \
 		and not (control is BaseButton and control.disabled)
 
-func _on_focus_changed(_focused: Control) -> void:
+func _on_focus_changed(focused: Control) -> void:
 	details.hide()
+	update_inspect_hint(focused)
+	if is_instance_valid(focused) and hud.is_ancestor_of(focused) \
+			and not focused.focus_exited.is_connected(inspect_hint.hide):
+		focused.focus_exited.connect(inspect_hint.hide, CONNECT_ONE_SHOT)
+
+func _input(event: InputEvent) -> void:
+	var gamepad_input: bool = (event is InputEventJoypadButton and event.pressed) \
+		or (event is InputEventJoypadMotion and absf(event.axis_value) >= 0.5)
+	var desktop_input: bool = ((event is InputEventKey or event is InputEventMouseButton) and event.pressed) \
+		or (event is InputEventMouseMotion and event.relative.length_squared() > 0.0)
+	if (gamepad_input or desktop_input) and using_gamepad != gamepad_input:
+		using_gamepad = gamepad_input
+		update_inspect_hint(get_viewport().gui_get_focus_owner())
+
+func update_inspect_hint(focused: Control) -> void:
+	inspect_hint.visible = using_gamepad and is_available(focused) and hud.is_ancestor_of(focused) \
+		and not description_for(focused).is_empty()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not event.is_action_pressed("inspect_control"):
+	if not is_visible_in_tree() or not inspect_pressed(event):
 		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if not is_available(focused) or not hud.is_ancestor_of(focused):
 		return
-	var content := focused.tooltip_text
-	if content.is_empty() and not focused.accessibility_description.is_empty():
-		content = focused.accessibility_name + "\n" + focused.accessibility_description
-	if content.is_empty():
+	if not toggle_details(focused):
 		return
-	description.text = content
-	details.visible = not details.visible
 	get_viewport().set_input_as_handled()
+
+func inspect_pressed(event: InputEvent) -> bool:
+	if OS.has_feature("android") and event is InputEventJoypadButton \
+			and Input.get_joy_guid(event.device) in RETROID_LABEL_LAYOUT_GUIDS:
+		return event.is_pressed() and event.button_index == JOY_BUTTON_Y
+	return event.is_action_pressed("inspect_control")
+
+func toggle_details(control: Control) -> bool:
+	var content := description_for(control)
+	if content.is_empty():
+		return false
+	BattleText.bind(description, &"text", BattleText.source_for(control, &"tooltip_text") if not control.tooltip_text.is_empty() else func(): return content)
+	details.visible = not details.visible
+	return true
+
+func description_for(control: Control) -> String:
+	if not control.tooltip_text.is_empty():
+		return control.tooltip_text
+	if not control.accessibility_description.is_empty():
+		return control.accessibility_name + "\n" + control.accessibility_description
+	return ""

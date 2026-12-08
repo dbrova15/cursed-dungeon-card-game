@@ -6,10 +6,15 @@ static func snapshot(action: Dictionary, first_hit_reduction: int, previous_turn
 	var damage := int(action.damage)
 	if previous_turn_without_attack:
 		damage = int(action.get("damage_after_no_attack", damage))
+		if action.has("damage_after_no_attack"):
+			result.empowered = true
+			result.base_damage = int(action.damage)
 	if not seal_intact and action.has("damage_after_seal"):
 		damage = int(action.damage_after_seal)
 	else:
 		result.erase("corruption_after_seal")
+	if action.has("damage_after_seal"):
+		result.announced_phase = "I" if seal_intact else "II"
 	result.damage = damage
 	var hits: Array[int] = []
 	for index in int(action.hits):
@@ -43,7 +48,7 @@ static func damage_text(intent: Dictionary) -> String:
 	if hits.size() == 1:
 		return str(first)
 	if hits.all(func(hit: int) -> bool: return hit == first):
-		return "%d×%d" % [first, hits.size()]
+		return "%d×%d" % [hits.size(), first]
 	var values: PackedStringArray = []
 	for hit in hits:
 		values.append(str(hit))

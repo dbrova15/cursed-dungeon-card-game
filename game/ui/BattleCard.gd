@@ -9,6 +9,7 @@ const CARD_THEME := preload("res://game/ui/Catacombs.tres")
 @export_range(8, 18, 1) var wrapped_title_size := 13
 @export_range(0, 18, 1) var effect_caption_font_size := 0
 var drag_payload: Dictionary = {}
+var base_inspection: Callable
 @onready var title_right_with_badge: float = $Name.offset_right
 @onready var title_font_size: int = $Name.get_theme_font_size("font_size")
 
@@ -54,6 +55,14 @@ func show_localized_card(id: String, title: Callable, detail: Callable, cost: in
 	if returnable:
 		tooltip = BattleText.join.bind(tooltip, Localization.text.bind("card.return"))
 	BattleText.bind(self, &"tooltip_text", tooltip)
+	base_inspection = tooltip
+
+func show_forecast(attack: Dictionary) -> void:
+	$Forecast.visible = not attack.is_empty()
+	BattleText.bind(self, &"tooltip_text", base_inspection if attack.is_empty() else
+		BattleText.join.bind(base_inspection, RunText.attack_preview.bind(attack)))
+	if $Forecast.visible:
+		$Forecast/Value.text = "→ %d" % attack.damage if not attack.immune else "→ 0 HP"
 
 func set_selection_highlight(marked: bool) -> void:
 	modulate = Color(1, 0.83, 0.55) if marked else Color.WHITE

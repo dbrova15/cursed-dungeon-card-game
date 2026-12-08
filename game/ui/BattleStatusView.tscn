@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/BattleStatusView.gd" id="view"]
+[ext_resource type="Script" path="res://game/ui/CardEffects.gd" id="effects"]
+
+[node name="BattleStatusView" type="Button"]
+visible = false
+focus_mode = 0
+script = ExtResource("view")
+
+[node name="Content" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 3
+
+[node name="Row" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Content/Row"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+
+[node name="Metrics" type="BoxContainer" parent="Content/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+script = ExtResource("effects")
+
+[connection signal="minimum_size_changed" from="Content" to="." method="fit_vertical_content"]

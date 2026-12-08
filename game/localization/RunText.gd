@@ -63,7 +63,127 @@ static func intent(intent_data: Dictionary) -> String:
 		details += "\n" + Localization.text("intent.blight_survive", {"count": blight})
 	if intent_data.has("corruption_on_hit"):
 		details += "\n" + Localization.text("intent.blight_hit", {"count": int(intent_data.corruption_on_hit)})
+	if intent_data.get("empowered", false):
+		details += "\n" + Localization.text("intent.acolyte", {"base": intent_data.base_damage, "damage": intent_data.damage})
+	if intent_data.has("announced_phase"):
+		details += "\n" + Localization.text("intent.locked_phase", {"phase": intent_data.announced_phase})
 	return details
+
+static func attack_preview(attack: Dictionary) -> String:
+	var detail := Localization.text("forecast.attack", attack)
+	if attack.immune:
+		detail += "\n" + Localization.text("status.immunity")
+	for line in attack_effects(attack):
+		detail += "\n" + line
+	return detail
+
+static func attack_effects(attack: Dictionary) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for key in ["vs_block", "oath_block", "empower", "modifier"]:
+		if int(attack[key]) != 0:
+			lines.append(Localization.text("journal.damage_" + key, {
+				"card": ContentText.title("card", attack.id), "amount": "%+d" % attack[key],
+			}))
+	return lines
+
+static func status_details(metrics: Array[Dictionary]) -> String:
+	var lines: PackedStringArray = []
+	for metric in metrics:
+		lines.append(status_detail(metric))
+	return "\n".join(lines)
+
+static func status_detail(metric: Dictionary) -> String:
+	var arguments: Dictionary = metric.arguments.duplicate()
+	arguments["value"] = metric.value
+	if arguments.has("enemy_id"):
+		arguments["action"] = ContentText.intent(arguments.enemy_id, arguments.slot)
+	if arguments.has("card_ids"):
+		var cards: PackedStringArray = []
+		for id in arguments.card_ids:
+			cards.append(ContentText.title("card", id))
+		arguments["cards"] = ", ".join(cards)
+	var line := Localization.text(metric.detail, arguments)
+	if metric.has("event_sources"):
+		var turn: int = metric.event_turn
+		for source: Dictionary in metric.event_sources:
+			var amount := event_energy(source, turn)
+			if amount != 0:
+				line += "\n" + event_energy_source(source, turn, amount, metric.event_active, metric.mention_future)
+	for detail: Dictionary in metric.get("details", []):
+		line += "\n" + status_detail(detail)
+	return line
+
+static func event_energy(source: Dictionary, turn: int) -> int:
+	match turn:
+		1: return int(source.get("energy_first", 0))
+		2: return int(source.get("energy_second", 0))
+	return 0
+
+static func event_energy_source(source: Dictionary, turn: int, amount: int, active: bool, mention_future := true) -> String:
+	var key := "status.event_active" if active else "status.event_pending"
+	if active and not mention_future:
+		key = "status.event_active_current"
+	elif event_energy(source, turn + 1) != 0:
+		key += "_two"
+	return Localization.text(key, {"event": ContentText.title("event", source.id), "amount": "%+d" % amount})
+
+static func turn_start_effects(start: Dictionary, turn: int, sources: Array[Dictionary], mention_future := true) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if start.get("immunity_ended", false):
+		lines.append(Localization.text("journal.immunity_ended"))
+	if start.get("acolyte_empowered", false):
+		lines.append(Localization.text("journal.acolyte"))
+	for source in sources:
+		var scheduled := event_energy(source, turn)
+		if scheduled != 0:
+			lines.append(event_energy_source(source, turn, scheduled, true, mention_future))
+		if turn == 1 and int(source.get("attack_modifier", 0)) != 0:
+			lines.append(Localization.text("status.attack_modifier", {"amount": "%+d" % source.attack_modifier}))
+	if int(start.get("energy_delta", 0)) != 0 or int(start.get("scheduled_energy", 0)) != 0:
+		lines.append(Localization.text("journal.energy_received", {"count": start.energy}))
+	if int(start.get("bonus_drawn", 0)) > 0:
+		lines.append(Localization.text("journal.extra_drawn", {"count": start.bonus_drawn, "drawn": start.drawn}))
+	return lines
+
+static func exchange_effects(result: DungeonBattle.TurnResult, battle: DungeonBattle) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for attack in result.attacks:
+		if not attack.immune:
+			lines.append_array(attack_effects(attack))
+	if int(result.start_effects.get("first_hit_reduction", 0)) > 0:
+		lines.append(Localization.text("journal.endurance_spent", {"count": result.start_effects.first_hit_reduction}))
+	if result.corruption_ignored:
+		lines.append(Localization.text("journal.whisper_ignored"))
+	if result.enemy_block_gained > 0:
+		var block_key := "journal.enemy_block_gained" if result.continues else "journal.enemy_block_last"
+		lines.append(Localization.text(block_key, {
+			"enemy": ContentText.title("enemy", battle.enemy.id), "count": result.enemy_block_gained,
+		}))
+	if result.unused_empower > 0:
+		lines.append(Localization.text("journal.empower_expired", {"count": result.unused_empower}))
+	if result.continues:
+		lines.append_array(delayed_effects(result))
+	elif battle.attack_modifier != 0:
+		lines.append(Localization.text("journal.modifier_expired"))
+	for source in battle.modifier_sources:
+		if event_energy(source, result.number) != 0 and (not result.continues or event_energy(source, result.number + 1) == 0):
+			lines.append(Localization.text("journal.event_expired", {"event": ContentText.title("event", source.id)}))
+	return lines
+
+static func delayed_effects(result: DungeonBattle.TurnResult) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if result.hero_block_carried > 0:
+		lines.append(Localization.text("journal.block_carried", {"count": result.hero_block_carried}))
+	if result.step_energy > 0:
+		lines.append(Localization.text("status.step", {"count": result.step_energy}))
+	if result.pounce_loss > 0:
+		lines.append(Localization.text("status.pounce", {"count": result.pounce_loss}))
+	if result.step_energy > 0 and result.pounce_loss > 0:
+		lines.append(Localization.text("journal.energy_combined", {"amount": "%+d" % (result.step_energy - result.pounce_loss)}))
+	for report in result.card_effects:
+		if int(report.draw) > 0:
+			lines.append(Localization.text("journal.draw_queued", {"card": ContentText.title("card", report.id), "count": report.draw}))
+	return lines
 
 static func lethal_passive_status(ready: bool) -> String:
 	var ability := Localization.text("passive.will_of_the_rotten_god.name")

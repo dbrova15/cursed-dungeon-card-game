@@ -43,9 +43,9 @@ scroll_following = true
 [node name="Summary" type="Label" parent="."]
 visible = false
 offset_left = 322.0
-offset_top = 414.0
+offset_top = 147.2
 offset_right = 958.0
-offset_bottom = 454.0
+offset_bottom = 210.8
 mouse_filter = 2
 theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
@@ -58,6 +58,8 @@ one_shot = true
 
 [node name="Floats" type="Control" parent="."]
 visible = false
+offset_top = 172.0
+offset_bottom = 172.0
 mouse_filter = 2
 
 [node name="Enemy" type="Label" parent="Floats"]
@@ -82,6 +84,19 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.81, 0.87, 0.63, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
 theme_override_constants/outline_size = 7
+horizontal_alignment = 1
+
+[node name="EnemyBlockGained" type="Label" parent="Floats"]
+visible = false
+offset_left = 857.0
+offset_top = 179.0
+offset_right = 1082.0
+offset_bottom = 207.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.81, 0.58, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 6
 horizontal_alignment = 1
 
 [node name="Hero" type="Label" parent="Floats"]

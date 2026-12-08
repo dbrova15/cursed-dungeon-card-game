@@ -539,8 +539,8 @@ msgstr "Defeat · The Oathbearer has fallen."
 
 msgid "hud.mulligan_hint"
 msgid_plural "hud.mulligan_hint.plural"
-msgstr[0] "{count} regular card is free · other cards and Blight cost {hp} HP each"
-msgstr[1] "{count} regular cards are free · other cards and Blight cost {hp} HP each"
+msgstr[0] "You can replace up to {count} regular card for free.\nEach extra regular card and each Blight card costs {hp} HP."
+msgstr[1] "You can replace up to {count} regular cards for free.\nEach extra regular card and each Blight card costs {hp} HP."
 
 msgid "hud.oath_detail"
 msgstr "Keep 1 energy unspent to carry over up to {block} block."
@@ -585,7 +585,16 @@ msgid "hud.target_hint"
 msgstr "Choose cards to remove."
 
 msgid "hud.turn"
-msgstr "Turn {turn} · Prepare cards, then choose End Turn"
+msgstr "Prepare cards, then choose End Turn"
+
+msgid "hud.inspect_hint"
+msgstr "X · Inspect"
+
+msgid "hud.round"
+msgstr "Turn {turn}"
+
+msgid "status.hero_energy"
+msgstr "Available energy · {value}"
 
 msgid "hud.won"
 msgstr "The dark ritual has been interrupted."
@@ -600,7 +609,7 @@ msgstr "If you survive: +{count} Blight"
 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.block"
-msgstr "+{count} block"
+msgstr "{count} block after the intent, for the next exchange"
 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.breach"
@@ -645,7 +654,7 @@ msgstr[0] "{outcome} · {count} turn · Hero HP {hp}"
 msgstr[1] "{outcome} · {count} turns · Hero HP {hp}"
 
 msgid "journal.priest_transition"
-msgstr "The Will of the Rotting God keeps the Bone Priest alive. The Bone Priest enters the Possessed phase."
+msgstr "The Will of the Rotting God activates. The Bone Priest enters the Possessed phase and is immune until the next turn begins."
 
 msgid "journal.enemy_action"
 msgstr "{enemy} uses “{action}”."
@@ -703,6 +712,180 @@ msgstr "{event} · Required: {choice}. {detail}"
 
 msgid "oath.oath_fortitude.name"
 msgstr "Oath of Resolve"
+
+msgid "effect.next_exchange"
+msgstr "next"
+
+msgid "effect.breach"
+msgstr "breach"
+
+msgid "intent.acolyte"
+msgstr "The hero made no attacks last turn, raising intent damage from {base} to {damage}."
+
+msgid "intent.locked_phase"
+msgstr "Intent locked in phase {phase}."
+
+msgid "forecast.heading"
+msgstr "Next turn"
+
+msgid "forecast.energy_label"
+msgstr "energy"
+
+msgid "forecast.draw_label"
+msgstr "cards"
+
+msgid "forecast.hero_label"
+msgstr "hero block"
+
+msgid "forecast.enemy_label"
+msgstr "enemy block"
+
+msgid "forecast.energy"
+msgstr "Expected energy at the start of the next turn — {value}."
+
+msgid "forecast.draw"
+msgstr "Expected draw at the start of the next turn — {value} cards, limited by the available piles."
+
+msgid "forecast.hero_block"
+msgstr "Expected hero block at the start of the next turn — {value}."
+
+msgid "forecast.enemy_block"
+msgstr "Expected enemy block at the start of the next turn — {value}."
+
+msgid "forecast.attack"
+msgstr "Forecast for this attack — {damage} damage, {blocked} absorbed, {hp_lost} HP lost."
+
+msgid "status.hero_block"
+msgstr "Active hero block — {value}. Absorbs damage during this exchange."
+
+msgid "status.attack_label"
+msgstr "Damage mod."
+
+msgid "status.event_energy_label"
+msgstr "Event energy"
+
+msgid "status.enemy_block"
+msgstr "Active enemy block — {value}. Absorbs damage from the prepared row."
+
+msgid "status.oath"
+msgstr "Oath of Resolve — carries up to {count} surviving block after the enemy responds if both sides survive and energy remains."
+
+msgid "status.endurance"
+msgstr "Mark of Endurance — reduces the first enemy hit of this battle by {count} damage before block."
+
+msgid "status.attack_modifier"
+msgstr "Broken Seals — {amount} damage to every hero attack until this battle ends."
+
+msgid "status.empower"
+msgstr "Vow — {amount} damage to the next attack this turn."
+
+msgid "status.queued_empower"
+msgstr "Prepared Vow — {amount} damage to the next attack. With the current row, the bonus expires at the end of this turn."
+
+msgid "status.event_energy"
+msgstr "Event energy bonus — {amount}."
+
+msgid "status.event_active"
+msgstr "{event} — {amount} energy at the start of this turn. This is the final turn of the bonus."
+
+msgid "status.event_active_current"
+msgstr "{event} — {amount} energy at the start of this turn."
+
+msgid "status.event_active_two"
+msgstr "{event} — {amount} energy at the start of this turn. The bonus also applies next turn."
+
+msgid "status.event_pending"
+msgstr "{event} — {amount} energy at the start of the next turn. This is the final turn of the bonus."
+
+msgid "status.event_pending_two"
+msgstr "{event} — {amount} energy at the start of each of this battle’s first two turns."
+
+msgid "status.step"
+msgstr "Guarded Step — +{count} energy next turn if this row contains no attacks."
+
+msgid "status.pounce"
+msgstr "Pounce — −{count} energy next turn because the hit took HP."
+
+msgid "status.bonus_draw"
+msgstr "{cards} — +{count} to the draw at the start of the next turn."
+
+msgid "status.planned_block"
+msgstr "{action} — {count} block after the intent resolves. It protects the enemy in the next exchange."
+
+msgid "status.acolyte"
+msgstr "{action} rises from {base} to {damage} damage because the hero did not attack last turn."
+
+msgid "status.whisper"
+msgstr "Whisper protection is ready. The first Blight card from its intent this battle is ignored."
+
+msgid "status.priest_phase_one"
+msgstr "Phase I · Servant of the Rotting God. The first lethal hit activates the Will of the Rotting God."
+
+msgid "status.priest_phase_two"
+msgstr "Phase II · Possessed. Newly announced Wrath of the Rotting God is stronger and can add Blight."
+
+msgid "status.will_ready"
+msgstr "Will of the Rotting God is ready. The first lethal hit leaves the Priest at 1 HP and protects him until the next turn begins."
+
+msgid "status.immunity"
+msgstr "Immunity from the Will of the Rotting God lasts until the start of the next turn."
+
+msgid "journal.damage_vs_block"
+msgstr "{card} — {amount} damage against active block."
+
+msgid "journal.damage_oath_block"
+msgstr "{card} — {amount} damage from the Oath of Resolve and active hero block."
+
+msgid "journal.damage_empower"
+msgstr "{card} — {amount} damage from Vow."
+
+msgid "journal.damage_modifier"
+msgstr "{card} — {amount} damage from Broken Seals."
+
+msgid "journal.endurance_spent"
+msgstr "The Mark of Endurance reduced the first enemy hit by {count} damage. The effect is spent for this battle."
+
+msgid "journal.whisper_ignored"
+msgstr "The first Blight card from the Catacomb Whisper’s intent was ignored."
+
+msgid "journal.enemy_block_gained"
+msgstr "{enemy} gains {count} block for the next exchange."
+
+msgid "journal.enemy_block_last"
+msgstr "{enemy} gains {count} block during the final exchange."
+
+msgid "journal.block_float"
+msgstr "+{count} block"
+
+msgid "journal.empower_expired"
+msgstr "Vow’s unused +{count} damage bonus expired at the end of the turn."
+
+msgid "journal.modifier_expired"
+msgstr "The Broken Seals combat modifier expired."
+
+msgid "journal.block_carried"
+msgstr "Oath of Resolve carries {count} block."
+
+msgid "journal.energy_combined"
+msgstr "Combined energy change from Guarded Step and Pounce — {amount}."
+
+msgid "journal.draw_queued"
+msgstr "{card} schedules +{count} draw next turn."
+
+msgid "journal.event_expired"
+msgstr "The energy bonus from {event} expired."
+
+msgid "journal.immunity_ended"
+msgstr "The Bone Priest’s immunity ended at the start of the turn."
+
+msgid "journal.acolyte"
+msgstr "The Fallen Acolyte grew stronger because the hero did not attack last turn."
+
+msgid "journal.energy_received"
+msgstr "The hero starts the turn with {count} energy after modifiers."
+
+msgid "journal.extra_drawn"
+msgstr "The hero drew {count} extra cards, for {drawn} drawn in total."
 
 msgid "phase.escape"
 msgstr "Escape"

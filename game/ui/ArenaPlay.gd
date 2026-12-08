@@ -76,6 +76,13 @@ func render(ids: Array[String], version: int, planning: bool, retain_row: bool =
 func fly_from_hand(origin: Vector2, start_scale: Vector2) -> void:
 	launch_staged(get_global_transform().affine_inverse() * origin, start_scale)
 
+func show_forecast(attacks: Array[Dictionary]) -> void:
+	var by_index := {}
+	for attack in attacks:
+		by_index[attack.index] = attack
+	for index in staged.size():
+		staged[index].show_forecast(by_index.get(index, {}))
+
 func launch_staged(origin: Vector2, start_scale: Vector2) -> void:
 	var card := staged.back() as Button
 	var destination := card.position
@@ -164,6 +171,7 @@ func resolve_localized(art_id: String, title: Callable, intent: Callable, origin
 	enemy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	enemy.focus_mode = Control.FOCUS_NONE
 	for card in staged:
+		card.show_forecast({})
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.focus_mode = Control.FOCUS_NONE
 	for flight in arrivals.values():

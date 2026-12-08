@@ -539,9 +539,9 @@ msgstr "Поразка · Носій Клятви поліг."
 
 msgid "hud.mulligan_hint"
 msgid_plural "hud.mulligan_hint.plural"
-msgstr[0] "{count} звичайна карта безкоштовно · решта й Скверна по {hp} HP"
-msgstr[1] "{count} звичайні карти безкоштовно · решта й Скверна по {hp} HP"
-msgstr[2] "{count} звичайних карт безкоштовно · решта й Скверна по {hp} HP"
+msgstr[0] "До {count} звичайної карти можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
+msgstr[1] "До {count} звичайних карт можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
+msgstr[2] "До {count} звичайних карт можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
 
 msgid "hud.oath_detail"
 msgstr "За 1 збережену енергію перенесіть до {block} одиниць блоку."
@@ -586,7 +586,16 @@ msgid "hud.target_hint"
 msgstr "Оберіть карти для видалення."
 
 msgid "hud.turn"
-msgstr "Хід {turn} · Підготуйте карти й виберіть «Кінець ходу»"
+msgstr "Підготуйте карти й виберіть «Кінець ходу»"
+
+msgid "hud.inspect_hint"
+msgstr "X · Опис"
+
+msgid "hud.round"
+msgstr "Хід {turn}"
+
+msgid "status.hero_energy"
+msgstr "Доступна енергія · {value}"
 
 msgid "hud.won"
 msgstr "Темний ритуал перервано."
@@ -601,7 +610,7 @@ msgstr "За виживання: +{count} Скверна"
 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.block"
-msgstr "+{count} блоку"
+msgstr "{count} блоку після виконання наміру, на наступний обмін"
 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.breach"
@@ -647,7 +656,7 @@ msgstr[1] "{outcome} · {count} ходи · HP героя {hp}"
 msgstr[2] "{outcome} · {count} ходів · HP героя {hp}"
 
 msgid "journal.priest_transition"
-msgstr "Воля Гнилого Бога не дозволяє Жерцю померти. Кістяний Жрець переходить у фазу Одержимого."
+msgstr "Воля Гнилого Бога активована. Кістяний Жрець переходить у фазу Одержимого й невразливий до початку наступного ходу."
 
 msgid "journal.enemy_action"
 msgstr "{enemy} застосовує «{action}»."
@@ -705,6 +714,180 @@ msgstr "{event} · {choice} обов’язково. {detail}"
 
 msgid "oath.oath_fortitude.name"
 msgstr "Клятва Стійкості"
+
+msgid "effect.next_exchange"
+msgstr "далі"
+
+msgid "effect.breach"
+msgstr "пролом"
+
+msgid "intent.acolyte"
+msgstr "Без атак героя в попередньому ході шкода наміру зросла з {base} до {damage}."
+
+msgid "intent.locked_phase"
+msgstr "Намір зафіксовано у фазі {phase}."
+
+msgid "forecast.heading"
+msgstr "Наступний хід"
+
+msgid "forecast.energy_label"
+msgstr "енергія"
+
+msgid "forecast.draw_label"
+msgstr "карти"
+
+msgid "forecast.hero_label"
+msgstr "блок героя"
+
+msgid "forecast.enemy_label"
+msgstr "блок ворога"
+
+msgid "forecast.energy"
+msgstr "Прогноз енергії на початку наступного ходу — {value}."
+
+msgid "forecast.draw"
+msgstr "Прогноз добору на початку наступного ходу — {value} карт з урахуванням доступних стосів."
+
+msgid "forecast.hero_block"
+msgstr "Прогноз блоку героя на початку наступного ходу — {value}."
+
+msgid "forecast.enemy_block"
+msgstr "Прогноз блоку ворога на початку наступного ходу — {value}."
+
+msgid "forecast.attack"
+msgstr "Прогноз цієї атаки — {damage} шкоди, {blocked} поглинуто блоком, {hp_lost} втрачено HP."
+
+msgid "status.hero_block"
+msgstr "Активний блок героя — {value}. Поглинає шкоду в цьому обміні."
+
+msgid "status.attack_label"
+msgstr "Мод. шкоди"
+
+msgid "status.event_energy_label"
+msgstr "Енергія подій"
+
+msgid "status.enemy_block"
+msgstr "Активний блок ворога — {value}. Поглинає шкоду від підготовленого ряду."
+
+msgid "status.oath"
+msgstr "Клятва Стійкості — після відповіді ворога переносить до {count} вцілілого блоку, якщо обидві сторони вижили й залишилася енергія."
+
+msgid "status.endurance"
+msgstr "Знак Витримки — зменшує шкоду першого удару ворога в цьому бою на {count} до поглинання блоком."
+
+msgid "status.attack_modifier"
+msgstr "Зламані Печаті — {amount} шкоди до кожної атаки героя до кінця цього бою."
+
+msgid "status.empower"
+msgstr "Обітниця — {amount} шкоди наступній атаці цього ходу."
+
+msgid "status.queued_empower"
+msgstr "Підготовлена Обітниця — {amount} шкоди наступній атаці. За чинного ряду бонус згорить наприкінці ходу."
+
+msgid "status.event_energy"
+msgstr "Бонус енергії від подій — {amount}."
+
+msgid "status.event_active"
+msgstr "{event} — {amount} енергії на початку цього ходу. Це останній хід бонусу."
+
+msgid "status.event_active_current"
+msgstr "{event} — {amount} енергії на початку цього ходу."
+
+msgid "status.event_active_two"
+msgstr "{event} — {amount} енергії на початку цього ходу. Бонус також діє наступного ходу."
+
+msgid "status.event_pending"
+msgstr "{event} — {amount} енергії на початку наступного ходу. Це останній хід бонусу."
+
+msgid "status.event_pending_two"
+msgstr "{event} — {amount} енергії на початку кожного з перших двох ходів цього бою."
+
+msgid "status.step"
+msgstr "Вартовий Крок — +{count} енергії наступного ходу за відсутності атак у цьому ряді."
+
+msgid "status.pounce"
+msgstr "Наскок — −{count} енергії наступного ходу через втрату HP від удару."
+
+msgid "status.bonus_draw"
+msgstr "{cards} — +{count} до добору на початку наступного ходу."
+
+msgid "status.planned_block"
+msgstr "{action} — {count} блоку після виконання наміру. Він захищатиме ворога в наступному обміні."
+
+msgid "status.acolyte"
+msgstr "{action} посилено з {base} до {damage} шкоди, бо герой не атакував у попередньому ході."
+
+msgid "status.whisper"
+msgstr "Захист від Шепоту готовий. Перша карта Скверни від його наміру цього бою ігнорується."
+
+msgid "status.priest_phase_one"
+msgstr "Фаза I · Служитель Гнилого Бога. Перший смертельний удар активує Волю Гнилого Бога."
+
+msgid "status.priest_phase_two"
+msgstr "Фаза II · Одержимий. Новий Гнів Гнилого Бога посилюється та може додати Скверну."
+
+msgid "status.will_ready"
+msgstr "Воля Гнилого Бога готова. Перший смертельний удар залишає Жерцю 1 HP і захищає його до початку наступного ходу."
+
+msgid "status.immunity"
+msgstr "Невразливість від Волі Гнилого Бога діє до початку наступного ходу."
+
+msgid "journal.damage_vs_block"
+msgstr "{card} — {amount} шкоди проти активного блоку."
+
+msgid "journal.damage_oath_block"
+msgstr "{card} — {amount} шкоди завдяки Клятві Стійкості й активному блоку героя."
+
+msgid "journal.damage_empower"
+msgstr "{card} — {amount} шкоди від Обітниці."
+
+msgid "journal.damage_modifier"
+msgstr "{card} — {amount} шкоди від Зламаних Печатей."
+
+msgid "journal.endurance_spent"
+msgstr "Знак Витримки зменшив перший удар ворога на {count} шкоди. Ефект на цей бій витрачено."
+
+msgid "journal.whisper_ignored"
+msgstr "Першу карту Скверни від наміру Катакомбного Шепоту проігноровано."
+
+msgid "journal.enemy_block_gained"
+msgstr "{enemy} отримує {count} блоку на наступний обмін."
+
+msgid "journal.enemy_block_last"
+msgstr "{enemy} отримує {count} блоку під час останнього обміну."
+
+msgid "journal.block_float"
+msgstr "+{count} блоку"
+
+msgid "journal.empower_expired"
+msgstr "Невитрачений бонус Обітниці +{count} шкоди згорів наприкінці ходу."
+
+msgid "journal.modifier_expired"
+msgstr "Бойовий модифікатор Зламаних Печатей завершився."
+
+msgid "journal.block_carried"
+msgstr "Клятва Стійкості переносить {count} блоку."
+
+msgid "journal.energy_combined"
+msgstr "Сумарна зміна енергії від Вартового Кроку й Наскоку — {amount}."
+
+msgid "journal.draw_queued"
+msgstr "{card} планує +{count} до добору наступного ходу."
+
+msgid "journal.event_expired"
+msgstr "Бонус енергії від події «{event}» завершився."
+
+msgid "journal.immunity_ended"
+msgstr "Невразливість Кістяного Жерця знято на початку ходу."
+
+msgid "journal.acolyte"
+msgstr "Падший Послушник посилився, бо герой не атакував у попередньому ході."
+
+msgid "journal.energy_received"
+msgstr "На початку ходу герой отримав {count} енергії з урахуванням модифікаторів."
+
+msgid "journal.extra_drawn"
+msgstr "Герой добрав додаткові карти ({count}), усього добрав {drawn}."
 
 msgid "phase.escape"
 msgstr "Втеча"

@@ -10,8 +10,8 @@ const PHASE_LABELS := [
 
 @export var enemy_portrait_overrides: Dictionary[String, Texture2D]
 
-@onready var enemy_phase_stone: PanelContainer = $TopStrip/EnemyPhaseStone
-@onready var enemy_phase: Label = $TopStrip/EnemyPhaseStone/EnemyPhase
+@onready var enemy_phase_stone: PanelContainer = $EnemyPhaseStone
+@onready var enemy_phase: Label = $EnemyPhaseStone/EnemyPhase
 @onready var demo_ending: PanelContainer = $DemoEnding
 @onready var actions := $Actions
 @onready var battle_actions := $BattleActions
@@ -21,11 +21,15 @@ const PHASE_LABELS := [
 @onready var scene_focus_behavior := focus_behavior_recursive
 @onready var hand := $Hand
 @onready var info := $Info
-@onready var pause_slot: Control = $TopStrip/PauseSlot
-@onready var title: Label = $TopStrip/PhaseStone/Title
-@onready var notice_stone: PanelContainer = $TopStrip/NoticeStone
-@onready var notice: Label = $TopStrip/NoticeStone/Notice
-@onready var status_help: PanelContainer = $StatusStone/StatusHelp
+@onready var message_stone: Panel = $MessageStone
+@onready var message_top := message_stone.position.y
+@onready var turn_hint_stone: Panel = $TurnHintStone
+@onready var turn_hint_top := turn_hint_stone.position.y
+@onready var pause_slot: Control = $TopStrip/Content/PauseSlot
+@onready var title: Label = $TopStrip/Content/PhaseStone/Title
+@onready var turn_number: Label = $TopStrip/Content/PhaseStone/Round
+@onready var notice_stone: PanelContainer = $NoticeStone
+@onready var notice: Label = $NoticeStone/Notice
 @onready var intent_card := $Intent
 @onready var journal := $BattleJournal
 @onready var deck_motion := $DeckMotion
@@ -34,9 +38,11 @@ const PHASE_LABELS := [
 @onready var arena := $ArenaPlay
 @onready var hero_vitals: HeroVitals = $HeroVitals
 @onready var navigation := $RunFocus
+@onready var hero_statuses := $TopStrip/Content/HeroStatuses
+@onready var enemy_statuses := $EnemyStatuses
+@onready var next_turn_view := $NextTurn
 var selected: Array[int] = []
 var mulligan_confirm: Button
-var sign_active := false
 var focus_before_pause: int
 var popup_focus_before_pause: int
 
@@ -46,6 +52,8 @@ func _ready() -> void:
 	choice_panel.action.connect(action.emit)
 	decision_popup.action.connect(action.emit)
 	battle_actions.action.connect(action.emit)
+	for view in [hero_statuses, enemy_statuses, next_turn_view]:
+		view.pressed.connect(navigation.toggle_details.bind(view))
 	localize_static_text()
 
 func _notification(what: int) -> void:
@@ -53,9 +61,8 @@ func _notification(what: int) -> void:
 		localize_static_text()
 
 func localize_static_text() -> void:
-	journal.button.text = Localization.text("hud.journal")
+	journal.button.accessibility_name = Localization.text("hud.journal")
 	journal.button.tooltip_text = Localization.text("hud.journal_hint")
-	$StatusStone/StatusHelp/Explanation.text = Localization.text("hud.status_mark_hint")
 	$ArenaPlay/DropHint.text = Localization.text("hud.drop")
 	$Hero.text = ContentText.title("hero", "oathbearer")
 	$Hero.tooltip_text = ContentText.field("hero", "oathbearer", "description")
@@ -96,19 +103,11 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	BattleText.message(title, PHASE_LABELS[run.phase])
 	show_dungeon_stack(run)
 	notice_stone.visible = not run.notices.is_empty() and not decision_popup.visible
-	$TopStrip/NoticeSpace.visible = not notice_stone.visible
 	BattleText.bind(notice, &"text", RunText.notices.bind(run.notices.duplicate(true)))
 	BattleText.message($Draw, "hud.draw")
 	if run.battle == null:
 		show_draw_stack(3)
 		show_discard_stack([])
-		sign_active = false
-		status_help.hide()
-	update_blight(0)
-	BattleText.message($Energy, "hud.energy")
-	BattleText.message($Block, "hud.block")
-	BattleText.message($Attack, "hud.attack")
-	BattleText.message($Status, "hud.status")
 	$EnemyHP.value = 0
 	BattleText.clear($EnemyVital)
 	BattleText.message($Foe, "hud.enemy")
@@ -116,6 +115,8 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	enemy_phase_stone.hide()
 	demo_ending.hide()
 	intent_card.hide()
+	enemy_statuses.hide()
+	next_turn_view.hide()
 	var oath := run.oath
 	if oath.is_empty():
 		oath = Registry.get_oath(Registry.get_player_archetype("oathbearer").get("starting_oath", ""))
@@ -125,15 +126,16 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			Localization.text.bind("hud.oath_detail", {"block": int(oath.carry)}),
 			-1, {"carry": oath.carry})
 	$Portrait.texture = null
+	position_message()
 	if run.phase == Phase.START:
-		update_vitality(0, 0)
+		update_hero(run)
 		BattleText.clear(info)
 		return
-	update_vitality(run.hero.hp, run.hero.hp_max)
-	update_blight(run.cards.count("corruption"))
 	if run.battle != null:
 		display_battle(run)
 		show_discard_stack(run.battle.deck.discard_pile)
+	else:
+		update_hero(run)
 	match run.phase:
 		Phase.ROLL_INTENT: BattleText.message(info, "hud.rolling")
 		Phase.MULLIGAN, Phase.PLAY:
@@ -158,17 +160,42 @@ func render_decisions(run: DungeonRun) -> void:
 	var modal_open: bool = decision_popup.covers(run)
 	if modal_open:
 		journal.panel.hide()
-		status_help.hide()
 	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if modal_open else scene_mouse_behavior
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
 	choice_panel.render(run)
 	decision_popup.render(run)
 
-func update_blight(count: int) -> void:
-	hero_vitals.update_blight(count)
+func position_message() -> void:
+	if not is_node_ready():
+		return
+	var target_y := message_top
+	if notice_stone.visible:
+		target_y = maxf(target_y, notice_stone.position.y + notice_stone.size.y + 8.0)
+	var shift := target_y - message_stone.position.y
+	message_stone.position.y = target_y
+	turn_hint_stone.position.y = turn_hint_top + target_y - message_top
+	info.position.y += shift
+	journal.summary.position.y += shift
+	turn_hint_stone.visible = arena.visible and info.visible
+	message_stone.visible = not turn_hint_stone.visible
 
-func update_vitality(current_hp: int, maximum_hp: int) -> void:
-	hero_vitals.update_vitality(current_hp, maximum_hp)
+func update_hero(run: DungeonRun, effects: Array[Dictionary] = []) -> void:
+	var metrics: Array[Dictionary] = []
+	turn_number.visible = run.battle != null and run.battle.round_number > 0
+	if turn_number.visible:
+		BattleText.message(turn_number, "hud.round", {"turn": run.battle.round_number})
+	hero_vitals.visible = run.hero != null
+	if run.hero != null:
+		hero_vitals.update_vitality(run.hero.hp, run.hero.hp_max)
+		if run.battle != null:
+			var energy := BattleStatusData.metric("energy", run.hero.energy, "status.hero_energy", {}, "", "hud.energy")
+			energy.value_color = Color("#ead28a")
+			metrics.append(energy)
+		var blight := run.cards.count("corruption")
+		metrics.append(BattleStatusData.metric("corruption", blight, "hud.blight", {"count": blight}, "", "card.corruption.name"))
+	metrics.append_array(effects)
+	hero_statuses.size_flags_stretch_ratio = maxf(1.0, metrics.size())
+	hero_statuses.render(metrics)
 
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle
@@ -183,20 +210,29 @@ func display_battle(run: DungeonRun) -> void:
 	$EnemyHP.max_value = b.enemy.hp
 	$EnemyHP.value = b.hp
 	BattleText.message($EnemyVital, "hud.enemy_vital", {"hp": b.hp, "max": int(b.enemy.hp), "block": b.block})
-	BattleText.message($Block, "hud.block_value", {"count": run.hero.block})
-	BattleText.message($Attack, "hud.attack_value", {"amount": "%+d" % (b.empower + b.attack_modifier)})
-	sign_active = b.first_hit_reduction > 0
-	BattleText.message($Status, "hud.status_mark" if sign_active else "hud.status_empty")
-	if not sign_active:
-		status_help.hide()
 	BattleText.bind($Draw, &"text", stack_caption.bind("hud.draw", b.deck.draw_pile.size()))
 	show_draw_stack(b.deck.draw_pile.size())
-	BattleText.message($Energy, "hud.energy_value", {"marks": "◆ ".repeat(run.hero.energy), "energy": run.hero.energy})
-	$Energy.modulate = Color("#e5cd72")
 	intent_card.visible = not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY]
 	if intent_card.visible:
 		var detail := intent_detail.bind(run.face, b.intent.duplicate(true), b.enemy.seal, b.seal)
 		intent_card.show_localized_card(intent_art_id(b), ContentText.intent.bind(b.enemy.id, b.intent_slot), detail, -1, b.intent)
+	var active_turn := not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY, Phase.ESCAPE]
+	var planning: bool = run.phase == Phase.PLAY and arena.enabled
+	var forecast := BattlePreview.calculate(b) if planning else {}
+	if b.hp > 0 and run.hero.hp > 0 and (active_turn or run.phase == Phase.ROLL_INTENT):
+		show_battle_information(run, active_turn, forecast)
+	else:
+		update_hero(run)
+		enemy_statuses.hide()
+		next_turn_view.hide()
+
+func show_battle_information(run: DungeonRun, active_turn: bool, forecast: Dictionary) -> void:
+	var battle := run.battle
+	update_hero(run, BattleStatusData.hero(battle, forecast, active_turn))
+	enemy_statuses.render(BattleStatusData.enemy(battle, active_turn))
+	next_turn_view.render(BattleStatusData.next_turn(battle, forecast))
+	if not forecast.is_empty():
+		arena.show_forecast(forecast.result.attacks)
 
 func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bool) -> String:
 	var detail := Localization.text("hud.intent_detail", {"face": face, "detail": RunText.intent(intent)})
@@ -204,16 +240,13 @@ func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bo
 		detail += "\n" + RunText.lethal_passive_status(seal_ready)
 	return detail
 
-func show_status_help() -> void:
-	status_help.visible = sign_active and not decision_popup.visible
-
 func intent_art_id(battle: DungeonBattle) -> String:
 	return battle.intent.get("art_id", battle.enemy.id)
 
 func display_hand(run: DungeonRun) -> void:
 	var deck := run.battle.deck
 	var changing := run.phase == Phase.MULLIGAN
-	BattleText.message(info, "hud.turn", {"turn": run.battle.round_number})
+	BattleText.message(info, "hud.turn")
 	for i in deck.hand.size():
 		var c := Registry.get_card(deck.hand[i])
 		var button := Card.instantiate() as Button
@@ -353,6 +386,7 @@ func show_exchange(run: DungeonRun) -> void:
 	var origin: Vector2 = arena.get_global_transform().affine_inverse() * intent_card.global_position
 	intent_card.hide()
 	var battle := run.battle
+	show_battle_information(run, true, {})
 	arena.resolve_localized(intent_art_id(battle), ContentText.intent.bind(battle.enemy.id, battle.intent_slot), RunText.intent.bind(battle.intent.duplicate(true)), origin, battle.intent)
 
 func show_turn_result(run: DungeonRun, finished_battle: DungeonBattle) -> void:

@@ -49,8 +49,14 @@ func verify_roll_and_deal() -> void:
 	await frames()
 	var slot: Control = hud.pause_slot
 	var button: Button = shell.pause_access.button
-	check(button.get_global_rect().is_equal_approx(slot.get_global_rect())
+	var button_bounds := button.get_global_rect()
+	check(button_bounds.is_equal_approx(slot.get_global_rect())
 		and button.tooltip_text == "Меню · Esc", "Кнопка меню відповідає слоту HUD")
+	check(hud.get_node("TopStrip").get_global_rect().encloses(button_bounds)
+		and button_bounds.end.y < hud.enemy_statuses.get_global_rect().position.y
+		and button_bounds.end.y < hud.get_node("EnemyNiche").get_global_rect().position.y
+		and button.text.is_empty() and button.icon != null,
+		"Кнопка меню з піктограмою знаходиться у верхній планці над ворогом")
 	var roll: Tween = battle.get_node("Board").motion
 	var roll_time := roll.get_total_elapsed_time()
 	var before := snapshot()

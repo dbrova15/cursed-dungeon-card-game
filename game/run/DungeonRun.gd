@@ -254,9 +254,16 @@ func apply_choice(effects: Dictionary) -> void:
 	add_corruption(RunChoices.corruption(effects, difficulty))
 	if effects.has("card"):
 		cards.append(effects.card)
+	var source := {}
 	for field in ["energy_first", "energy_second", "attack_modifier"]:
 		if effects.has(field):
 			modifiers[field] = int(modifiers.get(field, 0)) + int(effects[field])
+			source[field] = int(effects[field])
+	if not source.is_empty():
+		source.id = current_room().id
+		if not modifiers.has("sources"):
+			modifiers.sources = []
+		modifiers.sources.append(source)
 	if effects.has("encounter"):
 		encounter(reserve_enemy)
 	elif effects.has("reward"):

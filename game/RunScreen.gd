@@ -121,8 +121,8 @@ func finish_exchange(version: int) -> void:
 	var discard: Tween = hud.discard_hand()
 	if run.battle == finished_battle:
 		hud.display_battle(run)
-	hud.update_vitality(run.hero.hp, run.hero.hp_max)
-	hud.update_blight(run.cards.count("corruption"))
+	else:
+		hud.update_hero(run)
 	hud.show_turn_result(run, finished_battle)
 	await hud.arena.settled
 	if discard and discard.is_running():

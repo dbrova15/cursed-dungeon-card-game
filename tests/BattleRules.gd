@@ -19,6 +19,9 @@ func verify() -> void:
 	check_priest_actions()
 	check_priest_transition()
 	check_whisper()
+	check_ordered_forecast()
+	check_next_turn_forecast()
+	check_forecast_terminal_effects()
 
 func make_run(id: String, face := 1, gear := false) -> DungeonRun:
 	var run := DungeonRun.new()
@@ -235,3 +238,90 @@ func check_whisper() -> void:
 	battle.end_turn()
 	check.call(battle.player.hp == 0 and battle.collection.count("corruption") == 0
 		and battle.ignore_corruption, "Летальна Хвиля не додає Скверну")
+
+func check_ordered_forecast() -> void:
+	var run := make_run(GUARD, 3)
+	var battle := run.battle
+	check.call(battle.block == 0 and BattlePreview.calculate(battle).next_turn.enemy_block == 2,
+		"Прикритий удар планує блок, не змінюючи активний блок")
+	battle.block = 2
+	battle.prepared.assign(["lunge"])
+	var attack: Dictionary = BattlePreview.calculate(battle).result.attacks[0]
+	check.call(attack.damage == 8 and attack.blocked == 2 and attack.hp_lost == 6,
+		"Прогноз Випаду розрізняє сумарну шкоду, блок і HP")
+	battle.prepared.assign(["strike", "lunge"])
+	check.call(BattlePreview.calculate(battle).result.attacks[1].damage == 4,
+		"Випад у прогнозі враховує блок, знищений попередньою картою")
+	battle.prepared.assign(["vow", "vow", "lunge", "oath_strike", "dark_resolve"])
+	var rng_state := run.rng.state
+	var piles := [battle.deck.hand.duplicate(), battle.deck.draw_pile.duplicate(), battle.deck.discard_pile.duplicate()]
+	var cards := run.cards.duplicate()
+	var forecast := BattlePreview.calculate(battle)
+	var result := forecast.result as DungeonBattle.TurnResult
+	check.call(result.attacks[0].damage == 14 and result.attacks[0].empower == 6
+		and result.attacks[1].damage == 11 and result.attacks[1].oath_block == 5,
+		"Прогноз двох Обітниць і Клятвеного Удару враховує порядок")
+	check.call(run.rng.state == rng_state and run.cards == cards and run.hero.block == 0
+		and run.hero.energy == 3 and battle.block == 2 and battle.hp == 25 and battle.prepared.size() == 5
+		and battle.turn_history.is_empty() and piles == [battle.deck.hand, battle.deck.draw_pile, battle.deck.discard_pile],
+		"Повний прогноз із додаванням Скверни зберігає стан героя, ворога, колоди й RNG")
+	battle.end_turn()
+	var resolved: DungeonBattle.TurnResult = battle.turn_history.back()
+	check.call(resolved.attacks == result.attacks and resolved.corruption_gained == 1
+		and resolved.enemy_block_gained == 2 and run.rng.state == rng_state,
+		"Підтвердження дає ті самі результати атак, Скверни й набутого блоку")
+
+func check_next_turn_forecast() -> void:
+	var battle := make_run(HOUND, 5).battle
+	battle.prepared.assign(["guarded_step"])
+	var forecast := BattlePreview.calculate(battle)
+	check.call(forecast.result.pounce_loss == 1 and forecast.result.step_energy == 1 and forecast.next_turn.energy == 3,
+		"Наскок і Вартовий Крок компенсують один одного")
+	battle.player.block = 4
+	forecast = BattlePreview.calculate(battle)
+	check.call(forecast.result.pounce_loss == 0 and forecast.next_turn.energy == 4,
+		"Повністю заблокований Наскок зберігає +1 енергії")
+	battle.prepared.assign(["guarded_step", "guarded_step"])
+	check.call(BattlePreview.calculate(battle).next_turn.energy == 4, "Два Вартові Кроки дають +1 енергії")
+	battle.prepared.assign(["guarded_step", "strike"])
+	check.call(BattlePreview.calculate(battle).next_turn.energy == 3, "Пізніша атака скасовує бонус Вартового Кроку")
+	battle = make_run(GUARD).battle
+	battle.player.block = 11
+	battle.player.energy = 1
+	battle.prepared.assign(["step_back", "dark_resolve"])
+	battle.scheduled_energy[1] = 1
+	forecast = BattlePreview.calculate(battle)
+	check.call(forecast.next_turn == {"energy": 4, "draw": 7, "bonus_draw": 2, "hero_block": 3, "enemy_block": 0}
+		and forecast.result.card_effects[1].draw == 0, "Добір обмежений, Клятва переносить блок, бонус події враховано")
+	battle.player.energy = 0
+	battle.deck.hand.clear()
+	battle.deck.draw_pile.clear()
+	forecast = BattlePreview.calculate(battle)
+	check.call(forecast.next_turn.hero_block == 0 and forecast.next_turn.draw == 3,
+		"Без енергії блок не переноситься, а добір обмежений картами зі скиду")
+
+func check_forecast_terminal_effects() -> void:
+	var battle := make_run(WHISPER, 5).battle
+	battle.player.block = 7
+	var forecast := BattlePreview.calculate(battle)
+	check.call(not forecast.result.corruption_ignored and forecast.result.corruption_gained == 0,
+		"Блокована Хвиля не загрожує Скверною й зберігає захист")
+	battle.player.block = 0
+	forecast = BattlePreview.calculate(battle)
+	check.call(battle.ignore_corruption and forecast.result.corruption_ignored and forecast.result.corruption_gained == 1,
+		"Хвиля витрачає захист і дає одну Скверну лише в ізольованому прогнозі")
+	battle.player.hp = 7
+	forecast = BattlePreview.calculate(battle)
+	check.call(forecast.next_turn.is_empty() and forecast.result.corruption_gained == 0,
+		"За летальної відповіді Шепоту немає добору чи зараження")
+	battle = make_run(BOSS, 5).battle
+	battle.hp = 1
+	battle.prepared.assign(["strike", "strike"])
+	forecast = BattlePreview.calculate(battle)
+	check.call(forecast.result.seal_broken and forecast.result.attacks[1].immune
+		and forecast.result.hero_hp_lost == 14 and not forecast.next_turn.is_empty() and battle.seal,
+		"Прогноз захисту Жерця зберігає оголошений намір і не витрачає Волю")
+	battle.seal = false
+	forecast = BattlePreview.calculate(battle)
+	check.call(forecast.next_turn.is_empty() and forecast.result.hero_hp_lost == 14,
+		"Після остаточного добивання ворог відповідає, а наступний хід відсутній")
