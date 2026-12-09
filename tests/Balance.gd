@@ -7,6 +7,7 @@ const Policy := preload("res://tests/BalancePolicy.gd")
 
 var policy := Policy.new()
 var records: FileAccess
+var observe_metrics := false
 
 func _ready() -> void:
 	if not GameRoot.ready_to_play:
@@ -18,6 +19,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	var args := OS.get_cmdline_user_args()
+	observe_metrics = OS.get_environment("CURSED_BALANCE_OBSERVE") == "1"
 	if not args.is_empty():
 		records = FileAccess.open(args[0], FileAccess.WRITE)
 		if records == null:
@@ -64,6 +66,7 @@ func check_tactics() -> bool:
 
 func simulate(run_seed: int, mode: String, strategy: String) -> Dictionary:
 	var run := DungeonRun.new()
+	run.observe_metrics = observe_metrics
 	run.start(run_seed, mode)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = run_seed + 28945

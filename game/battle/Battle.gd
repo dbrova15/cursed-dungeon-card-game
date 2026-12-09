@@ -24,6 +24,7 @@ class TurnResult:
 	var card_effects: Array[Dictionary] = []
 	var start_effects: Dictionary
 	var unused_empower: int
+	var metrics: Dictionary
 
 var player: PlayerState
 var deck := DeckState.new()
@@ -58,6 +59,7 @@ var first_hit_reduction := 0
 var ignore_corruption := false
 var modifier_sources: Array[Dictionary] = []
 var turn_start: Dictionary = {}
+var observe_metrics := false
 
 func _init(hero: PlayerState, cards: Array[String], foe: Dictionary, generator: RandomNumberGenerator,
 		rules: Dictionary, oath_carry: int, profile: Dictionary, modifiers: Dictionary, reduction: int):
@@ -143,7 +145,10 @@ func mulligan_preview(indices: Array) -> Dictionary:
 		seen[index] = true
 		corruption += int(deck.hand[index] == CORRUPTION)
 	var cost := (maxi(0, indices.size() - corruption - mulligan_free) + corruption) * mulligan_hp_cost
-	return {"cost":cost, "reason":"mulligan.health" if cost >= player.hp else ""}
+	return {
+		"cost": cost, "reason": "mulligan.health" if cost >= player.hp else "",
+		"free": mini(mulligan_free, indices.size() - corruption), "corruption": corruption,
+	}
 
 func mulligan(indices: Array) -> bool:
 	var preview := mulligan_preview(indices)
@@ -212,6 +217,9 @@ func attack(effects: Dictionary) -> Dictionary:
 		add_corruption_cards(1)
 	report.blocked = block_before - block
 	report.hp_lost = hp_before - hp
+	if observe_metrics:
+		report.overkill = 0 if report.immune else maxi(0, damage - int(report.blocked) - hp_before)
+		report.phase_prevented = int(seal_broken_this_round and not report.immune)
 	return report
 
 func attack_damage(effects: Dictionary, bonus: int, enemy_block: int, hero_block: int) -> int:
@@ -244,6 +252,13 @@ func end_turn() -> void:
 	var enemy_hp_before := hp
 	var enemy_block_before := block
 	var cards_before := collection.size()
+	if observe_metrics:
+		result.metrics = {
+			"hero_block_before": player.block, "energy_left": player.energy,
+			"can_prepare_more": deck.hand.any(func(id: String) -> bool:
+				return id != CORRUPTION and player.can_pay_energy(Registry.get_card(id).cost)),
+			"phase": ("I" if seal else "II") if enemy.get("boss", false) else "",
+		}
 	resolve_prepared(result)
 	result.enemy_hp_lost = enemy_hp_before - hp
 	result.enemy_block_used = enemy_block_before - block
@@ -259,6 +274,8 @@ func end_turn() -> void:
 	result.hero_block_used = hits.blocked
 	result.hero_block_broken = hits.broken
 	result.block_breach = hits.breach
+	if observe_metrics:
+		result.metrics.block_after_response = player.block
 	if player.hp > 0:
 		block = intent.block
 		result.enemy_block_gained = block
@@ -274,6 +291,9 @@ func end_turn() -> void:
 	player.end_turn()
 	previous_attacked = attacked
 	result.corruption_gained = collection.size() - cards_before
+	if observe_metrics:
+		result.metrics.hero_hp_after = player.hp
+		result.metrics.enemy_hp_after = hp
 	turn_history.append(result)
 
 func resolve_prepared(result: TurnResult) -> void:
@@ -283,8 +303,19 @@ func resolve_prepared(result: TurnResult) -> void:
 			break
 	for index in prepared.size():
 		var id := prepared[index]
-		var report := apply_effects(Registry.get_card(id).effects)
+		var model := Registry.get_card(id)
+		var before_block := player.block
+		var before_draw := next_draw
+		var before_reserve := reserve
+		var report := apply_effects(model.effects)
 		report.id = id
+		if observe_metrics:
+			report.energy = int(model.cost)
+			report.block = player.block - before_block
+			report.corruption = int(model.effects.get("corruption", 0))
+			report.draw_requested = next_draw - before_draw
+			report.step_planned = 0 if attacked else reserve - before_reserve
+			report.empower = int(model.effects.get("empower", 0))
 		if report.has("attack"):
 			var attack_report: Dictionary = report.attack
 			attack_report.index = index

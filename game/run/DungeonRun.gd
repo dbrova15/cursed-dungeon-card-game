@@ -33,6 +33,8 @@ var selection_origin := Phase.START
 var selection_id := ""
 var selection_forced := false
 var notices: Array[Dictionary] = []
+var observe_metrics := false
+var metrics_trace: Array[Dictionary] = []
 
 func start(run_seed: int, difficulty_id := "normal") -> bool:
 	if not GameRoot.ready_to_play or not Registry.difficulty_profiles.has(difficulty_id):
@@ -55,6 +57,7 @@ func start(run_seed: int, difficulty_id := "normal") -> bool:
 	reward_source = ""
 	clear_selection()
 	notices.clear()
+	metrics_trace.clear()
 	next_room()
 	revision += 1
 	return true
@@ -63,6 +66,11 @@ func current_room() -> Dictionary:
 	return route[room] if room >= 0 and room < route.size() else {}
 
 func next_room() -> void:
+	if observe_metrics and room >= 0:
+		metrics_trace.append({
+			"kind": "room", "room": room + 1, "id": current_room().id,
+			"cards": cards.size(), "corruption": cards.count(RunChoices.CORRUPTION),
+		})
 	room += 1
 	battle = null
 	reward_ids.clear()
@@ -79,6 +87,7 @@ func encounter(id: String) -> void:
 	for reward_id in equipment:
 		reduction += int(Registry.get_reward(reward_id).effects.first_hit_reduction)
 	battle = DungeonBattle.new(hero, cards, Registry.get_enemy(id), rng, rules, oath.carry, profile, modifiers, reduction)
+	battle.observe_metrics = observe_metrics
 	modifiers = {}
 	last_intent_action = -1
 	intent_streak = 0
@@ -123,8 +132,16 @@ func apply_command(action: String, arg: Variant) -> bool:
 				return true
 		Phase.PLAY:
 			match action:
-				"card": return arg is int and battle.prepare(arg)
-				"undo": return arg is int and battle.undo(arg)
+				"card":
+					if arg is int and battle.prepare(arg):
+						if observe_metrics:
+							metrics_trace.append({"kind": "prepare", "id": battle.prepared.back()})
+						return true
+				"undo":
+					if arg is int and battle.undo(arg):
+						if observe_metrics:
+							metrics_trace.append({"kind": "undo", "id": battle.deck.hand.back()})
+						return true
 				"end":
 					resolve_exchange()
 					return true
@@ -137,7 +154,11 @@ func apply_command(action: String, arg: Variant) -> bool:
 				phase = Phase.PLAY
 				return true
 			if action == "flee":
-				add_corruption(escape_price())
+				var price := escape_price()
+				add_corruption(price)
+				if observe_metrics:
+					metrics_trace.append({"kind": "escape", "id": battle.enemy.id, "corruption": price,
+						"room": room + 1, "hp": hero.hp})
 				next_room()
 				return true
 		Phase.EVENT:
@@ -170,6 +191,16 @@ func resolve_exchange() -> void:
 
 func enter_event(event: Dictionary, risky: bool) -> void:
 	phase = Phase.EVENT
+	if observe_metrics:
+		var unavailable := {}
+		for id: String in event.choices:
+			var reason := RunChoices.unavailable(event.choices[id].effects, hero, cards, profile)
+			if id not in event_choice_ids():
+				unavailable[id] = "difficulty"
+			elif not reason.is_empty():
+				unavailable[id] = reason.kind
+		metrics_trace.append({"kind": "event_enter", "id": event.id, "room": room + 1,
+			"risky": risky, "unavailable": unavailable})
 	if not risky:
 		return
 	var choice_id: String = event.forced
@@ -178,6 +209,9 @@ func enter_event(event: Dictionary, risky: bool) -> void:
 	if not reason.is_empty():
 		choice_id = event.fallback
 		choice = event.choices[choice_id]
+		if observe_metrics:
+			metrics_trace.append({"kind": "event_fallback", "id": event.id, "room": room + 1,
+				"choice": choice_id, "unavailable": reason.kind})
 	notices.append({
 		"kind": "event",
 		"event_id": event.id,
@@ -208,7 +242,7 @@ func choose(choice: Dictionary, choice_id: String, origin: Phase, forced: bool) 
 				"count": indices.size(),
 				"hp_cost": RunChoices.cost(effects, profile),
 			})
-		apply_removal(indices, effects)
+		apply_removal(indices, effects, choice_id, origin, forced)
 		return true
 	if effects.has("remove"):
 		selection_effects = effects
@@ -219,7 +253,7 @@ func choose(choice: Dictionary, choice_id: String, origin: Phase, forced: bool) 
 	else:
 		if choice.get("type") == "passive":
 			equipment.append(choice.id)
-		apply_choice(effects)
+		apply_choice(effects, choice_id, origin, forced)
 	return true
 
 func confirm_targets(indices: Array) -> bool:
@@ -227,17 +261,20 @@ func confirm_targets(indices: Array) -> bool:
 			or not RunChoices.unavailable(selection_effects, hero, cards, profile).is_empty()
 			or not RunChoices.valid_targets(indices, cards, selection_effects)):
 		return false
-	apply_removal(indices, selection_effects)
+	apply_removal(indices, selection_effects, selection_id, selection_origin, selection_forced)
 	return true
 
-func apply_removal(indices: Array, effects: Dictionary) -> void:
+func apply_removal(indices: Array, effects: Dictionary, choice_id: String, origin: Phase, forced: bool) -> void:
 	var descending := indices.duplicate()
 	descending.sort()
 	descending.reverse()
+	var removed: Array[String] = []
 	for index in descending:
+		if observe_metrics:
+			removed.append(cards[index])
 		cards.remove_at(index)
 	clear_selection()
-	apply_choice(effects)
+	apply_choice(effects, choice_id, origin, forced, removed)
 
 func clear_selection() -> void:
 	selection_effects = {}
@@ -245,10 +282,13 @@ func clear_selection() -> void:
 	selection_id = ""
 	selection_forced = false
 
-func apply_choice(effects: Dictionary) -> void:
-	hero.hp -= RunChoices.cost(effects, profile)
+func apply_choice(effects: Dictionary, choice_id: String, origin: Phase, forced: bool, removed: Array[String] = []) -> void:
+	var cost := RunChoices.cost(effects, profile)
+	hero.hp -= cost
+	var hp_after_cost := hero.hp
 	hero.heal(effects.get("heal", 0))
-	add_corruption(RunChoices.corruption(effects, difficulty))
+	var corruption := RunChoices.corruption(effects, difficulty)
+	add_corruption(corruption)
 	if effects.has("card"):
 		cards.append(effects.card)
 	var source := {}
@@ -261,6 +301,13 @@ func apply_choice(effects: Dictionary) -> void:
 		if not modifiers.has("sources"):
 			modifiers.sources = []
 		modifiers.sources.append(source)
+	if observe_metrics:
+		metrics_trace.append({"kind": "event" if origin == Phase.EVENT else "reward",
+			"id": current_room().id if origin == Phase.EVENT else choice_id,
+			"choice": choice_id, "room": room + 1, "forced": forced, "hp_cost": cost,
+			"heal": hero.hp - hp_after_cost, "corruption": corruption, "removed": removed,
+			"card": effects.get("card", ""), "modifiers": source,
+			"encounter": effects.has("encounter"), "offers_reward": effects.has("reward")})
 	if effects.has("encounter"):
 		encounter(reserve_enemy)
 	elif effects.has("reward"):
@@ -281,6 +328,9 @@ func open_rewards(source: String) -> void:
 	var available: Array = rules.rewards.filter(reward_available)
 	var count := int(rules.reward_choices)
 	reward_ids.assign(RouteGenerator.sample(available, count, rng) if available.size() > count else available)
+	if observe_metrics:
+		metrics_trace.append({"kind": "offer", "source": source, "room": room + 1,
+			"available": available, "offered": reward_ids.duplicate()})
 	reward_source = source
 	if reward_ids.is_empty():
 		notices.append({"kind": "no_rewards"})

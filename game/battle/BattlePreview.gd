@@ -1,8 +1,18 @@
 class_name BattlePreview
 extends RefCounted
 
-static func calculate(battle: DungeonBattle) -> Dictionary:
+static func calculate(battle: DungeonBattle, order: Array = []) -> Dictionary:
 	var simulation := copy_for_exchange(battle)
+	var used: Array[int] = []
+	for index: int in order:
+		if index in used or index < 0 or index >= battle.deck.hand.size():
+			return {}
+		var remaining_index := index
+		for previous in used:
+			remaining_index -= int(previous < index)
+		if not simulation.prepare(remaining_index):
+			return {}
+		used.append(index)
 	simulation.end_turn()
 	var result := simulation.turn_history.back() as DungeonBattle.TurnResult
 	var forecast := {"result": result, "next_turn": {}}
@@ -30,10 +40,9 @@ static func copy_for_exchange(battle: DungeonBattle) -> DungeonBattle:
 		"mulligan_limit": battle.mulligan_limit, "mulligan_free": battle.mulligan_free,
 	}, battle.carry, {"mulligan_hp_cost": battle.mulligan_hp_cost}, {}, battle.first_hit_reduction)
 	hero.block = battle.player.block
-	simulation.collection.assign(battle.collection)
 	simulation.deck.hand.assign(battle.deck.hand)
-	simulation.deck.discard_pile.assign(battle.deck.discard_pile)
-	simulation.deck.draw_pile.assign(battle.deck.draw_pile)
+	# Прогноз обміну використовує лише кількість карт, доступних для наступного добору.
+	simulation.deck.draw_pile.resize(battle.deck.draw_pile.size() + battle.deck.discard_pile.size())
 	simulation.prepared.assign(battle.prepared)
 	simulation.hp = battle.hp
 	simulation.block = battle.block

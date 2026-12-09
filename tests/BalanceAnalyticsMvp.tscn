@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/BalanceAnalyticsMvp.gd" id="suite"]
+
+[node name="BalanceAnalyticsMvp" type="Node"]
+script = ExtResource("suite")

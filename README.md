@@ -33,6 +33,8 @@ godot --headless --path . res://tests/Balance.tscn
 godot --headless --path . --script res://tests/the_last_prayer_smoke_test.gd
 ```
 
+Команди розширеного аналізу, повтор окремого seed й порівняння звітів описані в [документації симулятора](docs/balance-simulator.md).
+
 Для Linux-експорту використовується пресет [Linux](export_presets.cfg). Локальні збірки можна зберігати в `build/`.
 
 Файли `.uid` зберігають ідентифікатори ресурсів Godot. Git ігнорує кеш `.godot/` і нові файли `*.import` у всьому проєкті. Раніше додані `.import` залишаються відстежуваними.
