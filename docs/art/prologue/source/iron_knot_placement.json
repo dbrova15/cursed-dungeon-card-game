@@ -1,0 +1,60 @@
+{
+  "reference": "ardek_official.png",
+  "referenceContentBounds": [
+    66,
+    43,
+    636,
+    600
+  ],
+  "method": "affine stencil with antialiased edges and stone relief",
+  "finishes": [
+    {
+      "n": "05",
+      "source": "05_temple_finish.png",
+      "output": "05_temple_iron_knot.png",
+      "origin": [
+        1555,
+        130
+      ],
+      "u": [
+        81,
+        -12
+      ],
+      "v": [
+        2,
+        93
+      ],
+      "tint": [
+        16,
+        15,
+        13
+      ],
+      "bevel": 16,
+      "shadow": 15
+    },
+    {
+      "n": "10",
+      "source": "10_oath_finish.png",
+      "output": "10_oath_iron_knot.png",
+      "origin": [
+        1148,
+        483
+      ],
+      "u": [
+        98,
+        -1
+      ],
+      "v": [
+        0,
+        97
+      ],
+      "tint": [
+        41,
+        30,
+        16
+      ],
+      "bevel": 33,
+      "shadow": 25
+    }
+  ]
+}
