@@ -157,8 +157,14 @@ msgstr "Restore {heal} of up to {maximum} HP"
 msgid "choice.hp_cost"
 msgstr "−{hp} HP"
 
+msgid "choice.last_card"
+msgstr "The last card in the deck cannot be removed."
+
 msgid "choice.minimum_hp"
 msgstr "Requires at least {hp} HP."
+
+msgid "choice.no_corruption"
+msgstr "There is no Blight in the deck."
 
 msgid "choice.no_target"
 msgstr "Your deck has no card this action can remove."
@@ -169,8 +175,10 @@ msgstr "No effect."
 msgid "choice.remove_many_any"
 msgstr "Remove up to {count} cards of any type"
 
-msgid "choice.remove_many_corruption"
-msgstr "Remove up to {count} Blight cards"
+msgid "choice.remove_corruption"
+msgid_plural "choice.remove_corruption.plural"
+msgstr[0] "Remove {count} Blight card"
+msgstr[1] "Remove {count} Blight cards"
 
 msgid "choice.remove_many_ordinary"
 msgstr "Remove up to {count} regular cards"
@@ -178,17 +186,11 @@ msgstr "Remove up to {count} regular cards"
 msgid "choice.remove_one_any"
 msgstr "Remove any 1 card"
 
-msgid "choice.remove_one_corruption"
-msgstr "Remove 1 Blight card"
-
 msgid "choice.remove_one_ordinary"
 msgstr "Remove 1 regular card"
 
 msgid "choice.reward"
 msgstr "Choose one reward"
-
-msgid "decision.accept"
-msgstr "Accept"
 
 msgid "decision.battle_reward"
 msgstr "Battle won. Choose one reward."
@@ -210,9 +212,6 @@ msgstr "You must read the diary. Blight +{count}."
 
 msgid "decision.remove_selected"
 msgstr "Remove Selected"
-
-msgid "decision.shortage"
-msgstr "Requested Blight cards — {requested}.\nAvailable to remove — {available}.\n\nApply the action?"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.against_block"
@@ -442,7 +441,7 @@ msgid "event.temple.name"
 msgstr "Silent Temple"
 
 msgid "help.choices.body"
-msgstr "In events, read the cost and outcome of each option. Risky events may require a particular action. Winning a regular battle lets you choose one available reward. Fleeing, when available, adds Blight and forfeits the reward.\n\nBlight takes up space in your hand and goes to the discard pile. An effect that allows cleansing can remove it from your run deck. If there are too few Blight cards for a chosen cleanse, the game shows how many can be removed and asks for confirmation."
+msgstr "In events, read the cost and outcome of each option. Risky events may require a particular action. Winning a regular battle lets you choose one available reward. Fleeing, when available, adds Blight and forfeits the reward.\n\nBlight takes up space in your hand and goes to the discard pile. Cleansing requires a Blight card you can remove while leaving at least one card in the deck. The Purification Scroll removes one Blight card for free. The Forbidden Ritual automatically removes up to two for 4 HP and shows the exact number before you use it."
 
 msgid "help.choices.title"
 msgstr "Events, Rewards, and Blight"
@@ -706,6 +705,11 @@ msgstr "Invalid card selection."
 
 msgid "mulligan.limit"
 msgstr "The replacement limit has been reached or there are too few cards."
+
+msgid "notice.cleansing"
+msgid_plural "notice.cleansing.plural"
+msgstr[0] "{source} · Removed {count} Blight card"
+msgstr[1] "{source} · Removed {count} Blight cards"
 
 msgid "notice.fallback"
 msgstr "{event} · {reason} {choice}. {detail}"

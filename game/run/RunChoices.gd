@@ -32,11 +32,16 @@ static func corruption(effects: Dictionary, difficulty: String) -> int:
 	var ordinary := int(effects.get("corruption", 0))
 	return int(effects.get("hardcore_corruption", ordinary)) if difficulty == "hardcore" else ordinary
 
-static func unavailable(effects: Dictionary, hero: PlayerState, cards: Array[String], profile: Dictionary, forced := false) -> Dictionary:
+static func unavailable(effects: Dictionary, hero: PlayerState, cards: Array[String], profile: Dictionary) -> Dictionary:
 	var price := cost(effects, profile)
 	if price >= hero.hp:
 		return {"kind": "minimum_hp", "arguments": {"hp": price + 1}}
-	if effects.has("remove") and (forced or effects.remove != CORRUPTION) and candidates(cards, effects).is_empty():
+	if effects.get("remove") == CORRUPTION:
+		if CORRUPTION not in cards:
+			return {"kind": "no_corruption"}
+		if corruption_targets(cards, effects).is_empty():
+			return {"kind": "last_card"}
+	elif effects.has("remove") and candidates(cards, effects).is_empty():
 		return {"kind": "no_target"}
 	return {}
 
@@ -52,13 +57,15 @@ static func valid_targets(indices: Array, cards: Array[String], effects: Diction
 		seen[index] = true
 	return true
 
-static func effect_values(effects: Dictionary, hero: PlayerState, profile: Dictionary, difficulty: String) -> Dictionary:
+static func effect_values(effects: Dictionary, hero: PlayerState, profile: Dictionary, difficulty: String, cards: Array[String]) -> Dictionary:
 	var values := effects.duplicate()
 	values.hp_cost = cost(effects, profile)
 	values.corruption = corruption(effects, difficulty)
 	for key in ["remove_max", "energy_first", "energy_second", "attack_modifier", "first_hit_reduction"]:
 		if values.has(key):
 			values[key] = int(values[key])
+	if effects.get("remove") == CORRUPTION:
+		values.remove_count = corruption_targets(cards, effects).size()
 	if effects.has("heal"):
 		values.maximum_heal = int(effects.heal)
 		values.heal = mini(values.maximum_heal, hero.hp_max - hero.hp)

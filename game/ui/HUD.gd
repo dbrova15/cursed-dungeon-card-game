@@ -84,7 +84,7 @@ func relocalize_battle() -> void:
 
 func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	navigation.before_render()
-	journal.sync_battle(run.battle, run.phase != Phase.ESCAPE)
+	journal.sync_battle(run.battle, run.phase != Phase.ESCAPE, run.notices)
 	for container in [hand, actions]:
 		for child in container.get_children():
 			container.remove_child(child)

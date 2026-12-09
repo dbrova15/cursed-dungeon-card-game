@@ -24,6 +24,7 @@ func verify() -> void:
 		var screen: RunScreen = shell.battle
 		await verify_battle(shell, screen)
 		await verify_choices(screen)
+		await verify_ritual(screen)
 		screen.run.phase = P.LOST
 		screen.refresh()
 		await get_tree().process_frame
@@ -213,6 +214,30 @@ func verify_choices(screen: RunScreen) -> void:
 	await press(JOY_BUTTON_A)
 	check(run.cards.size() == deck_size - 1 and run.room == 2 and not popup.visible,
 		"A застосовує очищення й переходить до наступної кімнати")
+
+func verify_ritual(screen: RunScreen) -> void:
+	var run := screen.run
+	var popup = screen.hud.decision_popup
+	run.start(9)
+	run.route[1] = {"kind": "battle", "id": "enemy_rotting_guard"}
+	run.hero.hp = 5
+	run.add_corruption(1)
+	run.reward_ids.assign(["forbidden_ritual", "rest", "blade"])
+	run.reward_source = "battle"
+	run.phase = P.REWARD
+	screen.refresh()
+	await get_tree().process_frame
+	await press(JOY_BUTTON_DPAD_RIGHT)
+	await press(JOY_BUTTON_A)
+	if not await wait_until(func(): return popup.reward_result.is_visible_in_tree()):
+		check(false, "A відкриває опис Ритуалу")
+		return
+	check(popup.reward_ok.has_focus() and "−4 HP" in popup.reward_description.text
+		and "Видалити 1 карту Скверни" in popup.reward_description.text and run.hero.hp == 5,
+		"Геймпад фокусує ОК після показу точної ціни й кількості")
+	await press(JOY_BUTTON_A)
+	check(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards and not popup.visible,
+		"A застосовує Ритуал без додаткового вибору")
 
 func navigate_to(target: Control) -> bool:
 	var start := focused()

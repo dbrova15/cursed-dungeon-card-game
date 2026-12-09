@@ -24,7 +24,6 @@ const Phase := DungeonRun.Phase
 @onready var target_scroll: ScrollContainer = %TargetScroll
 @onready var target_grid: GridContainer = %TargetGrid
 @onready var target_column_limit := target_grid.columns
-@onready var shortage_hint: Label = %ShortageHint
 @onready var footer: HBoxContainer = %Footer
 @onready var back: Button = %Back
 @onready var confirm: Button = %Confirm
@@ -32,7 +31,6 @@ const Phase := DungeonRun.Phase
 var selected: Array[int] = []
 var version := 0
 var target_limit := 0
-var corruption_shortage := false
 var default_focus: Control
 
 func covers(run: DungeonRun) -> bool:
@@ -64,7 +62,6 @@ func render(run: DungeonRun) -> void:
 	target_hint.visible = run.phase == Phase.TARGET
 	footer.visible = target_hint.visible
 	target_scroll.hide()
-	shortage_hint.hide()
 	if reward_hint.visible:
 		if diary_step:
 			BattleText.bind(reward_hint, &"text", diary_notice_source(run))
@@ -160,24 +157,14 @@ func render_targets(run: DungeonRun, diary_step: bool) -> Button:
 	if diary_step:
 		detail = BattleText.join.bind(selection_title, detail, " · ")
 	BattleText.bind(target_hint, &"text", detail)
-	corruption_shortage = run.selection_effects.get("remove") == RunChoices.CORRUPTION
 	back.visible = not run.selection_forced
-	set_confirmation_available(corruption_shortage)
-	BattleText.message(confirm, "decision.accept" if corruption_shortage else "decision.remove_selected")
-	var first: Button
-	if corruption_shortage:
-		var count := RunChoices.corruption_targets(run.cards, run.selection_effects).size()
-		BattleText.message(shortage_hint, "decision.shortage", {
-			"requested": int(run.selection_effects.remove_max), "available": count,
-		})
-		shortage_hint.show()
-		first = confirm
-	else:
-		first = render_card_grid(run)
+	set_confirmation_available(false)
+	BattleText.message(confirm, "decision.remove_selected")
+	var first := render_card_grid(run)
 	return back if back.visible else first
 
 func effect_summary_source(effects: Dictionary, run: DungeonRun) -> Callable:
-	return RunText.effect_summary.bind(RunChoices.effect_values(effects, run.hero, run.profile, run.difficulty))
+	return RunText.effect_summary.bind(RunChoices.effect_values(effects, run.hero, run.profile, run.difficulty, run.cards))
 
 func render_card_grid(run: DungeonRun) -> Button:
 	var candidates := RunChoices.candidates(run.cards, run.selection_effects)
@@ -270,10 +257,7 @@ func confirm_reward() -> void:
 		rewards.confirm_revealed_reward(version)
 
 func confirm_targets() -> void:
-	if corruption_shortage:
-		action.emit("confirm_corruption", null, version)
-	else:
-		action.emit("target", selected.duplicate(), version)
+	action.emit("target", selected.duplicate(), version)
 
 func go_back() -> void:
 	action.emit("back", null, version)

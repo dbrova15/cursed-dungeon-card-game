@@ -4,8 +4,8 @@ extends RefCounted
 static func reason(cause: Dictionary) -> String:
 	return "" if cause.is_empty() else Localization.text("choice." + str(cause.kind), cause.get("arguments", {}))
 
-static func choice(effects: Dictionary, hero: PlayerState, profile: Dictionary, difficulty: String) -> String:
-	return effect_summary(RunChoices.effect_values(effects, hero, profile, difficulty))
+static func choice(effects: Dictionary, hero: PlayerState, profile: Dictionary, difficulty: String, cards: Array[String]) -> String:
+	return effect_summary(RunChoices.effect_values(effects, hero, profile, difficulty, cards))
 
 static func effect_summary(values: Dictionary) -> String:
 	var lines: PackedStringArray = []
@@ -15,7 +15,10 @@ static func effect_summary(values: Dictionary) -> String:
 		lines.append(Localization.text("choice.heal", {"heal": values.heal, "maximum": values.maximum_heal}))
 	if values.corruption > 0:
 		lines.append(Localization.text("hud.blight_gain", {"count": values.corruption}))
-	if values.has("remove"):
+	if values.has("remove_count"):
+		if values.remove_count > 0:
+			lines.append(Localization.quantity("choice.remove_corruption", values.remove_count))
+	elif values.has("remove"):
 		var quantity := "many" if int(values.remove_max) > 1 else "one"
 		lines.append(Localization.text("choice.remove_%s_%s" % [quantity, values.remove], {"count": values.remove_max}))
 	if values.has("energy_second"):
@@ -37,6 +40,13 @@ static func notices(records: Array[Dictionary]) -> String:
 	for record in records:
 		if record.kind == "no_rewards":
 			lines.append(Localization.text("notice.no_rewards"))
+		elif record.kind == "cleansing":
+			var detail := Localization.quantity("notice.cleansing", record.count, {
+				"source": ContentText.title(record.source, record.id),
+			})
+			if record.hp_cost > 0:
+				detail += " · " + Localization.text("choice.hp_cost", {"hp": record.hp_cost})
+			lines.append(detail)
 		elif record.kind == "event":
 			var cause := reason(record.cause)
 			var key := "notice.required" if cause.is_empty() else "notice.fallback"

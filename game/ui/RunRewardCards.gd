@@ -106,7 +106,7 @@ func reward_description(id: String) -> Callable:
 	if reward.type == "active":
 		return ContentText.field.bind("card", reward.effects.card, "description")
 	return RunText.effect_summary.bind(RunChoices.effect_values(
-		reward.effects, active_run.hero, active_run.profile, active_run.difficulty))
+		reward.effects, active_run.hero, active_run.profile, active_run.difficulty, active_run.cards))
 
 func choose_reward(id: String, version: int) -> void:
 	if has_revealed_reward() or active_run.phase != DungeonRun.Phase.REWARD \

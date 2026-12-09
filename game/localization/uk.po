@@ -157,8 +157,14 @@ msgstr "+{heal} HP з {maximum} можливих"
 msgid "choice.hp_cost"
 msgstr "−{hp} HP"
 
+msgid "choice.last_card"
+msgstr "Останню карту колоди не можна видалити."
+
 msgid "choice.minimum_hp"
 msgstr "Потрібно щонайменше {hp} HP."
+
+msgid "choice.no_corruption"
+msgstr "У колоді немає Скверни."
 
 msgid "choice.no_target"
 msgstr "У колоді немає карти, яку можна видалити за цією дією."
@@ -169,8 +175,11 @@ msgstr "Без наслідків."
 msgid "choice.remove_many_any"
 msgstr "Видалити до {count} карт будь-якого типу"
 
-msgid "choice.remove_many_corruption"
-msgstr "Видалити до {count} карт Скверни"
+msgid "choice.remove_corruption"
+msgid_plural "choice.remove_corruption.plural"
+msgstr[0] "Видалити {count} карту Скверни"
+msgstr[1] "Видалити {count} карти Скверни"
+msgstr[2] "Видалити {count} карт Скверни"
 
 msgid "choice.remove_many_ordinary"
 msgstr "Видалити до {count} звичайних карт"
@@ -178,17 +187,11 @@ msgstr "Видалити до {count} звичайних карт"
 msgid "choice.remove_one_any"
 msgstr "Видалити 1 · будь-яку карту"
 
-msgid "choice.remove_one_corruption"
-msgstr "Видалити 1 · Скверну"
-
 msgid "choice.remove_one_ordinary"
 msgstr "Видалити 1 · звичайну карту"
 
 msgid "choice.reward"
 msgstr "Обрати одну нагороду"
-
-msgid "decision.accept"
-msgstr "Погодитися"
 
 msgid "decision.battle_reward"
 msgstr "Бій виграно. Оберіть одну нагороду."
@@ -210,9 +213,6 @@ msgstr "Прочитати обов’язково. Скверна +{count}."
 
 msgid "decision.remove_selected"
 msgstr "Видалити обране"
-
-msgid "decision.shortage"
-msgstr "Запитана кількість карт Скверни — {requested}.\nМожна видалити — {available}.\n\nПогоджуєтеся застосувати дію?"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.against_block"
@@ -442,7 +442,7 @@ msgid "event.temple.name"
 msgstr "Мовчазний Храм"
 
 msgid "help.choices.body"
-msgstr "У подіях читайте ціну й наслідки кожного вибору. Ризиковані події можуть вимагати обов’язкової дії. Перемога у звичайному бою відкриває вибір однієї доступної нагороди. Втеча, коли вона доступна, додає Скверну й позбавляє нагороди.\n\nСкверна займає місце в руці та йде у скид. Прибрати її з колоди забігу можна ефектом, який дозволяє очищення. Якщо для вибраного очищення Скверни бракує, гра покаже фактичну кількість і попросить підтвердження."
+msgstr "У подіях читайте ціну й наслідки кожного вибору. Ризиковані події можуть вимагати обов’язкової дії. Перемога у звичайному бою відкриває вибір однієї доступної нагороди. Втеча, коли вона доступна, додає Скверну й позбавляє нагороди.\n\nСкверна займає місце в руці та йде у скид. Для очищення в колоді має бути Скверна, яку можна видалити, залишивши щонайменше одну карту. Сувій Очищення видаляє одну карту Скверни безкоштовно. Заборонений Ритуал за 4 HP автоматично видаляє до двох і показує точну кількість перед застосуванням."
 
 msgid "help.choices.title"
 msgstr "Події, нагороди і Скверна"
@@ -708,6 +708,12 @@ msgstr "Некоректний вибір карт."
 
 msgid "mulligan.limit"
 msgstr "Бракує карт для заміни або досягнуто ліміту."
+
+msgid "notice.cleansing"
+msgid_plural "notice.cleansing.plural"
+msgstr[0] "{source} · Видалено {count} карту Скверни"
+msgstr[1] "{source} · Видалено {count} карти Скверни"
+msgstr[2] "{source} · Видалено {count} карт Скверни"
 
 msgid "notice.fallback"
 msgstr "{event} · {reason} {choice}. {detail}"

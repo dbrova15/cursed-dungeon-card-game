@@ -36,7 +36,8 @@ func verify(main: Node, hud: Control) -> void:
 	await verify_forced_diary(main, hud)
 	await verify_diary(main, hud, bounds)
 	await verify_battle_rewards(main, hud, bounds)
-	await verify_shortage(main, hud)
+	await verify_temple_cleansing(main, hud, bounds)
+	await verify_ritual_preview(main, hud, bounds)
 	await verify_battle_hud(main, hud)
 	await verify_bone_priest(main, hud)
 	await verify_status_forecast(main, hud, bounds)
@@ -556,6 +557,7 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Початковий Enter у попапі не обирає нагороду")
 	check.call(await modal_blocks_input(hud, run), "Післябойові нагороди блокують фоновий ввід")
 	run.hero.hp = run.hero.hp_max
+	run.add_corruption(1)
 	await verify_reward_art(main, popup)
 	run.reward_ids.assign(["purified_vow", "purification_scroll", "restrained_step"])
 	main.refresh()
@@ -597,7 +599,7 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	check.call(run.room == 1 and run.phase == P.ROLL_INTENT and not popup.visible and "restrained_step" in run.cards,
 		"Вибрана післябойова нагорода додається до колоди й відкриває наступну кімнату")
 
-func verify_shortage(main: Node, hud: Control) -> void:
+func verify_temple_cleansing(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run
 	run.start(19)
 	run.route[1] = {"kind":"event", "id":"temple", "risky":false}
@@ -606,14 +608,76 @@ func verify_shortage(main: Node, hud: Control) -> void:
 	main.refresh()
 	await tree.process_frame
 	var popup = hud.decision_popup
-	check.call(await modal_blocks_input(hud, run), "Попап блокує кліки й фокус перед вибором очищення")
-	await click.call(popup.event_choices.get_child(0))
-	check.call(run.phase == P.TARGET and popup.shortage_hint.visible and not popup.target_scroll.visible
-		and "Можна видалити — 0" in popup.shortage_hint.text and "3 HP" in popup.target_hint.text
-		and not popup.confirm.disabled, "При нестачі видно фактичне очищення й ціну")
-	check.call(await modal_blocks_input(hud, run), "Підтвердження нестачі Скверни блокує фон")
-	await click.call(popup.back)
-	check.call(run.phase == P.EVENT and run.hero.hp == 32, "Скасування підтвердження не бере HP")
+	check.call(await modal_blocks_input(hud, run), "Модальна подія Храму блокує фоновий ввід")
+	var pray: Button = popup.event_choices.get_child(0)
+	var leave: Button = popup.event_choices.get_child(1)
+	check.call(pray.disabled and "У колоді немає Скверни." in pray.text
+		and leave.has_focus() and bounds.encloses(pray.get_global_rect()),
+		"Храм показує причину блокування й залишає доступним прохід")
+	await click.call(pray)
+	check.call(run.phase == P.EVENT and run.hero.hp == 32 and not popup.footer.visible,
+		"Клік по недоступній молитві не бере HP і не відкриває підтвердження")
+	Localization.apply_locale("en")
+	main.refresh()
+	await tree.process_frame
+	pray = popup.event_choices.get_child(0)
+	check.call(pray.disabled and "There is no Blight in the deck." in pray.text
+		and bounds.encloses(pray.get_global_rect()), "Причина блокування молитви англійською")
+	run.cards.assign(["corruption"])
+	main.refresh()
+	await tree.process_frame
+	pray = popup.event_choices.get_child(0)
+	check.call(pray.disabled and "The last card in the deck cannot be removed." in pray.text,
+		"Храм пояснює, чому остання Скверна недоступна")
+	run.cards.append("strike")
+	run.hero.hp = 3
+	main.refresh()
+	await tree.process_frame
+	pray = popup.event_choices.get_child(0)
+	check.call(pray.disabled and "Requires at least 4 HP." in pray.text,
+		"Храм пояснює поріг HP для молитви")
+	Localization.apply_locale("uk")
+
+func verify_ritual_preview(main: Node, hud: Control, bounds: Rect2) -> void:
+	var run: DungeonRun = main.run
+	var popup = hud.decision_popup
+	for locale: String in Localization.LOCALES:
+		Localization.apply_locale(locale)
+		for count in [1, 2]:
+			run.start(19, "hardcore")
+			run.route[1] = {"kind":"battle", "id":"enemy_rotting_guard"}
+			run.hero.hp = 5
+			run.add_corruption(count)
+			run.phase = P.REWARD
+			run.reward_source = "battle"
+			run.reward_ids.assign(["forbidden_ritual", "rest", "blade"])
+			main.refresh()
+			await tree.process_frame
+			await click.call(popup.rewards.get_child(0).get_child(0))
+			if not await wait_for_reward_result(popup):
+				Localization.apply_locale("uk")
+				return
+			var expected: String = {
+				"uk": ["Видалити 1 карту Скверни", "Видалити 2 карти Скверни"],
+				"en": ["Remove 1 Blight card", "Remove 2 Blight cards"],
+			}[locale][count - 1]
+			check.call(run.phase == P.REWARD and run.hero.hp == 5 and run.cards.count("corruption") == count
+				and "−4 HP" in popup.reward_description.text and expected in popup.reward_description.text
+				and bounds.encloses(popup.reward_description.get_global_rect()) and not popup.footer.visible,
+				"До ОК Ритуал показує точний ефект і ціну · %s · %d" % [locale, count])
+			await click.call(popup.reward_ok)
+			check.call(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards
+				and not popup.visible, "Ритуал застосовується після ОК без додаткового вікна · %s · %d" % [locale, count])
+			var outcome := RunText.notices(run.notices)
+			run.finish_roll(run.roll_id)
+			run.command("keep", [], run.revision)
+			main.refresh()
+			await tree.process_frame
+			await click.call(hud.journal.button)
+			check.call(hud.journal.panel.visible and outcome in hud.journal.history.text
+				and "−4 HP" in outcome and str(count) in outcome,
+				"Журнал зберігає фактичне очищення й ціну · %s · %d" % [locale, count])
+	Localization.apply_locale("uk")
 
 func modal_blocks_input(hud: Control, run: DungeonRun) -> bool:
 	var popup: Control = hud.decision_popup

@@ -13,6 +13,7 @@ extends Control
 @onready var float_home_y := floats.position.y
 
 var battle: DungeonBattle
+var entry_cleansing: Array[Dictionary] = []
 var last_outcome: Dictionary = {}
 var float_animation: Tween
 var history_round := 0
@@ -33,9 +34,11 @@ func localize_labels() -> void:
 	heading.text = Localization.text("journal.battle")
 	$HistoryPanel/Column/Header/Close.text = Localization.text("journal.close")
 
-func sync_battle(current: DungeonBattle, show_summary: bool) -> void:
+func sync_battle(current: DungeonBattle, show_summary: bool, notices: Array[Dictionary] = []) -> void:
 	if current != battle:
 		battle = current
+		entry_cleansing.assign(notices.filter(func(record: Dictionary) -> bool:
+			return record.kind == "cleansing" or record.get("event_id") == "temple"))
 		last_outcome.clear()
 		history_round = 0
 		panel.hide()
@@ -134,6 +137,9 @@ func update_history() -> void:
 	history_round = battle.round_number
 	heading.text = ContentText.title("enemy", battle.enemy.id)
 	var lines: PackedStringArray = []
+	if not entry_cleansing.is_empty():
+		lines.append(RunText.notices(entry_cleansing))
+		lines.append("")
 	var is_boss: bool = battle.enemy.get("boss", false)
 	for result in battle.turn_history:
 		lines.append(turn_line(result))

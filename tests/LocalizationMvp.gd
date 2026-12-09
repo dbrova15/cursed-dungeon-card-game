@@ -5,7 +5,7 @@ const Shell := preload("res://game/bootstrap/GameShell.tscn")
 const Simulation := preload("res://tests/Balance.gd")
 const UK := preload("res://game/localization/uk.po")
 const EN := preload("res://game/localization/en.po")
-const PLURALS := ["hud.mulligan_hint", "journal.outcome"]
+const PLURALS := ["choice.remove_corruption", "hud.mulligan_hint", "journal.outcome", "notice.cleansing"]
 
 var checks := 0
 var failures := 0
@@ -200,6 +200,7 @@ func verify_menu() -> void:
 	await get_tree().process_frame
 	check(hud.decision_popup.heading.text == "Bone Altar" and "ritual dagger" in hud.decision_popup.event_description.text,
 		"Англійський опис події")
+	run.add_corruption(1)
 	run.reward_ids.assign(["purification_scroll", "endurance_mark", "blade"])
 	run.reward_source = "battle"
 	run.phase = P.REWARD

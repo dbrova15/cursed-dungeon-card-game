@@ -15,7 +15,8 @@ func verify() -> void:
 	check_intent_streaks()
 	check_events()
 	check_rewards()
-	check_corruption_confirmation()
+	check_temple_cleansing()
+	check_cleansing_rewards()
 	check_escape()
 
 func validate_data() -> void:
@@ -186,12 +187,6 @@ func check_events() -> void:
 	var starting := optional.cards.duplicate()
 	check.call(send(optional, "event", "sacrifice") and send(optional, "back") and optional.phase == P.EVENT
 		and optional.hero.hp == 32 and optional.cards == starting and "leave" in optional.event_choice_ids(), "Назад і безпечний вихід Вівтаря")
-	var temple := event_run("temple", "hardcore", true, 5)
-	check.call(temple.room == 2 and temple.hero.hp == 5 and temple.cards.size() == 14, "Храм без Скверни пропускає дію")
-	temple = event_run("temple", "hardcore", true, 5, 1)
-	check.call(temple.room == 2 and temple.phase == P.ROLL_INTENT and temple.hero.hp == 1
-		and temple.cards.size() == 14 and temple.cards.count("corruption") == 0, "Примусовий Храм очищує Скверну автоматично")
-
 	var corridor := event_run("corridor", "easy")
 	check.call(send(corridor, "event", "detour") and corridor.room == 2 and corridor.cards.size() == 14
 		and corridor.modifiers.is_empty(), "Безпечний обхід Коридору")
@@ -228,14 +223,12 @@ func check_rewards() -> void:
 	send(diary, "reward", "purified_vow")
 	check.call(not diary.command("target", [0], target_version) and diary.hero.hp == 32
 		and send(diary, "target", [0]) and diary.hero.hp == 29, "Застаріла ціль відхиляється, нова оплачується")
-	for hp in [4, 5]:
-		var ritual := event_run("forgotten_diary", "easy", true, hp, 1)
-		ritual.reward_ids.assign(["forbidden_ritual"])
-		var accepted := send(ritual, "reward", "forbidden_ritual")
-		check.call(accepted == (hp == 5), "Поріг Ритуалу · %d HP" % hp)
-		if accepted:
-			check.call(ritual.phase == P.ROLL_INTENT and ritual.hero.hp == 1 and ritual.cards.count("corruption") == 0,
-				"За двох карт Ритуал очищує автоматично й бере ціну один раз")
+	var vow := event_run("forgotten_diary", "easy", true)
+	vow.reward_ids.assign(["purified_vow"])
+	check.call(send(vow, "reward", "purified_vow") and vow.phase == P.TARGET
+		and send(vow, "target", [vow.cards.find("corruption")])
+		and vow.hero.hp == 29 and vow.cards.size() == 14 and "corruption" not in vow.cards,
+		"Очищений Обіт дозволяє вручну видалити Скверну")
 	for id in ["rest", "bitter_potion"]:
 		var potion := DungeonRun.new()
 		potion.start(3)
@@ -269,36 +262,111 @@ func check_rewards() -> void:
 	check.call(send(gear, "reward", "endurance_mark") and not gear.reward_available("endurance_mark")
 		and "endurance_mark" not in gear.cards and gear.equipment == ["endurance_mark"], "Екіпіровка окремо від колоди та без дублювання")
 
-func check_corruption_confirmation() -> void:
+func check_temple_cleansing() -> void:
 	var temple := event_run("temple")
-	var deck := temple.cards.duplicate()
+	var version := temple.revision
 	var random_state := temple.rng.state
-	check.call(send(temple, "event", "pray") and temple.phase == P.TARGET
-		and RunChoices.corruption_targets(temple.cards, temple.selection_effects).is_empty()
-		and temple.hero.hp == 32 and temple.cards == deck, "Храм запитує згоду при нулі Скверни")
-	var old_version := temple.revision
-	check.call(send(temple, "back") and temple.phase == P.EVENT and temple.hero.hp == 32
-		and temple.cards == deck and temple.rng.state == random_state, "Відмова від нульового очищення зберігає стан")
-	check.call(send(temple, "event", "pray") and not temple.command("confirm_corruption", null, old_version)
-		and not send(temple, "target", [0]) and temple.hero.hp == 32, "Застаріла згода й вибір індексу відхиляються")
-	check.call(send(temple, "confirm_corruption") and not send(temple, "confirm_corruption")
-		and temple.cards == deck and temple.hero.hp == 29 and temple.room == 2, "Згода на нуль застосовує оголошену ціну один раз")
+	var deck := temple.cards.duplicate()
+	check.call(not send(temple, "event", "pray") and not send(temple, "confirm_corruption")
+		and temple.phase == P.EVENT and temple.revision == version and temple.rng.state == random_state
+		and temple.hero.hp == 32 and temple.cards == deck and temple.notices.is_empty(),
+		"Храм без Скверни відхиляє молитву й згоду без змін стану")
+	check.call(send(temple, "event", "leave") and temple.hero.hp == 32 and temple.cards == deck,
+		"Добровільний прохід повз Храм без штрафів")
 
-	var ritual := event_run("forgotten_diary", "easy", true, 5)
-	ritual.reward_ids.assign(["forbidden_ritual", "rest"])
-	var proposal := ritual.reward_ids.duplicate()
-	check.call(send(ritual, "reward", "forbidden_ritual") and ritual.phase == P.TARGET
-		and ritual.cards.count("corruption") == 1 and ritual.hero.hp == 5, "Ритуал показує підтвердження часткового очищення")
-	check.call(send(ritual, "back") and ritual.reward_ids == proposal and ritual.hero.hp == 5
-		and ritual.cards.count("corruption") == 1, "Повернення з Ритуалу зберігає пропозицію й колоду")
-	check.call(send(ritual, "reward", "forbidden_ritual") and send(ritual, "confirm_corruption")
-		and ritual.hero.hp == 1 and ritual.cards.size() == 14, "Ритуал після згоди прибирає одну доступну Скверну")
+	for mode: String in ContentCheck.PROFILES:
+		var price: int = {"easy": 2, "normal": 3, "hardcore": 4}[mode]
+		temple = event_run("temple", mode, false, price, 1)
+		check.call(not send(temple, "event", "pray") and temple.phase == P.EVENT and temple.hero.hp == price
+			and temple.cards.count("corruption") == 1, "Молитва не забирає останні HP · " + mode)
+		temple.hero.hp = price + 1
+		check.call(send(temple, "event", "pray") and temple.phase == P.ROLL_INTENT and temple.room == 2
+			and temple.hero.hp == 1 and "corruption" not in temple.cards and temple.cards.size() == 14,
+			"Молитва очищує одну Скверну за %d HP · %s" % [price, mode])
 
-	var scroll := event_run("forgotten_diary", "easy", true)
-	scroll.cards.assign(["corruption"])
-	scroll.reward_ids.assign(["purification_scroll"])
-	check.call(send(scroll, "reward", "purification_scroll") and scroll.phase == P.TARGET
-		and send(scroll, "confirm_corruption") and scroll.cards == ["corruption"], "Підтвердження не видаляє останню карту колоди")
+	var forced_cases := [[5, 0, "no_corruption"], [4, 1, "minimum_hp"]]
+	for scenario: Array in forced_cases:
+		temple = event_run("temple", "hardcore", true, scenario[0], scenario[1])
+		check.call(temple.room == 2 and temple.phase == P.ROLL_INTENT and temple.hero.hp == scenario[0]
+			and temple.cards.count("corruption") == scenario[1] and temple.notices.front().choice_id == "leave"
+			and temple.notices.front().cause.kind == scenario[2],
+			"Ризикований Храм автоматично пропускає недоступну молитву · " + scenario[2])
+	temple = event_run("temple", "hardcore", true, 5, 1)
+	check.call(temple.room == 2 and temple.phase == P.ROLL_INTENT and temple.hero.hp == 1
+		and temple.cards.size() == 14 and "corruption" not in temple.cards, "Примусовий Храм очищує автоматично")
+	temple = event_run("temple")
+	temple.cards.assign(["corruption"])
+	check.call(not send(temple, "event", "pray") and temple.cards == ["corruption"] and temple.hero.hp == 32,
+		"Молитва не видаляє єдину карту колоди")
+
+func reward_run(hp: int, blight: int, mode := "normal") -> DungeonRun:
+	var run := DungeonRun.new()
+	run.start(9, mode)
+	run.route[1] = {"kind":"battle","id":FOE}
+	run.hero.hp = hp
+	run.add_corruption(blight)
+	return run
+
+func check_cleansing_rewards() -> void:
+	var base_pool := ["blade", "rest", "bitter_potion", "endurance_mark"]
+	var scroll := "purification_scroll"
+	var ritual := "forbidden_ritual"
+	for scenario: Array in [[20, 0, []], [4, 2, [scroll]], [1, 2, [scroll]], [5, 2, [scroll, ritual]]]:
+		var probe := reward_run(scenario[0], scenario[1])
+		probe.rules = probe.rules.duplicate()
+		probe.rules.rewards = [scroll, ritual] + base_pool
+		var expected_rng := RandomNumberGenerator.new()
+		expected_rng.state = probe.rng.state
+		var expected := RouteGenerator.sample(scenario[2] + base_pool, 3, expected_rng)
+		probe.open_rewards("battle")
+		check.call(probe.reward_ids == expected and probe.rng.state == expected_rng.state,
+			"Фільтрація до випадкової вибірки · %d HP · %d Скверни" % [scenario[0], scenario[1]])
+
+	var free := reward_run(1, 2)
+	free.phase = P.REWARD
+	free.reward_ids.assign([scroll])
+	var energy := free.hero.energy
+	check.call(send(free, "reward", scroll) and free.phase == P.ROLL_INTENT and free.hero.hp == 1
+		and free.hero.energy == energy and free.cards.count("corruption") == 1,
+		"Сувій автоматично видаляє одну Скверну без витрат")
+
+	for scenario: Array in [[20, 0, 0], [20, 1, 1], [20, 2, 2], [20, 3, 2], [5, 2, 2], [4, 2, 0], [1, 2, 0]]:
+		var probe := reward_run(scenario[0], scenario[1])
+		probe.phase = P.REWARD
+		probe.reward_ids.assign([ritual])
+		var before := probe.cards.duplicate()
+		var version := probe.revision
+		var removed: int = scenario[2]
+		var applied := send(probe, "reward", ritual)
+		check.call(applied == (removed > 0) and probe.hero.hp == int(scenario[0]) - 4 * int(applied)
+			and probe.cards.count("corruption") == int(scenario[1]) - removed
+			and probe.cards.size() == before.size() - removed and probe.revision == version + int(applied)
+			and probe.phase == (P.ROLL_INTENT if applied else P.REWARD)
+			and (applied or probe.cards == before),
+			"Ритуал застосовує фіксовану ціну лише за очищення · %d HP · %d Скверни" % [scenario[0], scenario[1]])
+		if applied:
+			check.call(not probe.command("reward", ritual, version) and not send(probe, "reward", ritual)
+				and probe.hero.hp == int(scenario[0]) - 4 and probe.cards.size() == before.size() - removed,
+				"Ту саму нагороду не можна застосувати двічі · %d HP · %d Скверни" % [scenario[0], scenario[1]])
+
+	for mode: String in ContentCheck.PROFILES:
+		var probe := reward_run(5, 0, mode)
+		probe.cards.assign(["corruption", "corruption"])
+		probe.phase = P.REWARD
+		probe.reward_ids.assign([ritual])
+		check.call(send(probe, "reward", ritual) and probe.hero.hp == 1 and probe.cards == ["corruption"],
+			"Ритуал коштує 4 HP і залишає одну карту · " + mode)
+
+	var last := reward_run(5, 0)
+	last.cards.assign(["corruption"])
+	last.rules = last.rules.duplicate()
+	last.rules.rewards = [scroll, ritual, "rest"]
+	last.open_rewards("battle")
+	check.call(last.reward_ids == ["rest"], "Одна остання Скверна виключає обидві нагороди з пропозиції")
+	for id: String in [scroll, ritual]:
+		last.reward_ids.assign([id])
+		check.call(not send(last, "reward", id) and last.cards == ["corruption"] and last.hero.hp == 5,
+			"Застаріла пропозиція не дозволяє видалити останню карту · " + id)
 
 func check_escape() -> void:
 	for level in ContentCheck.PROFILES:
