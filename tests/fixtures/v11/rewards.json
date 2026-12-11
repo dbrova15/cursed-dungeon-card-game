@@ -1,0 +1,134 @@
+{
+  "blade": {
+    "id": "blade",
+    "name": "Посилений Удар",
+    "type": "active",
+    "tier": "CORE",
+    "effects": {
+      "card": "empowered_strike"
+    }
+  },
+  "empowered_defend": {
+    "id": "empowered_defend",
+    "name": "Посилений Захист",
+    "type": "active",
+    "tier": "CORE",
+    "effects": {
+      "card": "empowered_defend"
+    }
+  },
+  "oath_strike": {
+    "id": "oath_strike",
+    "name": "Клятвений Удар",
+    "type": "active",
+    "tier": "CORE",
+    "effects": {
+      "card": "oath_strike"
+    }
+  },
+  "restrained_step": {
+    "id": "restrained_step",
+    "name": "Стриманий Крок",
+    "type": "active",
+    "tier": "CORE",
+    "effects": {
+      "card": "restrained_step"
+    }
+  },
+  "step_back": {
+    "id": "step_back",
+    "name": "Крок Назад",
+    "type": "active",
+    "tier": "CORE",
+    "effects": {
+      "card": "step_back"
+    }
+  },
+  "endurance_mark": {
+    "id": "endurance_mark",
+    "name": "Знак Витримки",
+    "type": "passive",
+    "tier": "CORE",
+    "effects": {
+      "first_hit_reduction": 2
+    }
+  },
+  "dark_resolve": {
+    "id": "dark_resolve",
+    "name": "Темна Рішучість",
+    "type": "active",
+    "tier": "RISKY",
+    "effects": {
+      "card": "dark_resolve"
+    }
+  },
+  "forbidden_technique": {
+    "id": "forbidden_technique",
+    "name": "Заборонений Прийом",
+    "type": "active",
+    "tier": "RISKY",
+    "effects": {
+      "card": "forbidden_technique"
+    }
+  },
+  "purified_vow": {
+    "id": "purified_vow",
+    "name": "Очищений Обіт",
+    "type": "instant",
+    "tier": "RISKY",
+    "effects": {
+      "hp_cost": 3,
+      "remove": "any",
+      "remove_max": 1
+    }
+  },
+  "hollow_gaze": {
+    "id": "hollow_gaze",
+    "name": "Порожній Погляд",
+    "type": "instant",
+    "tier": "BAD",
+    "effects": {
+      "corruption": 1
+    }
+  },
+  "rest": {
+    "id": "rest",
+    "name": "Зілля Крові",
+    "type": "instant",
+    "tier": "CORE",
+    "effects": {
+      "heal": 5
+    }
+  },
+  "bitter_potion": {
+    "id": "bitter_potion",
+    "name": "Гірке Зілля",
+    "type": "instant",
+    "tier": "RISKY",
+    "effects": {
+      "heal": 10,
+      "corruption": 1
+    }
+  },
+  "purification_scroll": {
+    "id": "purification_scroll",
+    "name": "Сувій Очищення",
+    "type": "instant",
+    "tier": "CORE",
+    "effects": {
+      "remove": "corruption",
+      "remove_max": 1
+    }
+  },
+  "forbidden_ritual": {
+    "id": "forbidden_ritual",
+    "name": "Заборонений Ритуал",
+    "type": "instant",
+    "tier": "RISKY",
+    "effects": {
+      "hp_cost": 4,
+      "remove": "corruption",
+      "remove_max": 2
+    }
+  }
+}

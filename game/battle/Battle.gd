@@ -2,6 +2,8 @@ class_name DungeonBattle
 extends RefCounted
 
 const CORRUPTION := "corruption"
+const Statuses := preload("res://game/battle/BattleStatuses.gd")
+const Preparation := preload("res://game/battle/EnemyPreparation.gd")
 
 class TurnResult:
 	var number: int
@@ -9,6 +11,7 @@ class TurnResult:
 	var enemy_hp_lost: int
 	var hero_hp_lost: int
 	var enemy_block_used: int
+	var enemy_block_removed: int
 	var hero_block_used: int
 	var hero_block_broken: int
 	var block_breach: bool
@@ -17,6 +20,8 @@ class TurnResult:
 	var continues: bool
 	var enemy_block_gained: int
 	var hero_block_carried: int
+	var hero_block_after_response: int
+	var energy_left: int
 	var step_energy: int
 	var pounce_loss: int
 	var corruption_ignored: bool
@@ -25,6 +30,11 @@ class TurnResult:
 	var start_effects: Dictionary
 	var unused_empower: int
 	var metrics: Dictionary
+	var status_events: Array[Dictionary]
+	var preparation_events: Array[Dictionary]
+	var response: Dictionary
+	var periodic_hero_hp: int
+	var periodic_enemy_hp: int
 
 var player: PlayerState
 var deck := DeckState.new()
@@ -60,6 +70,10 @@ var ignore_corruption := false
 var modifier_sources: Array[Dictionary] = []
 var turn_start: Dictionary = {}
 var observe_metrics := false
+var observe_feedback := false
+var statuses: Statuses
+var status_tuning: Dictionary
+var preparation: Preparation
 
 func _init(hero: PlayerState, cards: Array[String], foe: Dictionary, generator: RandomNumberGenerator,
 		rules: Dictionary, oath_carry: int, profile: Dictionary, modifiers: Dictionary, reduction: int):
@@ -72,6 +86,7 @@ func _init(hero: PlayerState, cards: Array[String], foe: Dictionary, generator: 
 	seal = foe.seal
 	rng = generator
 	carry = oath_carry
+	status_tuning = rules.get("status_tuning", {})
 	hand_size = rules.hand_size
 	draw_limit = rules.bonus_draw_limit
 	mulligan_limit = rules.mulligan_limit
@@ -103,6 +118,8 @@ func draw(count: int) -> void:
 
 func begin_turn(action: int) -> void:
 	round_number += 1
+	if statuses != null:
+		statuses.begin_exchange()
 	var immunity_ended := seal_broken_this_round
 	seal_broken_this_round = false
 	intent_slot = action
@@ -110,12 +127,14 @@ func begin_turn(action: int) -> void:
 	player.start_turn()
 	var hand_before := deck.hand.size()
 	player.energy = energy_for_turn(round_number)
+	if statuses != null and statuses.count(Statuses.EXHAUSTION) > 0:
+		statuses.modifier(Statuses.EXHAUSTION, "energy", player.energy - base_energy(round_number))
 	draw(requested_draw())
 	turn_start = {
 		"immunity_ended": immunity_ended, "energy": player.energy, "energy_delta": next_energy,
 		"scheduled_energy": event_energy(round_number),
 		"drawn": deck.hand.size() - hand_before, "bonus_drawn": maxi(0, deck.hand.size() - hand_before - hand_size),
-		"first_hit_reduction": first_hit_reduction, "acolyte_empowered": intent.get("empowered", false),
+		"first_hit_reduction": int(intent.get("first_hit_reduction", 0)), "acolyte_empowered": intent.get("empowered", false),
 	}
 	next_draw = 0
 	next_energy = 0
@@ -126,8 +145,12 @@ func begin_turn(action: int) -> void:
 func event_energy(turn: int) -> int:
 	return scheduled_energy[turn - 1] if turn > 0 and turn <= scheduled_energy.size() else 0
 
-func energy_for_turn(turn: int) -> int:
+func base_energy(turn: int) -> int:
 	return maxi(0, player.energy_max + next_energy + event_energy(turn))
+
+func energy_for_turn(turn: int) -> int:
+	var penalty := 0 if statuses == null else statuses.energy_penalty(turn > round_number)
+	return maxi(0, base_energy(turn) - penalty)
 
 func requested_draw() -> int:
 	return hand_size + mini(next_draw, draw_limit)
@@ -185,11 +208,17 @@ func undo(index: int) -> bool:
 	player.gain_energy(Registry.get_card(id).cost)
 	return true
 
-func apply_effects(effects: Dictionary) -> Dictionary:
+func apply_effects(effects: Dictionary, source := "") -> Dictionary:
 	var report := {}
+	var stripped := mini(block, int(effects.get("strip_enemy_block", 0)))
+	if stripped > 0:
+		block -= stripped
+		report.enemy_block_removed = stripped
 	if effects.has("damage"):
 		report.attack = attack(effects)
-	player.add_block(effects.get("block", 0))
+	player.add_block(new_block(int(effects.get("block", 0)), Statuses.BONE_WEAKNESS))
+	if effects.has("status") or effects.has("disruption"):
+		apply_card_status(effects, report, source)
 	empower += int(effects.get("empower", 0))
 	var previous_draw := mini(next_draw, draw_limit)
 	reserve = maxi(reserve, effects.get("reserve", 0))
@@ -207,14 +236,11 @@ func attack(effects: Dictionary) -> Dictionary:
 	var block_before := block
 	report.immune = seal_broken_this_round
 	empower = 0
-	if not seal_broken_this_round:
-		hp = maxi(0, hp - maxi(0, damage - block))
+	if statuses != null:
+		statuses.modifier(Statuses.MUSCLE_DECAY, "damage", int(report.after_outgoing) - int(report.nominal))
+		statuses.modifier(Statuses.BREACHED_DEFENSE, "damage", damage - int(report.after_outgoing))
+	damage_enemy_hp(maxi(0, damage - block))
 	block = maxi(0, block - damage)
-	if hp == 0 and seal:
-		seal = false
-		seal_broken_this_round = true
-		hp = 1
-		add_corruption_cards(1)
 	report.blocked = block_before - block
 	report.hp_lost = hp_before - hp
 	if observe_metrics:
@@ -228,10 +254,27 @@ func attack_damage(effects: Dictionary, bonus: int, enemy_block: int, hero_block
 func damage_breakdown(effects: Dictionary, bonus: int, enemy_block: int, hero_block: int) -> Dictionary:
 	var vs_block := int(effects.get("vs_block", 0)) if enemy_block > 0 else 0
 	var oath_block := int(effects.get("with_oath_block", 0)) if hero_block > 0 and carry > 0 else 0
-	return {
-		"damage": maxi(0, int(effects.damage) + bonus + attack_modifier + vs_block + oath_block),
-		"empower": bonus, "modifier": attack_modifier, "vs_block": vs_block, "oath_block": oath_block,
-	}
+	var nominal := maxi(0, int(effects.damage) + bonus + attack_modifier + vs_block + oath_block)
+	var report := {"damage": nominal, "empower": bonus, "modifier": attack_modifier,
+		"vs_block": vs_block, "oath_block": oath_block}
+	if statuses != null:
+		var outgoing := Statuses.OUTGOING_PERCENT if statuses.count(Statuses.MUSCLE_DECAY) > 0 else 100
+		var incoming := Statuses.INCOMING_PERCENT if statuses.count(Statuses.BREACHED_DEFENSE) > 0 else 100
+		report.nominal = nominal
+		report.after_outgoing = Statuses.scale(nominal, outgoing)
+		report.damage = Statuses.scale(nominal, outgoing, incoming)
+	return report
+
+func damage_enemy_hp(damage: int) -> int:
+	var before := hp
+	if not seal_broken_this_round:
+		hp = maxi(0, hp - damage)
+	if hp == 0 and seal:
+		seal = false
+		seal_broken_this_round = true
+		hp = 1
+		add_corruption_cards(1)
+	return before - hp
 
 func add_corruption_cards(count: int) -> void:
 	for unused in count:
@@ -239,10 +282,20 @@ func add_corruption_cards(count: int) -> void:
 		deck.discard_pile.append(CORRUPTION)
 
 func incoming_damage() -> int:
-	var damage := 0
-	for hit in intent.hit_damage:
-		damage += int(hit)
-	return damage
+	return EnemyIntent.total_damage(announced_response())
+
+func announced_response() -> Dictionary:
+	return response_for(intent)
+
+func response_for(base: Dictionary) -> Dictionary:
+	var bonus := int(preparation.bonus.get("damage", 0)) if preparation != null else 0
+	var injured := statuses != null and statuses.count(Statuses.INJURY) > 0
+	var broken := statuses != null and statuses.count(Statuses.BROKEN_STANCE) > 0
+	if not injured and not broken and (preparation == null or preparation.bonus.is_empty()):
+		return base
+	var response := EnemyIntent.modify_hits(base, bonus, injured)
+	response.effective_block = new_block(int(base.block), Statuses.BROKEN_STANCE, false)
+	return response
 
 func end_turn() -> void:
 	var result := TurnResult.new()
@@ -261,26 +314,44 @@ func end_turn() -> void:
 		}
 	resolve_prepared(result)
 	result.enemy_hp_lost = enemy_hp_before - hp
-	result.enemy_block_used = enemy_block_before - block
+	result.enemy_block_used = enemy_block_before - block - result.enemy_block_removed
 	result.seal_broken = seal_broken_this_round
 	result.unused_empower = empower
 	prepared.clear()
 	deck.discard_pile.append_array(deck.hand)
 	deck.hand.clear()
+	if observe_metrics:
+		result.metrics.enemy_block_expired = block
 	block = 0
-	var hits := EnemyIntent.strike(intent, player)
-	first_hit_reduction = 0
+	var base := EnemyIntent.resolve_exchange(intent, player.block, attacked)
+	var response := response_for(base)
+	if observe_feedback or statuses != null or preparation != null or base.has("status") or base.has("prepare"):
+		result.response = response
+	var hits := EnemyIntent.strike(response, player)
+	if statuses != null:
+		statuses.modifier(Statuses.INJURY, "damage", int(hits.injury_delta))
+	if not response.hit_damage.is_empty():
+		first_hit_reduction = 0
 	result.hero_hp_lost = hits.lost
 	result.hero_block_used = hits.blocked
 	result.hero_block_broken = hits.broken
 	result.block_breach = hits.breach
 	if observe_metrics:
 		result.metrics.block_after_response = player.block
+		result.metrics.conditional_bonus = int(response.get("conditional_bonus", 0))
+		result.metrics.raw_incoming = EnemyIntent.total_damage(response)
+		result.metrics.hits = int(response.hits)
+		result.metrics.attacked = attacked
 	if player.hp > 0:
-		block = intent.block
+		block = new_block(int(intent.block), Statuses.BROKEN_STANCE)
 		result.enemy_block_gained = block
 		apply_enemy_aftereffects(hits.lost, result)
+	apply_response_statuses(response, hits, result)
+	finish_status_exchange(result)
 	result.continues = player.hp > 0 and hp > 0
+	if observe_feedback:
+		result.hero_block_after_response = player.block
+		result.energy_left = player.energy
 	if result.continues:
 		player.block = mini(carry, player.block) if player.energy > 0 else 0
 		result.hero_block_carried = player.block
@@ -288,6 +359,8 @@ func end_turn() -> void:
 		player.block = 0
 		next_draw = 0
 		next_energy = 0
+		clear_temporary("battle_end")
+	collect_temporary_events(result)
 	player.end_turn()
 	previous_attacked = attacked
 	result.corruption_gained = collection.size() - cards_before
@@ -307,12 +380,14 @@ func resolve_prepared(result: TurnResult) -> void:
 		var before_block := player.block
 		var before_draw := next_draw
 		var before_reserve := reserve
-		var report := apply_effects(model.effects)
+		var report := apply_effects(model.effects, id)
+		result.enemy_block_removed += int(report.get("enemy_block_removed", 0))
 		report.id = id
-		if observe_metrics:
+		if observe_metrics or observe_feedback:
 			report.energy = int(model.cost)
 			report.block = player.block - before_block
 			report.corruption = int(model.effects.get("corruption", 0))
+		if observe_metrics:
 			report.draw_requested = next_draw - before_draw
 			report.step_planned = 0 if attacked else reserve - before_reserve
 			report.empower = int(model.effects.get("empower", 0))
@@ -337,3 +412,99 @@ func apply_enemy_aftereffects(hp_lost: int, result: TurnResult) -> void:
 		result.corruption_ignored = true
 		corruption -= 1
 	add_corruption_cards(corruption)
+
+
+func status_state() -> Dictionary:
+	return {"active": {}, "pending": {}} if statuses == null else statuses.public_state()
+
+func prepared_bonus() -> Dictionary:
+	return {} if preparation == null else preparation.bonus.duplicate()
+
+func create_statuses() -> void:
+	if statuses == null:
+		statuses = Statuses.new(status_tuning)
+	statuses.observing = observe_metrics or observe_feedback
+
+func create_preparation() -> void:
+	if preparation == null:
+		preparation = Preparation.new()
+	preparation.observing = observe_metrics or observe_feedback
+
+func apply_card_status(effects: Dictionary, report: Dictionary, source: String) -> void:
+	if effects.has("disruption"):
+		create_preparation()
+		report.disrupted = preparation.disrupt(round_number)
+	if effects.has("status"):
+		create_statuses()
+		var status: String = effects.status
+		var failure := ""
+		if status != Statuses.BROKEN_STANCE and int(report.attack.hp_lost) <= 0:
+			failure = "immune" if report.attack.immune else "no_hp_loss"
+		report.status_applied = statuses.apply(status, source, failure)
+
+func apply_response_statuses(response: Dictionary, hits: Dictionary, result: TurnResult) -> void:
+	var hp_lost := int(hits.lost)
+	if int(response.hits) > 0 and preparation != null and not preparation.bonus.is_empty():
+		var applied := false
+		if preparation.bonus.has("status"):
+			applied = apply_hero_status(preparation.bonus.status, false, hp_lost, "preparation")
+		preparation.consume(round_number, int(response.get("preparation_damage", 0)), int(hits.preparation_hp), applied)
+	if response.has("status"):
+		var applied := apply_hero_status(response.status, response.status_on_hp_loss, hp_lost, "intent_" + str(intent_slot))
+		if applied and response.status == Statuses.EXHAUSTION:
+			result.pounce_loss = 1
+	if response.has("prepare"):
+		create_preparation()
+		preparation.create(response.prepare, round_number)
+
+func apply_hero_status(id: String, require_hp_loss: bool, hp_lost: int, source: String) -> bool:
+	create_statuses()
+	var failure := "hero_dead" if player.hp == 0 else "no_hp_loss" if require_hp_loss and hp_lost == 0 else ""
+	return statuses.apply(id, source, failure)
+
+func new_block(nominal: int, id: String, measure := true) -> int:
+	if statuses == null or nominal == 0 or statuses.count(id) == 0:
+		return nominal
+	var gained := Statuses.scale(nominal, statuses.block_percent(id))
+	if measure:
+		statuses.modifier(id, "block", gained - nominal)
+	return gained
+
+func finish_status_exchange(result: TurnResult) -> void:
+	if statuses == null:
+		return
+	var ticked := player.hp > 0 and hp > 0
+	if ticked:
+		resolve_periodic(result)
+	statuses.finish_exchange(ticked)
+
+func resolve_periodic(result: TurnResult) -> void:
+	var hero_due := statuses.count(Statuses.FLESH_ROT) > 0
+	var enemy_due := statuses.count(Statuses.LACERATION) > 0
+	if hero_due:
+		var lost := mini(player.hp, statuses.tick_damage(Statuses.FLESH_ROT))
+		player.hp -= lost
+		if player.hp == 0:
+			player.die()
+		result.hero_hp_lost += lost
+		result.periodic_hero_hp = lost
+		statuses.tick(Statuses.FLESH_ROT, lost, player.hp == 0, false, false)
+	if enemy_due:
+		var immune := seal_broken_this_round
+		var lost := damage_enemy_hp(statuses.tick_damage(Statuses.LACERATION))
+		result.enemy_hp_lost += lost
+		result.periodic_enemy_hp = lost
+		result.seal_broken = seal_broken_this_round
+		statuses.tick(Statuses.LACERATION, lost, hp == 0, not immune and seal_broken_this_round, immune)
+
+func clear_temporary(reason: String) -> void:
+	if statuses != null:
+		statuses.clear(reason)
+	if preparation != null:
+		preparation.clear(round_number)
+
+func collect_temporary_events(result: TurnResult) -> void:
+	if statuses != null and (observe_metrics or observe_feedback):
+		result.status_events = statuses.drain()
+	if preparation != null and (observe_metrics or observe_feedback):
+		result.preparation_events = preparation.drain()

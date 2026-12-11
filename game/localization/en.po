@@ -38,7 +38,7 @@ msgid "card.corruption.tooltip"
 msgstr "Takes up one slot in your hand. It can be replaced for HP at the start of battle and cannot be prepared."
 
 msgid "card.dark_resolve.description"
-msgstr "Draw 2 extra cards next turn and gain 1 Blight now."
+msgstr "Gain 1 Blight now and draw 2 extra cards at the start of your next turn. All sources share a limit of 2 extra cards per turn."
 
 msgid "card.dark_resolve.name"
 msgstr "Dark Resolve"
@@ -86,25 +86,25 @@ msgid "card.guarded_step.tooltip"
 msgstr "Gain 6 block. If you make no attacks this turn, gain 1 energy at the start of the next turn. Multiple copies grant this bonus only once."
 
 msgid "card.lunge.description"
-msgstr "Deal 4 damage, or 8 if the enemy has block."
+msgstr "Deal 5 damage, or 8 if the enemy has block."
 
 msgid "card.lunge.name"
 msgstr "Lunge"
 
 msgid "card.lunge.tooltip"
-msgstr "Deal 4 damage. If the enemy has block just before this attack, deal 8 instead. Enemy block absorbs damage first."
+msgstr "Deal 5 damage. If the enemy has block just before this attack, deal 8 instead. Enemy block absorbs damage first."
 
 msgid "card.no_energy"
 msgstr "Not enough energy"
 
 msgid "card.oath_strike.description"
-msgstr "Deal 6 damage, or 11 with an active oath and at least 1 block."
+msgstr "Deal 6 damage. If Oath of Resolve is active and the hero has at least 1 block just before this attack, deal 11 instead."
 
 msgid "card.oath_strike.name"
 msgstr "Oath Strike"
 
 msgid "card.restrained_step.description"
-msgstr "Gain 6 block. If you make no attacks, draw 1 extra card next turn."
+msgstr "Gain 6 block. If you make no attacks this turn, draw 1 extra card at the start of your next turn. All sources share a limit of 2 extra cards per turn."
 
 msgid "card.restrained_step.name"
 msgstr "Measured Step"
@@ -113,7 +113,7 @@ msgid "card.return"
 msgstr "Click to return the card to your hand."
 
 msgid "card.step_back.description"
-msgstr "Draw 2 extra cards next turn."
+msgstr "Gain 3 block. Draw 2 extra cards at the start of your next turn. All sources share a limit of 2 extra cards per turn."
 
 msgid "card.step_back.name"
 msgstr "Step Back"
@@ -128,13 +128,13 @@ msgid "card.strike.tooltip"
 msgstr "Deal 6 damage to the enemy. Enemy block absorbs damage first."
 
 msgid "card.vow.description"
-msgstr "Gain 3 block. Your next attack this turn deals +3 damage."
+msgstr "Gain 3 block. The next attack after this card deals +3 damage this turn."
 
 msgid "card.vow.name"
 msgstr "Vow"
 
 msgid "card.vow.tooltip"
-msgstr "Gain 3 block in this exchange. Your next attack in the prepared row deals 3 extra damage. Bonuses stack and expire at the end of the turn if unused."
+msgstr "Gain 3 block. The next attack after Vow deals 3 extra damage this turn. Bonuses from multiple Vows stack. Any unused bonus expires at the end of this turn."
 
 msgid "choice.attack"
 msgstr "{amount} damage per hit in the next battle"
@@ -227,7 +227,7 @@ msgstr "discard only"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_attack"
-msgstr "next hit"
+msgstr "this turn"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_turn"
@@ -441,7 +441,7 @@ msgid "event.temple.name"
 msgstr "Silent Temple"
 
 msgid "help.choices.body"
-msgstr "In events, read the cost and outcome of each option. Risky events may require a particular action. Winning a regular battle lets you choose one available reward. Fleeing, when available, adds Blight and forfeits the reward.\n\nBlight takes up space in your hand and goes to the discard pile. Cleansing requires a Blight card you can remove while leaving at least one card in the deck. The Purification Scroll removes one Blight card for free. The Forbidden Ritual automatically removes up to two for 4 HP and shows the exact number before you use it."
+msgstr "In events, read the cost and outcome of each option. Risky events may require a particular action. Winning a regular battle offers one blind reward. The chosen card is revealed before confirmation. Fleeing, when available, adds Blight and forfeits the reward.\n\nBlight takes up space in your hand and goes to the discard pile. Cleansing requires a Blight card you can remove while leaving at least one card in the deck. The Purification Scroll removes one Blight card for free. The Forbidden Ritual automatically removes up to two for 4 HP and shows the exact number before you use it."
 
 msgid "help.choices.title"
 msgstr "Events, Rewards, and Blight"
@@ -459,13 +459,13 @@ msgid "help.goal.title"
 msgstr "Goal of a Run"
 
 msgid "help.hud.body"
-msgstr "Difficulty affects how many events are risky and the costs of actions such as fleeing and replacing opening cards. It applies for the whole run. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
+msgstr "Difficulty affects how many events are risky and the costs of actions such as fleeing and replacing opening cards. It applies for the whole run. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
 
 msgid "help.hud.title"
 msgstr "Difficulty and HUD Symbols"
 
 msgid "help.opening.body"
-msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–2 select action A, 3–4 select B, and 5–6 select C. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Additional regular cards and every Blight card cost HP based on difficulty. The full cost appears before you confirm."
+msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Additional regular cards and every Blight card cost HP based on difficulty. The full cost appears before you confirm."
 
 msgid "help.opening.title"
 msgstr "Starting a Turn and Reading Intent"
@@ -790,7 +790,7 @@ msgid "status.empower"
 msgstr "Vow — {amount} damage to the next attack this turn."
 
 msgid "status.queued_empower"
-msgstr "Prepared Vow — {amount} damage to the next attack. With the current row, the bonus expires at the end of this turn."
+msgstr "Prepared Vow grants {amount} damage to the next attack after it this turn. With the current row, the bonus remains unused and expires at the end of this turn."
 
 msgid "status.event_energy"
 msgstr "Event energy bonus — {amount}."
@@ -1035,3 +1035,369 @@ msgstr "Silence Before the Dark"
 
 msgid "ending.story"
 msgstr "The Bone Priest fell, and his dark ritual came to an end.\n\nYet he was only one servant of the Rotting God. Deep beneath the mountains, an ancient evil still awaits its release.\n\nYour oath remains unfulfilled."
+
+msgid "card.lab_counterstrike.name"
+msgstr "Counterstrike"
+
+msgid "reward.lab_counterstrike.name"
+msgstr "Counterstrike"
+
+msgid "card.lab_counterstrike.description"
+msgstr "Deal 4 damage, then gain 3 block."
+
+msgid "card.lab_counterstrike.tooltip"
+msgstr "Deal 4 damage, then gain 3 block."
+
+msgid "card.lab_decisive_charge.name"
+msgstr "Decisive Charge"
+
+msgid "reward.lab_decisive_charge.name"
+msgstr "Decisive Charge"
+
+msgid "card.lab_decisive_charge.description"
+msgstr "Deal 13 damage, then gain 2 block."
+
+msgid "card.lab_decisive_charge.tooltip"
+msgstr "Deal 13 damage, then gain 2 block."
+
+msgid "card.lab_injuring_strike.name"
+msgstr "Injuring Strike"
+
+msgid "reward.lab_injuring_strike.name"
+msgstr "Injuring Strike"
+
+msgid "card.lab_injuring_strike.description"
+msgstr "Deal 4 damage. If this hit removes HP, the enemy deals 20% less damage this exchange and the next."
+
+msgid "card.lab_injuring_strike.tooltip"
+msgstr "Deal 4 damage. If this hit removes HP, the enemy deals 20% less damage this exchange and the next."
+
+msgid "card.lab_break_stance.name"
+msgstr "Stance Break"
+
+msgid "reward.lab_break_stance.name"
+msgstr "Stance Break"
+
+msgid "card.lab_break_stance.description"
+msgstr "Deal 4 damage. The enemy gains 50% less new block this exchange and the next. Applies even through block."
+
+msgid "card.lab_break_stance.tooltip"
+msgstr "Deal 4 damage. The enemy gains 50% less new block this exchange and the next. Applies even through block."
+
+msgid "card.lab_deep_cut.name"
+msgstr "Deep Cut"
+
+msgid "reward.lab_deep_cut.name"
+msgstr "Deep Cut"
+
+msgid "card.lab_deep_cut.description"
+msgstr "Deal 4 damage. If this hit removes HP, the enemy loses 3 HP at the end of each of the next two exchanges."
+
+msgid "card.lab_deep_cut.tooltip"
+msgstr "Deal 4 damage. If this hit removes HP, the enemy loses 3 HP at the end of each of the next two exchanges."
+
+msgid "card.lab_interrupting_strike.name"
+msgstr "Interrupting Strike"
+
+msgid "reward.lab_interrupting_strike.name"
+msgstr "Interrupting Strike"
+
+msgid "card.lab_interrupting_strike.description"
+msgstr "Deal 4 damage, then gain 2 block. Removes existing enemy preparation even through block. The enemy still performs its base intent."
+
+msgid "card.lab_interrupting_strike.tooltip"
+msgstr "Deal 4 damage, then gain 2 block. Removes existing enemy preparation even through block. The enemy still performs its base intent."
+
+msgid "card.lab_piercing_strike.name"
+msgstr "Piercing Strike"
+
+msgid "reward.lab_piercing_strike.name"
+msgstr "Piercing Strike"
+
+msgid "card.lab_piercing_strike.description"
+msgstr "Deal 4 damage. If this hit removes HP, subsequent hero attacks deal 25% more damage this exchange and the next."
+
+msgid "card.lab_piercing_strike.tooltip"
+msgstr "Deal 4 damage. If this hit removes HP, subsequent hero attacks deal 25% more damage this exchange and the next."
+
+msgid "enemy.enemy_bone_hound.intent.d.name"
+msgstr "Backstep"
+
+msgid "enemy.enemy_bone_hound.intent.e.name"
+msgstr "Predatory Maneuver"
+
+msgid "enemy.enemy_bone_priest.intent.d.name"
+msgstr "Dark Ritual"
+
+msgid "enemy.enemy_bone_priest.intent.e.name"
+msgstr "Double Curse"
+
+msgid "enemy.enemy_catacomb_whisper.intent.d.name"
+msgstr "Spectral Veil"
+
+msgid "enemy.enemy_catacomb_whisper.intent.e.name"
+msgstr "Touch of Darkness"
+
+msgid "enemy.enemy_fallen_acolyte.intent.d.name"
+msgstr "Unbroken Vow"
+
+msgid "enemy.enemy_fallen_acolyte.intent.e.name"
+msgstr "Cursed Vow"
+
+msgid "enemy.enemy_forgotten_slave.intent.d.name"
+msgstr "Chain Guard"
+
+msgid "enemy.enemy_forgotten_slave.intent.e.name"
+msgstr "Punishing Strike"
+
+msgid "enemy.enemy_rotting_guard.intent.d.name"
+msgstr "Battle Stance"
+
+msgid "enemy.enemy_rotting_guard.intent.e.name"
+msgstr "Double Strike"
+
+msgid "effect_f.muscle_decay"
+msgstr "Muscle Decay"
+
+msgid "effect_f.muscle_decay.unit"
+msgstr "hero outgoing damage"
+
+msgid "effect_f.bone_weakness"
+msgstr "Bone Weakness"
+
+msgid "effect_f.bone_weakness.unit"
+msgstr "new hero block"
+
+msgid "effect_f.exhaustion"
+msgstr "Exhaustion"
+
+msgid "effect_f.exhaustion.unit"
+msgstr "energy"
+
+msgid "effect_f.flesh_rot"
+msgstr "Flesh Rot"
+
+msgid "effect_f.flesh_rot.unit"
+msgstr "hero HP per tick"
+
+msgid "effect_f.injury"
+msgstr "Injury"
+
+msgid "effect_f.injury.unit"
+msgstr "enemy outgoing damage"
+
+msgid "effect_f.broken_stance"
+msgstr "Broken Stance"
+
+msgid "effect_f.broken_stance.unit"
+msgstr "new enemy block"
+
+msgid "effect_f.laceration"
+msgstr "Laceration"
+
+msgid "effect_f.laceration.unit"
+msgstr "enemy HP per tick"
+
+msgid "effect_f.breached_defense"
+msgstr "Breached Defense"
+
+msgid "effect_f.breached_defense.unit"
+msgstr "damage from hero attacks"
+
+msgid "effect_f.status_label"
+msgstr "Statuses"
+
+msgid "effect_f.active"
+msgstr "{status} · {amount} {effect} · active, {remaining} left"
+
+msgid "effect_f.pending"
+msgstr "{status} · {amount} {effect} · from next exchange, {remaining} left"
+
+msgid "effect_f.intent_hp"
+msgstr "{status} from next exchange if the hero loses HP and survives."
+
+msgid "effect_f.intent_survive"
+msgstr "{status} from next exchange if the hero survives, even through block."
+
+msgid "effect_f.prepare_damage"
+msgstr "+{damage} damage to the first hit of the next attack."
+
+msgid "effect_f.prepare_ritual"
+msgstr "{status} after the next attack if the hero survives, even through block."
+
+msgid "effect_f.preparation_now"
+msgstr "Prepares a bonus. {effect}"
+
+msgid "effect_f.preparation_held"
+msgstr "Stored preparation. {effect}"
+
+msgid "effect_f.prep_label"
+msgstr "Preparation"
+
+msgid "effect_f.prep_created"
+msgstr "The enemy prepares a bonus."
+
+msgid "effect_f.prep_refreshed"
+msgstr "The enemy refreshes its preparation."
+
+msgid "effect_f.prep_used"
+msgstr "Preparation spent. Added damage before block {damage}, added HP loss {hp}."
+
+msgid "effect_f.prep_disrupted"
+msgstr "Preparation disrupted."
+
+msgid "effect_f.prep_no_target"
+msgstr "There is no preparation to disrupt."
+
+msgid "effect_f.prep_unused"
+msgstr "Unused preparation is cleared."
+
+msgid "effect_f.direct"
+msgstr "Direct hits · hero −{hero} HP · enemy −{enemy} HP"
+
+msgid "effect_f.carry_energy"
+msgstr "The oath carries {block} block because energy remains."
+
+msgid "effect_f.applied"
+msgstr "{source_name} applies {status}."
+
+msgid "effect_f.refresh"
+msgstr "{source_name} refreshes {status}."
+
+msgid "effect_f.failed_no_hp_loss"
+msgstr "{source_name} cannot apply {status} without HP loss."
+
+msgid "effect_f.failed_immune"
+msgstr "{source_name} cannot apply {status} during immunity."
+
+msgid "effect_f.failed_hero_dead"
+msgstr "{source_name} cannot apply {status} after the hero dies."
+
+msgid "effect_f.tick"
+msgstr "{status} tick · −{hp} HP."
+
+msgid "effect_f.tick_immune"
+msgstr "{status} ticks during immunity."
+
+msgid "effect_f.expired"
+msgstr "{status} ended."
+
+msgid "effect_f.missed"
+msgstr "Remaining {status} ticks are cleared."
+
+msgid "effect_f.adjusted_intent"
+msgstr "With modifiers · {hits} damage · {block} new block."
+
+msgid "effect_f.projected_hp"
+msgstr "Projected HP · hero {hero_before} → {hero} · enemy {enemy_before} → {enemy}"
+
+msgid "effect_f.projected_response"
+msgstr "Enemy response · {hits} before block · {block} absorbed · −{hero} HP"
+
+msgid "effect_f.projected_attack"
+msgstr "{card} · {nominal} → {damage} damage · {blocked} absorbed · −{hp} HP"
+
+msgid "effect_f.modified_attack"
+msgstr "Before multipliers {nominal} · after multipliers {damage}."
+
+msgid "effect_f.projected_tick"
+msgstr "If combat continues, {status} · −{damage} HP at the end of exchange {exchange}."
+
+msgid "effect_f.projected_win"
+msgstr "Projected battle outcome · hero victory."
+
+msgid "effect_f.projected_loss"
+msgstr "Projected battle outcome · hero defeat."
+
+msgid "effect_f.carry_no_block"
+msgstr "No block remains to carry after the enemy response."
+
+msgid "effect_f.carry_no_energy"
+msgstr "Remaining block expires because no energy is left."
+
+msgid "effect_f.carry_no_oath"
+msgstr "Remaining block expires because no oath is active."
+
+msgid "effect_f.forecast_owners"
+msgstr "hero / enemy"
+
+msgid "planning.summary"
+msgstr "Card Summary"
+
+msgid "planning.hero_effects"
+msgstr "Hero Effects"
+
+msgid "planning.no_effects"
+msgstr "—"
+
+msgid "planning.damage"
+msgstr "Damage"
+
+msgid "planning.reserved"
+msgstr "Reserved EN"
+
+msgid "planning.draw"
+msgstr "Next Draw"
+
+msgid "planning.energy_next"
+msgstr "Next Energy"
+
+msgid "planning.event_energy"
+msgstr "Event Energy"
+
+msgid "planning.carry"
+msgstr "Carry Block"
+
+msgid "planning.endurance"
+msgstr "Endurance"
+
+msgid "planning.disruption"
+msgstr "Disruption"
+
+msgid "planning.more"
+msgstr "More"
+
+msgid "planning.damage_detail"
+msgstr "Prepared card damage before block — {value}."
+
+msgid "planning.block_detail"
+msgstr "New block from prepared cards — {value}."
+
+msgid "planning.reserved_detail"
+msgstr "Energy reserved by prepared cards — {value}."
+
+msgid "planning.short.muscle_decay"
+msgstr "Decay"
+
+msgid "planning.short.bone_weakness"
+msgstr "Weakness"
+
+msgid "planning.short.exhaustion"
+msgstr "Exhaustion"
+
+msgid "planning.short.flesh_rot"
+msgstr "Rot"
+
+msgid "planning.enemy_preparation"
+msgstr "Enemy Prep"
+
+msgid "planning.enemy_ritual"
+msgstr "Enemy Ritual"
+
+msgid "planning.preparation_used"
+msgstr "The enemy spends its preparation on the revealed action this exchange. {effect}"
+
+msgid "planning.preparation_forecast"
+msgstr "The enemy prepares a bonus after its response. {effect}"
+
+msgid "planning.draw_current"
+msgstr "Opening Draw"
+
+msgid "planning.draw_received"
+msgstr "Drew {value} cards from cards played last turn."
+
+msgid "planning.energy_current"
+msgstr "Opening EN"
+
+msgid "planning.energy_received"
+msgstr "Guarded Step granted {value} energy at the start of this turn."

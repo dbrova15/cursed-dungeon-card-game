@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/enemy_seal_warden.webp" id="bone_priest_portrait"]
 [ext_resource type="Script" path="res://game/ui/RunFocus.gd" id="run_focus"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleStatusView.tscn" id="battle_status"]
+[ext_resource type="PackedScene" path="res://game/ui/HeroEffectsView.tscn" id="hero_effects"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
@@ -66,6 +67,7 @@ theme_override_constants/separation = 0
 
 [node name="PhaseStone" type="VBoxContainer" parent="TopStrip/Content"]
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 0
@@ -85,6 +87,7 @@ theme_override_colors/font_color = Color(0.776, 0.725, 0.604, 1)
 
 [node name="HeroStatuses" parent="TopStrip/Content" instance=ExtResource("battle_status")]
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.4
 theme_type_variation = &"TopBarAction"
 value_font_size = 18
 
@@ -104,9 +107,15 @@ offset_right = 1.0
 mouse_filter = 2
 theme_override_styles/separator = SubResource("bar_separator")
 
+[node name="HeroEffects" parent="TopStrip/Content" instance=ExtResource("hero_effects")]
+visible = false
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 3.42
+
 [node name="JournalToggle" type="Button" parent="TopStrip/Content"]
 visible = false
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
 theme_type_variation = &"TopBarAction"
 icon = ExtResource("journal_icon")
 icon_alignment = 1
@@ -123,6 +132,7 @@ theme_override_styles/separator = SubResource("bar_separator")
 
 [node name="PauseSlot" type="Control" parent="TopStrip/Content"]
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
 mouse_filter = 2
 
 [node name="Divider" type="VSeparator" parent="TopStrip/Content/PauseSlot"]
@@ -447,17 +457,17 @@ offset_bottom = 720.0
 phase = 2.15
 
 [node name="HeroNiche" type="Panel" parent="."]
-offset_left = 92.0
+offset_left = 50.0
 offset_top = 558.0
-offset_right = 196.0
+offset_right = 154.0
 offset_bottom = 704.0
 mouse_filter = 2
 
 
 [node name="HeroArt" type="TextureRect" parent="."]
-offset_left = 100.0
+offset_left = 58.0
 offset_top = 565.0
-offset_right = 187.0
+offset_right = 145.0
 offset_bottom = 664.0
 mouse_filter = 2
 expand_mode = 1
@@ -465,9 +475,9 @@ stretch_mode = 6
 texture = ExtResource("hero")
 
 [node name="Hero" type="Label" parent="."]
-offset_left = 99.0
+offset_left = 57.0
 offset_top = 655.0
-offset_right = 188.0
+offset_right = 146.0
 offset_bottom = 696.0
 text = "Носій Клятви"
 horizontal_alignment = 1
@@ -479,9 +489,9 @@ theme_type_variation = &"Heading"
 
 [node name="Oath" parent="." instance=ExtResource("intent_card")]
 visible = false
-offset_left = 197.0
+offset_left = 155.0
 offset_top = 575.0
-offset_right = 312.0
+offset_right = 270.0
 offset_bottom = 744.0
 scale = Vector2(0.73, 0.73)
 focus_mode = 0
@@ -598,9 +608,9 @@ texture = ExtResource("stone_art")
 material = SubResource("enemy_arch")
 
 [node name="HeroArchivolt" type="TextureRect" parent="."]
-offset_left = 100.0
+offset_left = 58.0
 offset_top = 565.0
-offset_right = 187.0
+offset_right = 145.0
 offset_bottom = 664.0
 mouse_filter = 2
 expand_mode = 1
@@ -633,12 +643,13 @@ alignment = 0
 vertical = true
 metric_minimum_height = 32
 
-[node name="NextTurn" parent="." instance=ExtResource("battle_status")]
-offset_left = 398.0
+[node name="CardSummary" parent="." instance=ExtResource("battle_status")]
+offset_left = 350.0
 offset_top = 465.0
-offset_right = 882.0
+offset_right = 930.0
 offset_bottom = 513.0
-heading_key = "forecast.heading"
+heading_key = "planning.summary"
+value_font_size = 17
 
 [node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target")]
 offset_left = 421.0

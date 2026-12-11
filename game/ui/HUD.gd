@@ -1,6 +1,8 @@
 extends Control
 
 signal action(key: String, value: Variant, version: int)
+const PreparedCards := preload("res://game/ui/PreparedCardsData.gd")
+const HeroEffects := preload("res://game/ui/HeroEffectsData.gd")
 const Card := preload("res://game/ui/CardView.tscn")
 const Phase := DungeonRun.Phase
 const PHASE_LABELS := [
@@ -40,7 +42,8 @@ const PHASE_LABELS := [
 @onready var navigation := $RunFocus
 @onready var hero_statuses := $TopStrip/Content/HeroStatuses
 @onready var enemy_statuses := $EnemyStatuses
-@onready var next_turn_view := $NextTurn
+@onready var card_summary := $CardSummary
+@onready var hero_effects := $TopStrip/Content/HeroEffects
 var selected: Array[int] = []
 var mulligan_confirm: Button
 var focus_before_pause: int
@@ -52,7 +55,7 @@ func _ready() -> void:
 	choice_panel.action.connect(action.emit)
 	decision_popup.action.connect(action.emit)
 	battle_actions.action.connect(action.emit)
-	for view in [hero_statuses, enemy_statuses, next_turn_view]:
+	for view in [hero_statuses, enemy_statuses, card_summary, hero_effects]:
 		view.pressed.connect(navigation.toggle_details.bind(view))
 	localize_static_text()
 
@@ -116,7 +119,8 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	demo_ending.hide()
 	intent_card.hide()
 	enemy_statuses.hide()
-	next_turn_view.hide()
+	card_summary.hide()
+	hero_effects.hide()
 	var oath := run.oath
 	if oath.is_empty():
 		oath = Registry.get_oath(Registry.get_player_archetype("oathbearer").get("starting_oath", ""))
@@ -179,7 +183,7 @@ func position_message() -> void:
 	turn_hint_stone.visible = arena.visible and info.visible
 	message_stone.visible = not turn_hint_stone.visible
 
-func update_hero(run: DungeonRun, effects: Array[Dictionary] = []) -> void:
+func update_hero(run: DungeonRun) -> void:
 	var metrics: Array[Dictionary] = []
 	turn_number.visible = run.battle != null and run.battle.round_number > 0
 	if turn_number.visible:
@@ -193,8 +197,8 @@ func update_hero(run: DungeonRun, effects: Array[Dictionary] = []) -> void:
 			metrics.append(energy)
 		var blight := run.cards.count("corruption")
 		metrics.append(BattleStatusData.metric("corruption", blight, "hud.blight", {"count": blight}, "", "card.corruption.name"))
-	metrics.append_array(effects)
-	hero_statuses.size_flags_stretch_ratio = maxf(1.0, metrics.size())
+		if run.battle != null:
+			metrics.append(BattleStatusData.metric("block", run.hero.block, "status.hero_block", {}, "", "hud.block"))
 	hero_statuses.render(metrics)
 
 func display_battle(run: DungeonRun) -> void:
@@ -214,33 +218,39 @@ func display_battle(run: DungeonRun) -> void:
 	show_draw_stack(b.deck.draw_pile.size())
 	intent_card.visible = not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY]
 	if intent_card.visible:
-		var detail := intent_detail.bind(run.face, b.intent.duplicate(true), b.enemy.seal, b.seal)
-		intent_card.show_localized_card(intent_art_id(b), ContentText.intent.bind(b.enemy.id, b.intent_slot), detail, -1, b.intent)
+		var response := b.announced_response().duplicate(true)
+		var detail := BattleEffectText.intent_detail.bind(run.face, b.intent.duplicate(true), response,
+			b.enemy.seal, b.seal, b.prepared_bonus())
+		intent_card.show_localized_card(intent_art_id(b), ContentText.intent.bind(b.enemy.id, b.intent_slot), detail, -1, response)
 	var active_turn := not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY, Phase.ESCAPE]
 	var planning: bool = run.phase == Phase.PLAY and arena.enabled
-	var forecast := BattlePreview.calculate(b) if planning else {}
+	var forecast := BattlePreview.calculate(b, [], true) if planning else {}
 	if b.hp > 0 and run.hero.hp > 0 and (active_turn or run.phase == Phase.ROLL_INTENT):
 		show_battle_information(run, active_turn, forecast)
 	else:
 		update_hero(run)
 		enemy_statuses.hide()
-		next_turn_view.hide()
+		card_summary.hide()
+		hero_effects.hide()
 
 func show_battle_information(run: DungeonRun, active_turn: bool, forecast: Dictionary) -> void:
 	var battle := run.battle
-	update_hero(run, BattleStatusData.hero(battle, forecast, active_turn))
+	for view in [hero_statuses, enemy_statuses, card_summary]:
+		view.focus_mode = FOCUS_ALL if battle.observe_feedback else FOCUS_NONE
+	update_hero(run)
+	hero_effects.show()
+	hero_effects.render(HeroEffects.rows(battle, forecast))
 	enemy_statuses.render(BattleStatusData.enemy(battle, active_turn))
-	next_turn_view.render(BattleStatusData.next_turn(battle, forecast))
+	card_summary.render(PreparedCards.rows(battle, forecast))
 	if not forecast.is_empty():
 		arena.show_forecast(forecast.result.attacks)
 
 func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bool) -> String:
-	var detail := Localization.text("hud.intent_detail", {"face": face, "detail": RunText.intent(intent)})
-	if has_seal:
-		detail += "\n" + RunText.lethal_passive_status(seal_ready)
-	return detail
+	return BattleEffectText.intent_detail(face, intent, intent, has_seal, seal_ready, {})
 
 func intent_art_id(battle: DungeonBattle) -> String:
+	if battle.intent_slot >= 3:
+		return CatacombArt.ENEMY_ACTION_PLACEHOLDER
 	return battle.intent.get("art_id", battle.enemy.id)
 
 func display_hand(run: DungeonRun) -> void:

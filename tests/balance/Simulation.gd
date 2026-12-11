@@ -15,10 +15,11 @@ var search := {"forecasts": 0, "limited_turns": 0}
 func play(seed: int, difficulty: String, strategy: String, options: Dictionary, trace: FileAccess = null) -> Dictionary:
 	run = DungeonRun.new()
 	run.observe_metrics = true
+	run.observe_reward_pool = options.get("v131", false)
 	if not run.start(seed, difficulty):
 		return {}
-	policy = Strategy.new(strategy, seed)
-	metrics = Metrics.new(run, trace)
+	policy = Strategy.new(strategy, seed, options.get("v13", false))
+	metrics = Metrics.new(run, trace, policy.v13, run.observe_reward_pool)
 	limits = options
 	search = {"forecasts": 0, "limited_turns": 0}
 	var reason := "command_limit"
@@ -52,7 +53,7 @@ func advance() -> bool:
 			var choice := policy.option(View.run_state(run), View.event_options(run))
 			return not choice.is_empty() and send("event", choice.id)
 		P.REWARD:
-			var choice := policy.option(View.run_state(run), View.reward_options(run))
+			var choice := policy.option(View.run_state(run), View.reward_options(run, run.observe_reward_pool))
 			return not choice.is_empty() and send("reward", run.reward_ids[int(choice.slot)])
 		P.TARGET:
 			return send("target", policy.target(View.run_state(run), View.target_options(run)))
@@ -60,7 +61,7 @@ func advance() -> bool:
 
 func mulligan() -> bool:
 	var battle := run.battle
-	var indices := policy.mulligan(View.mulligan_state(run), View.mulligan_options(battle))
+	var indices := policy.mulligan(View.mulligan_state(run, policy.v13), View.mulligan_options(battle))
 	var preview := battle.mulligan_preview(indices)
 	var hand := battle.deck.hand.duplicate()
 	if not send("keep", indices):
@@ -70,7 +71,7 @@ func mulligan() -> bool:
 
 func exchange() -> bool:
 	var battle := run.battle
-	var view := View.battle_state(run)
+	var view := View.battle_state(run, policy.v13)
 	var order: Array
 	var forecast := {}
 	if policy.id == "random":
@@ -87,6 +88,7 @@ func exchange() -> bool:
 	if policy.flee(view, forecast):
 		return send("escape")
 	var prepared: Array = []
+	metrics.observe_planning(battle)
 	for index: int in order:
 		var at := Search.adjusted_index(index, prepared)
 		if not send("card", at):

@@ -19,9 +19,7 @@ func _ready() -> void:
 
 func show_card(id: String, title: String, detail: String, cost: int = -1, effects: Dictionary = {}, returnable: bool = false) -> void:
 	var picture := $Picture as TextureRect
-	picture.texture = APPROVED_ART.get(id)
-	if picture.texture == null:
-		picture.texture = CatacombArt.texture(id)
+	picture.texture = card_art(id)
 	var model := Registry.get_card(id) if effects.is_empty() else {}
 	var unplayable: bool = model.get("card_type") == "corruption"
 	$Footer/Effects.show_effects(model.get("effects", effects), unplayable)
@@ -31,12 +29,17 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	$Badge/Cost.visible = not returnable
 	$Badge/Cost.text = str(cost)
 	set_card_title(title)
-	if model.has("tooltip"):
+	if model.has("tooltip") or CatacombArt.HERO_PLACEHOLDERS.has(id):
 		detail = ContentText.field("card", id, "tooltip")
 	BattleText.clear(self, &"tooltip_text")
 	tooltip_text = title if detail.is_empty() else "%s\n%s" % [title, detail]
 	if returnable:
 		tooltip_text += "\n" + Localization.text("card.return")
+
+static func card_art(id: String) -> Texture2D:
+	var art_id := CatacombArt.card_art_id(id)
+	var approved := APPROVED_ART.get(art_id) as Texture2D
+	return approved if approved != null else CatacombArt.texture(art_id)
 
 func set_card_title(title: String) -> void:
 	var heading := $Name as Label
@@ -48,7 +51,7 @@ func set_card_title(title: String) -> void:
 
 func show_localized_card(id: String, title: Callable, detail: Callable, cost: int = -1, effects: Dictionary = {}, returnable: bool = false) -> void:
 	show_card(id, title.call(), detail.call(), cost, effects, returnable)
-	if effects.is_empty() and Registry.get_card(id).has("tooltip"):
+	if effects.is_empty() and (Registry.get_card(id).has("tooltip") or CatacombArt.HERO_PLACEHOLDERS.has(id)):
 		detail = ContentText.field.bind("card", id, "tooltip")
 	BattleText.bind($Name, &"text", title)
 	var tooltip := BattleText.join.bind(title, detail)

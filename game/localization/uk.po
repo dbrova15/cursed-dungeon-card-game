@@ -38,7 +38,7 @@ msgid "card.corruption.tooltip"
 msgstr "Займає один слот у руці. Її можна замінити за HP на початку бою, але не можна підготувати до розіграшу."
 
 msgid "card.dark_resolve.description"
-msgstr "+2 карти наступного ходу та +1 Скверна зараз."
+msgstr "Отримайте 1 Скверну зараз і доберіть 2 додаткові карти на початку наступного ходу. Спільний ліміт бонусного добору — 2 карти за хід."
 
 msgid "card.dark_resolve.name"
 msgstr "Темна Рішучість"
@@ -86,25 +86,25 @@ msgid "card.guarded_step.tooltip"
 msgstr "Дає 6 блоку. Якщо за хід не зіграно жодної атаки, на початку наступного ходу отримуєте +1 енергію. Кілька копій дають цей бонус лише раз."
 
 msgid "card.lunge.description"
-msgstr "4 шкоди. Проти ворога з блоком — 8."
+msgstr "5 шкоди. Проти ворога з блоком — 8."
 
 msgid "card.lunge.name"
 msgstr "Випад"
 
 msgid "card.lunge.tooltip"
-msgstr "Завдає 4 шкоди. Якщо перед цією атакою у ворога є блок, завдає 8 шкоди. Блок ворога поглинає завдану шкоду."
+msgstr "Завдає 5 шкоди. Якщо перед цією атакою у ворога є блок, завдає 8 шкоди. Блок ворога поглинає завдану шкоду."
 
 msgid "card.no_energy"
 msgstr "Бракує енергії"
 
 msgid "card.oath_strike.description"
-msgstr "6 шкоди. За активної клятви та наявного блоку — 11."
+msgstr "Завдає 6 шкоди. Якщо Клятва Стійкості активна й безпосередньо перед ударом у героя є хоча б 1 блок, завдає 11 шкоди."
 
 msgid "card.oath_strike.name"
 msgstr "Клятвений Удар"
 
 msgid "card.restrained_step.description"
-msgstr "6 блоку. Хід без атак: +1 карта наступного ходу."
+msgstr "Дає 6 блоку. Якщо за весь хід не зіграно жодної атаки, доберіть 1 додаткову карту на початку наступного ходу. Спільний ліміт бонусного добору — 2 карти за хід."
 
 msgid "card.restrained_step.name"
 msgstr "Стриманий Крок"
@@ -113,7 +113,7 @@ msgid "card.return"
 msgstr "Клацніть, щоб повернути карту в руку."
 
 msgid "card.step_back.description"
-msgstr "Доберіть 2 додаткові карти наступного ходу."
+msgstr "Дає 3 блоку. Доберіть 2 додаткові карти на початку наступного ходу. Спільний ліміт бонусного добору — 2 карти за хід."
 
 msgid "card.step_back.name"
 msgstr "Крок Назад"
@@ -128,13 +128,13 @@ msgid "card.strike.tooltip"
 msgstr "Завдає 6 шкоди ворогу. Його блок поглинає шкоду першим."
 
 msgid "card.vow.description"
-msgstr "3 блоку. +3 шкоди наступній атаці цього ходу."
+msgstr "3 блоку. +3 шкоди наступній атаці після цієї карти в цьому ж ході."
 
 msgid "card.vow.name"
 msgstr "Обітниця"
 
 msgid "card.vow.tooltip"
-msgstr "Дає 3 блоку в поточному обміні. Наступна атака в підготовленому ряду завдає на 3 шкоди більше. Кілька бонусів додаються, а невитрачений бонус зникає наприкінці ходу."
+msgstr "Дає 3 блоку. Наступна атака після Обітниці в цьому ж ході завдає на 3 шкоди більше. Бонуси кількох Обітниць додаються. Невитрачений бонус згорає наприкінці ходу."
 
 msgid "choice.attack"
 msgstr "{amount} шкоди за удар у наступному бою"
@@ -228,7 +228,7 @@ msgstr "лише скид"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_attack"
-msgstr "наст. атаці"
+msgstr "цього ходу"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_turn"
@@ -442,7 +442,7 @@ msgid "event.temple.name"
 msgstr "Мовчазний Храм"
 
 msgid "help.choices.body"
-msgstr "У подіях читайте ціну й наслідки кожного вибору. Ризиковані події можуть вимагати обов’язкової дії. Перемога у звичайному бою відкриває вибір однієї доступної нагороди. Втеча, коли вона доступна, додає Скверну й позбавляє нагороди.\n\nСкверна займає місце в руці та йде у скид. Для очищення в колоді має бути Скверна, яку можна видалити, залишивши щонайменше одну карту. Сувій Очищення видаляє одну карту Скверни безкоштовно. Заборонений Ритуал за 4 HP автоматично видаляє до двох і показує точну кількість перед застосуванням."
+msgstr "У подіях читайте ціну й наслідки кожного вибору. Ризиковані події можуть вимагати обов’язкової дії. Перемога у звичайному бою дає вибір однієї сліпої нагороди. Вибрана карта відкривається перед підтвердженням. Втеча, коли вона доступна, додає Скверну й позбавляє нагороди.\n\nСкверна займає місце в руці та йде у скид. Для очищення в колоді має бути Скверна, яку можна видалити, залишивши щонайменше одну карту. Сувій Очищення видаляє одну карту Скверни безкоштовно. Заборонений Ритуал за 4 HP автоматично видаляє до двох і показує точну кількість перед застосуванням."
 
 msgid "help.choices.title"
 msgstr "Події, нагороди і Скверна"
@@ -460,13 +460,13 @@ msgid "help.goal.title"
 msgstr "Мета забігу"
 
 msgid "help.hud.body"
-msgstr "Складність визначає кількість ризикованих подій та ціни окремих дій, зокрема втечі й заміни стартової руки. Режим діє до кінця забігу. У HUD стежте за HP, енергією і блоком. Меч позначає шкоду, щит — блок, а ромб на карті — вартість в енергії. Наведіть мишу на карту, щоб прочитати повний ефект. Історію поточного бою можна відкрити кнопкою «Журнал».\n\nНа геймпаді переміщуйте фокус хрестовиною або лівим стіком. A (×) підтверджує, B (○) повертає назад, X (□) показує опис виділеної карти чи дії. Кнопка Menu (Options) відкриває паузу. Щоб підготувати або повернути карту, виділіть її та натисніть A (×)."
+msgstr "Складність визначає кількість ризикованих подій та ціни окремих дій, зокрема втечі й заміни стартової руки. Режим діє до кінця забігу. У HUD стежте за HP, енергією і блоком. Меч позначає шкоду, щит — блок, а ромб на карті — вартість в енергії. Наведіть мишу на карту, щоб прочитати повний ефект. Підказки біля HP та в прогнозі пояснюють стани, підготовку, тики й майбутній блок. Історію поточного бою відкриває «Журнал».\n\nНа геймпаді переміщуйте фокус хрестовиною або лівим стіком. A (×) підтверджує, B (○) повертає назад, X (□) показує опис виділеної карти чи дії. Кнопка Menu (Options) відкриває паузу. Щоб підготувати або повернути карту, виділіть її та натисніть A (×)."
 
 msgid "help.hud.title"
 msgstr "Складність і позначки HUD"
 
 msgid "help.opening.body"
-msgstr "Перед вашими діями d6 відкриває намір ворога. Грані 1–2 відповідають дії A, 3–4 — B, 5–6 — C. Той самий намір може з’явитися щонайбільше двічі поспіль. На початку ходу ви зазвичай маєте 3 енергії й добираєте 5 карт. Порожня колода добору поповнюється перемішаним скидом.\n\nНа початку бою можна замінити до п’яти карт. Перші дві звичайні карти замінюються безкоштовно. Решта й кожна Скверна коштують HP за вибраним режимом. Перед підтвердженням видно повну ціну."
+msgstr "Перед вашими діями d6 відкриває намір ворога. Грані 1–5 відповідають діям A–E. Шістка перекидається. Той самий намір може з’явитися щонайбільше двічі поспіль. На початку ходу ви зазвичай маєте 3 енергії й добираєте 5 карт. Порожня колода добору поповнюється перемішаним скидом.\n\nНа початку бою можна замінити до п’яти карт. Перші дві звичайні карти замінюються безкоштовно. Решта й кожна Скверна коштують HP за вибраним режимом. Перед підтвердженням видно повну ціну."
 
 msgid "help.opening.title"
 msgstr "Початок ходу й намір ворога"
@@ -794,7 +794,7 @@ msgid "status.empower"
 msgstr "Обітниця — {amount} шкоди наступній атаці цього ходу."
 
 msgid "status.queued_empower"
-msgstr "Підготовлена Обітниця — {amount} шкоди наступній атаці. За чинного ряду бонус згорить наприкінці ходу."
+msgstr "Підготовлена Обітниця дає {amount} шкоди наступній атаці після неї в цьому ж ході. Поточний ряд залишає бонус невитраченим, тож він згорить наприкінці ходу."
 
 msgid "status.event_energy"
 msgstr "Бонус енергії від подій — {amount}."
@@ -1039,3 +1039,369 @@ msgstr "Тиша перед мороком"
 
 msgid "ending.story"
 msgstr "Кістяний Жрець упав, і його темний ритуал урвався.\n\nТа це був лише один зі слуг Гнилого Бога. Десь глибоко під горами давнє зло все ще чекає на своє звільнення.\n\nТвоя клятва ще не виконана."
+
+msgid "card.lab_counterstrike.name"
+msgstr "Контрудар"
+
+msgid "reward.lab_counterstrike.name"
+msgstr "Контрудар"
+
+msgid "card.lab_counterstrike.description"
+msgstr "4 шкоди, потім 3 блоку."
+
+msgid "card.lab_counterstrike.tooltip"
+msgstr "4 шкоди, потім 3 блоку."
+
+msgid "card.lab_decisive_charge.name"
+msgstr "Рішучий Натиск"
+
+msgid "reward.lab_decisive_charge.name"
+msgstr "Рішучий Натиск"
+
+msgid "card.lab_decisive_charge.description"
+msgstr "13 шкоди, потім 2 блоку."
+
+msgid "card.lab_decisive_charge.tooltip"
+msgstr "13 шкоди, потім 2 блоку."
+
+msgid "card.lab_injuring_strike.name"
+msgstr "Травмуючий Удар"
+
+msgid "reward.lab_injuring_strike.name"
+msgstr "Травмуючий Удар"
+
+msgid "card.lab_injuring_strike.description"
+msgstr "4 шкоди. Якщо цей удар знімає HP, ворог завдає на 20% менше шкоди в цьому й наступному обміні."
+
+msgid "card.lab_injuring_strike.tooltip"
+msgstr "4 шкоди. Якщо цей удар знімає HP, ворог завдає на 20% менше шкоди в цьому й наступному обміні."
+
+msgid "card.lab_break_stance.name"
+msgstr "Зрив Стійки"
+
+msgid "reward.lab_break_stance.name"
+msgstr "Зрив Стійки"
+
+msgid "card.lab_break_stance.description"
+msgstr "4 шкоди. Ворог отримує на 50% менше нового блоку в цьому й наступному обміні. Діє навіть через блок."
+
+msgid "card.lab_break_stance.tooltip"
+msgstr "4 шкоди. Ворог отримує на 50% менше нового блоку в цьому й наступному обміні. Діє навіть через блок."
+
+msgid "card.lab_deep_cut.name"
+msgstr "Глибокий Поріз"
+
+msgid "reward.lab_deep_cut.name"
+msgstr "Глибокий Поріз"
+
+msgid "card.lab_deep_cut.description"
+msgstr "4 шкоди. Якщо цей удар знімає HP, ворог втрачає по 3 HP наприкінці двох наступних обмінів."
+
+msgid "card.lab_deep_cut.tooltip"
+msgstr "4 шкоди. Якщо цей удар знімає HP, ворог втрачає по 3 HP наприкінці двох наступних обмінів."
+
+msgid "card.lab_interrupting_strike.name"
+msgstr "Переривальний Удар"
+
+msgid "reward.lab_interrupting_strike.name"
+msgstr "Переривальний Удар"
+
+msgid "card.lab_interrupting_strike.description"
+msgstr "4 шкоди, потім 2 блоку. Знімає наявну підготовку ворога навіть через блок. Базовий намір ворога виконується."
+
+msgid "card.lab_interrupting_strike.tooltip"
+msgstr "4 шкоди, потім 2 блоку. Знімає наявну підготовку ворога навіть через блок. Базовий намір ворога виконується."
+
+msgid "card.lab_piercing_strike.name"
+msgstr "Пробивний Удар"
+
+msgid "reward.lab_piercing_strike.name"
+msgstr "Пробивний Удар"
+
+msgid "card.lab_piercing_strike.description"
+msgstr "4 шкоди. Якщо цей удар знімає HP, подальші атаки героя завдають ворогу на 25% більше шкоди в цьому й наступному обміні."
+
+msgid "card.lab_piercing_strike.tooltip"
+msgstr "4 шкоди. Якщо цей удар знімає HP, подальші атаки героя завдають ворогу на 25% більше шкоди в цьому й наступному обміні."
+
+msgid "enemy.enemy_bone_hound.intent.d.name"
+msgstr "Відскок"
+
+msgid "enemy.enemy_bone_hound.intent.e.name"
+msgstr "Хижий маневр"
+
+msgid "enemy.enemy_bone_priest.intent.d.name"
+msgstr "Темний ритуал"
+
+msgid "enemy.enemy_bone_priest.intent.e.name"
+msgstr "Подвійне прокляття"
+
+msgid "enemy.enemy_catacomb_whisper.intent.d.name"
+msgstr "Примарна завіса"
+
+msgid "enemy.enemy_catacomb_whisper.intent.e.name"
+msgstr "Дотик мороку"
+
+msgid "enemy.enemy_fallen_acolyte.intent.d.name"
+msgstr "Непорушний обіт"
+
+msgid "enemy.enemy_fallen_acolyte.intent.e.name"
+msgstr "Проклятий обіт"
+
+msgid "enemy.enemy_forgotten_slave.intent.d.name"
+msgstr "Захист кайданами"
+
+msgid "enemy.enemy_forgotten_slave.intent.e.name"
+msgstr "Караючий удар"
+
+msgid "enemy.enemy_rotting_guard.intent.d.name"
+msgstr "Бойова стійка"
+
+msgid "enemy.enemy_rotting_guard.intent.e.name"
+msgstr "Подвійний удар"
+
+msgid "effect_f.muscle_decay"
+msgstr "Тління м’язів"
+
+msgid "effect_f.muscle_decay.unit"
+msgstr "вихідної шкоди героя"
+
+msgid "effect_f.bone_weakness"
+msgstr "Кісткова неміч"
+
+msgid "effect_f.bone_weakness.unit"
+msgstr "нового блоку героя"
+
+msgid "effect_f.exhaustion"
+msgstr "Виснаження"
+
+msgid "effect_f.exhaustion.unit"
+msgstr "енергії"
+
+msgid "effect_f.flesh_rot"
+msgstr "Гниття плоті"
+
+msgid "effect_f.flesh_rot.unit"
+msgstr "HP героя за тик"
+
+msgid "effect_f.injury"
+msgstr "Травмування"
+
+msgid "effect_f.injury.unit"
+msgstr "вихідної шкоди ворога"
+
+msgid "effect_f.broken_stance"
+msgstr "Порушення стійки"
+
+msgid "effect_f.broken_stance.unit"
+msgstr "нового блоку ворога"
+
+msgid "effect_f.laceration"
+msgstr "Розсічення"
+
+msgid "effect_f.laceration.unit"
+msgstr "HP ворога за тик"
+
+msgid "effect_f.breached_defense"
+msgstr "Пробита оборона"
+
+msgid "effect_f.breached_defense.unit"
+msgstr "шкоди від атак героя"
+
+msgid "effect_f.status_label"
+msgstr "Стани"
+
+msgid "effect_f.active"
+msgstr "{status} · {amount} {effect} · активно, залишок {remaining}"
+
+msgid "effect_f.pending"
+msgstr "{status} · {amount} {effect} · з наступного обміну, залишок {remaining}"
+
+msgid "effect_f.intent_hp"
+msgstr "{status} з наступного обміну, якщо герой втратить HP і виживе."
+
+msgid "effect_f.intent_survive"
+msgstr "{status} з наступного обміну, якщо герой виживе, навіть через блок."
+
+msgid "effect_f.prepare_damage"
+msgstr "+{damage} шкоди першому удару наступної атаки."
+
+msgid "effect_f.prepare_ritual"
+msgstr "{status} після наступної атаки, якщо герой виживе, навіть через блок."
+
+msgid "effect_f.preparation_now"
+msgstr "Готує бонус. {effect}"
+
+msgid "effect_f.preparation_held"
+msgstr "Наявна підготовка. {effect}"
+
+msgid "effect_f.prep_label"
+msgstr "Підготовка"
+
+msgid "effect_f.prep_created"
+msgstr "Ворог створює підготовку."
+
+msgid "effect_f.prep_refreshed"
+msgstr "Ворог оновлює підготовку."
+
+msgid "effect_f.prep_used"
+msgstr "Підготовку витрачено. Додаткова шкода до блоку {damage}, додаткова втрата HP {hp}."
+
+msgid "effect_f.prep_disrupted"
+msgstr "Підготовку зірвано."
+
+msgid "effect_f.prep_no_target"
+msgstr "Зрив не має цілі."
+
+msgid "effect_f.prep_unused"
+msgstr "Невитрачену підготовку втрачено."
+
+msgid "effect_f.direct"
+msgstr "Прямі удари · герой −{hero} HP · ворог −{enemy} HP"
+
+msgid "effect_f.carry_energy"
+msgstr "Клятва переносить {block} блоку завдяки залишку енергії."
+
+msgid "effect_f.applied"
+msgstr "{source_name} накладає стан «{status}»."
+
+msgid "effect_f.refresh"
+msgstr "{source_name} оновлює стан «{status}»."
+
+msgid "effect_f.failed_no_hp_loss"
+msgstr "{source_name} не накладає «{status}» без втрати HP."
+
+msgid "effect_f.failed_immune"
+msgstr "{source_name} не накладає «{status}» через невразливість."
+
+msgid "effect_f.failed_hero_dead"
+msgstr "{source_name} не накладає «{status}» після загибелі героя."
+
+msgid "effect_f.tick"
+msgstr "Тик «{status}» · −{hp} HP."
+
+msgid "effect_f.tick_immune"
+msgstr "Тик «{status}» припадає на невразливість."
+
+msgid "effect_f.expired"
+msgstr "Стан «{status}» закінчився."
+
+msgid "effect_f.missed"
+msgstr "Невиконані тики «{status}» скасовано."
+
+msgid "effect_f.adjusted_intent"
+msgstr "З модифікаторами · {hits} шкоди · {block} нового блоку."
+
+msgid "effect_f.projected_hp"
+msgstr "Прогноз HP · герой {hero_before} → {hero} · ворог {enemy_before} → {enemy}"
+
+msgid "effect_f.projected_response"
+msgstr "Відповідь ворога · {hits} до блоку · {block} поглине блок · −{hero} HP"
+
+msgid "effect_f.projected_attack"
+msgstr "{card} · {nominal} → {damage} шкоди · {blocked} поглине блок · −{hp} HP"
+
+msgid "effect_f.modified_attack"
+msgstr "До множників {nominal} · після множників {damage}."
+
+msgid "effect_f.projected_tick"
+msgstr "Якщо бій триватиме, «{status}» · −{damage} HP наприкінці обміну {exchange}."
+
+msgid "effect_f.projected_win"
+msgstr "Прогноз завершення бою · перемога героя."
+
+msgid "effect_f.projected_loss"
+msgstr "Прогноз завершення бою · поразка героя."
+
+msgid "effect_f.carry_no_block"
+msgstr "Після відповіді ворога блоку для переносу не лишилося."
+
+msgid "effect_f.carry_no_energy"
+msgstr "Залишок блоку зникає, бо енергію витрачено."
+
+msgid "effect_f.carry_no_oath"
+msgstr "Залишок блоку зникає. Клятва для переносу не діє."
+
+msgid "effect_f.forecast_owners"
+msgstr "герой / ворог"
+
+msgid "planning.summary"
+msgstr "Підсумок карт"
+
+msgid "planning.hero_effects"
+msgstr "Ефекти героя"
+
+msgid "planning.no_effects"
+msgstr "—"
+
+msgid "planning.damage"
+msgstr "Шкода"
+
+msgid "planning.reserved"
+msgstr "Резерв ЕН"
+
+msgid "planning.draw"
+msgstr "Добір далі"
+
+msgid "planning.energy_next"
+msgstr "ЕН далі"
+
+msgid "planning.event_energy"
+msgstr "ЕН події"
+
+msgid "planning.carry"
+msgstr "Блок далі"
+
+msgid "planning.endurance"
+msgstr "Витримка"
+
+msgid "planning.disruption"
+msgstr "Зрив"
+
+msgid "planning.more"
+msgstr "Ще"
+
+msgid "planning.damage_detail"
+msgstr "Шкода від викладених карт до поглинання блоком — {value}."
+
+msgid "planning.block_detail"
+msgstr "Новий блок від викладених карт — {value}."
+
+msgid "planning.reserved_detail"
+msgstr "Енергія, зарезервована викладеними картами — {value}."
+
+msgid "planning.short.muscle_decay"
+msgstr "Тління"
+
+msgid "planning.short.bone_weakness"
+msgstr "Неміч"
+
+msgid "planning.short.exhaustion"
+msgstr "Виснаження"
+
+msgid "planning.short.flesh_rot"
+msgstr "Гниття"
+
+msgid "planning.enemy_preparation"
+msgstr "Підг. ворога"
+
+msgid "planning.enemy_ritual"
+msgstr "Ритуал ворога"
+
+msgid "planning.preparation_used"
+msgstr "Ворог витратить підготовку на оголошену дію цього обміну. {effect}"
+
+msgid "planning.preparation_forecast"
+msgstr "Після відповіді ворога буде підготовлено бонус. {effect}"
+
+msgid "planning.draw_current"
+msgstr "Добір на старті"
+
+msgid "planning.draw_received"
+msgstr "Добрано {value} карт завдяки картам попереднього ходу."
+
+msgid "planning.energy_current"
+msgstr "ЕН на старті"
+
+msgid "planning.energy_received"
+msgstr "Вартовий Крок дав {value} ЕН на початку цього ходу."

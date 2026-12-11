@@ -30,6 +30,8 @@ static func summary(report: Dictionary) -> String:
 	lines.append_array(["", "## Карти, комбінації та вороги за групами", ""])
 	for group: Dictionary in report.groups:
 		describe_group(lines, group, meta.thresholds)
+	if int(meta.schema) >= 3:
+		describe_effects(lines, report.groups)
 	lines.append_array(["## Гіпотези для плейтесту", ""])
 	describe_diagnostics(lines, report.diagnostics)
 	lines.append_array(["", "## Межі вимірювання", "",
@@ -116,3 +118,22 @@ static func percent(value: Variant) -> String:
 
 static func number(value: Variant) -> String:
 	return "—" if value == null else "%.2f" % float(value)
+
+
+static func describe_effects(lines: PackedStringArray, groups: Array) -> void:
+	lines.append_array(["## Стани й підготовка", "",
+		"| Складність | Стратегія | Накладено станів | Невдалі спроби | Періодична шкода HP | Підготовлено | Використано | Зірвано | Втрачено при завершенні |",
+		"| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
+	for group: Dictionary in groups:
+		var counts := [0, 0, 0, 0, 0, 0, 0]
+		for row: Dictionary in group.statuses:
+			counts[0] += int(row.get("applied", 0))
+			counts[1] += int(row.get("failed", 0))
+			counts[2] += int(row.get("periodic_hp", 0))
+		for row: Dictionary in group.preparation:
+			counts[3] += int(row.get("created", 0))
+			counts[4] += int(row.get("used", 0))
+			counts[5] += int(row.get("disrupted", 0))
+			counts[6] += int(row.get("unused", 0))
+		lines.append("| %s | %s | %d | %d | %d | %d | %d | %d | %d |" % ([group.difficulty, group.strategy] + counts))
+	lines.append_array(["", "Прямі зміни номіналу й фактична періодична шкода наведені в statuses.csv. Перший удар з підготовкою має окрему оцінку внеску в HP у preparation.csv.", ""])

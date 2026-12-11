@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Counts := preload("res://tests/balance/MetricsCount.gd")
+const SLOTS := ["A", "B", "C", "D", "E"]
 
 var entry: Dictionary
 var carry_pending := 0
@@ -25,6 +26,7 @@ func _init(run: DungeonRun, per_card: Dictionary, combos: Dictionary, oath_stats
 
 func start_turn(battle: DungeonBattle) -> void:
 	arrivals(battle.deck.hand)
+	Counts.add(Counts.bucket(entry.actions, SLOTS[battle.intent_slot]), "announced")
 	var actual := int(battle.turn_start.bonus_drawn)
 	Counts.add(entry, "draw_bonus_received", actual)
 	var total := total_draw()
@@ -68,19 +70,24 @@ func exchange(result: DungeonBattle.TurnResult, unused: Array[String]) -> Dictio
 	Counts.add(entry.phase_turns, facts.phase)
 	Counts.add(entry, "hero_damage", result.hero_hp_lost)
 	Counts.add(entry, "hero_block", result.hero_block_used)
-	var action := Counts.bucket(entry.actions, ["A", "B", "C"][result.intent_slot])
+	var action := Counts.bucket(entry.actions, SLOTS[result.intent_slot])
 	Counts.add(action, "uses")
-	Counts.add(action, "damage", result.hero_hp_lost)
+	Counts.add(action, "damage", result.hero_hp_lost - result.periodic_hero_hp)
 	Counts.add(action, "blocked", result.hero_block_used)
 	for id in unused:
 		Counts.add(Counts.bucket(cards, id), "discarded_unused")
 	var played := record_cards(result)
-	Counts.add(entry, "enemy_blight", result.corruption_gained - int(played.corruption))
+	var blight := result.corruption_gained - int(played.corruption)
+	Counts.add(entry, "enemy_blight", blight)
+	Counts.sum_into(action, {"raw_damage": facts.raw_incoming, "enemy_block_created": result.enemy_block_gained,
+		"conditional": int(facts.conditional_bonus > 0), "conditional_bonus": facts.conditional_bonus, "blight": blight})
+	record_enemy_block(result, unused, played)
 	record_enemy_abilities(result)
 	record_oath(result, played)
 	record_combination(result, played)
 	if not result.continues:
 		entry.outcome = "lost" if int(facts.hero_hp_after) == 0 else "won"
+		Counts.add(entry, "enemy_block_unused_at_end", result.enemy_block_gained)
 		finish_pending()
 	return played
 
@@ -92,6 +99,7 @@ func record_cards(result: DungeonBattle.TurnResult) -> Dictionary:
 		var stats := Counts.bucket(cards, id)
 		played.ids.append(id)
 		Counts.add(stats, "played")
+		Counts.add(stats, "enemy_block_removed", int(report.get("enemy_block_removed", 0)))
 		for key in ["energy", "block", "corruption"]:
 			Counts.add(stats, key, int(report[key]))
 			Counts.add(played, key, int(report[key]))
@@ -121,6 +129,21 @@ func record_cards(result: DungeonBattle.TurnResult) -> Dictionary:
 			Counts.add(stats, "energy_planned", report.step_planned)
 			Counts.add(stats, "conditional")
 	return played
+
+func record_enemy_block(result: DungeonBattle.TurnResult, unused: Array[String], played: Dictionary) -> void:
+	Counts.sum_into(entry, {"enemy_block_created": result.enemy_block_gained, "enemy_block_absorbed": result.enemy_block_used,
+		"enemy_block_stripped": result.enemy_block_removed, "enemy_block_expired": result.metrics.enemy_block_expired})
+	if int(result.metrics.hits) > 0:
+		return
+	Counts.add(entry, "defense_exchanges")
+	var available: Array = unused + played.ids
+	var start_energy := int(result.metrics.energy_left) + int(played.energy)
+	for id: String in available:
+		var model := Registry.get_card(id)
+		if model.card_type == "attack" and int(model.cost) <= start_energy:
+			Counts.add(entry, "attack_windows")
+			Counts.add(entry, "attack_windows_used", int(result.metrics.attacked))
+			break
 
 func record_enemy_abilities(result: DungeonBattle.TurnResult) -> void:
 	var effects := {
@@ -157,7 +180,7 @@ func record_combination(result: DungeonBattle.TurnResult, played: Dictionary) ->
 	var combo := Counts.bucket(combinations, key)
 	Counts.sum_into(combo, {"uses": 1, "energy": played.energy, "block": played.block,
 		"hp_damage": result.enemy_hp_lost, "hero_damage": result.hero_hp_lost,
-		"enemy_block_damage": result.enemy_block_used, "blight": played.corruption, "draw_planned": played.draw,
+		"enemy_block_damage": result.enemy_block_used, "enemy_block_removed": result.enemy_block_removed, "blight": played.corruption, "draw_planned": played.draw,
 		"energy_planned": result.step_energy, "wiped": int(entry.outcome == "won")})
 
 func close(outcome: String, hp: int) -> void:

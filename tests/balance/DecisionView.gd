@@ -15,16 +15,28 @@ static func run_state(run: DungeonRun) -> Dictionary:
 		"corruption": int(copies.get("corruption", 0)), "attacks": attacks, "defenses": defenses,
 	}
 
-static func battle_state(run: DungeonRun) -> Dictionary:
+static func battle_state(run: DungeonRun, v13 := false) -> Dictionary:
 	var view := run_state(run)
 	var battle := run.battle
 	var hand: Array[Dictionary] = []
 	for id in battle.deck.hand:
 		hand.append(card(id))
+	var worst_response := EnemyIntent.resolve_exchange(battle.intent, int(battle.intent.get("block_threshold", 0)), true)
+	if v13:
+		worst_response = battle.response_for(worst_response)
+		view.statuses = battle.status_state()
+		view.preparation = battle.prepared_bonus()
+		view.hero_tick_due = 0
+		var status := DungeonBattle.Statuses.FLESH_ROT
+		if battle.statuses != null and battle.statuses.count(status) > 0:
+			view.hero_tick_due = battle.statuses.tick_damage(status)
+		if not battle.status_tuning.is_empty():
+			view.status_tuning = battle.status_tuning
+		view.preparation_possible = battle.enemy.actions.any(func(action: Dictionary) -> bool: return action.has("prepare"))
 	view.merge({
 		"hand": hand, "enemy_hp": battle.hp, "enemy_max": int(battle.enemy.hp),
 		"enemy_block": battle.block, "block": run.hero.block, "energy": run.hero.energy,
-		"incoming": battle.incoming_damage(), "intent": battle.intent.duplicate(true),
+		"incoming": EnemyIntent.total_damage(worst_response), "intent": battle.intent.duplicate(true),
 		"boss_phase": "I" if battle.seal else "II" if battle.enemy.get("boss", false) else "",
 		"escape_cost": run.escape_price() if run.can_escape() else 0, "can_escape": run.can_escape(),
 		"carry": battle.carry, "round": battle.round_number,
@@ -45,10 +57,10 @@ static func event_options(run: DungeonRun) -> Array[Dictionary]:
 			result.append({"id": id, "effect": effect_view(run, effects)})
 	return result
 
-static func reward_options(run: DungeonRun) -> Array[Dictionary]:
+static func reward_options(run: DungeonRun, blind_short := false) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for index in run.reward_ids.size():
-		if run.reward_ids.size() == 3:
+		if blind_short or run.reward_ids.size() == 3:
 			result.append({"slot": index})
 			continue
 		var id := run.reward_ids[index]
@@ -85,8 +97,8 @@ static func mulligan_options(battle: DungeonBattle) -> Array[Dictionary]:
 				"free": int(preview.free), "corruption": int(preview.corruption)})
 	return options
 
-static func mulligan_state(run: DungeonRun) -> Dictionary:
-	var view := battle_state(run)
+static func mulligan_state(run: DungeonRun, v13 := false) -> Dictionary:
+	var view := battle_state(run, v13)
 	var models := {}
 	for id: String in view.cards:
 		models[id] = card(id)
