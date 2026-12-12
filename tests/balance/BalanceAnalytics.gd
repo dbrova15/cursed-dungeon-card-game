@@ -8,13 +8,16 @@ const Reports := preload("res://tests/balance/Reports.gd")
 const Diagnostics := preload("res://tests/balance/Diagnostics.gd")
 const Metadata := preload("res://tests/balance/Metadata.gd")
 const Compare := preload("res://tests/balance/Compare.gd")
+const LabV131 := preload("res://tests/balance/v13_1/LabProfile.gd")
+const LabV13 := preload("res://tests/balance/v13/LabProfile.gd")
+const Lab := preload("res://tests/balance/v12/LabProfile.gd")
 
 func _ready() -> void:
 	var settings := Config.parse(OS.get_cmdline_user_args())
 	if settings.has("error"):
 		fail(settings.error)
 	elif settings.help:
-		print("Режими --mode quick|standard|deep, --runs N, --seed-start N, --strategy ID, --difficulty ID, --seed N, --trace, --out DIR, --config JSON, --compare BASE NEW.")
+		print("Режими --mode quick|standard|deep, --runs N, --seed-start N, --strategy ID, --difficulty ID, --seed N, --trace, --out DIR, --config JSON, --profile E0|E1|E2|E3a|E3b|E3c|V13-*|V13.1-*, --compare BASE NEW.")
 		get_tree().quit()
 	elif not settings.compare.is_empty():
 		compare_series(settings)
@@ -28,8 +31,23 @@ func export_series(settings: Dictionary) -> void:
 	if configuration.has("error"):
 		fail(configuration.error)
 		return
+	var production: bool = settings.profile == "production"
+	var v131: bool = production or settings.profile.begins_with(LabV131.PREFIX)
+	var v13: bool = v131 or settings.profile.begins_with(LabV13.PREFIX)
+	var profile := production_profile() if production else {}
+	if not production and preload("res://tests/fixtures/HistoricalV11.gd").install():
+		profile = activate_profile(settings.profile, v13, v131)
+	if profile.is_empty() or profile.has("error"):
+		fail(profile.get("error", "Профіль не вдалося завантажити."))
+		return
+	configuration.balance_profile = profile
+	configuration.v13 = v13
+	if v13:
+		configuration.limits.v13 = true
+	if v131:
+		configuration.limits.v131 = true
 	var destination := directory(settings.out, "experiment")
-	var output := Reports.new(destination)
+	var output := Reports.new(destination, v13, v131)
 	var open_error := output.open()
 	if open_error != OK:
 		fail("Каталог звіту недоступний або вже містить файли · %s · %s" % [destination, error_string(open_error)])
@@ -73,7 +91,7 @@ func export_series(settings: Dictionary) -> void:
 
 func simulate_group(settings: Dictionary, limits: Dictionary, output: Reports, trace: FileAccess, mode: String, style: String) -> Dictionary:
 	var started := Time.get_ticks_msec()
-	var aggregate := Aggregate.new(mode, style)
+	var aggregate := Aggregate.new(mode, style, limits.get("v13", false), limits.get("v131", false))
 	for offset in int(settings.runs):
 		var trial := Simulation.new().play(int(settings.seed_start) + offset, mode, style, limits, trace)
 		if trial.is_empty():
@@ -113,3 +131,17 @@ func directory(requested: String, prefix: String) -> String:
 func fail(message: String) -> void:
 	push_error(message)
 	get_tree().quit(1)
+
+
+func production_profile() -> Dictionary:
+	var level := Registry.get_dungeon("cursed_dungeon")
+	var numeric_pack := {"cards": Registry.cards_by_id, "enemies": Registry.enemies_by_id,
+		"rewards": Registry.rewards_by_id, "level": level}
+	return {"id": "production", "effective_sha256": JSON.stringify(numeric_pack, "", true).sha256_text(),
+		"reward_count": Registry.rewards_by_id.size(), "reward_positions": level.reward_positions.size(),
+		"status_tuning": level.status_tuning}
+
+func activate_profile(id: String, v13: bool, v131: bool) -> Dictionary:
+	if v131:
+		return LabV131.new().activate(id)
+	return LabV13.new().activate(id) if v13 else Lab.new().activate(id)

@@ -13,6 +13,9 @@ var checks := 0
 var failures := 0
 
 func _ready() -> void:
+	if not preload("res://tests/fixtures/HistoricalV11.gd").install():
+		get_tree().quit(1)
+		return
 	verify.call_deferred()
 
 func verify() -> void:
@@ -100,9 +103,9 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	var hint_bounds := inspect_hint.get_global_rect()
 	var screen_center := screen.get_viewport_rect().get_center()
 	check(is_equal_approx(hint_bounds.get_center().x, screen_center.x)
-		and hint_bounds.position.y >= hud.next_turn_view.get_global_rect().end.y
+		and hint_bounds.position.y >= hud.card_summary.get_global_rect().end.y
 		and hint_bounds.end.y <= hud.hand.get_global_rect().position.y,
-		"Підказка X розташована між прогнозом і рукою")
+		"Підказка X розташована між підсумком і рукою")
 	card.release_focus()
 	check(not inspect_hint.is_visible_in_tree(), "Підказка X зникає, коли фокуса немає")
 	card.grab_focus()
@@ -135,7 +138,7 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	await press(JOY_BUTTON_A)
 	check(run.battle.prepared.is_empty() and focused() != null, "A повертає карту з арени")
 	await wait_until(func(): return hud.deck_motion.active_returns.is_empty())
-	for display: Control in [hud.next_turn_view, hud.hero_statuses, hud.enemy_statuses, hud.get_node("Oath")]:
+	for display: Control in [hud.card_summary, hud.hero_statuses, hud.enemy_statuses, hud.get_node("Oath")]:
 		check(display.get_focus_mode_with_override() == Control.FOCUS_NONE and not await navigate_to(display),
 			"Хрестовина пропускає інформаційний вузол %s" % display.name)
 	check(await navigate_to(hud.intent_card), "Намір ворога доступний хрестовиною")

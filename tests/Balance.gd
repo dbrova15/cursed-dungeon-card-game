@@ -10,6 +10,9 @@ var records: FileAccess
 var observe_metrics := false
 
 func _ready() -> void:
+	if not preload("res://tests/fixtures/HistoricalV11.gd").install():
+		get_tree().quit(1)
+		return
 	if not GameRoot.ready_to_play:
 		push_error(Registry.error)
 		get_tree().quit(1)

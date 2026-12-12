@@ -2,6 +2,9 @@ extends RefCounted
 
 const Counts := preload("res://tests/balance/MetricsCount.gd")
 const Stats := preload("res://tests/balance/Stats.gd")
+const SLOTS := preload("res://tests/balance/BattleMetrics.gd").SLOTS
+const LAB_FIELDS := ["enemy_block_created", "enemy_block_absorbed", "enemy_block_stripped", "enemy_block_expired",
+	"enemy_block_unused_at_end", "defense_exchanges", "attack_windows", "attack_windows_used"]
 
 var enemies: Dictionary = {}
 
@@ -15,10 +18,10 @@ func add(fight: Dictionary) -> void:
 	row.hp_before.append(fight.hp_before)
 	row.hp_after.append(fight.hp_after)
 	row.hp_delta.append(fight.hp_before - fight.hp_after)
-	for key in ["hero_damage", "hero_block", "enemy_blight"]:
+	for key in ["hero_damage", "hero_block", "enemy_blight"] + LAB_FIELDS:
 		Counts.add(row, key, int(fight.get(key, 0)))
 	for slot: String in fight.actions:
-		Counts.sum_into(row.actions[slot], fight.actions[slot])
+		Counts.sum_into(Counts.bucket(row.actions, slot), fight.actions[slot])
 	Counts.sum_into(row.abilities, fight.abilities)
 	if not fight.boss:
 		return
@@ -49,10 +52,16 @@ func summarize() -> Array[Dictionary]:
 			initialize(row, Registry.get_enemy(id).get("boss", false))
 		for field in ["duration", "hp_before", "hp_after", "hp_delta", "transition_hp", "phase_i_turns", "phase_ii_turns"]:
 			row[field] = Stats.describe(row[field])
-		for slot in ["A", "B", "C"]:
-			var action: Dictionary = row.actions[slot]
+		var announced := 0
+		var performed := 0
+		for action: Dictionary in row.actions.values():
+			announced += int(action.get("announced", 0))
+			performed += int(action.get("uses", 0))
+		for index in Registry.get_enemy(id).actions.size():
+			var action := Counts.bucket(row.actions, SLOTS[index])
 			action.mean_damage = Stats.rate(int(action.get("damage", 0)), int(action.get("uses", 0)))
-			action.frequency = Stats.rate(int(action.get("uses", 0)), round_total(row))
+			action.frequency = Stats.rate(int(action.get("uses", 0)), performed)
+			action.announcement_frequency = Stats.rate(int(action.get("announced", 0)), announced)
 		row.id = id
 		row.name = Registry.get_enemy(id).name
 		row.loss_rate = Stats.rate(row.lost, row.won + row.lost + row.escaped)
@@ -60,6 +69,3 @@ func summarize() -> Array[Dictionary]:
 		row.phase_ii_reach_rate = Stats.rate(row.phase_ii_reached, row.encounters) if row.boss else null
 		rows.append(row)
 	return rows
-
-func round_total(row: Dictionary) -> int:
-	return int(row.actions.A.get("uses", 0)) + int(row.actions.B.get("uses", 0)) + int(row.actions.C.get("uses", 0))

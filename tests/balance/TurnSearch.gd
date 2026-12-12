@@ -44,6 +44,9 @@ static func evaluate(battle: DungeonBattle, view: Dictionary, policy: RefCounted
 		"next_energy": int(future.get("energy", 0)), "next_hand": int(future.get("draw", 0)),
 		"next_enemy_block": int(future.get("enemy_block", 0)), "energy_left": energy,
 	}
+	if preview.has("statuses") and policy.v13:
+		forecast.statuses = preview.statuses
+		forecast.preparation = preview.preparation
 	return {"order": order, "energy": energy, "forecast": forecast,
 		"score": policy.score(view, forecast), "serial": serial}
 

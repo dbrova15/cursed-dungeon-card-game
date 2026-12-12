@@ -1,134 +1,197 @@
 {
-  "blade": {
-    "id": "blade",
-    "name": "Посилений Удар",
-    "type": "active",
-    "tier": "CORE",
-    "effects": {
-      "card": "empowered_strike"
-    }
-  },
-  "empowered_defend": {
-    "id": "empowered_defend",
-    "name": "Посилений Захист",
-    "type": "active",
-    "tier": "CORE",
-    "effects": {
-      "card": "empowered_defend"
-    }
-  },
-  "oath_strike": {
-    "id": "oath_strike",
-    "name": "Клятвений Удар",
-    "type": "active",
-    "tier": "CORE",
-    "effects": {
-      "card": "oath_strike"
-    }
-  },
-  "restrained_step": {
-    "id": "restrained_step",
-    "name": "Стриманий Крок",
-    "type": "active",
-    "tier": "CORE",
-    "effects": {
-      "card": "restrained_step"
-    }
-  },
-  "step_back": {
-    "id": "step_back",
-    "name": "Крок Назад",
-    "type": "active",
-    "tier": "CORE",
-    "effects": {
-      "card": "step_back"
-    }
-  },
-  "endurance_mark": {
-    "id": "endurance_mark",
-    "name": "Знак Витримки",
-    "type": "passive",
-    "tier": "CORE",
-    "effects": {
-      "first_hit_reduction": 2
-    }
-  },
-  "dark_resolve": {
-    "id": "dark_resolve",
-    "name": "Темна Рішучість",
-    "type": "active",
-    "tier": "RISKY",
-    "effects": {
-      "card": "dark_resolve"
-    }
-  },
-  "forbidden_technique": {
-    "id": "forbidden_technique",
-    "name": "Заборонений Прийом",
-    "type": "active",
-    "tier": "RISKY",
-    "effects": {
-      "card": "forbidden_technique"
-    }
-  },
-  "purified_vow": {
-    "id": "purified_vow",
-    "name": "Очищений Обіт",
-    "type": "instant",
-    "tier": "RISKY",
-    "effects": {
-      "hp_cost": 3,
-      "remove": "any",
-      "remove_max": 1
-    }
-  },
-  "hollow_gaze": {
-    "id": "hollow_gaze",
-    "name": "Порожній Погляд",
-    "type": "instant",
-    "tier": "BAD",
-    "effects": {
-      "corruption": 1
-    }
-  },
-  "rest": {
-    "id": "rest",
-    "name": "Зілля Крові",
-    "type": "instant",
-    "tier": "CORE",
-    "effects": {
-      "heal": 5
-    }
-  },
   "bitter_potion": {
+    "effects": {
+      "corruption": 1.0,
+      "heal": 10.0
+    },
     "id": "bitter_potion",
     "name": "Гірке Зілля",
-    "type": "instant",
     "tier": "RISKY",
-    "effects": {
-      "heal": 10,
-      "corruption": 1
-    }
+    "type": "instant"
   },
-  "purification_scroll": {
-    "id": "purification_scroll",
-    "name": "Сувій Очищення",
-    "type": "instant",
-    "tier": "CORE",
+  "blade": {
     "effects": {
-      "remove": "corruption",
-      "remove_max": 1
-    }
+      "card": "empowered_strike"
+    },
+    "id": "blade",
+    "name": "Посилений Удар",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "dark_resolve": {
+    "effects": {
+      "card": "dark_resolve"
+    },
+    "id": "dark_resolve",
+    "name": "Темна Рішучість",
+    "tier": "RISKY",
+    "type": "active"
+  },
+  "empowered_defend": {
+    "effects": {
+      "card": "empowered_defend"
+    },
+    "id": "empowered_defend",
+    "name": "Посилений Захист",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "endurance_mark": {
+    "effects": {
+      "first_hit_reduction": 2.0
+    },
+    "id": "endurance_mark",
+    "name": "Знак Витримки",
+    "tier": "CORE",
+    "type": "passive"
   },
   "forbidden_ritual": {
+    "effects": {
+      "hp_cost": 4.0,
+      "remove": "corruption",
+      "remove_max": 2.0
+    },
     "id": "forbidden_ritual",
     "name": "Заборонений Ритуал",
-    "type": "instant",
     "tier": "RISKY",
+    "type": "instant"
+  },
+  "forbidden_technique": {
     "effects": {
-      "hp_cost": 4,
+      "card": "forbidden_technique"
+    },
+    "id": "forbidden_technique",
+    "name": "Заборонений Прийом",
+    "tier": "RISKY",
+    "type": "active"
+  },
+  "hollow_gaze": {
+    "effects": {
+      "corruption": 1.0
+    },
+    "id": "hollow_gaze",
+    "name": "Порожній Погляд",
+    "tier": "BAD",
+    "type": "instant"
+  },
+  "lab_break_stance": {
+    "effects": {
+      "card": "lab_break_stance"
+    },
+    "id": "lab_break_stance",
+    "name": "Зрив Стійки",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "lab_counterstrike": {
+    "effects": {
+      "card": "lab_counterstrike"
+    },
+    "id": "lab_counterstrike",
+    "name": "Контрудар",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "lab_decisive_charge": {
+    "effects": {
+      "card": "lab_decisive_charge"
+    },
+    "id": "lab_decisive_charge",
+    "name": "Рішучий Натиск",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "lab_deep_cut": {
+    "effects": {
+      "card": "lab_deep_cut"
+    },
+    "id": "lab_deep_cut",
+    "name": "Глибокий Поріз",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "lab_injuring_strike": {
+    "effects": {
+      "card": "lab_injuring_strike"
+    },
+    "id": "lab_injuring_strike",
+    "name": "Травмуючий Удар",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "lab_interrupting_strike": {
+    "effects": {
+      "card": "lab_interrupting_strike"
+    },
+    "id": "lab_interrupting_strike",
+    "name": "Переривальний Удар",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "lab_piercing_strike": {
+    "effects": {
+      "card": "lab_piercing_strike"
+    },
+    "id": "lab_piercing_strike",
+    "name": "Пробивний Удар",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "oath_strike": {
+    "effects": {
+      "card": "oath_strike"
+    },
+    "id": "oath_strike",
+    "name": "Клятвений Удар",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "purification_scroll": {
+    "effects": {
       "remove": "corruption",
-      "remove_max": 2
-    }
+      "remove_max": 1.0
+    },
+    "id": "purification_scroll",
+    "name": "Сувій Очищення",
+    "tier": "CORE",
+    "type": "instant"
+  },
+  "purified_vow": {
+    "effects": {
+      "hp_cost": 3.0,
+      "remove": "any",
+      "remove_max": 1.0
+    },
+    "id": "purified_vow",
+    "name": "Очищений Обіт",
+    "tier": "RISKY",
+    "type": "instant"
+  },
+  "rest": {
+    "effects": {
+      "heal": 5.0
+    },
+    "id": "rest",
+    "name": "Зілля Крові",
+    "tier": "CORE",
+    "type": "instant"
+  },
+  "restrained_step": {
+    "effects": {
+      "card": "restrained_step"
+    },
+    "id": "restrained_step",
+    "name": "Стриманий Крок",
+    "tier": "CORE",
+    "type": "active"
+  },
+  "step_back": {
+    "effects": {
+      "card": "step_back"
+    },
+    "id": "step_back",
+    "name": "Крок Назад",
+    "tier": "CORE",
+    "type": "active"
   }
 }

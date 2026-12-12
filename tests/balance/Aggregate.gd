@@ -1,21 +1,24 @@
 extends RefCounted
 
+const V131 := preload("res://tests/balance/v13_1/Measurements.gd")
+const GroupEffects := preload("res://tests/balance/v13/GroupEffects.gd")
 const Counts := preload("res://tests/balance/MetricsCount.gd")
 const Stats := preload("res://tests/balance/Stats.gd")
 const Encounters := preload("res://tests/balance/EncounterStats.gd")
 const Choices := preload("res://tests/balance/ChoiceStats.gd")
 const CARD_FIELDS := ["initial_copies", "final_copies", "battle_copies", "hand", "prepared", "played", "returned",
 	"discarded_unused", "mulligan", "energy", "hp_damage", "enemy_block_damage", "overkill", "phase_prevented",
-	"immune_attacks", "block", "corruption", "conditional", "draw_requested", "draw_planned", "draw_received_min",
+	"immune_attacks", "block", "corruption", "enemy_block_removed", "conditional", "draw_requested", "draw_planned", "draw_received_min",
 	"draw_received_max", "draw_short_supply_min", "draw_short_supply_max", "draw_lost_battle_end", "energy_planned",
 	"bonus_energy_received", "energy_lost_battle_end"]
 const COMBO_FIELDS := ["uses", "energy", "block", "hp_damage", "hero_damage", "enemy_block_damage",
-	"blight", "draw_planned", "energy_planned", "wiped"]
+	"blight", "enemy_block_removed", "draw_planned", "energy_planned", "wiped"]
 const OATH_FIELDS := ["turns", "energy_left", "turns_with_energy", "energy_no_play", "energy_with_play", "activations",
 	"carried", "with_guarded_step", "absorbed_min", "absorbed_max", "unused_min", "unused_max"]
 const RUN_DISTRIBUTIONS := ["cleared_rooms", "rounds", "deck_size", "corruption", "combat_hp_loss"]
 const CHECKED_COMBOS := [["vow", "strike"], ["vow", "lunge"], ["defend", "oath_strike"],
-	["guarded_step", "restrained_step"], ["dark_resolve", "step_back"], ["vow", "vow", "attack"]]
+	["guarded_step", "restrained_step"], ["dark_resolve", "step_back"], ["vow", "vow", "attack"],
+	["vow", "lab_counterstrike"], ["vow", "lab_decisive_charge"], ["lab_break_stance", "lunge"]]
 
 var group: Dictionary
 var cards: Dictionary = {}
@@ -29,13 +32,20 @@ var final_pairs: Array = []
 var interruptions: Array = []
 var encounters := Encounters.new()
 var choices := Choices.new()
+var effects: GroupEffects
+var measurements: V131
 
-func _init(difficulty: String, strategy: String) -> void:
+func _init(difficulty: String, strategy: String, v13 := false, v131 := false) -> void:
+	if v13:
+		effects = GroupEffects.new()
+	if v131:
+		measurements = V131.new()
+		measurements.initialize(Registry.get_dungeon("cursed_dungeon"))
 	group = {"difficulty": difficulty, "strategy": strategy, "runs": 0, "won": 0, "lost": 0, "interrupted": 0,
 		"boss_reached": 0, "boss_finished": 0, "escapes": 0, "rewards": 0, "forecasts": 0, "limited_turns": 0,
 		"mulligan_free": 0, "mulligan_paid": 0, "mulligan_hp": 0, "boss_blight_share": [],
 		"losses_by_room": {}}
-	for key: String in RUN_DISTRIBUTIONS + ["win_hp", "boss_blight"]:
+	for key: String in RUN_DISTRIBUTIONS + ["win_hp", "boss_blight", "boss_hp"]:
 		distributions[key] = []
 
 func add(trial: Dictionary) -> void:
@@ -58,6 +68,7 @@ func add(trial: Dictionary) -> void:
 		final_pairs.append([row.corruption, int(row.status == "won")])
 	if row.boss_reached:
 		distributions.boss_blight.append(row.boss_blight)
+		distributions.boss_hp.append(row.boss_hp)
 		if row.status != "interrupted":
 			Counts.add(group, "boss_finished")
 			boss_pairs.append([row.boss_blight, int(row.status == "won")])
@@ -79,6 +90,10 @@ func aggregate_trial(trial: Dictionary) -> void:
 		row.copies.append(snapshot.corruption)
 		row.share.append(float(snapshot.corruption) / float(maxi(1, snapshot.cards)))
 	choices.add(trial)
+	if effects != null:
+		effects.add(trial.effects)
+	if measurements != null:
+		measurements.merge(trial.measurements)
 
 func summarize() -> Dictionary:
 	var completed := int(group.won) + int(group.lost)
@@ -101,6 +116,10 @@ func summarize() -> Dictionary:
 	group.rewards = choices.reward_rows()
 	group.corruption = corruption_rows()
 	group.oath = oath_row()
+	if effects != null:
+		effects.summarize(group)
+	if measurements != null:
+		measurements.summarize(group)
 	return group
 
 func card_rows() -> Array[Dictionary]:

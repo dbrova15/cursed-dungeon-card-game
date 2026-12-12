@@ -1,0 +1,144 @@
+{
+  "strike": {
+    "id": "strike",
+    "name": "Удар",
+    "card_type": "attack",
+    "description": "Завдайте 6 шкоди.",
+    "tooltip": "Завдає 6 шкоди ворогу. Його блок поглинає шкоду першим.",
+    "cost": 1,
+    "effects": {
+      "damage": 6
+    }
+  },
+  "defend": {
+    "id": "defend",
+    "name": "Захист",
+    "card_type": "skill",
+    "description": "Отримайте 5 блоку.",
+    "tooltip": "Дає 5 блоку. Блок поглинає шкоду від дії ворога в поточному обміні.",
+    "cost": 1,
+    "effects": {
+      "block": 5
+    }
+  },
+  "vow": {
+    "id": "vow",
+    "name": "Обітниця",
+    "card_type": "skill",
+    "description": "3 блоку. +3 шкоди наступній атаці цього ходу.",
+    "tooltip": "Дає 3 блоку в поточному обміні. Наступна атака в підготовленому ряду завдає на 3 шкоди більше. Кілька бонусів додаються, а невитрачений бонус зникає наприкінці ходу.",
+    "cost": 1,
+    "effects": {
+      "block": 3,
+      "empower": 3
+    }
+  },
+  "guarded_step": {
+    "id": "guarded_step",
+    "name": "Вартовий Крок",
+    "card_type": "skill",
+    "description": "6 блоку. Хід без атак: +1 ЕН наступного ходу (раз).",
+    "tooltip": "Дає 6 блоку. Якщо за хід не зіграно жодної атаки, на початку наступного ходу отримуєте +1 енергію. Кілька копій дають цей бонус лише раз.",
+    "cost": 1,
+    "effects": {
+      "block": 6,
+      "reserve": 1
+    }
+  },
+  "lunge": {
+    "id": "lunge",
+    "name": "Випад",
+    "card_type": "attack",
+    "description": "4 шкоди. Проти ворога з блоком — 8.",
+    "tooltip": "Завдає 4 шкоди. Якщо перед цією атакою у ворога є блок, завдає 8 шкоди. Блок ворога поглинає завдану шкоду.",
+    "cost": 1,
+    "effects": {
+      "damage": 4,
+      "vs_block": 4
+    }
+  },
+  "empowered_strike": {
+    "id": "empowered_strike",
+    "name": "Посилений Удар",
+    "card_type": "attack",
+    "description": "Завдайте 9 шкоди.",
+    "tooltip": "Завдає 9 шкоди ворогу. Його блок поглинає шкоду першим.",
+    "cost": 1,
+    "effects": {
+      "damage": 9
+    }
+  },
+  "corruption": {
+    "id": "corruption",
+    "name": "Скверна",
+    "card_type": "corruption",
+    "description": "Займає місце до кінця ходу.",
+    "tooltip": "Займає один слот у руці. Її можна замінити за HP на початку бою, але не можна підготувати до розіграшу.",
+    "cost": 0,
+    "effects": {}
+  },
+  "empowered_defend": {
+    "id": "empowered_defend",
+    "name": "Посилений Захист",
+    "card_type": "skill",
+    "description": "Отримайте 8 блоку.",
+    "cost": 1,
+    "effects": {
+      "block": 8
+    }
+  },
+  "oath_strike": {
+    "id": "oath_strike",
+    "name": "Клятвений Удар",
+    "card_type": "attack",
+    "description": "6 шкоди. За активної клятви та наявного блоку — 11.",
+    "cost": 1,
+    "effects": {
+      "damage": 6,
+      "with_oath_block": 5
+    }
+  },
+  "restrained_step": {
+    "id": "restrained_step",
+    "name": "Стриманий Крок",
+    "card_type": "skill",
+    "description": "6 блоку. Хід без атак: +1 карта наступного ходу.",
+    "cost": 1,
+    "effects": {
+      "block": 6,
+      "draw_without_attacks": 1
+    }
+  },
+  "step_back": {
+    "id": "step_back",
+    "name": "Крок Назад",
+    "card_type": "skill",
+    "description": "Доберіть 2 додаткові карти наступного ходу.",
+    "cost": 1,
+    "effects": {
+      "next_draw": 2
+    }
+  },
+  "dark_resolve": {
+    "id": "dark_resolve",
+    "name": "Темна Рішучість",
+    "card_type": "skill",
+    "description": "+2 карти наступного ходу та +1 Скверна зараз.",
+    "cost": 0,
+    "effects": {
+      "next_draw": 2,
+      "corruption": 1
+    }
+  },
+  "forbidden_technique": {
+    "id": "forbidden_technique",
+    "name": "Заборонений Прийом",
+    "card_type": "attack",
+    "description": "Завдайте 20 шкоди та отримайте 1 Скверну.",
+    "cost": 2,
+    "effects": {
+      "damage": 20,
+      "corruption": 1
+    }
+  }
+}
