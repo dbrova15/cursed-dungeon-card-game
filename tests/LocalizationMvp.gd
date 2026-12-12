@@ -32,6 +32,8 @@ func verify() -> void:
 	Localization.apply_locale(initial.locale)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
+	# Аудіомікшер звільняє зупинені потоки асинхронно.
+	await get_tree().create_timer(0.10).timeout
 	print("Локалізація й меню · перевірок %d · помилок %d" % [checks, failures])
 	get_tree().quit(int(failures > 0))
 

@@ -7,6 +7,7 @@ var run := DungeonRun.new()
 var displayed_roll := -1
 var resolving := false
 @onready var hud := $Interface/HUD
+@onready var run_audio := $Audio
 
 func _ready() -> void:
 	refresh()
@@ -16,6 +17,13 @@ func start_new_run(difficulty_id: String, seed_value: int) -> bool:
 		return false
 	refresh()
 	return true
+
+func activate_audio() -> void:
+	run_audio.activate(run)
+
+func stop_audio() -> void:
+	for player: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
+		player.stop()
 
 func get_pause_slot() -> Control:
 	return hud.pause_slot
@@ -69,11 +77,14 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 		return_card(value, version)
 		return
 	else:
-		run.command(key,value,version)
-		if run.revision == version:
+		var applies_reward := key == "reward" or (key == "target" and run.selection_origin == DungeonRun.Phase.REWARD)
+		var reward_without_reveal: bool = applies_reward and not hud.decision_popup.rewards.has_revealed_reward()
+		if not run.command(key, value, version):
 			return
 		if key == "card":
 			hud.hand_card_played(value)
+		if reward_without_reveal and run.phase != DungeonRun.Phase.TARGET:
+			hud.decision_popup.play_reward_claim()
 	refresh()
 
 func _on_landed(token: int) -> void:
@@ -115,9 +126,10 @@ func return_card(index: int, version: int) -> void:
 func finish_exchange(version: int) -> void:
 	resolving = true
 	var finished_battle := run.battle
-	hud.show_exchange(run)
+	hud.show_exchange(run, run_audio.has_sword_swing(finished_battle))
 	await hud.arena.contact
-	run.command("end", null, version)
+	if run.command("end", null, version):
+		run_audio.play_exchange(finished_battle, finished_battle.turn_history.back())
 	var discard: Tween = hud.discard_hand()
 	if run.battle == finished_battle:
 		hud.display_battle(run)
@@ -132,6 +144,7 @@ func finish_exchange(version: int) -> void:
 
 func refresh() -> void:
 	hud.render(run)
+	run_audio.present(run)
 	if not resolving:
 		hud.navigation.restore_focus()
 	if run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id:

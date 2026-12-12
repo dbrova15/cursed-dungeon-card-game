@@ -5,14 +5,26 @@ const RunScene := preload("res://game/RunScreen.tscn")
 @onready var menu := $MainMenu
 @onready var pause_menu := $PauseLayer/PauseMenu
 @onready var pause_access := $PauseAccess
+@onready var menu_click: AudioStreamPlayer = $MenuClick
 
 var battle: RunScreen
 var battle_focus: WeakRef
 var initial_locale := ""
 var quitting := false
+var last_menu_click_frame := -1
 
 func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(remember_battle_focus)
+	for menu_root: Control in [menu, pause_menu]:
+		for button: BaseButton in menu_root.find_children("*", "BaseButton", true, false):
+			button.pressed.connect(play_menu_click)
+
+func play_menu_click() -> void:
+	var frame := Engine.get_process_frames()
+	if quitting or last_menu_click_frame == frame:
+		return
+	last_menu_click_frame = frame
+	menu_click.play()
 
 func _input(event: InputEvent) -> void:
 	if battle == null or quitting:
@@ -23,6 +35,8 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if pause_menu.visible:
+		if not pause_menu.transitioning:
+			play_menu_click()
 		pause_menu.go_back()
 	else:
 		open_pause()
@@ -53,6 +67,7 @@ func install_battle(next: RunScreen) -> void:
 	menu.hide()
 	close_pause_layer()
 	battle.show()
+	battle.activate_audio()
 	pause_access.bind_slot(battle.get_pause_slot())
 
 func return_to_menu() -> void:
@@ -66,6 +81,7 @@ func remove_battle() -> void:
 	pause_access.bind_slot(null)
 	battle_focus = null
 	if battle != null:
+		battle.stop_audio()
 		remove_child(battle)
 		battle.queue_free()
 		battle = null
@@ -77,6 +93,7 @@ func remember_battle_focus(receiving: Control) -> void:
 func open_pause() -> void:
 	if battle == null or pause_menu.visible or quitting:
 		return
+	play_menu_click()
 	var viewport := get_viewport()
 	var focused := viewport.gui_get_focus_owner()
 	if focused != null:
@@ -124,4 +141,7 @@ func quit_application() -> void:
 	if quitting:
 		return
 	quitting = true
+	menu_click.stop()
+	if battle != null:
+		battle.stop_audio()
 	get_tree().quit()

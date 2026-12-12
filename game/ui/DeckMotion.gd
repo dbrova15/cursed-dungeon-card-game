@@ -18,6 +18,9 @@ class ReturnFlight:
 @export_range(0.1, 3.0) var discard_seconds := 1.0
 @export_range(0.1, 3.0) var return_seconds := 1.0
 @export_range(0.01, 0.3) var interval := 0.055
+@export_range(0.0, 0.3, 0.01, "suffix:s") var draw_sound_interval := 0.10
+@export var card_draw: AudioStreamPlayer
+@export var deck_shuffle: AudioStreamPlayer
 
 var active_returns: Array[ReturnFlight] = []
 
@@ -39,6 +42,7 @@ func deal(cards: Array[Node], available: int) -> void:
 	var travel := deal_seconds - 2.0 * flip
 	if available < cards.size():
 		recycle(flight, origin, available * interval)
+	var last_draw_sound_at := -INF
 	for i in cards.size():
 		var card := cards[i] as Control
 		var destination := to_local_position(card.global_position)
@@ -52,6 +56,9 @@ func deal(cards: Array[Node], available: int) -> void:
 		back.modulate.a = 0.0
 		var delay := i * interval + (deal_seconds if i >= available else 0.0)
 		flight.tween_callback(reveal_card.bind(back)).set_delay(delay)
+		if delay - last_draw_sound_at >= draw_sound_interval:
+			last_draw_sound_at = delay
+			flight.tween_callback(card_draw.play).set_delay(delay)
 		var flip_start := delay + travel
 		var reveal := flip_start + flip
 		flight.tween_property(back, "position", destination, travel).set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -76,6 +83,7 @@ func recycle(flight: Tween, target: Rect2, delay: float) -> void:
 	back.position = centered_position(discard_top.get_global_rect(), target.size)
 	back.modulate.a = 0.0
 	flight.tween_callback(reveal_card.bind(back)).set_delay(delay)
+	flight.tween_callback(deck_shuffle.play).set_delay(delay)
 	var travel := flight.tween_property(back, "position", to_local_position(target.position), deal_seconds)
 	travel.set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	flight.tween_callback(back.queue_free).set_delay(delay + deal_seconds)

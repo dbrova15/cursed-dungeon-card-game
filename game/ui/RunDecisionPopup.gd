@@ -27,6 +27,7 @@ const Phase := DungeonRun.Phase
 @onready var footer: HBoxContainer = %Footer
 @onready var back: Button = %Back
 @onready var confirm: Button = %Confirm
+@onready var reward_claim: AudioStreamPlayer = $RewardClaim
 
 var selected: Array[int] = []
 var version := 0
@@ -35,6 +36,9 @@ var default_focus: Control
 
 func covers(run: DungeonRun) -> bool:
 	return run.phase in [Phase.EVENT, Phase.REWARD, Phase.TARGET]
+
+func play_reward_claim() -> void:
+	reward_claim.play()
 
 func render(run: DungeonRun) -> void:
 	visible = covers(run)

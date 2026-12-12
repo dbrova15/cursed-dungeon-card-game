@@ -5,6 +5,7 @@
 
 # Локальні метадані імпорту Godot
 *.import
+!/game/assets/audio/catacombs/catacombs_ambience.ogg.import
 
 # Локальні налаштування експорту й тимчасові файли
 export.cfg

@@ -33,7 +33,8 @@ func verify() -> void:
 	if get_tree().paused:
 		get_tree().paused = false
 	shell.queue_free()
-	await get_tree().process_frame
+	# Аудіомікшер звільняє зупинені потоки асинхронно.
+	await get_tree().create_timer(0.10).timeout
 	print("Геймпад · перевірок %d · помилок %d" % [checks, failures])
 	get_tree().quit(int(failures > 0))
 

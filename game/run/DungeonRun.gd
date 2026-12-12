@@ -10,6 +10,7 @@ const MAX_INTENT_STREAK := 2
 var phase := Phase.START
 var hero: PlayerState
 var cards: Array[String] = []
+var corruption_added_outside_battle := 0
 var battle: DungeonBattle
 var room := -1
 var route: Array[Dictionary] = []
@@ -43,6 +44,7 @@ func start(run_seed: int, difficulty_id := "normal") -> bool:
 	var created := PlayerFactory.create_from_archetype(Registry, "oathbearer")
 	hero = created.player
 	cards = DeckFactory.create_starting_deck(Registry, created.starting_deck, false).draw_pile
+	corruption_added_outside_battle = 0
 	oath = Registry.get_oath(created.starting_oath_id)
 	rules = Registry.get_dungeon("cursed_dungeon")
 	difficulty = difficulty_id
@@ -318,6 +320,7 @@ func apply_choice(effects: Dictionary, choice_id: String, origin: Phase, forced:
 func add_corruption(count: int) -> void:
 	for unused in count:
 		cards.append(RunChoices.CORRUPTION)
+		corruption_added_outside_battle += 1
 
 func reward_available(id: String) -> bool:
 	var prize := Registry.get_reward(id)

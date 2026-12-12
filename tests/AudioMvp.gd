@@ -1,0 +1,189 @@
+extends Node
+
+const Shell := preload("res://game/bootstrap/GameShell.tscn")
+const Phase := DungeonRun.Phase
+
+var checks := 0
+var failures := 0
+
+func _ready() -> void:
+	verify.call_deferred()
+
+func verify() -> void:
+	var shell := Shell.instantiate()
+	add_child(shell)
+	for bus in [&"Ambience", &"SFX", &"UI"]:
+		check(AudioServer.get_bus_index(bus) > 0, "Шина %s є в міксі" % bus)
+	shell.menu.get_node("%OpenHelp").pressed.emit()
+	check(shell.menu_click.playing, "Підтверджена кнопка меню відтворює клік")
+	var difficulty := GameRoot.preferences.difficulty_id
+	GameRoot.preferences.difficulty_id = "unavailable"
+	check(shell.prepare_battle() == null, "Відхилений запуск не встановлює забіг")
+	GameRoot.preferences.difficulty_id = difficulty
+	var screen: RunScreen = shell.prepare_battle()
+	check(screen != null, "Підготовлено забіг")
+	if screen != null:
+		screen.run.encounter("enemy_rotting_guard")
+		screen.refresh()
+		check(not screen.run_audio.ambience.playing and not screen.run_audio.guard_growl.playing,
+			"Прихований забіг ще не звучить")
+		shell.install_battle(screen)
+		verify_lifecycle(shell, screen)
+		await verify_cards(screen)
+		await verify_exchange(screen)
+		verify_contact(screen)
+		await verify_rewards(screen)
+		await verify_outcomes(screen)
+		var previous: AudioStreamPlayer = screen.run_audio.ambience
+		var replacement: RunScreen = shell.prepare_battle()
+		check(replacement != null, "Забіг для перезапуску підготовлено")
+		if replacement != null:
+			shell.install_battle(replacement)
+			check(not previous.playing and replacement.run_audio.ambience.playing,
+				"Після перезапуску звучить лише новий забіг")
+			previous = replacement.run_audio.ambience
+			shell.return_to_menu()
+			check(not previous.playing and shell.menu.visible, "Повернення до меню зупиняє звук забігу")
+	shell.queue_free()
+	await get_tree().create_timer(0.10).timeout
+	print("Аудіо · перевірок %d · помилок %d" % [checks, failures])
+	get_tree().quit(int(failures > 0))
+
+func verify_lifecycle(shell: Node, screen: RunScreen) -> void:
+	var ambience: AudioStreamPlayer = screen.run_audio.ambience
+	var stream := ambience.stream as AudioStreamOggVorbis
+	check(ambience.playing and stream != null and stream.loop and is_zero_approx(stream.loop_offset)
+		and is_equal_approx(stream.get_length(), 44.75), "Цикл атмосфери запускається після показу")
+	check(screen.run_audio.guard_growl.playing, "Гнилий Сторож гарчить на початку зустрічі")
+	screen.run_audio.guard_growl.stop()
+	screen.refresh()
+	check(not screen.run_audio.guard_growl.playing, "Оновлення бою не повторює гарчання")
+	shell.open_pause()
+	check(ambience.stream_paused and shell.menu_click.playing
+		and shell.menu_click.can_process(), "Пауза заморожує атмосферу й дозволяє звук меню")
+	shell.resume_run()
+	check(ambience.playing and not ambience.stream_paused, "Атмосфера продовжується")
+
+func verify_cards(screen: RunScreen) -> void:
+	var draw: AudioStreamPlayer = screen.hud.deck_motion.card_draw
+	check(await wait_until(func() -> bool: return draw.playing), "Рух добору запускає шелест")
+	if not await wait_until(func() -> bool: return screen.run.phase == Phase.MULLIGAN and not screen.resolving):
+		check(false, "Роздача завершилася")
+		return
+	await screen.replace_hand([], screen.run.revision)
+	var play_sound: AudioStreamPlayer = screen.hud.arena.card_play
+	screen._on_action("card", -1, screen.run.revision)
+	check(not play_sound.playing, "Відхилена підготовка не озвучується")
+	for card: Button in screen.hud.hand.get_children():
+		if not card.disabled:
+			card.pressed.emit()
+			break
+	check(play_sound.playing, "Прийнята підготовка запускає звук польоту")
+	var shuffle: AudioStreamPlayer = screen.hud.deck_motion.deck_shuffle
+	var moving_cards: Array[Node] = screen.hud.hand.get_children()
+	screen.hud.deck_motion.deal(moving_cards.slice(0, 2), 0)
+	check(await wait_until(func() -> bool: return shuffle.playing), "Повернення скиду запускає тасування")
+	if shuffle.playing:
+		await shuffle.finished
+	await get_tree().create_timer(screen.hud.deck_motion.deal_seconds + 0.15).timeout
+
+func verify_exchange(screen: RunScreen) -> void:
+	var audio: Node = screen.run_audio
+	var swing: AudioStreamPlayer = screen.hud.arena.sword_swing
+	screen._on_action("end", null, screen.run.revision)
+	check(await wait_until(func() -> bool: return swing.playing), "Замах звучить під час зближення карт")
+	check(not audio.sword_hit.playing and not audio.shield_block.playing, "Під час замаху контакт ще не звучить")
+	check(await wait_until(func() -> bool: return audio.sword_hit.playing or audio.shield_block.playing),
+		"Результат обміну запускає контактний звук")
+	check(await wait_until(func() -> bool: return screen.run.phase == Phase.PLAY and not screen.resolving),
+		"Обмін і наступна роздача завершилися")
+	audio.sword_hit.stop()
+	audio.shield_block.stop()
+
+func verify_contact(screen: RunScreen) -> void:
+	var audio: Node = screen.run_audio
+	var battle := screen.run.battle
+	var turn := DungeonBattle.TurnResult.new()
+	turn.attacks = [{"id": "strike", "hp_lost": 6, "immune": false}]
+	turn.hero_block_used = 2
+	audio.play_exchange(battle, turn)
+	check(audio.shield_block.playing and not audio.sword_hit.playing, "Блок має пріоритет над ударом")
+	audio.shield_block.stop()
+	turn.hero_block_used = 0
+	audio.play_exchange(battle, turn)
+	check(audio.sword_hit.playing and not audio.shield_block.playing, "Шкода від меча озвучується")
+	audio.sword_hit.stop()
+	turn.attacks[0].merge({"hp_lost": 0, "immune": true}, true)
+	turn.corruption_gained = 2
+	audio.play_exchange(battle, turn)
+	check(audio.blight_gain.playing and not audio.sword_hit.playing and not audio.shield_block.playing,
+		"Скверна озвучується без фальшивого контакту з імунною ціллю")
+	audio.blight_gain.stop()
+
+func verify_rewards(screen: RunScreen) -> void:
+	var run := screen.run
+	var popup: Control = screen.hud.decision_popup
+	run.reward_ids.assign(["purified_vow", "endurance_mark", "blade"])
+	run.reward_source = "battle"
+	run.phase = Phase.REWARD
+	screen.refresh()
+	popup.rewards.get_child(0).get_child(0).pressed.emit()
+	check(await wait_until(func() -> bool: return popup.reward_claim.playing), "Відкриття пропозиції озвучується")
+	check(await wait_until(func() -> bool: return popup.reward_ok.is_visible_in_tree()), "Розкрилася кнопка підтвердження")
+	popup.reward_claim.stop()
+	popup.reward_ok.pressed.emit()
+	check(run.phase == Phase.TARGET and not popup.reward_claim.playing, "Підтвердження відкритої карти без дубля")
+	screen._on_action("target", [0], run.revision)
+	check(run.phase != Phase.TARGET and not popup.reward_claim.playing, "Вибір цілі після перевороту без дубля")
+	run.reward_ids.assign(["blade"])
+	run.reward_source = "battle"
+	run.phase = Phase.REWARD
+	screen.refresh()
+	popup.rewards.get_child(0).get_child(0).pressed.emit()
+	check(popup.reward_claim.playing, "Отримання нагороди без перевороту озвучується")
+
+func verify_outcomes(screen: RunScreen) -> void:
+	var audio: Node = screen.run_audio
+	var run := screen.run
+	run.add_corruption(2)
+	screen.refresh()
+	check(audio.blight_gain.playing, "Додавання Скверни поза боєм озвучується")
+	audio.blight_gain.stop()
+	screen.refresh()
+	check(not audio.blight_gain.playing, "Повторне оновлення не озвучує ту саму Скверну")
+	run.route[run.room] = {"kind": "event", "id": "oath_hall", "risky": true}
+	run.enter_event(Registry.get_event("oath_hall"), true)
+	screen.refresh()
+	check(audio.blight_gain.playing, "Примусова подія озвучує отриману Скверну")
+	audio.blight_gain.stop()
+	run.encounter("enemy_bone_hound")
+	screen.refresh()
+	check(audio.hound_growl.playing, "Зустріч із Кістяним Псом озвучується")
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	screen.refresh()
+	screen._on_action("escape", null, run.revision)
+	check(not audio.blight_gain.playing, "Відкриття підтвердження втечі не озвучує Скверну")
+	screen._on_action("flee", null, run.revision)
+	check(audio.blight_gain.playing, "Підтверджена втеча озвучує Скверну")
+	run.phase = Phase.WON
+	screen.refresh()
+	check(screen.hud.demo_ending.visible and audio.victory.playing
+		and audio.ambience.volume_db < audio.ambience_volume_db, "Фанфара фіналу приглушує фон")
+	var victory_finished := func() -> bool:
+		return not audio.victory.playing and is_equal_approx(audio.ambience.volume_db, audio.ambience_volume_db)
+	check(await wait_until(victory_finished), "Після фанфари рівень фону відновився")
+	screen.refresh()
+	check(not audio.victory.playing, "Оновлення фіналу не повторює фанфару")
+
+func wait_until(condition: Callable) -> bool:
+	var deadline := Time.get_ticks_msec() + 5000
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	return condition.call()
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)

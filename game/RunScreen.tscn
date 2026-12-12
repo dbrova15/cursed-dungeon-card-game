@@ -2,11 +2,60 @@
 [ext_resource type="PackedScene" path="res://game/board/Board3D.tscn" id="board"]
 [ext_resource type="PackedScene" path="res://game/ui/HUD.tscn" id="hud"]
 [ext_resource type="Script" path="res://game/RunScreen.gd" id="main"]
+[ext_resource type="Script" path="res://game/ui/RunAudio.gd" id="audio"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/catacombs_ambience.ogg" id="ambience"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/sword_hit.wav" id="hit"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/shield_block.wav" id="shield"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/undead_warrior_growl.wav" id="guard"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/bone_hound_growl.wav" id="hound"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/blight_gain.wav" id="blight"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/victory_stinger.wav" id="victory"]
+
 [node name="RunScreen" type="Node2D"]
 process_mode = 1
 script = ExtResource("main")
 [node name="Board" parent="." instance=ExtResource("board")]
 [node name="Interface" type="CanvasLayer" parent="."]
 [node name="HUD" parent="Interface" instance=ExtResource("hud")]
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("audio")
+sword_cards = Array[String](["strike", "lunge", "empowered_strike", "oath_strike", "forbidden_technique"])
+sword_intent_art = Array[String](["enemy_rotting_guard_strike_slime", "enemy_rotting_guard_guarded_strike_slime", "enemy_rotting_guard_heavy_swing_straight"])
+
+[node name="Ambience" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("ambience")
+bus = &"Ambience"
+
+[node name="SwordHit" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("hit")
+volume_db = -7.0
+bus = &"SFX"
+
+[node name="ShieldBlock" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("shield")
+volume_db = -7.0
+bus = &"SFX"
+
+[node name="GuardGrowl" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("guard")
+volume_db = -8.0
+bus = &"SFX"
+
+[node name="HoundGrowl" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("hound")
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="BlightGain" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("blight")
+volume_db = -3.0
+bus = &"SFX"
+
+[node name="Victory" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("victory")
+bus = &"SFX"
+
 [connection signal="landed" from="Board" to="." method="_on_landed"]
 [connection signal="action" from="Interface/HUD" to="." method="_on_action"]
+[connection signal="finished" from="Audio/Victory" to="Audio" method="restore_ambience"]

@@ -1,6 +1,7 @@
 extends HBoxContainer
 
 signal action(key: String, value: Variant, version: int)
+signal faces_shown
 signal reveal_finished
 
 const Card := preload("res://game/ui/CardView.tscn")
@@ -136,6 +137,7 @@ func unfold_faces() -> void:
 	if not is_instance_valid(first_column) or first_column.get_parent() != self:
 		return
 	flip = create_tween().set_parallel()
+	flip.tween_callback(faces_shown.emit)
 	for column in get_children():
 		var card := column.get_child(0) as Button
 		card.pivot_offset = card.size * 0.5

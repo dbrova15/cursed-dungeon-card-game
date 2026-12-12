@@ -21,6 +21,10 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/enemy_seal_warden.webp" id="bone_priest_portrait"]
 [ext_resource type="Script" path="res://game/ui/RunFocus.gd" id="run_focus"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleStatusView.tscn" id="battle_status"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/card_draw.wav" id="card_draw"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/card_play.wav" id="card_play"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/deck_shuffle_short.wav" id="deck_shuffle"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/sword_swing_short.wav" id="sword_swing"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
@@ -640,7 +644,7 @@ offset_right = 882.0
 offset_bottom = 513.0
 heading_key = "forecast.heading"
 
-[node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target")]
+[node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target", "card_play", "sword_swing")]
 offset_left = 421.0
 offset_top = 246.0
 offset_right = 859.0
@@ -650,6 +654,8 @@ script = ExtResource("arena_play")
 arrival_seconds = 1.0
 prepared_card_scale = 0.69913
 discard_target = NodePath("../DiscardIcon")
+card_play = NodePath("../CardAudio/CardPlay")
+sword_swing = NodePath("../CardAudio/SwordSwing")
 
 [node name="PreparedRow" type="Marker2D" parent="ArenaPlay"]
 position = Vector2(219, 42)
@@ -668,13 +674,38 @@ theme_override_colors/font_color = Color(0.99,0.88,0.56,1)
 text = "Відпустіть карту, щоб підготувати"
 horizontal_alignment = 1
 
-[node name="DeckMotion" type="Control" parent="." node_paths=PackedStringArray("draw_top", "discard_top")]
+[node name="CardAudio" type="Node" parent="."]
+
+[node name="CardPlay" type="AudioStreamPlayer" parent="CardAudio"]
+stream = ExtResource("card_play")
+volume_db = -2.0
+max_polyphony = 2
+bus = &"SFX"
+
+[node name="SwordSwing" type="AudioStreamPlayer" parent="CardAudio"]
+stream = ExtResource("sword_swing")
+volume_db = -9.0
+bus = &"SFX"
+
+[node name="CardDraw" type="AudioStreamPlayer" parent="CardAudio"]
+stream = ExtResource("card_draw")
+max_polyphony = 2
+bus = &"SFX"
+
+[node name="DeckShuffle" type="AudioStreamPlayer" parent="CardAudio"]
+stream = ExtResource("deck_shuffle")
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="DeckMotion" type="Control" parent="." node_paths=PackedStringArray("draw_top", "discard_top", "card_draw", "deck_shuffle")]
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("deck_motion")
 draw_top = NodePath("../DrawIcon")
 discard_top = NodePath("../DiscardIcon")
+card_draw = NodePath("../CardAudio/CardDraw")
+deck_shuffle = NodePath("../CardAudio/DeckShuffle")
 
 [node name="DemoEnding" type="PanelContainer" parent="."]
 visible = false

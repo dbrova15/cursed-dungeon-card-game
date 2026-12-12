@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/ui/RunDecisionPopup.gd" id="popup"]
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="Script" path="res://game/ui/RunRewardCards.gd" id="reward_cards"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/reward_claim.wav" id="reward_claim"]
 
 [node name="RunDecisionPopup" type="Control"]
 visible = false
@@ -18,6 +19,10 @@ mouse_behavior_recursive = 2
 focus_behavior_recursive = 2
 theme = ExtResource("theme")
 script = ExtResource("popup")
+
+[node name="RewardClaim" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("reward_claim")
+bus = &"SFX"
 
 [node name="Shade" type="ColorRect" parent="."]
 anchor_right = 1.0
@@ -161,6 +166,7 @@ text = "Видалити обране"
 [connection signal="pressed" from="Panel/Margin/Content/Footer/Back" to="." method="go_back"]
 [connection signal="pressed" from="Panel/Margin/Content/Footer/Confirm" to="." method="confirm_targets"]
 [connection signal="action" from="Panel/Margin/Content/RewardBody/RewardCards" to="." method="forward_reward"]
+[connection signal="faces_shown" from="Panel/Margin/Content/RewardBody/RewardCards" to="." method="play_reward_claim"]
 [connection signal="reveal_finished" from="Panel/Margin/Content/RewardBody/RewardCards" to="." method="finish_reward_reveal"]
 [connection signal="pressed" from="Panel/Margin/Content/RewardResult/RewardOk" to="." method="confirm_reward"]
 [connection signal="resized" from="Panel/Margin/Content/TargetScroll" to="." method="fit_target_columns"]

@@ -19,7 +19,11 @@ const RECOIL_SECONDS := 0.12
 @export_range(0.2, 3.0) var approach_seconds := 1.0
 @export_range(0.1, 1.0) var impact_hold_seconds := 0.24
 @export_range(0.1, 3.0) var discard_seconds := 1.0
+@export_range(0.0, 1.0, 0.01, "suffix:s") var sword_swing_lead := 0.30
 @export var discard_target: Control
+@export var card_play: AudioStreamPlayer
+@export var sword_swing: AudioStreamPlayer
+
 var enabled := false
 var revision := 0
 var staged: Array[Button] = []
@@ -88,6 +92,7 @@ func launch_staged(origin: Vector2, start_scale: Vector2) -> void:
 	var destination := card.position
 	card.position = origin
 	card.scale = start_scale
+	card_play.play()
 	land(card, destination)
 
 func land(card: Button, destination: Vector2) -> void:
@@ -163,7 +168,7 @@ func make_card(id: String, title: Callable, detail: Callable, effects: Dictionar
 func resolve(art_id: String, title: String, intent: String, origin: Vector2, effects: Dictionary) -> void:
 	await resolve_localized(art_id, func(): return title, func(): return intent, origin, effects)
 
-func resolve_localized(art_id: String, title: Callable, intent: Callable, origin: Vector2, effects: Dictionary) -> void:
+func resolve_localized(art_id: String, title: Callable, intent: Callable, origin: Vector2, effects: Dictionary, play_swing := false) -> void:
 	enabled = false
 	var enemy := make_card(art_id, title, intent, effects)
 	enemy.position = origin
@@ -180,14 +185,14 @@ func resolve_localized(art_id: String, title: Callable, intent: Callable, origin
 
 	var cards := staged.duplicate()
 	cards.append(enemy)
-	await approach_contact(cards).finished
+	await approach_contact(cards, play_swing).finished
 	contact.emit()
 	await recoil_from_contact(cards, enemy).finished
 	await discard_cards(cards).finished
 	enemy.queue_free()
 	settled.emit()
 
-func approach_contact(cards: Array[Button]) -> Tween:
+func approach_contact(cards: Array[Button], play_swing: bool) -> Tween:
 	var card_size := cards[0].size
 	var gap_width := (cards.size() - 1) * CLASH_GAP
 	var available_width := size.x - 2.0 * RECOIL_DISTANCE - gap_width
@@ -200,6 +205,8 @@ func approach_contact(cards: Array[Button]) -> Tween:
 	var approach := create_tween().set_parallel()
 	approach.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var travel := approach_seconds - RECOIL_SECONDS
+	if play_swing:
+		approach.tween_callback(sword_swing.play).set_delay(maxf(0.0, travel - sword_swing_lead))
 	for i in cards.size():
 		approach.tween_property(cards[i], "position", first + Vector2(i * span, 0.0), travel)
 		approach.tween_property(cards[i], "scale", Vector2.ONE * clash_scale, travel)

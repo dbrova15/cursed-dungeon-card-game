@@ -6,12 +6,18 @@
 [ext_resource type="Script" path="res://game/ui/menu/PauseAccess.gd" id="access"]
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/menu.svg" id="icon"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/ui_button_press.wav" id="click"]
 
 [node name="GameShell" type="Node"]
 process_mode = 3
 script = ExtResource("shell")
 
 [node name="MainMenu" parent="." instance=ExtResource("menu")]
+
+[node name="MenuClick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+volume_db = -5.0
+bus = &"UI"
 
 [node name="PauseAccess" type="CanvasLayer" parent="."]
 process_mode = 1
