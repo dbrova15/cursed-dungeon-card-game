@@ -643,6 +643,22 @@ msgstr "{count} заблоковано"
 msgid "journal.breach"
 msgstr "Пролом захисту · втрачено {block} блоку між ударами"
 
+msgid "intro.catacombs.body"
+msgstr ""
+"Ти залишаєш світ живих позаду й спускаєшся у стародавні катакомби під горами.\n\n"
+"Повітря тут просякнуте смородом гнилі, а світло смолоскипа ледь розганяє темряву.\n\n"
+"Та не встигаєш ти заглибитися в підземелля, як щось у мороці помічає твою присутність.\n\n"
+"Твоє перше випробування починається."
+
+msgid "intro.catacombs.continue"
+msgstr "Приготуватися до бою"
+
+msgid "intro.catacombs.subtitle"
+msgstr "Рівень I"
+
+msgid "intro.catacombs.title"
+msgstr "Забуті катакомби"
+
 msgid "journal.close"
 msgstr "Закрити"
 

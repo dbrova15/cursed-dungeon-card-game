@@ -178,10 +178,22 @@ func verify_menu() -> void:
 		check(false, "Нова гра доступна з коректними даними")
 		return
 	new_game.pressed.emit()
-	var battle: Node = shell.battle
+	var intro: Control = shell.intro
 	new_game.pressed.emit()
-	check(battle != null and shell.battle == battle and battle.run.difficulty == "hardcore"
-		and battle.run.current_room().kind == "battle", "Подвійний старт запускає один забіг із потрібним профілем")
+	check(intro != null and shell.intro == intro and shell.battle == null and not menu.visible,
+		"Подвійний старт відкриває один вступ, до підтвердження бій відсутній")
+	if intro == null:
+		return
+	check(intro.continue_button.text == "Prepare for Battle" and intro.continue_button.has_focus(),
+		"Вступ успадкував мову меню й отримав фокус")
+	intro.continue_button.pressed.emit()
+	intro.continue_button.pressed.emit()
+	await intro.continue_requested
+	var battle: Node = shell.battle
+	check(shell.intro == null and battle != null and battle.run.difficulty == "hardcore"
+		and battle.run.current_room().kind == "battle", "Підтвердження запускає перший бій на вибраній складності")
+	if battle == null:
+		return
 	check(not background.is_visible_in_tree() and not background_stage.is_processing()
 		and background_view.render_target_update_mode == SubViewport.UPDATE_DISABLED,
 		"Під час забігу фон меню зупиняє анімацію й рендер")
@@ -230,6 +242,12 @@ func verify_menu() -> void:
 		and background_view.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE,
 		"Повернення до меню відновлює анімований фон")
 	new_game.pressed.emit()
+	intro = shell.intro
+	check(intro != null and shell.battle == null, "Нова гра після поразки повторно відкриває вступ")
+	if intro == null:
+		return
+	intro.continue_button.pressed.emit()
+	await intro.continue_requested
 	battle = shell.battle
 	battle.run.phase = P.WON
 	battle.refresh()

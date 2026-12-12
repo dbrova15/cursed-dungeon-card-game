@@ -25,6 +25,7 @@ func verify() -> void:
 	await frames()
 	check(shell.menu.get_node("%QuitGame").text == "Вийти з гри", "Вихід є в головному меню")
 	shell.start_run()
+	await confirm_intro()
 	battle = shell.battle
 	if battle != null:
 		hud = battle.hud
@@ -35,7 +36,7 @@ func verify() -> void:
 		if run.phase == P.PLAY:
 			await verify_exchange()
 			await verify_decisions()
-		verify_transitions()
+		await verify_transitions()
 	else:
 		check(false, "Забіг запустився")
 	GameRoot.preferences = initial
@@ -283,27 +284,44 @@ func verify_transitions() -> void:
 		check(opener.has_focus() and snapshot() == before and get_tree().paused,
 			"Скасування зберігає забіг · " + name)
 	pause_menu.get_node("%NewGame").pressed.emit()
-	GameRoot.ready_to_play = false
 	pause_menu.confirm.pressed.emit()
+	check(shell.intro != null and shell.battle == old_battle and snapshot() == before
+		and get_tree().paused and not pause_menu.visible,
+		"Вступ зберігає попередній забіг на паузі")
+	escape()
+	check(shell.intro != null and shell.battle == old_battle and snapshot() == before
+		and get_tree().paused, "Esc під час вступу не відновлює попередній забіг")
+	GameRoot.ready_to_play = false
+	await confirm_intro()
 	GameRoot.ready_to_play = true
-	check(pause_menu.get_node("%StartError").visible and shell.battle == old_battle
+	check(shell.intro == null and pause_menu.get_node("%StartError").is_visible_in_tree() and shell.battle == old_battle
 		and snapshot() == before and get_tree().paused, "Відхилений старт зберігає старий забіг і паузу")
 	pause_menu.get_node("%NewGame").pressed.emit()
 	pause_menu.confirm.pressed.emit()
-	var replacement: Node = shell.battle
 	pause_menu.confirm.pressed.emit()
-	check(replacement != old_battle and shell.battle == replacement and not get_tree().paused
+	await confirm_intro()
+	var replacement: Node = shell.battle
+	check(replacement != null and replacement != old_battle and not get_tree().paused
 		and replacement.run.difficulty == "hardcore", "Підтвердження створює один новий забіг із новою складністю")
 	shell.open_pause()
 	pause_menu.get_node("%ReturnToMenu").pressed.emit()
 	pause_menu.confirm.pressed.emit()
 	check(shell.battle == null and shell.menu.visible and not get_tree().paused, "Підтвердження повертає до головного меню")
 	shell.start_run()
+	await confirm_intro()
 	shell.battle.run.phase = P.WON
 	shell.battle.refresh()
 	shell.open_pause()
 	pause_menu.get_node("%ReturnToMenu").pressed.emit()
 	check(shell.battle == null and shell.menu.visible and not get_tree().paused, "Із підсумку можна повернутися одразу")
+
+func confirm_intro() -> void:
+	var intro: Control = shell.intro
+	if intro == null:
+		check(false, "Новий забіг відкриває вступ")
+		return
+	intro.continue_button.pressed.emit()
+	await intro.continue_requested
 
 func change_language(button_name: String) -> void:
 	pause_menu.get_node("%OpenSettings").pressed.emit()

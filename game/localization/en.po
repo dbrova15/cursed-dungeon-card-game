@@ -641,6 +641,22 @@ msgstr "{count} blocked"
 msgid "journal.breach"
 msgstr "Breach · {block} block lost between hits"
 
+msgid "intro.catacombs.body"
+msgstr ""
+"You leave the world of the living behind and descend into the ancient catacombs beneath the mountains.\n\n"
+"The air reeks of rot, and the torchlight barely pushes back the darkness.\n\n"
+"But before you can venture deeper into the dungeon, something in the dark notices your presence.\n\n"
+"Your first trial begins."
+
+msgid "intro.catacombs.continue"
+msgstr "Prepare for Battle"
+
+msgid "intro.catacombs.subtitle"
+msgstr "Level I"
+
+msgid "intro.catacombs.title"
+msgstr "Forgotten Catacombs"
+
 msgid "journal.close"
 msgstr "Close"
 

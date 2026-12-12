@@ -7,10 +7,12 @@
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/menu.svg" id="icon"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/ui_button_press.wav" id="click"]
+[ext_resource type="PackedScene" path="res://game/ui/screens/IntroScreen.tscn" id="intro"]
 
 [node name="GameShell" type="Node"]
 process_mode = 3
 script = ExtResource("shell")
+intro_scene = ExtResource("intro")
 
 [node name="MainMenu" parent="." instance=ExtResource("menu")]
 
@@ -40,6 +42,9 @@ accessibility_name = "Меню паузи"
 layer = 10
 
 [node name="PauseMenu" parent="PauseLayer" instance=ExtResource("pause")]
+
+[node name="IntroLayer" type="CanvasLayer" parent="."]
+layer = 11
 
 [connection signal="start_requested" from="MainMenu" to="." method="start_run"]
 [connection signal="quit_requested" from="MainMenu" to="." method="quit_from_main_menu"]

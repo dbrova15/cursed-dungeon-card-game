@@ -1,13 +1,18 @@
 extends Node
 
 const RunScene := preload("res://game/RunScreen.tscn")
+const IntroScreen := preload("res://game/ui/screens/IntroScreen.gd")
+
+@export var intro_scene: PackedScene
 
 @onready var menu := $MainMenu
 @onready var pause_menu := $PauseLayer/PauseMenu
 @onready var pause_access := $PauseAccess
 @onready var menu_click: AudioStreamPlayer = $MenuClick
+@onready var intro_layer: CanvasLayer = $IntroLayer
 
 var battle: RunScreen
+var intro: IntroScreen
 var battle_focus: WeakRef
 var initial_locale := ""
 var quitting := false
@@ -27,7 +32,7 @@ func play_menu_click() -> void:
 	menu_click.play()
 
 func _input(event: InputEvent) -> void:
-	if battle == null or quitting:
+	if battle == null or intro != null or quitting:
 		return
 	var cancel := event.is_action_pressed("ui_cancel")
 	var pause := event.is_action_pressed("run_pause") or (cancel and not event is InputEventJoypadButton)
@@ -42,13 +47,44 @@ func _input(event: InputEvent) -> void:
 		open_pause()
 
 func start_run() -> void:
-	if battle != null or quitting or not GameRoot.ready_to_play:
+	if battle != null or intro != null or quitting or not GameRoot.ready_to_play:
 		return
-	var next := prepare_battle()
+	show_intro()
+
+func show_intro() -> void:
+	if not GameRoot.ready_to_play or intro_scene == null:
+		show_run_start_error()
+		return
+	var screen := intro_scene.instantiate()
+	intro = screen as IntroScreen
+	if intro == null:
+		screen.free()
+		show_run_start_error()
+		return
+	intro.continue_requested.connect(complete_intro, CONNECT_ONE_SHOT)
+	menu.hide()
+	pause_menu.hide()
+	intro_layer.add_child(intro)
+
+func complete_intro() -> void:
+	if intro == null or quitting:
+		return
+	var next := prepare_battle() if GameRoot.ready_to_play else null
+	intro_layer.remove_child(intro)
+	intro.queue_free()
+	intro = null
 	if next == null:
-		menu.show_start_error()
+		show_run_start_error()
 		return
 	install_battle(next)
+
+func show_run_start_error() -> void:
+	if battle == null:
+		menu.show_home()
+		menu.show_start_error()
+	else:
+		pause_menu.show()
+		pause_menu.show_start_error()
 
 func prepare_battle() -> RunScreen:
 	var next := RunScene.instantiate() as RunScreen
@@ -91,7 +127,7 @@ func remember_battle_focus(receiving: Control) -> void:
 		battle_focus = weakref(receiving)
 
 func open_pause() -> void:
-	if battle == null or pause_menu.visible or quitting:
+	if battle == null or intro != null or pause_menu.visible or quitting:
 		return
 	play_menu_click()
 	var viewport := get_viewport()
@@ -121,15 +157,10 @@ func close_pause_layer() -> void:
 	get_tree().paused = false
 
 func do_pause_transition(action: StringName) -> void:
-	if not pause_menu.visible or battle == null or quitting:
+	if not pause_menu.visible or battle == null or intro != null or quitting:
 		return
 	match action:
-		&"restart":
-			var next := prepare_battle()
-			if next == null:
-				pause_menu.show_start_error()
-			else:
-				install_battle(next)
+		&"restart": show_intro()
 		&"return": return_to_menu()
 		&"quit": quit_application()
 

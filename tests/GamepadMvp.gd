@@ -67,7 +67,14 @@ func verify_menu(shell: Node) -> void:
 	await press(JOY_BUTTON_B)
 	check(await navigate_to(menu.get_node("%NewGame")), "Нова гра доступна хрестовиною")
 	await press(JOY_BUTTON_A)
-	check(shell.battle != null and not menu.visible, "A запускає забіг із меню")
+	var intro: Control = shell.intro
+	check(intro != null and intro.continue_button.has_focus() and shell.battle == null and not menu.visible,
+		"A відкриває вступ і фокусує кнопку підтвердження")
+	if intro == null:
+		return
+	await press(JOY_BUTTON_A)
+	check(await wait_until(func(): return shell.battle != null) and shell.intro == null,
+		"A підтверджує вступ і запускає бій")
 
 func verify_battle(shell: Node, screen: RunScreen) -> void:
 	var run := screen.run

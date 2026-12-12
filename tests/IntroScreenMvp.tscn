@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/IntroScreenMvp.gd" id="intro_test"]
+
+[node name="IntroScreenMvp" type="Node"]
+script = ExtResource("intro_test")
