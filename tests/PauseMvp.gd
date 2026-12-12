@@ -130,7 +130,10 @@ func verify_mulligan_and_settings() -> void:
 		and hud.hand.get_child(0) == card and card.button_pressed and card.has_focus(),
 		"Зміна локалі не створила нові карти, не скинула вибір і фокус")
 	check(hud.title.text == "Opening Hand" and card.get_node("Name").text != name_before
-		and card.tooltip_text.begins_with(card.get_node("Name").text) and "HP" in hud.mulligan_confirm.text,
+		and card.tooltip_text.begins_with(card.get_node("Name").text)
+		and card.tooltip_text.contains("Free swap")
+		and card.get_node("MulliganPrice/Caption").text == "Free swap"
+		and hud.mulligan_confirm.text == "Replace for free",
 		"Стартова рука, підказки і ціна заміни перекладені на місці")
 	card.button_pressed = false
 	hud.mulligan_confirm.pressed.emit()
