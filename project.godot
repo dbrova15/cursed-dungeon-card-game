@@ -49,3 +49,7 @@ inspect_control={
 
 locale/translations=PackedStringArray("res://game/localization/uk.po", "res://game/localization/en.po")
 locale/fallback="uk"
+
+[rendering]
+
+renderer/rendering_method.linux_compatibility="gl_compatibility"
