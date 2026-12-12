@@ -17,6 +17,7 @@ func _ready() -> void:
 	RewardCases.run(self)
 	verify_dice()
 	check_all_new_cards()
+	check_renamed_cards()
 	check_hp_conditions()
 	check_feedback()
 	print("Production F · перевірок %d · помилок %d" % [checks, failures])
@@ -54,6 +55,20 @@ func check_all_new_cards() -> void:
 		var effects: Dictionary = Registry.get_card(id).effects
 		check(result.attacks[0].damage == int(effects.damage) and result.card_effects[0].block == int(effects.block),
 			"T03 · гібрид " + id)
+
+func check_renamed_cards() -> void:
+	const TITLES := {
+		"lab_break_stance": {"uk": "Таранний удар", "en": "Ramming Strike"},
+		"lab_interrupting_strike": {"uk": "Зрив замаху", "en": "Break the Swing"},
+	}
+	var previous_locale := TranslationServer.get_locale()
+	for locale: String in ["uk", "en"]:
+		Localization.apply_locale(locale)
+		for id: String in TITLES:
+			var title: String = TITLES[id][locale]
+			check(ContentText.title("card", id) == title and ContentText.title("reward", id) == title,
+				"Назва карти й нагороди · " + title + " · " + locale)
+	Localization.apply_locale(previous_locale)
 
 func check_hp_conditions() -> void:
 	for id: String in ["lab_injuring_strike", "lab_deep_cut", "lab_piercing_strike"]:

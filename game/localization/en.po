@@ -1091,10 +1091,10 @@ msgid "card.lab_injuring_strike.tooltip"
 msgstr "Deal 4 damage. If this hit removes HP, the enemy deals 20% less damage this exchange and the next."
 
 msgid "card.lab_break_stance.name"
-msgstr "Stance Break"
+msgstr "Ramming Strike"
 
 msgid "reward.lab_break_stance.name"
-msgstr "Stance Break"
+msgstr "Ramming Strike"
 
 msgid "card.lab_break_stance.description"
 msgstr "Deal 4 damage. The enemy gains 50% less new block this exchange and the next. Applies even through block."
@@ -1115,10 +1115,10 @@ msgid "card.lab_deep_cut.tooltip"
 msgstr "Deal 4 damage. If this hit removes HP, the enemy loses 3 HP at the end of each of the next two exchanges."
 
 msgid "card.lab_interrupting_strike.name"
-msgstr "Interrupting Strike"
+msgstr "Break the Swing"
 
 msgid "reward.lab_interrupting_strike.name"
-msgstr "Interrupting Strike"
+msgstr "Break the Swing"
 
 msgid "card.lab_interrupting_strike.description"
 msgstr "Deal 4 damage, then gain 2 block. Removes existing enemy preparation even through block. The enemy still performs its base intent."

@@ -1095,10 +1095,10 @@ msgid "card.lab_injuring_strike.tooltip"
 msgstr "4 шкоди. Якщо цей удар знімає HP, ворог завдає на 20% менше шкоди в цьому й наступному обміні."
 
 msgid "card.lab_break_stance.name"
-msgstr "Зрив Стійки"
+msgstr "Таранний удар"
 
 msgid "reward.lab_break_stance.name"
-msgstr "Зрив Стійки"
+msgstr "Таранний удар"
 
 msgid "card.lab_break_stance.description"
 msgstr "4 шкоди. Ворог отримує на 50% менше нового блоку в цьому й наступному обміні. Діє навіть через блок."
@@ -1119,10 +1119,10 @@ msgid "card.lab_deep_cut.tooltip"
 msgstr "4 шкоди. Якщо цей удар знімає HP, ворог втрачає по 3 HP наприкінці двох наступних обмінів."
 
 msgid "card.lab_interrupting_strike.name"
-msgstr "Переривальний Удар"
+msgstr "Зрив замаху"
 
 msgid "reward.lab_interrupting_strike.name"
-msgstr "Переривальний Удар"
+msgstr "Зрив замаху"
 
 msgid "card.lab_interrupting_strike.description"
 msgstr "4 шкоди, потім 2 блоку. Знімає наявну підготовку ворога навіть через блок. Базовий намір ворога виконується."

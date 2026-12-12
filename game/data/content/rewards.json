@@ -79,7 +79,7 @@
       "card": "lab_break_stance"
     },
     "id": "lab_break_stance",
-    "name": "Зрив Стійки",
+    "name": "Таранний удар",
     "tier": "CORE",
     "type": "active"
   },
@@ -124,7 +124,7 @@
       "card": "lab_interrupting_strike"
     },
     "id": "lab_interrupting_strike",
-    "name": "Переривальний Удар",
+    "name": "Зрив замаху",
     "tier": "CORE",
     "type": "active"
   },

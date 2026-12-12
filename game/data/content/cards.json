@@ -83,7 +83,7 @@
       "status": "broken_stance"
     },
     "id": "lab_break_stance",
-    "name": "Зрив Стійки"
+    "name": "Таранний удар"
   },
   "lab_counterstrike": {
     "card_type": "attack",
@@ -139,7 +139,7 @@
       "disruption": true
     },
     "id": "lab_interrupting_strike",
-    "name": "Переривальний Удар"
+    "name": "Зрив замаху"
   },
   "lab_piercing_strike": {
     "card_type": "attack",
