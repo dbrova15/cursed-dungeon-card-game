@@ -249,8 +249,8 @@ func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bo
 	return BattleEffectText.intent_detail(face, intent, intent, has_seal, seal_ready, {})
 
 func intent_art_id(battle: DungeonBattle) -> String:
-	if battle.intent_slot >= 3:
-		return CatacombArt.ENEMY_ACTION_PLACEHOLDER
+	if battle.intent_slot in [3, 4] and not battle.intent.has("art_id"):
+		return "%s.intent.%s" % [battle.enemy.id, ContentText.INTENT_SLOTS[battle.intent_slot]]
 	return battle.intent.get("art_id", battle.enemy.id)
 
 func display_hand(run: DungeonRun) -> void:

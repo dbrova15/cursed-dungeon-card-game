@@ -10,29 +10,37 @@
 - Скорочені пропозиції нагород сліпі, включно з одиничною. Відкривається обрана позиція, далі гравець підтверджує її в чинному попапі. Обидві локалі беруть ігровий текст із PO-каталогів. Поля вихідного пакета залишено в тій самій формі для повної контрольної суми.
 - Налаштування мови й складності зберігаються в `user://settings.cfg`. Завантаження активного забігу є заглушкою. Формат налаштувань і наявні файли збережень не потребують міграції.
 
-## Повторно використані ілюстрації
+## Ілюстрації карт v13.1-F
 
-`S` — `res://game/assets/art/catacombs/overgrown/corruption.webp` (`uid://q1r802k44oc4`). `I` — `res://game/assets/art/catacombs/card_faces/vow.webp` (`uid://b6ddagmhitc0b`), [погоджений Залізний Вузол на «Обітниці»](art/audits/v1.0/reviews/vow.md). Обидва ресурси завантажуються як `Texture2D`. `CatacombArt.card_art_id()` та `BattleCard.card_art()` відповідають за прив’язку. Вибрана карта використовує свій ігровий ID, назву, ефекти й ціну.
+Після художнього відбору сім карт героя та дванадцять дій ворогів отримали власні текстури. Джерело кожної текстури — погоджений ілюстративний шар 396 × 332. WebP збережено без втрати пікселів. Рамку, назву та показники накладає штатна `CardView`.
 
-| ID або слот | Ресурс | Тимчасова ілюстрація |
-| --- | --- | --- |
-| `lab_counterstrike` | S | так |
-| `lab_decisive_charge` | S | так |
-| `lab_injuring_strike` | S | так |
-| `lab_break_stance` | S | так |
-| `lab_deep_cut` | S | так |
-| `lab_interrupting_strike` | S | так |
-| `lab_piercing_strike` | S | так |
-| `enemy_rotting_guard` D, E | I | так |
-| `enemy_bone_hound` D, E | I | так |
-| `enemy_forgotten_slave` D, E | I | так |
-| `enemy_catacomb_whisper` D, E | I | так |
-| `enemy_fallen_acolyte` D, E | I | так |
-| `enemy_bone_priest` D, E | I | так |
-| `lunge`, `step_back` | власні `overgrown/lunge.webp`, `overgrown/step_back.webp` | ні |
-| `vow`, `corruption` | власні I, S | ні |
+Текстури з таблиці розміщено в `res://game/assets/art/catacombs/overgrown/`. Карти героя завантажують текстуру за своїм ID. Для намірів D/E HUD використовує ID дії `<enemy_id>.intent.<d|e>` та передає його і карті наміру, і карті на арені. Наміри A–C використовують чинне поле `art_id`.
 
-Ілюстрації збігаються за SHA-256 із початковими файлами. Вихідні PNG, WebP і SVG не змінювалися.
+| ID карти або дії | Файл WebP | Погоджена версія | SHA-256 PNG |
+| --- | --- | --- | --- |
+| `lab_counterstrike` | `lab_counterstrike.webp` | v1 · варіант A | `cbf342407f8b829fe7b8d2c99b566c35d503fc83ece981f42fe9276698061002` |
+| `lab_decisive_charge` | `lab_decisive_charge.webp` | Варіант A | `b486fd4dc58c11161920f3d0b4484e832af524f332b169d6a48c023ce434a252` |
+| `lab_injuring_strike` | `lab_injuring_strike.webp` | v12 | `e82b88fd33c7041c9ac29639085f9da8b7c836a854c64cd3cc1e325b941f7234` |
+| `lab_break_stance` | `lab_break_stance.webp` | v7 | `a85be9a02b4660b0cfdafc8099a4a7cc66fdd2b55b1512a752f355364408199a` |
+| `lab_deep_cut` | `lab_deep_cut.webp` | v3 | `178c97c2c68e4de8da6f576b8462804c041ac2d7d518b9c6a3c9dcf7c485c59e` |
+| `lab_interrupting_strike` | `lab_interrupting_strike.webp` | v13 | `6664714d9774a77c7ae2ebca5546102321f2f1411364334e4f9fae6a3768bdb7` |
+| `lab_piercing_strike` | `lab_piercing_strike.webp` | v10 | `d7ecb4d6accfc2056804936e280480912fa4b39943509548ebeb937b01ea8721` |
+| `enemy_bone_hound.intent.d` | `enemy_bone_hound.intent.d.webp` | v6 | `a23c890ef4477725c0ea123d4ebbf4150826b65c41a993b5ed5c91d43a95f924` |
+| `enemy_bone_hound.intent.e` | `enemy_bone_hound.intent.e.webp` | v2 | `69bdb3a78d1bb1ad8fc8c832e02df257905af7fb348e27f898546cd07909d8e3` |
+| `enemy_bone_priest.intent.d` | `enemy_bone_priest.intent.d.webp` | v1 | `577a983426920791afe679ce37913131d098e849c86f314fceaa909f95f290db` |
+| `enemy_bone_priest.intent.e` | `enemy_bone_priest.intent.e.webp` | v1 | `e34896b64d985a11ac041317e44623e10aa63a7c7628746e7676cad91ddbc301` |
+| `enemy_catacomb_whisper.intent.d` | `enemy_catacomb_whisper.intent.d.webp` | Варіант A | `487cafb5d10b7ccfd1e33ce7642d64a979d140819eccefba93caa946829f0247` |
+| `enemy_catacomb_whisper.intent.e` | `enemy_catacomb_whisper.intent.e.webp` | v4 | `a6caee752ebbf42063dd8be338446d962d73bda3f02b53940c1dc0e50645daa5` |
+| `enemy_fallen_acolyte.intent.d` | `enemy_fallen_acolyte.intent.d.webp` | v3 | `107651e871cb5fe029ab53c4f4470f7df75bec414b2301139544249e88cf48e1` |
+| `enemy_fallen_acolyte.intent.e` | `enemy_fallen_acolyte.intent.e.webp` | v1 | `e122a5fe07590eec7792226b882fdefa64d72a694d1bb24ecaca76df3084c0d4` |
+| `enemy_forgotten_slave.intent.d` | `enemy_forgotten_slave.intent.d.webp` | v6 | `021325940df8c212d0612e6d3ae476e1d091939c084c3f9089b2c73777a2bd3b` |
+| `enemy_forgotten_slave.intent.e` | `enemy_forgotten_slave.intent.e.webp` | v7 | `27163bfad7f3fb179d575f12dab5703ab689aa72b65ccb9f89a26e63e5681d7d` |
+| `enemy_rotting_guard.intent.d` | `enemy_rotting_guard.intent.d.webp` | v5 | `e4f812087c79c3298c085e4768d75c23460ffec6909bbeab5b59bed24258e6d1` |
+| `enemy_rotting_guard.intent.e` | `enemy_rotting_guard.intent.e.webp` | v1 | `2b453509fe2f5da01f0626637d5b503b5d422e5643e8e3253c5b86115fb27984` |
+
+Власні ресурси «Скверни» та «Обітниці» (Залізний Вузол) доступні за їхніми чинними ID `corruption` і `vow`.
+
+Усі 19 експортованих WebP попіксельно збігаються з джерелами PNG. `ProductionF.tscn` перевірив прив’язки всіх 19 ілюстрацій в обох локалях. Разом із `PlanningHudF.tscn`, `Mvp.tscn` та `LocalizationMvp.tscn` пройдено 1 486 перевірок. `GraphicalF.tscn` пройшов по 33 перевірки у Forward Plus при 1280 × 720 та 1920 × 1080. Оглянуто ілюстрації в бойовій руці, намір Сторожа й відкриту нагороду.
 
 ## Контрольні та регресійні перевірки
 

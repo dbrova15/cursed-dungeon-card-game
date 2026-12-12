@@ -2,6 +2,7 @@ extends Node
 
 const SHELL := preload("res://game/bootstrap/GameShell.tscn")
 const RUN_SCENE := preload("res://game/RunScreen.tscn")
+const CARD_VIEW := preload("res://game/ui/BattleCard.gd")
 const P := DungeonRun.Phase
 const Policy := preload("res://tests/balance/Strategies.gd")
 const View := preload("res://tests/balance/DecisionView.gd")
@@ -67,7 +68,7 @@ func fixtures() -> void:
 	await mulligan_prices(run)
 	await send("keep", [])
 	var b := run.battle
-	b.deck.hand.assign(CatacombArt.HERO_PLACEHOLDERS.slice(0, 5))
+	b.deck.hand.assign(CARD_VIEW.V13_HERO_CARD_IDS.slice(0, 5))
 	for id: String in Status.HERO + Status.ENEMY:
 		b.create_statuses()
 		b.statuses.apply(id, "lab_injuring_strike")
@@ -80,10 +81,10 @@ func fixtures() -> void:
 	await capture("03-cards-and-statuses-uk")
 	for index in b.deck.hand.size():
 		var card := screen.hud.hand.get_child(index) as Button
-		check(card.get_node("Picture").texture == CatacombArt.texture("corruption")
+		check(card.get_node("Picture").texture.resource_path.ends_with("/" + b.deck.hand[index] + ".webp")
 			and not card.tooltip_text.contains("недоступний"), "T16 · місце руки " + str(index + 1))
-	check(screen.hud.intent_card.get_node("Picture").texture.resource_path.ends_with("/vow.webp"),
-		"T16 · Залізний Вузол на дії E")
+	check(screen.hud.intent_card.get_node("Picture").texture.resource_path.ends_with("/enemy_rotting_guard.intent.e.webp"),
+		"T16 · власна ілюстрація дії E Гнилого Сторожа")
 	screen.hud.hero_effects.grab_focus()
 	joy_inspect()
 	check(screen.hud.navigation.details.visible, "Стани доступні через кнопку геймпада")
@@ -103,7 +104,7 @@ func fixtures() -> void:
 	await settle()
 	for index in [0, 1]:
 		var shown := screen.hud.hand.get_child(index) as Button
-		check(shown.get_node("Picture").texture == CatacombArt.texture("corruption")
+		check(shown.get_node("Picture").texture.resource_path.ends_with("/" + b.deck.hand[index] + ".webp")
 			and not shown.tooltip_text.contains("unavailable"), "T16 · решта нових карт героя")
 	var card := screen.hud.hand.get_child(0) as Button
 	click(card)

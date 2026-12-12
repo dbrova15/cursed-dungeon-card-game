@@ -24,19 +24,30 @@ func _ready() -> void:
 
 func check_all_new_cards() -> void:
 	const CARD_VIEW := preload("res://game/ui/BattleCard.gd")
+	const HUD_SCRIPT := preload("res://game/ui/HUD.gd")
 	const BLIGHT_ART := preload("res://game/assets/art/catacombs/overgrown/corruption.webp")
 	const ENEMY_ART := preload("res://game/assets/art/catacombs/card_faces/vow.webp")
+	const ART_ROOT := "res://game/assets/art/catacombs/overgrown/"
+	var hud := HUD_SCRIPT.new()
+	check(CARD_VIEW.V13_HERO_CARD_IDS.size() == 7 and CARD_VIEW.card_art("corruption") == BLIGHT_ART
+		and CARD_VIEW.card_art("vow") == ENEMY_ART, "T16 · сім нових карт і дві оригінальні текстури")
 	for locale in ["uk", "en"]:
 		Localization.apply_locale(locale)
-		for id: String in CatacombArt.HERO_PLACEHOLDERS:
-			check(Registry.get_card(id).card_type == "attack" and CARD_VIEW.card_art(id) == BLIGHT_ART
+		for id: String in CARD_VIEW.V13_HERO_CARD_IDS:
+			check(Registry.get_card(id).card_type == "attack"
+				and CARD_VIEW.card_art(id).resource_path == ART_ROOT + id + ".webp"
 				and not ContentText.title("card", id).begins_with("card.")
 				and not ContentText.field("card", id, "tooltip").begins_with("card.")
 				and not ContentText.title("reward", id).begins_with("reward."), "T16 · " + id + " · " + locale)
 		for enemy: Dictionary in Registry.enemies_by_id.values():
-			for slot in [3, 4]:
+			for slot: int in [3, 4]:
+				var run := fixture(enemy.id, slot, ["defend"])
+				var intention := "%s.intent.%s" % [enemy.id, "d" if slot == 3 else "e"]
 				check(not ContentText.intent(enemy.id, slot).begins_with("enemy.")
-					and CARD_VIEW.card_art(CatacombArt.ENEMY_ACTION_PLACEHOLDER) == ENEMY_ART, "T16 · дії D/E")
+					and run.battle.intent_slot == slot
+					and CARD_VIEW.card_art(hud.intent_art_id(run.battle)).resource_path == ART_ROOT + intention + ".webp",
+					"T16 · " + intention + " · " + locale)
+	hud.free()
 	for id: String in ["lab_counterstrike", "lab_decisive_charge", "lab_interrupting_strike"]:
 		var trial := fixture(GUARD, 3, [id])
 		var result := exchange(trial, [id])

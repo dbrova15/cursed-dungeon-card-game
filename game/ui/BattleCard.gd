@@ -6,6 +6,10 @@ const APPROVED_ART := {
 	"vow": preload("res://game/assets/art/catacombs/card_faces/vow.webp"),
 }
 const CARD_THEME := preload("res://game/ui/Catacombs.tres")
+const V13_HERO_CARD_IDS := [
+	"lab_counterstrike", "lab_decisive_charge", "lab_injuring_strike", "lab_break_stance",
+	"lab_deep_cut", "lab_interrupting_strike", "lab_piercing_strike",
+]
 @export_range(8, 18, 1) var wrapped_title_size := 13
 @export_range(0, 18, 1) var effect_caption_font_size := 0
 @export var mulligan_free_style: StyleBox
@@ -31,7 +35,7 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	$Badge/Cost.visible = not returnable
 	$Badge/Cost.text = str(cost)
 	set_card_title(title)
-	if model.has("tooltip") or CatacombArt.HERO_PLACEHOLDERS.has(id):
+	if model.has("tooltip") or V13_HERO_CARD_IDS.has(id):
 		detail = ContentText.field("card", id, "tooltip")
 	BattleText.clear(self, &"tooltip_text")
 	tooltip_text = title if detail.is_empty() else "%s\n%s" % [title, detail]
@@ -39,9 +43,8 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 		tooltip_text += "\n" + Localization.text("card.return")
 
 static func card_art(id: String) -> Texture2D:
-	var art_id := CatacombArt.card_art_id(id)
-	var approved := APPROVED_ART.get(art_id) as Texture2D
-	return approved if approved != null else CatacombArt.texture(art_id)
+	var approved := APPROVED_ART.get(id) as Texture2D
+	return approved if approved != null else CatacombArt.texture(id)
 
 func set_card_title(title: String) -> void:
 	var heading := $Name as Label
@@ -53,7 +56,7 @@ func set_card_title(title: String) -> void:
 
 func show_localized_card(id: String, title: Callable, detail: Callable, cost: int = -1, effects: Dictionary = {}, returnable: bool = false) -> void:
 	show_card(id, title.call(), detail.call(), cost, effects, returnable)
-	if effects.is_empty() and (Registry.get_card(id).has("tooltip") or CatacombArt.HERO_PLACEHOLDERS.has(id)):
+	if effects.is_empty() and (Registry.get_card(id).has("tooltip") or V13_HERO_CARD_IDS.has(id)):
 		detail = ContentText.field.bind("card", id, "tooltip")
 	BattleText.bind($Name, &"text", title)
 	var tooltip := BattleText.join.bind(title, detail)
