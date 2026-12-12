@@ -543,17 +543,35 @@ msgstr "Залишити руку"
 msgid "hud.lost"
 msgstr "Поразка · Носій Клятви поліг."
 
+msgid "hud.mulligan_card_free"
+msgstr "Безкоштовно"
+
+msgid "hud.mulligan_card_limit"
+msgstr "Ліміт замін"
+
+msgid "hud.mulligan_card_paid"
+msgstr "Заміна · −{cost} HP"
+
 msgid "hud.mulligan_hint"
 msgid_plural "hud.mulligan_hint.plural"
 msgstr[0] "До {count} звичайної карти можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
 msgstr[1] "До {count} звичайних карт можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
 msgstr[2] "До {count} звичайних карт можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
 
+msgid "hud.mulligan_hp"
+msgstr "Здоров’я після заміни · {before} → {after} HP"
+
+msgid "hud.mulligan_remaining"
+msgstr "Безкоштовних замін залишилось {remaining} із {total}"
+
 msgid "hud.oath_detail"
 msgstr "За 1 збережену енергію перенесіть до {block} одиниць блоку."
 
 msgid "hud.replace"
-msgstr "Замінити · {cost} HP"
+msgstr "Замінити · −{cost} HP"
+
+msgid "hud.replace_free"
+msgstr "Замінити безкоштовно"
 
 msgid "hud.rolling"
 msgstr "Визначення наміру ворога…"

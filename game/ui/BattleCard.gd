@@ -8,6 +8,8 @@ const APPROVED_ART := {
 const CARD_THEME := preload("res://game/ui/Catacombs.tres")
 @export_range(8, 18, 1) var wrapped_title_size := 13
 @export_range(0, 18, 1) var effect_caption_font_size := 0
+@export var mulligan_free_style: StyleBox
+@export var mulligan_paid_style: StyleBox
 var drag_payload: Dictionary = {}
 var base_inspection: Callable
 @onready var title_right_with_badge: float = $Name.offset_right
@@ -59,6 +61,19 @@ func show_localized_card(id: String, title: Callable, detail: Callable, cost: in
 		tooltip = BattleText.join.bind(tooltip, Localization.text.bind("card.return"))
 	BattleText.bind(self, &"tooltip_text", tooltip)
 	base_inspection = tooltip
+
+func show_mulligan_price(cost: int, limited: bool = false) -> void:
+	var key := "hud.mulligan_card_free"
+	if limited:
+		key = "hud.mulligan_card_limit"
+	elif cost > 0:
+		key = "hud.mulligan_card_paid"
+	var badge := $MulliganPrice as Panel
+	badge.add_theme_stylebox_override("panel", mulligan_paid_style if cost > 0 and not limited else mulligan_free_style)
+	badge.show()
+	var caption := Localization.text.bind(key, {"cost": cost})
+	BattleText.bind($MulliganPrice/Caption, &"text", caption)
+	BattleText.bind(self, &"tooltip_text", BattleText.join.bind(base_inspection, caption))
 
 func show_forecast(attack: Dictionary) -> void:
 	$Forecast.visible = not attack.is_empty()

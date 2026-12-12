@@ -542,16 +542,34 @@ msgstr "Keep Hand"
 msgid "hud.lost"
 msgstr "Defeat · The Oathbearer has fallen."
 
+msgid "hud.mulligan_card_free"
+msgstr "Free swap"
+
+msgid "hud.mulligan_card_limit"
+msgstr "Swap limit"
+
+msgid "hud.mulligan_card_paid"
+msgstr "Swap · −{cost} HP"
+
 msgid "hud.mulligan_hint"
 msgid_plural "hud.mulligan_hint.plural"
 msgstr[0] "You can replace up to {count} regular card for free.\nEach extra regular card and each Blight card costs {hp} HP."
 msgstr[1] "You can replace up to {count} regular cards for free.\nEach extra regular card and each Blight card costs {hp} HP."
 
+msgid "hud.mulligan_hp"
+msgstr "HP after swaps · {before} → {after} HP"
+
+msgid "hud.mulligan_remaining"
+msgstr "Free swaps left · {remaining} of {total}"
+
 msgid "hud.oath_detail"
 msgstr "Keep 1 energy unspent to carry over up to {block} block."
 
 msgid "hud.replace"
-msgstr "Replace · {cost} HP"
+msgstr "Replace · −{cost} HP"
+
+msgid "hud.replace_free"
+msgstr "Replace for free"
 
 msgid "hud.rolling"
 msgstr "Rolling the enemy’s intent…"

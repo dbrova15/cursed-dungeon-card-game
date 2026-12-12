@@ -25,7 +25,7 @@ func verify(main: Node, hud: Control) -> void:
 	var version := run.revision
 	await click.call(hud.hand.get_child(0))
 	var confirm: Button = hud.actions.get_child(0)
-	check.call(confirm.disabled and confirm.text == "Замінити · 2 HP" and "щонайменше 1 HP" in hud.info.text
+	check.call(confirm.disabled and confirm.text == "Замінити · −2 HP" and "щонайменше 1 HP" in hud.info.text
 		and hud.info.get_visible_line_count() == hud.info.get_line_count(), "UI показує смертельну ціну, причину й повний статус")
 	await click.call(confirm)
 	check.call(run.revision == version and run.hero.hp == 2 and run.phase == P.MULLIGAN, "Недоступна кнопка заміни не виконує команду")

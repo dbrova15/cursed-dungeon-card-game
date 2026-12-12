@@ -64,6 +64,7 @@ func fixtures() -> void:
 	screen._on_landed(run.roll_id)
 	if not await wait_ready():
 		return
+	await mulligan_prices(run)
 	await send("keep", [])
 	var b := run.battle
 	b.deck.hand.assign(CatacombArt.HERO_PLACEHOLDERS.slice(0, 5))
@@ -75,6 +76,7 @@ func fixtures() -> void:
 	b.create_preparation()
 	b.preparation.create({"damage": 4}, b.round_number)
 	screen.refresh()
+	check(not screen.hud.hand.get_child(0).get_node("MulliganPrice").visible, "Ціна заміни зникає після підтвердження руки")
 	await capture("03-cards-and-statuses-uk")
 	for index in b.deck.hand.size():
 		var card := screen.hud.hand.get_child(index) as Button
@@ -123,6 +125,43 @@ func fixtures() -> void:
 	await boss_fixture()
 	await short_rewards()
 	shell.return_to_menu()
+
+func mulligan_prices(run: DungeonRun) -> void:
+	var hud := screen.hud
+	var initial_hand := run.battle.deck.hand.duplicate()
+	var initial_hp := run.hero.hp
+	run.battle.deck.hand.assign(["strike", "defend", "corruption", "lunge", "step_back"])
+	screen.refresh()
+	await settle()
+	var price_label: Label = hud.hand.get_child(2).get_node("MulliganPrice/Caption")
+	var extra_label: Label = hud.hand.get_child(3).get_node("MulliganPrice/Caption")
+	check(price_label.is_visible_in_tree() and price_label.text == "Заміна · −2 HP"
+		and extra_label.text == "Безкоштовно", "Ціна Скверни видима до вибору")
+	click(hud.hand.get_child(0))
+	click(hud.hand.get_child(1))
+	check(hud.mulligan_confirm.text == "Замінити безкоштовно" and extra_label.text == "Заміна · −2 HP",
+		"Вичерпання ліміту змінює ціну наступної звичайної карти")
+	click(hud.hand.get_child(2))
+	click(hud.hand.get_child(3))
+	check(hud.mulligan_confirm.text == "Замінити · −4 HP" and hud.info.text.contains("%d → %d HP" % [initial_hp, initial_hp - 4])
+		and run.hero.hp == initial_hp, "Сумарна ціна й прогноз HP до оплати")
+	await capture("02b-mulligan-price-uk")
+	click(hud.hand.get_child(0))
+	check(extra_label.text == "Безкоштовно" and hud.mulligan_confirm.text == "Замінити · −2 HP",
+		"Зняття вибору звільняє безкоштовну заміну")
+	run.hero.hp = 2
+	hud.update_mulligan(run)
+	check(hud.mulligan_confirm.disabled and hud.info.text.contains("щонайменше 1 HP"), "Заміну за останні HP заблоковано")
+	run.hero.hp = initial_hp
+	hud.update_mulligan(run)
+	Localization.apply_locale("en")
+	hud.relocalize_battle()
+	check(price_label.text == "Swap · −2 HP" and extra_label.text == "Free swap"
+		and hud.info.text.contains("HP after swaps"), "Ціна карти й прогноз локалізуються")
+	await capture("02c-mulligan-price-en")
+	Localization.apply_locale("uk")
+	run.battle.deck.hand.assign(initial_hand)
+	screen.refresh()
 
 func boss_fixture() -> void:
 	var run := screen.run

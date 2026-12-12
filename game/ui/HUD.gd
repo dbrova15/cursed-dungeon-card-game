@@ -307,15 +307,41 @@ func select_card(on: bool, index: int, button: Button, run: DungeonRun) -> void:
 	update_mulligan(run, rejected)
 
 func update_mulligan(run: DungeonRun, hint := "") -> void:
-	var preview := run.battle.mulligan_preview(selected)
+	var battle := run.battle
+	var preview := battle.mulligan_preview(selected)
+	var cost := int(preview.cost)
+	display_mulligan_prices(battle, cost)
 	mulligan_confirm.disabled = not preview.reason.is_empty()
-	BattleText.message(mulligan_confirm, "hud.keep" if selected.is_empty() else "hud.replace", {"cost": preview.cost})
+	if selected.is_empty():
+		BattleText.message(mulligan_confirm, "hud.keep")
+	else:
+		BattleText.message(mulligan_confirm, "hud.replace" if cost > 0 else "hud.replace_free", {"cost": cost})
 	if not preview.reason.is_empty():
 		hint = preview.reason
-	if hint.is_empty():
-		BattleText.bind(info, &"text", Localization.quantity.bind("hud.mulligan_hint", run.battle.mulligan_free, {"hp": run.battle.mulligan_hp_cost}))
-	else:
+	if not hint.is_empty():
 		BattleText.message(info, hint)
+		return
+	if selected.is_empty():
+		BattleText.bind(info, &"text", Localization.quantity.bind("hud.mulligan_hint", battle.mulligan_free, {"hp": battle.mulligan_hp_cost}))
+		return
+	var remaining := battle.mulligan_free - int(preview.free)
+	var quota := Localization.text.bind("hud.mulligan_remaining", {"remaining": remaining, "total": battle.mulligan_free})
+	var health := Localization.text.bind("hud.mulligan_hp", {"before": run.hero.hp, "after": run.hero.hp - cost})
+	BattleText.bind(info, &"text", BattleText.join.bind(quota, health))
+
+func display_mulligan_prices(battle: DungeonBattle, total_cost: int) -> void:
+	var prefix: Array[int] = []
+	var previous_cost := 0
+	for index in selected:
+		prefix.append(index)
+		var cost := int(battle.mulligan_preview(prefix).cost)
+		hand.get_child(index).show_mulligan_price(cost - previous_cost)
+		previous_cost = cost
+	for index in hand.get_child_count():
+		if index in selected:
+			continue
+		var next := battle.mulligan_preview(selected + [index])
+		hand.get_child(index).show_mulligan_price(int(next.cost) - total_cost, next.reason == "mulligan.limit")
 
 func show_draw_stack(count: int) -> void:
 	$DrawIcon.visible = count > 0
