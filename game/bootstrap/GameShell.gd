@@ -1,12 +1,18 @@
 extends Node
 
 const RunScene := preload("res://game/RunScreen.tscn")
+const IntroScreen := preload("res://game/ui/screens/IntroScreen.gd")
+
+@export var intro_scene: PackedScene
 
 @onready var menu := $MainMenu
+@onready var character_selection: CharacterSelection = $CharacterSelection
 @onready var pause_menu := $PauseLayer/PauseMenu
 @onready var pause_access := $PauseAccess
+@onready var intro_layer: CanvasLayer = $IntroLayer
 
 var battle: RunScreen
+var intro: IntroScreen
 var battle_focus: WeakRef
 var initial_locale := ""
 var quitting := false
@@ -15,7 +21,7 @@ func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(remember_battle_focus)
 
 func _input(event: InputEvent) -> void:
-	if battle == null or quitting:
+	if battle == null or intro != null or quitting:
 		return
 	var cancel := event.is_action_pressed("ui_cancel")
 	var pause := event.is_action_pressed("run_pause") or (cancel and not event is InputEventJoypadButton)
@@ -27,20 +33,70 @@ func _input(event: InputEvent) -> void:
 	else:
 		open_pause()
 
-func start_run() -> void:
-	if battle != null or quitting or not GameRoot.ready_to_play:
+func open_character_selection() -> void:
+	if battle != null or intro != null or quitting or not menu.visible:
 		return
-	var next := prepare_battle()
-	if next == null:
+	if not GameRoot.ready_to_play:
 		menu.show_start_error()
+		return
+	menu.hide()
+	character_selection.open()
+
+func close_character_selection() -> void:
+	if not character_selection.visible or character_selection.confirming:
+		return
+	character_selection.hide()
+	menu.show_home()
+
+func start_run(character_id: String) -> void:
+	if battle != null or intro != null or quitting or not character_selection.visible:
+		return
+	if not character_selection.confirming or character_selection.selected_id != character_id:
+		return
+	show_intro(character_id)
+
+func show_intro(character_id: String) -> void:
+	if not GameRoot.ready_to_play or not Registry.is_character_available_in_demo(character_id) or intro_scene == null:
+		show_run_start_error()
+		return
+	var screen := intro_scene.instantiate()
+	intro = screen as IntroScreen
+	if intro == null:
+		screen.free()
+		show_run_start_error()
+		return
+	intro.continue_requested.connect(complete_intro.bind(character_id), CONNECT_ONE_SHOT)
+	menu.hide()
+	character_selection.hide()
+	pause_menu.hide()
+	intro_layer.add_child(intro)
+
+func complete_intro(character_id: String) -> void:
+	if intro == null or quitting:
+		return
+	var next := prepare_battle(character_id)
+	intro_layer.remove_child(intro)
+	intro.queue_free()
+	intro = null
+	if next == null:
+		show_run_start_error()
 		return
 	install_battle(next)
 
-func prepare_battle() -> RunScreen:
+func show_run_start_error() -> void:
+	if battle == null:
+		character_selection.show_start_error()
+	else:
+		pause_menu.show()
+		pause_menu.show_start_error()
+
+func prepare_battle(character_id: String) -> RunScreen:
+	if not GameRoot.ready_to_play or not Registry.is_character_available_in_demo(character_id):
+		return null
 	var next := RunScene.instantiate() as RunScreen
 	next.hide()
 	add_child(next)
-	if not next.start_new_run(GameRoot.preferences.difficulty_id, randi()):
+	if not next.start_new_run(GameRoot.preferences.difficulty_id, randi(), character_id):
 		remove_child(next)
 		next.queue_free()
 		return null
@@ -75,7 +131,7 @@ func remember_battle_focus(receiving: Control) -> void:
 		battle_focus = weakref(receiving)
 
 func open_pause() -> void:
-	if battle == null or pause_menu.visible or quitting:
+	if battle == null or intro != null or pause_menu.visible or quitting:
 		return
 	var viewport := get_viewport()
 	var focused := viewport.gui_get_focus_owner()
@@ -104,15 +160,10 @@ func close_pause_layer() -> void:
 	get_tree().paused = false
 
 func do_pause_transition(action: StringName) -> void:
-	if not pause_menu.visible or battle == null or quitting:
+	if not pause_menu.visible or battle == null or intro != null or quitting:
 		return
 	match action:
-		&"restart":
-			var next := prepare_battle()
-			if next == null:
-				pause_menu.show_start_error()
-			else:
-				install_battle(next)
+		&"restart": show_intro(battle.run.archetype_id)
 		&"return": return_to_menu()
 		&"quit": quit_application()
 

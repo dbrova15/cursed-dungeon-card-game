@@ -1,0 +1,341 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/screens/character_selection/CharacterSelection.gd" id="selection"]
+[ext_resource type="PackedScene" path="res://game/ui/screens/character_selection/HeroPortraitCard.tscn" id="card"]
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/background_clean.png" id="background"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/ui_button_press.wav" id="click"]
+
+[sub_resource type="StyleBoxFlat" id="outer"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.49, 0.36, 0.23, 0.7)
+
+[sub_resource type="StyleBoxFlat" id="illustration"]
+bg_color = Color(0.074, 0.060, 0.047, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.45, 0.28, 1)
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="parchment"]
+bg_color = Color(0.20, 0.127, 0.085, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.63, 0.45, 0.27, 1)
+content_margin_left = 21.0
+content_margin_top = 12.0
+content_margin_right = 21.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="start"]
+bg_color = Color(0.38, 0.18, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.60, 0.38, 1)
+content_margin_left = 16.0
+content_margin_right = 16.0
+
+[sub_resource type="StyleBoxFlat" id="start_hover"]
+bg_color = Color(0.52, 0.25, 0.18, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.73, 0.48, 1)
+content_margin_left = 16.0
+content_margin_right = 16.0
+
+[node name="CharacterSelection" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("selection")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.026, 0.02, 0.72)
+
+[node name="Frame" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("outer")
+
+[node name="ViewportScroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Margins" type="MarginContainer" parent="ViewportScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 23
+
+[node name="Stack" type="VBoxContainer" parent="ViewportScroll/Margins"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="ViewportScroll/Margins/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 41
+theme_override_colors/font_color = Color(0.97, 0.87, 0.68, 1)
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="ViewportScroll/Margins/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.84, 0.69, 0.49, 1)
+horizontal_alignment = 1
+
+[node name="Featured" type="HBoxContainer" parent="ViewportScroll/Margins/Stack"]
+custom_minimum_size = Vector2(0, 274)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 11
+
+[node name="HeroPanel" type="PanelContainer" parent="ViewportScroll/Margins/Stack/Featured"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.38
+theme_override_styles/panel = SubResource("illustration")
+
+[node name="Stage" type="Control" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel"]
+layout_mode = 2
+clip_contents = true
+mouse_filter = 2
+
+[node name="Hall" type="TextureRect" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.57, 0.48, 0.39, 1)
+texture = ExtResource("background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="HeroArt" type="TextureRect" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DescriptionPanel" type="PanelContainer" parent="ViewportScroll/Margins/Stack/Featured"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(315, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("parchment")
+
+[node name="Grain" type="TextureRect" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel"]
+layout_mode = 2
+mouse_filter = 2
+self_modulate = Color(0.73, 0.52, 0.34, 0.18)
+texture = ExtResource("stone")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Info" type="VBoxContainer" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeroName" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 37
+theme_override_colors/font_color = Color(1, 0.89, 0.69, 1)
+
+[node name="Availability" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="Separator" type="HSeparator" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info"]
+layout_mode = 2
+
+[node name="DetailsScroll" type="ScrollContainer" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Details" type="VBoxContainer" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info/DetailsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Summary" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info/DetailsScroll/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.97, 0.86, 0.70, 1)
+autowrap_mode = 3
+
+[node name="Biography" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info/DetailsScroll/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.95, 0.88, 0.76, 1)
+autowrap_mode = 3
+
+[node name="PlayStyle" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info/DetailsScroll/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.95, 0.86, 0.70, 1)
+autowrap_mode = 3
+
+[node name="Features" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info/DetailsScroll/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.89, 0.78, 0.60, 1)
+autowrap_mode = 3
+
+[node name="DemoNote" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.89, 0.72, 0.56, 1)
+autowrap_mode = 3
+
+[node name="StartError" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.69, 0.53, 1)
+autowrap_mode = 3
+
+[node name="Roster" type="HBoxContainer" parent="ViewportScroll/Margins/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Guardian" parent="ViewportScroll/Margins/Stack/Roster" instance=ExtResource("card")]
+layout_mode = 2
+
+[node name="Punisher" parent="ViewportScroll/Margins/Stack/Roster" instance=ExtResource("card")]
+layout_mode = 2
+
+[node name="Exile" parent="ViewportScroll/Margins/Stack/Roster" instance=ExtResource("card")]
+layout_mode = 2
+
+[node name="Huntress" parent="ViewportScroll/Margins/Stack/Roster" instance=ExtResource("card")]
+layout_mode = 2
+
+[node name="Renegade" parent="ViewportScroll/Margins/Stack/Roster" instance=ExtResource("card")]
+layout_mode = 2
+
+[node name="Confessor" parent="ViewportScroll/Margins/Stack/Roster" instance=ExtResource("card")]
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="ViewportScroll/Margins/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Back" type="Button" parent="ViewportScroll/Margins/Stack/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(124, 44)
+layout_mode = 2
+theme_type_variation = &"BattleAction"
+theme_override_font_sizes/font_size = 16
+
+[node name="FooterNote" type="Label" parent="ViewportScroll/Margins/Stack/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.83, 0.71, 0.55, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StartRun" type="Button" parent="ViewportScroll/Margins/Stack/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(248, 44)
+layout_mode = 2
+theme_type_variation = &"BattleAction"
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("start")
+theme_override_styles/hover = SubResource("start_hover")
+theme_override_styles/pressed = SubResource("start_hover")
+
+[node name="SelectSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+volume_db = -7.0
+
+[node name="ConfirmSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+volume_db = -3.0
+pitch_scale = 0.88
+
+[connection signal="pressed" from="ViewportScroll/Margins/Stack/Footer/Back" to="." method="request_back"]
+[connection signal="pressed" from="ViewportScroll/Margins/Stack/Footer/StartRun" to="." method="request_start"]

@@ -10,6 +10,7 @@ const RewardPositions := preload("res://game/run/RewardPositions.gd")
 const LAB_INTENT_COUNT := 5
 
 var phase := Phase.START
+var archetype_id := CharacterCatalog.DEFAULT_ID
 var hero: PlayerState
 var cards: Array[String] = []
 var battle: DungeonBattle
@@ -39,11 +40,13 @@ var observe_metrics := false
 var observe_reward_pool := false
 var metrics_trace: Array[Dictionary] = []
 
-func start(run_seed: int, difficulty_id := "normal") -> bool:
-	if not GameRoot.ready_to_play or not Registry.difficulty_profiles.has(difficulty_id):
+func start(run_seed: int, difficulty_id := "normal", character_id := CharacterCatalog.DEFAULT_ID) -> bool:
+	if not GameRoot.ready_to_play or not Registry.difficulty_profiles.has(difficulty_id) \
+			or not Registry.is_character_available_in_demo(character_id):
 		return false
 	rng.seed = run_seed
-	var created := PlayerFactory.create_from_archetype(Registry, "oathbearer")
+	archetype_id = character_id
+	var created := PlayerFactory.create_from_archetype(Registry, archetype_id)
 	hero = created.player
 	cards = DeckFactory.create_starting_deck(Registry, created.starting_deck, false).draw_pile
 	oath = Registry.get_oath(created.starting_oath_id)

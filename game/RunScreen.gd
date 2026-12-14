@@ -11,8 +11,8 @@ var resolving := false
 func _ready() -> void:
 	refresh()
 
-func start_new_run(difficulty_id: String, seed_value: int) -> bool:
-	if run.phase != DungeonRun.Phase.START or not run.start(seed_value, difficulty_id):
+func start_new_run(difficulty_id: String, seed_value: int, character_id := CharacterCatalog.DEFAULT_ID) -> bool:
+	if run.phase != DungeonRun.Phase.START or not run.start(seed_value, difficulty_id, character_id):
 		return false
 	refresh()
 	return true

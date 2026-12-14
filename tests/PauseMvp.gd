@@ -27,7 +27,7 @@ func verify() -> void:
 	pause_menu = shell.pause_menu
 	await frames()
 	check(shell.menu.get_node("%QuitGame").text == "Вийти з гри", "Вихід є в головному меню")
-	shell.start_run()
+	await start_new_game()
 	battle = shell.battle
 	if battle != null:
 		hud = battle.hud
@@ -38,7 +38,7 @@ func verify() -> void:
 		if run.phase == P.PLAY:
 			await verify_exchange()
 			await verify_decisions()
-		verify_transitions()
+		await verify_transitions()
 	else:
 		check(false, "Забіг запустився")
 	GameRoot.preferences = initial
@@ -293,20 +293,41 @@ func verify_transitions() -> void:
 		and snapshot() == before and get_tree().paused, "Відхилений старт зберігає старий забіг і паузу")
 	pause_menu.get_node("%NewGame").pressed.emit()
 	pause_menu.confirm.pressed.emit()
+	check(shell.intro != null and shell.battle == old_battle and snapshot() == before
+		and get_tree().paused, "Вступ зберігає попередній забіг до підтвердження")
+	await confirm_intro()
 	var replacement: Node = shell.battle
 	pause_menu.confirm.pressed.emit()
-	check(replacement != old_battle and shell.battle == replacement and not get_tree().paused
+	check(replacement != null and replacement != old_battle and shell.battle == replacement and not get_tree().paused
 		and replacement.run.difficulty == "hardcore", "Підтвердження створює один новий забіг із новою складністю")
+	if replacement == null:
+		return
 	shell.open_pause()
 	pause_menu.get_node("%ReturnToMenu").pressed.emit()
 	pause_menu.confirm.pressed.emit()
 	check(shell.battle == null and shell.menu.visible and not get_tree().paused, "Підтвердження повертає до головного меню")
-	shell.start_run()
+	await start_new_game()
+	if shell.battle == null:
+		check(false, "Повторний вибір після повернення запускає забіг")
+		return
 	shell.battle.run.phase = P.WON
 	shell.battle.refresh()
 	shell.open_pause()
 	pause_menu.get_node("%ReturnToMenu").pressed.emit()
 	check(shell.battle == null and shell.menu.visible and not get_tree().paused, "Із підсумку можна повернутися одразу")
+
+func start_new_game() -> void:
+	shell.menu.get_node("%NewGame").pressed.emit()
+	var selection: CharacterSelection = shell.character_selection
+	selection.start_button.pressed.emit()
+	await get_tree().create_timer(selection.transition_seconds + 0.05).timeout
+	await confirm_intro()
+
+func confirm_intro() -> void:
+	if shell.intro != null:
+		shell.intro.fade_out_seconds = 0.0
+		shell.intro.continue_button.pressed.emit()
+	await frames()
 
 func change_language(button_name: String) -> void:
 	pause_menu.get_node("%OpenSettings").pressed.emit()

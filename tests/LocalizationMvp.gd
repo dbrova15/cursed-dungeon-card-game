@@ -179,8 +179,10 @@ func verify_menu() -> void:
 		check(false, "Нова гра доступна з коректними даними")
 		return
 	new_game.pressed.emit()
-	var battle: Node = shell.battle
+	check(shell.character_selection.visible and shell.battle == null, "Нова гра відкриває вибір без забігу")
 	new_game.pressed.emit()
+	await confirm_character_and_intro(shell)
+	var battle: Node = shell.battle
 	check(battle != null and shell.battle == battle and battle.run.difficulty == "hardcore"
 		and battle.run.current_room().kind == "battle", "Подвійний старт запускає один забіг із потрібним профілем")
 	check(not background.is_visible_in_tree() and not background_stage.is_processing()
@@ -231,20 +233,35 @@ func verify_menu() -> void:
 		and background_view.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE,
 		"Повернення до меню відновлює анімований фон")
 	new_game.pressed.emit()
+	await confirm_character_and_intro(shell)
 	battle = shell.battle
+	if battle == null:
+		check(false, "Повторний вибір запускає забіг")
+		shell.queue_free()
+		return
 	battle.run.phase = P.WON
 	battle.refresh()
 	battle.hud.actions.get_child(0).pressed.emit()
 	check(menu.visible and shell.battle == null, "Перемога також повертає до меню")
 	GameRoot.ready_to_play = false
 	menu.show_home()
-	shell.start_run()
+	new_game.pressed.emit()
 	check(new_game.disabled and shell.battle == null and menu.get_node("%StartError").is_visible_in_tree(),
 		"Помилка даних залишає меню доступним і блокує створення забігу")
 	open_help.pressed.emit()
 	check(help.is_visible_in_tree(), "При помилці даних доступна довідка")
 	GameRoot.ready_to_play = true
 	shell.queue_free()
+
+func confirm_character_and_intro(shell: Node) -> void:
+	var selection: CharacterSelection = shell.character_selection
+	selection.start_button.pressed.emit()
+	await get_tree().create_timer(selection.transition_seconds + 0.05).timeout
+	if shell.intro != null:
+		shell.intro.fade_out_seconds = 0.0
+		shell.intro.continue_button.pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 func press_escape() -> void:
 	var event := InputEventKey.new()

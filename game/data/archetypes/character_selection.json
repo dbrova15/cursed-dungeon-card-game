@@ -1,0 +1,76 @@
+{
+  "characters": [
+    {
+      "id": "oathbearer",
+      "display_name": "selection.hero.oathbearer.name",
+      "role": "selection.hero.oathbearer.role",
+      "description": "selection.hero.oathbearer.description",
+      "biography": "selection.hero.oathbearer.biography",
+      "play_style": "selection.hero.oathbearer.style",
+      "gameplay_features": "selection.hero.oathbearer.features",
+      "portrait_path": "res://game/assets/art/Hero Portraits/guardian-full-length.png",
+      "full_art_path": "res://game/assets/art/Hero Portraits/guardian-full-length.png",
+      "available_in_demo": true
+    },
+    {
+      "id": "punisher",
+      "display_name": "selection.hero.punisher.name",
+      "role": "selection.hero.punisher.role",
+      "description": "selection.hero.punisher.description",
+      "biography": "selection.hero.punisher.biography",
+      "play_style": "selection.hero.punisher.style",
+      "gameplay_features": "selection.hero.punisher.features",
+      "portrait_path": "res://game/assets/art/Hero Portraits/punisher-full-length.png",
+      "full_art_path": "res://game/assets/art/Hero Portraits/punisher-full-length.png",
+      "available_in_demo": false
+    },
+    {
+      "id": "exile",
+      "display_name": "selection.hero.exile.name",
+      "role": "selection.hero.exile.role",
+      "description": "selection.hero.exile.description",
+      "biography": "selection.hero.exile.biography",
+      "play_style": "selection.hero.exile.style",
+      "gameplay_features": "selection.hero.exile.features",
+      "portrait_path": "res://game/assets/art/Hero Portraits/exile-full-length.png",
+      "full_art_path": "res://game/assets/art/Hero Portraits/exile-full-length.png",
+      "available_in_demo": false
+    },
+    {
+      "id": "huntress",
+      "display_name": "selection.hero.huntress.name",
+      "role": "selection.hero.huntress.role",
+      "description": "selection.hero.huntress.description",
+      "biography": "selection.hero.huntress.biography",
+      "play_style": "selection.hero.huntress.style",
+      "gameplay_features": "selection.hero.huntress.features",
+      "portrait_path": "res://game/assets/art/Hero Portraits/huntress-full-length.png",
+      "full_art_path": "res://game/assets/art/Hero Portraits/huntress-full-length.png",
+      "available_in_demo": false
+    },
+    {
+      "id": "renegade",
+      "display_name": "selection.hero.renegade.name",
+      "role": "selection.hero.renegade.role",
+      "description": "selection.hero.renegade.description",
+      "biography": "selection.hero.renegade.biography",
+      "play_style": "selection.hero.renegade.style",
+      "gameplay_features": "selection.hero.renegade.features",
+      "portrait_path": "res://game/assets/art/Hero Portraits/renegade-full-length.png",
+      "full_art_path": "res://game/assets/art/Hero Portraits/renegade-full-length.png",
+      "available_in_demo": false
+    },
+    {
+      "id": "confessor",
+      "display_name": "selection.hero.confessor.name",
+      "role": "selection.hero.confessor.role",
+      "description": "selection.hero.confessor.description",
+      "biography": "selection.hero.confessor.biography",
+      "play_style": "selection.hero.confessor.style",
+      "gameplay_features": "selection.hero.confessor.features",
+      "portrait_path": "res://game/assets/art/Hero Portraits/confessor-full-length.png",
+      "full_art_path": "res://game/assets/art/Hero Portraits/confessor-full-length.png",
+      "available_in_demo": false
+    }
+  ]
+}

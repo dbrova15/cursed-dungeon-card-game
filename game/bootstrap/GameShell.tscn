@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://game/bootstrap/GameShell.gd" id="shell"]
 [ext_resource type="PackedScene" path="res://game/ui/menu/MainMenu.tscn" id="menu"]
 [ext_resource type="PackedScene" path="res://game/ui/menu/PauseMenu.tscn" id="pause"]
+[ext_resource type="PackedScene" path="res://game/ui/screens/character_selection/CharacterSelection.tscn" id="selection"]
+[ext_resource type="PackedScene" path="res://game/ui/screens/IntroScreen.tscn" id="intro"]
 [ext_resource type="Script" path="res://game/ui/menu/PauseAccess.gd" id="access"]
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/menu.svg" id="icon"]
@@ -10,8 +12,12 @@
 [node name="GameShell" type="Node"]
 process_mode = 3
 script = ExtResource("shell")
+intro_scene = ExtResource("intro")
 
 [node name="MainMenu" parent="." instance=ExtResource("menu")]
+
+[node name="CharacterSelection" parent="." instance=ExtResource("selection")]
+visible = false
 
 [node name="PauseAccess" type="CanvasLayer" parent="."]
 process_mode = 1
@@ -35,8 +41,13 @@ layer = 10
 
 [node name="PauseMenu" parent="PauseLayer" instance=ExtResource("pause")]
 
-[connection signal="start_requested" from="MainMenu" to="." method="start_run"]
+[node name="IntroLayer" type="CanvasLayer" parent="."]
+layer = 15
+
+[connection signal="start_requested" from="MainMenu" to="." method="open_character_selection"]
 [connection signal="quit_requested" from="MainMenu" to="." method="quit_from_main_menu"]
+[connection signal="back_requested" from="CharacterSelection" to="." method="close_character_selection"]
+[connection signal="confirm_requested" from="CharacterSelection" to="." method="start_run"]
 [connection signal="pressed" from="PauseAccess/MenuButton" to="PauseAccess" method="request"]
 [connection signal="requested" from="PauseAccess" to="." method="open_pause"]
 [connection signal="resume_requested" from="PauseLayer/PauseMenu" to="." method="resume_run"]

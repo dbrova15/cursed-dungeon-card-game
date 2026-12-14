@@ -1419,3 +1419,172 @@ msgstr "Opening EN"
 
 msgid "planning.energy_received"
 msgstr "Guarded Step granted {value} energy at the start of this turn."
+
+msgid "intro.catacombs.body"
+msgstr ""
+"You leave the world of the living behind and descend into the ancient catacombs beneath the mountains.\n\n"
+"The air reeks of rot, and the torchlight barely pushes back the darkness.\n\n"
+"But before you can venture deeper into the dungeon, something in the dark notices your presence.\n\n"
+"Your first trial begins."
+
+msgid "intro.catacombs.continue"
+msgstr "Prepare for Battle"
+
+msgid "intro.catacombs.subtitle"
+msgstr "Level I"
+
+msgid "intro.catacombs.title"
+msgstr "Forgotten Catacombs"
+
+msgid "selection.title"
+msgstr "CHOOSE YOUR OATHBEARER"
+
+msgid "selection.subtitle"
+msgstr "Six paths. One darkness."
+
+msgid "selection.role"
+msgstr "Role"
+
+msgid "selection.style"
+msgstr "Playstyle"
+
+msgid "selection.planned_style"
+msgstr "Planned playstyle"
+
+msgid "selection.features"
+msgstr "Key features"
+
+msgid "selection.available"
+msgstr "Playable in the demo"
+
+msgid "selection.unavailable"
+msgstr "Unavailable in the demo"
+
+msgid "selection.card_available"
+msgstr "Playable in demo"
+
+msgid "selection.card_unavailable"
+msgstr "Unavailable in demo"
+
+msgid "selection.start"
+msgstr "BEGIN RUN"
+
+msgid "selection.start_locked"
+msgstr "UNAVAILABLE IN DEMO"
+
+msgid "selection.planned"
+msgstr "Planned for the full version of the game"
+
+msgid "selection.footer"
+msgstr "More Oathbearers will appear in the full game"
+
+msgid "selection.card_accessibility"
+msgstr "{name} · {status}"
+
+msgid "selection.hero.oathbearer.name"
+msgstr "The Guardian"
+
+msgid "selection.hero.oathbearer.role"
+msgstr "Defensive warrior"
+
+msgid "selection.hero.oathbearer.description"
+msgstr "The last defender of a dying kingdom."
+
+msgid "selection.hero.oathbearer.biography"
+msgstr "A former soldier of the royal army who still holds to his duty. He enters the catacombs to hold back the dark for one more day."
+
+msgid "selection.hero.oathbearer.style"
+msgstr "Defense · Block · Endurance · Counterattacks"
+
+msgid "selection.hero.oathbearer.features"
+msgstr "Sword, round shield, and heavy armor."
+
+msgid "selection.hero.punisher.name"
+msgstr "The Punisher"
+
+msgid "selection.hero.punisher.role"
+msgstr "Heavy offensive warrior"
+
+msgid "selection.hero.punisher.description"
+msgstr "A former royal executioner."
+
+msgid "selection.hero.punisher.biography"
+msgstr "He refused to carry out sentences against the curse’s victims and set out to destroy its source."
+
+msgid "selection.hero.punisher.style"
+msgstr "Heavy attacks · Rage · Self-sacrifice · Melee"
+
+msgid "selection.hero.punisher.features"
+msgstr "Two-handed axe, partial armor, and the marks of a royal executioner."
+
+msgid "selection.hero.exile.name"
+msgstr "The Exile"
+
+msgid "selection.hero.exile.role"
+msgstr "Agile tactical fighter"
+
+msgid "selection.hero.exile.description"
+msgstr "A convict in search of redemption."
+
+msgid "selection.hero.exile.biography"
+msgstr "For this former convict, entering the catacombs is his last chance to atone for his past."
+
+msgid "selection.hero.exile.style"
+msgstr "Quick attacks · Card combos · Poisons · Evasion"
+
+msgid "selection.hero.exile.features"
+msgstr "Paired curved daggers and light armor."
+
+msgid "selection.hero.huntress.name"
+msgstr "The Huntress"
+
+msgid "selection.hero.huntress.role"
+msgstr "Ranged tactical fighter"
+
+msgid "selection.hero.huntress.description"
+msgstr "A tracker of Blight-spawn."
+
+msgid "selection.hero.huntress.biography"
+msgstr "An experienced huntress who survived the death of the forests and learned to track creatures born of Blight."
+
+msgid "selection.hero.huntress.style"
+msgstr "Aimed shots · Traps · Preparation · Weak points"
+
+msgid "selection.hero.huntress.features"
+msgstr "Bow, quiver, hunting gear, and a Bone Hound skull trophy."
+
+msgid "selection.hero.renegade.name"
+msgstr "The Renegade"
+
+msgid "selection.hero.renegade.role"
+msgstr "Mage"
+
+msgid "selection.hero.renegade.description"
+msgstr "A scholar of forbidden knowledge."
+
+msgid "selection.hero.renegade.biography"
+msgstr "He studied dark magic to understand and resist the Blight. Cast out by the mages, he now seeks to turn what he learned against its source."
+
+msgid "selection.hero.renegade.style"
+msgstr "Magic attacks · Forbidden spells · Blight · Barriers"
+
+msgid "selection.hero.renegade.features"
+msgstr "A magical staff and grimoire. Carries no melee weapon."
+
+msgid "selection.hero.confessor.name"
+msgstr "The Confessor"
+
+msgid "selection.hero.confessor.role"
+msgstr "Battle priest"
+
+msgid "selection.hero.confessor.description"
+msgstr "A servant of the gods devoted to sacred rites."
+
+msgid "selection.hero.confessor.biography"
+msgstr "He descended into the catacombs to confront the Blight with sacred rites and force of arms."
+
+msgid "selection.hero.confessor.style"
+msgstr "Purification · Healing · Sacred magic · Attack and defense"
+
+msgid "selection.hero.confessor.features"
+msgstr "Mace in the right hand, ritual book in the left, a left-shoulder shield, and relics."

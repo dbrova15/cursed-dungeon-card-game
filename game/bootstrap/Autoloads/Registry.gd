@@ -2,6 +2,7 @@ extends Node
 class_name RegistryService
 
 var player_archetypes_by_id: Dictionary
+var character_options: Array[Dictionary] = []
 var cards_by_id: Dictionary
 var enemies_by_id: Dictionary
 var events_by_id: Dictionary
@@ -43,9 +44,18 @@ func load_all() -> bool:
 	error = ContentCheck.validate_f(pack, heroes, level, profiles)
 	if not error.is_empty():
 		return false
-	player_archetypes_by_id = {}
+	var archetypes_by_id := {}
 	for hero in heroes.archetypes:
-		player_archetypes_by_id[hero.id] = hero
+		archetypes_by_id[hero.id] = hero
+	var selection := read_object("res://game/data/archetypes/character_selection.json")
+	if not error.is_empty():
+		return false
+	var selection_error := CharacterCatalog.validate(selection, archetypes_by_id)
+	if not selection_error.is_empty():
+		error = "character_selection.json · " + selection_error
+		return false
+	player_archetypes_by_id = archetypes_by_id
+	character_options.assign(selection.characters)
 	cards_by_id = pack.cards
 	enemies_by_id = pack.enemies
 	events_by_id = pack.events
@@ -60,6 +70,14 @@ func get_player_archetype(id: String) -> Dictionary:
 
 func has_player_archetype(id: String) -> bool:
 	return player_archetypes_by_id.has(id)
+
+func is_character_available_in_demo(id: String) -> bool:
+	if not has_player_archetype(id):
+		return false
+	for entry: Dictionary in character_options:
+		if entry.id == id:
+			return entry.available_in_demo
+	return false
 
 func get_card(id: String) -> Dictionary:
 	return cards_by_id.get(id, {})

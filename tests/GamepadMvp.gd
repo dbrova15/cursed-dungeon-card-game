@@ -69,7 +69,26 @@ func verify_menu(shell: Node) -> void:
 	await press(JOY_BUTTON_B)
 	check(await navigate_to(menu.get_node("%NewGame")), "Нова гра доступна хрестовиною")
 	await press(JOY_BUTTON_A)
-	check(shell.battle != null and not menu.visible, "A запускає забіг із меню")
+	var selection: CharacterSelection = shell.character_selection
+	check(selection.visible and shell.battle == null and selection.hero_cards[0].has_focus(),
+		"A відкриває вибір і фокусує портрет Вартового")
+	if not selection.visible:
+		return
+	await press(JOY_BUTTON_DPAD_RIGHT)
+	await press(JOY_BUTTON_A)
+	check(selection.selected_id == "punisher" and selection.start_button.disabled, "Карателя можна переглянути геймпадом")
+	await press(JOY_BUTTON_DPAD_LEFT)
+	await press(JOY_BUTTON_A)
+	check(await navigate_to(selection.start_button), "Підтвердження Вартового доступне хрестовиною")
+	selection.transition_seconds = 0.0
+	await press(JOY_BUTTON_A)
+	check(shell.intro != null and shell.battle == null, "A відкриває вступ перед забігом")
+	if shell.intro == null:
+		return
+	shell.intro.fade_out_seconds = 0.0
+	await press(JOY_BUTTON_A)
+	check(await wait_until(func(): return shell.battle != null) and not menu.visible,
+		"A підтверджує вступ і запускає забіг")
 
 func verify_battle(shell: Node, screen: RunScreen) -> void:
 	var run := screen.run
