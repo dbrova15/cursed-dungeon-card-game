@@ -83,14 +83,17 @@ func verify_hero(index: int, locale: String) -> void:
 		and art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		and art.self_modulate == Color.WHITE, "HERO-02 · portrait " + locale + " " + id)
 	check(selection.get_node("%HeroName").text == NAMES[locale][index]
-		and selection.get_node("%Summary").text.contains(Localization.text(data.role))
+		and selection.get_node("%Summary").text == selection.section_text("selection.role", data.role)
+			+ "\n" + Localization.text(data.description)
 		and selection.get_node("%Biography").text == Localization.text(data.biography)
-		and selection.get_node("%PlayStyle").text.contains(Localization.text(data.play_style))
-		and selection.get_node("%Features").text.contains(Localization.text(data.gameplay_features)),
+		and selection.get_node("%PlayStyle").text == selection.section_text("selection.style", data.play_style)
+		and not selection.has_node("%Features"),
 		"HERO-02 · profile " + locale + " " + id)
 	var pressed := selection.hero_cards.filter(func(card: HeroPortraitCard): return card.button_pressed)
+	var availability_key := "selection.available" if active else "selection.unavailable"
 	check(pressed == [selection.hero_cards[index]] and not selection.hero_cards[index].disabled
 		and selection.start_button.disabled != active
+		and selection.get_node("%Availability").text == Localization.text(availability_key)
 		and selection.get_node("%DemoNote").visible != active
 		and selection.start_button.text == Localization.text("selection.start" if active else "selection.start_locked"),
 		"HERO-03 · selection and availability " + locale + " " + id)

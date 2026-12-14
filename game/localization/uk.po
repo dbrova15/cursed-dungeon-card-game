@@ -1452,17 +1452,11 @@ msgstr "Роль"
 msgid "selection.style"
 msgstr "Стиль гри"
 
-msgid "selection.planned_style"
-msgstr "Запланований стиль гри"
-
-msgid "selection.features"
-msgstr "Особливості"
-
 msgid "selection.available"
 msgstr "Доступний у демоверсії"
 
 msgid "selection.unavailable"
-msgstr "Недоступний у демоверсії"
+msgstr "В розробці"
 
 msgid "selection.card_available"
 msgstr "Доступний у демо"
@@ -1492,16 +1486,13 @@ msgid "selection.hero.oathbearer.role"
 msgstr "Оборонний воїн"
 
 msgid "selection.hero.oathbearer.description"
-msgstr "Останній захисник згасаючого королівства."
+msgstr "Він стояв на варті королівства. Коли прийшла Скверна, він став на її шляху. У тій битві полягла більшість його побратимів, а Скверна забрала життя багатьох із тих, кого вони боронили. Королівство впало."
 
 msgid "selection.hero.oathbearer.biography"
-msgstr "Колишній воїн королівської армії, який дотримується свого обов’язку. Він іде в катакомби, щоб стримати темряву ще бодай на один день."
+msgstr "Заради тих, хто вижив, Вартовий спускається в підземелля — туди, звідки прийшла Скверна."
 
 msgid "selection.hero.oathbearer.style"
 msgstr "Захист · Блок · Витривалість · Контратаки"
-
-msgid "selection.hero.oathbearer.features"
-msgstr "Меч, круглий щит і важкі обладунки."
 
 msgid "selection.hero.punisher.name"
 msgstr "Каратель"
@@ -1510,16 +1501,13 @@ msgid "selection.hero.punisher.role"
 msgstr "Важкий агресивний воїн"
 
 msgid "selection.hero.punisher.description"
-msgstr "Колишній королівський кат."
+msgstr "Він страчував злочинців від імені корони. Коли Скверна отруїла розум його брата й змусила того напасти на близьких, Карателеві довелося вбити брата тією самою сокирою, якою він виконував королівські вироки."
 
 msgid "selection.hero.punisher.biography"
-msgstr "Відмовився виконувати вироки над жертвами прокляття й вирушив знищити його джерело."
+msgstr "Тепер він несе цю сокиру в катакомби. За смерть брата Каратель сам виніс Скверні смертний вирок. І йде його виконати."
 
 msgid "selection.hero.punisher.style"
 msgstr "Потужні атаки · Лють · Самопожертва · Ближній бій"
-
-msgid "selection.hero.punisher.features"
-msgstr "Дворучна сокира, часткові обладунки й атрибути королівського ката."
 
 msgid "selection.hero.exile.name"
 msgstr "Вигнанець"
@@ -1528,16 +1516,13 @@ msgid "selection.hero.exile.role"
 msgstr "Спритний тактичний боєць"
 
 msgid "selection.hero.exile.description"
-msgstr "Засуджений, який шукає спокути."
+msgstr "Його ремесло — тінь і підступ. Два кинджали й спритність не раз рятували йому життя. Роки поза законом зробили його чужим усюди. А коли прийшла Скверна, вона забрала й те небагато, що він іще мав."
 
 msgid "selection.hero.exile.biography"
-msgstr "Колишній засуджений злочинець, для якого похід у катакомби став останнім шансом спокутувати минуле."
+msgstr "Тепер Вигнанець спускається в підземелля, щоб знайти й покарати того, хто зруйнував його світ."
 
 msgid "selection.hero.exile.style"
 msgstr "Швидкі атаки · Комбінації карт · Отрути · Ухилення"
-
-msgid "selection.hero.exile.features"
-msgstr "Парні вигнуті кинджали, легкі обладунки."
 
 msgid "selection.hero.huntress.name"
 msgstr "Мисливиця"
@@ -1546,16 +1531,13 @@ msgid "selection.hero.huntress.role"
 msgstr "Дистанційна тактична бійчиня"
 
 msgid "selection.hero.huntress.description"
-msgstr "Вистежує породження Скверни."
+msgstr "Ліс годував її змалку. Вона знала, де звір сходить до води й де перечікує негоду. Коли прийшла Скверна, тими самими стежками пішли істоти, для яких здобиччю стали люди."
 
 msgid "selection.hero.huntress.biography"
-msgstr "Досвідчена мисливиця, яка пережила загибель лісів і навчилася вистежувати породження Скверни."
+msgstr "Коли король закликав добровольців спуститися в катакомби й знищити Скверну, Мисливиця відгукнулася. Вона взяла лук і вирушила разом із загоном."
 
 msgid "selection.hero.huntress.style"
 msgstr "Прицільні постріли · Пастки · Підготовка · Слабкі місця"
-
-msgid "selection.hero.huntress.features"
-msgstr "Лук, сагайдак, мисливський одяг і трофей — череп Кістяного Пса."
 
 msgid "selection.hero.renegade.name"
 msgstr "Відступник"
@@ -1564,16 +1546,13 @@ msgid "selection.hero.renegade.role"
 msgstr "Маг"
 
 msgid "selection.hero.renegade.description"
-msgstr "Дослідник заборонених знань."
+msgstr "Він узявся за темну магію, щоб зрозуміти Скверну й навчитися їй протистояти. Що глибше занурювався в заборонене, то виразніший слід темрява лишала на ньому. Зрештою інші маги вигнали його зі своєї спільноти."
 
 msgid "selection.hero.renegade.biography"
-msgstr "Вивчав темну магію, щоб протистояти Скверні. Вигнаний зі спільноти магів, він обертає здобуті знання проти її джерела."
+msgstr "Коли король покликав добровольців, Відступник відгукнувся. Тепер він спускається з ними в підземелля, щоб обернути здобуту силу проти джерела Скверни."
 
 msgid "selection.hero.renegade.style"
 msgstr "Магічні атаки · Заборонені заклинання · Скверна · Бар’єри"
-
-msgid "selection.hero.renegade.features"
-msgstr "Магічний посох і гримуар. Зброї ближнього бою немає."
 
 msgid "selection.hero.confessor.name"
 msgstr "Сповідник"
@@ -1582,13 +1561,10 @@ msgid "selection.hero.confessor.role"
 msgstr "Бойовий священник"
 
 msgid "selection.hero.confessor.description"
-msgstr "Служитель богів, відданий священним обрядам."
+msgstr "Коли добровольці складали клятву перед вівтарем Ардека, Сповідник чув, як тремтіли їхні голоси. Він узяв обрядову книгу й булаву та приєднався до загону."
 
 msgid "selection.hero.confessor.biography"
-msgstr "Вирушив у катакомби, щоб протистояти Скверні священними обрядами й силою зброї."
+msgstr "Під землею він читатиме ті самі молитви, які вони чули біля вівтаря. А коли молитву заглушить бій, стане поруч із ними й триматиме стрій."
 
 msgid "selection.hero.confessor.style"
 msgstr "Очищення · Лікування · Сакральна магія · Атака й захист"
-
-msgid "selection.hero.confessor.features"
-msgstr "Булава у правиці, ритуальна книга в лівій руці, щит на лівому плечі та реліквії."

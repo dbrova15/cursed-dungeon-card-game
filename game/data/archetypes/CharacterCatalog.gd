@@ -3,7 +3,7 @@ extends RefCounted
 
 const DEFAULT_ID := "oathbearer"
 const CHARACTER_COUNT := 6
-const TEXT_FIELDS := ["display_name", "role", "description", "biography", "play_style", "gameplay_features"]
+const TEXT_FIELDS := ["display_name", "role", "description", "biography", "play_style"]
 const ART_FIELDS := ["portrait_path", "full_art_path"]
 
 static func validate(data: Dictionary, archetypes: Dictionary) -> String:

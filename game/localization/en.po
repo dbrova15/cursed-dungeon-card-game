@@ -1448,17 +1448,11 @@ msgstr "Role"
 msgid "selection.style"
 msgstr "Playstyle"
 
-msgid "selection.planned_style"
-msgstr "Planned playstyle"
-
-msgid "selection.features"
-msgstr "Key features"
-
 msgid "selection.available"
 msgstr "Playable in the demo"
 
 msgid "selection.unavailable"
-msgstr "Unavailable in the demo"
+msgstr "In development"
 
 msgid "selection.card_available"
 msgstr "Playable in demo"
@@ -1488,16 +1482,13 @@ msgid "selection.hero.oathbearer.role"
 msgstr "Defensive warrior"
 
 msgid "selection.hero.oathbearer.description"
-msgstr "The last defender of a dying kingdom."
+msgstr "He stood guard over the kingdom. When the Blight came, he stood in its path. Most of his comrades fell in that battle, and the Blight claimed many of the people they were defending. The kingdom fell."
 
 msgid "selection.hero.oathbearer.biography"
-msgstr "A former soldier of the royal army who still holds to his duty. He enters the catacombs to hold back the dark for one more day."
+msgstr "For the sake of those who survived, the Guardian descends into the dungeon from which the Blight came."
 
 msgid "selection.hero.oathbearer.style"
 msgstr "Defense · Block · Endurance · Counterattacks"
-
-msgid "selection.hero.oathbearer.features"
-msgstr "Sword, round shield, and heavy armor."
 
 msgid "selection.hero.punisher.name"
 msgstr "The Punisher"
@@ -1506,16 +1497,13 @@ msgid "selection.hero.punisher.role"
 msgstr "Heavy offensive warrior"
 
 msgid "selection.hero.punisher.description"
-msgstr "A former royal executioner."
+msgstr "He executed criminals in the name of the Crown. When the Blight poisoned his brother’s mind and drove him to attack his loved ones, the Punisher had to kill his brother with the very axe he used to carry out royal sentences."
 
 msgid "selection.hero.punisher.biography"
-msgstr "He refused to carry out sentences against the curse’s victims and set out to destroy its source."
+msgstr "Now he carries that axe into the catacombs. For his brother’s death, the Punisher has passed his own death sentence on the Blight. He goes to carry it out."
 
 msgid "selection.hero.punisher.style"
 msgstr "Heavy attacks · Rage · Self-sacrifice · Melee"
-
-msgid "selection.hero.punisher.features"
-msgstr "Two-handed axe, partial armor, and the marks of a royal executioner."
 
 msgid "selection.hero.exile.name"
 msgstr "The Exile"
@@ -1524,16 +1512,13 @@ msgid "selection.hero.exile.role"
 msgstr "Agile tactical fighter"
 
 msgid "selection.hero.exile.description"
-msgstr "A convict in search of redemption."
+msgstr "Shadows and subterfuge are his trade. Two daggers and his quick feet have saved his life more than once. Years outside the law made him a stranger everywhere. When the Blight came, it took what little he still had."
 
 msgid "selection.hero.exile.biography"
-msgstr "For this former convict, entering the catacombs is his last chance to atone for his past."
+msgstr "Now the Exile descends into the dungeon to find and punish whoever destroyed his world."
 
 msgid "selection.hero.exile.style"
 msgstr "Quick attacks · Card combos · Poisons · Evasion"
-
-msgid "selection.hero.exile.features"
-msgstr "Paired curved daggers and light armor."
 
 msgid "selection.hero.huntress.name"
 msgstr "The Huntress"
@@ -1542,16 +1527,13 @@ msgid "selection.hero.huntress.role"
 msgstr "Ranged tactical fighter"
 
 msgid "selection.hero.huntress.description"
-msgstr "A tracker of Blight-spawn."
+msgstr "The forest had fed her since childhood. She knew where animals went to drink and where they sheltered from foul weather. When the Blight came, creatures that preyed on people began to roam those same trails."
 
 msgid "selection.hero.huntress.biography"
-msgstr "An experienced huntress who survived the death of the forests and learned to track creatures born of Blight."
+msgstr "When the king called for volunteers to descend into the catacombs and destroy the Blight, the Huntress answered. She took her bow and set out with the company."
 
 msgid "selection.hero.huntress.style"
 msgstr "Aimed shots · Traps · Preparation · Weak points"
-
-msgid "selection.hero.huntress.features"
-msgstr "Bow, quiver, hunting gear, and a Bone Hound skull trophy."
 
 msgid "selection.hero.renegade.name"
 msgstr "The Renegade"
@@ -1560,16 +1542,13 @@ msgid "selection.hero.renegade.role"
 msgstr "Mage"
 
 msgid "selection.hero.renegade.description"
-msgstr "A scholar of forbidden knowledge."
+msgstr "He turned to dark magic to understand the Blight and learn to fight it. The deeper he delved into forbidden knowledge, the more plainly the darkness marked him. In the end, the other mages cast him out."
 
 msgid "selection.hero.renegade.biography"
-msgstr "He studied dark magic to understand and resist the Blight. Cast out by the mages, he now seeks to turn what he learned against its source."
+msgstr "When the king called for volunteers, the Renegade answered. Now he descends into the dungeon with them to turn the power he gained against the source of the Blight."
 
 msgid "selection.hero.renegade.style"
 msgstr "Magic attacks · Forbidden spells · Blight · Barriers"
-
-msgid "selection.hero.renegade.features"
-msgstr "A magical staff and grimoire. Carries no melee weapon."
 
 msgid "selection.hero.confessor.name"
 msgstr "The Confessor"
@@ -1578,13 +1557,10 @@ msgid "selection.hero.confessor.role"
 msgstr "Battle priest"
 
 msgid "selection.hero.confessor.description"
-msgstr "A servant of the gods devoted to sacred rites."
+msgstr "As the volunteers swore their oath before Ardek’s altar, the Confessor heard their voices tremble. He took up his book of rites and his mace and joined them."
 
 msgid "selection.hero.confessor.biography"
-msgstr "He descended into the catacombs to confront the Blight with sacred rites and force of arms."
+msgstr "Below ground, he will recite the same prayers they heard at the altar. When the fighting drowns out his words, he will stand beside them and hold the line."
 
 msgid "selection.hero.confessor.style"
 msgstr "Purification · Healing · Sacred magic · Attack and defense"
-
-msgid "selection.hero.confessor.features"
-msgstr "Mace in the right hand, ritual book in the left, a left-shoulder shield, and relics."
