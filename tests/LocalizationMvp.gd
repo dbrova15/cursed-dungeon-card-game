@@ -11,6 +11,9 @@ var checks := 0
 var failures := 0
 
 func _ready() -> void:
+	if not preload("res://tests/fixtures/HistoricalV11.gd").install():
+		get_tree().quit(1)
+		return
 	verify.call_deferred()
 
 func check(condition: bool, description: String) -> void:

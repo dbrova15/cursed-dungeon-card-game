@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/balance/v13/LabVerification.gd" id="lab"]
+
+[node name="LabVerificationV13" type="Node"]
+script = ExtResource("lab")

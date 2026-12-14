@@ -1,0 +1,181 @@
+{
+  "bonus_draw_limit": 2.0,
+  "boss": "enemy_bone_priest",
+  "dungeon_id": "cursed_dungeon",
+  "enemies": [
+    "enemy_rotting_guard",
+    "enemy_bone_hound",
+    "enemy_forgotten_slave",
+    "enemy_catacomb_whisper",
+    "enemy_fallen_acolyte"
+  ],
+  "events": [
+    "oath_hall",
+    "bone_altar",
+    "forgotten_diary",
+    "broken_seals",
+    "temple",
+    "corridor",
+    "dim_stream"
+  ],
+  "hand_size": 5.0,
+  "mulligan_free": 2.0,
+  "mulligan_limit": 5.0,
+  "reward_choices": 3.0,
+  "reward_positions": [
+    {
+      "id": "blade",
+      "key": "blade#1"
+    },
+    {
+      "id": "empowered_defend",
+      "key": "empowered_defend#1"
+    },
+    {
+      "id": "oath_strike",
+      "key": "oath_strike#1"
+    },
+    {
+      "id": "restrained_step",
+      "key": "restrained_step#1"
+    },
+    {
+      "id": "step_back",
+      "key": "step_back#1"
+    },
+    {
+      "id": "endurance_mark",
+      "key": "endurance_mark#1"
+    },
+    {
+      "id": "endurance_mark",
+      "key": "endurance_mark#2"
+    },
+    {
+      "id": "dark_resolve",
+      "key": "dark_resolve#1"
+    },
+    {
+      "id": "forbidden_technique",
+      "key": "forbidden_technique#1"
+    },
+    {
+      "id": "purified_vow",
+      "key": "purified_vow#1"
+    },
+    {
+      "id": "purified_vow",
+      "key": "purified_vow#2"
+    },
+    {
+      "id": "hollow_gaze",
+      "key": "hollow_gaze#1"
+    },
+    {
+      "id": "hollow_gaze",
+      "key": "hollow_gaze#2"
+    },
+    {
+      "id": "rest",
+      "key": "rest#1"
+    },
+    {
+      "id": "rest",
+      "key": "rest#2"
+    },
+    {
+      "id": "bitter_potion",
+      "key": "bitter_potion#1"
+    },
+    {
+      "id": "bitter_potion",
+      "key": "bitter_potion#2"
+    },
+    {
+      "id": "purification_scroll",
+      "key": "purification_scroll#1"
+    },
+    {
+      "id": "purification_scroll",
+      "key": "purification_scroll#2"
+    },
+    {
+      "id": "forbidden_ritual",
+      "key": "forbidden_ritual#1"
+    },
+    {
+      "id": "forbidden_ritual",
+      "key": "forbidden_ritual#2"
+    },
+    {
+      "id": "lab_counterstrike",
+      "key": "lab_counterstrike#1"
+    },
+    {
+      "id": "lab_decisive_charge",
+      "key": "lab_decisive_charge#1"
+    },
+    {
+      "id": "lab_interrupting_strike",
+      "key": "lab_interrupting_strike#1"
+    },
+    {
+      "id": "lab_injuring_strike",
+      "key": "lab_injuring_strike#1"
+    },
+    {
+      "id": "lab_break_stance",
+      "key": "lab_break_stance#1"
+    },
+    {
+      "id": "lab_deep_cut",
+      "key": "lab_deep_cut#1"
+    },
+    {
+      "id": "lab_piercing_strike",
+      "key": "lab_piercing_strike#1"
+    }
+  ],
+  "rewards": [
+    "blade",
+    "empowered_defend",
+    "oath_strike",
+    "restrained_step",
+    "step_back",
+    "endurance_mark",
+    "dark_resolve",
+    "forbidden_technique",
+    "purified_vow",
+    "hollow_gaze",
+    "rest",
+    "bitter_potion",
+    "purification_scroll",
+    "forbidden_ritual",
+    "lab_counterstrike",
+    "lab_decisive_charge",
+    "lab_interrupting_strike",
+    "lab_injuring_strike",
+    "lab_break_stance",
+    "lab_deep_cut",
+    "lab_piercing_strike"
+  ],
+  "room_templates": [
+    "BBEBEBEF",
+    "BEBBEBEF",
+    "BEBEBBEF",
+    "BEBEBEBF"
+  ],
+  "status_tuning": {
+    "broken_stance": {
+      "block_percent": 50.0
+    },
+    "flesh_rot": {
+      "duration": 2.0,
+      "tick_damage": 3.0
+    },
+    "laceration": {
+      "duration": 2.0,
+      "tick_damage": 3.0
+    }
+  }
+}

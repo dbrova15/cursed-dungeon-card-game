@@ -35,9 +35,15 @@ func clear_cards() -> void:
 		column.queue_free()
 
 func render() -> void:
-	var face_down := offer_ids.size() == FACE_DOWN_OFFER_SIZE and not has_revealed_reward()
 	for index in offer_ids.size():
-		add_reward(offer_ids[index], index + 1, face_down)
+		var id := offer_ids[index]
+		var face_down := id != revealed_reward if blind_offer() else false
+		if not active_run.rules.has("reward_positions") and has_revealed_reward():
+			face_down = false
+		add_reward(id, index + 1, face_down)
+
+func blind_offer() -> bool:
+	return active_run.rules.has("reward_positions") or offer_ids.size() == FACE_DOWN_OFFER_SIZE
 
 func has_revealed_reward() -> bool:
 	return not revealed_reward.is_empty()
@@ -112,7 +118,7 @@ func choose_reward(id: String, version: int) -> void:
 	if has_revealed_reward() or active_run.phase != DungeonRun.Phase.REWARD \
 			or version != active_run.revision or not active_run.reward_available(id):
 		return
-	if offer_ids.size() != FACE_DOWN_OFFER_SIZE:
+	if not blind_offer():
 		action.emit("reward", id, version)
 		return
 	revealed_reward = id

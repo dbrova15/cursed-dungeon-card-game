@@ -32,11 +32,55 @@ oversampling = 3.0
 font_names = PackedStringArray("Liberation Serif", "Georgia", "DejaVu Serif")
 oversampling = 3.0
 
+[sub_resource type="StyleBoxFlat" id="mulligan_free"]
+bg_color = Color(0.102, 0.103, 0.078, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.49, 0.43, 0.29, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="mulligan_paid"]
+bg_color = Color(0.29, 0.09, 0.09, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.36, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
 [node name="Card" type="Button"]
 custom_minimum_size = Vector2(115, 169)
 theme = ExtResource("theme")
 theme_type_variation = &"BattleCard"
 script = ExtResource("card")
+mulligan_free_style = SubResource("mulligan_free")
+mulligan_paid_style = SubResource("mulligan_paid")
+
+[node name="MulliganPrice" type="Panel" parent="."]
+visible = false
+offset_left = 4.0
+offset_top = -24.0
+offset_right = 111.0
+offset_bottom = -4.0
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="MulliganPrice"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.91, 0.82, 1)
+theme_override_fonts/font = SubResource("sans")
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Picture" type="TextureRect" parent="."]
 offset_left = 8.0

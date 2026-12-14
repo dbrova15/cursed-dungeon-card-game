@@ -13,6 +13,9 @@ func check(condition: bool, label: String) -> void:
 		push_error(label)
 
 func _ready() -> void:
+	if not preload("res://tests/fixtures/HistoricalV11.gd").install():
+		get_tree().quit(1)
+		return
 	check(GameRoot.ready_to_play, "Завантаження контенту: " + Registry.error)
 	if not GameRoot.ready_to_play:
 		get_tree().quit(1)

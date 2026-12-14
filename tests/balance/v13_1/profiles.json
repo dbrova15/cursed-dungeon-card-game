@@ -1,0 +1,11 @@
+{
+  "E1": {"card": {"id": "lunge", "effects": {"damage": 5, "vs_block": 3}}},
+  "E2": {"status": {"laceration": {"duration": 2, "tick_damage": 3}}},
+  "E3": {"status": {"broken_stance": {"block_percent": 50}}},
+  "E4": {"card": {"id": "lab_interrupting_strike", "effects": {"block": 2}}},
+  "E5": {"enemy": {"id": "enemy_forgotten_slave", "slot": 4, "fields": {"status_on_hp_loss": true}}},
+  "E6": {"status": {"flesh_rot": {"duration": 2, "tick_damage": 3}}},
+  "E7": {"enemy": {"id": "enemy_fallen_acolyte", "slot": 4, "fields": {"damage": 7}}},
+  "E8": {"double_positions": ["rest", "bitter_potion", "purification_scroll", "forbidden_ritual",
+    "purified_vow", "endurance_mark", "hollow_gaze"]}
+}

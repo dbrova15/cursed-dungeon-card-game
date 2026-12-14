@@ -1,8 +1,8 @@
 extends RefCounted
 
 const Strategy := preload("res://tests/balance/Strategies.gd")
-const VERSION := "1.0.0"
-const SCHEMA := 1
+const VERSION := "1.0.0-v12-lab"
+const SCHEMA := 2
 const MODES := {"quick": 20, "standard": 100, "deep": 1000}
 const LIMITS := {"command_limit": 800, "tactical_budget": 128, "tactical_width": 24, "regular_budget": 48, "regular_width": 7}
 const DIAGNOSTICS := {
@@ -14,9 +14,9 @@ const DIAGNOSTICS := {
 }
 
 static func parse(args: PackedStringArray) -> Dictionary:
-	var value_keys := ["--mode", "--runs", "--seed-start", "--strategy", "--difficulty", "--out", "--seed", "--config"]
+	var value_keys := ["--mode", "--runs", "--seed-start", "--strategy", "--difficulty", "--out", "--seed", "--config", "--profile"]
 	var cfg := {"mode": "quick", "seed_start": 0, "runs": 0, "seed": "",
-		"strategy": "", "difficulty": "", "out": "", "config": "", "compare": [], "trace": false, "help": false}
+		"strategy": "", "difficulty": "", "out": "", "config": "", "profile": "production", "compare": [], "trace": false, "help": false}
 	var seen := {}
 	var index := 0
 	while index < args.size():

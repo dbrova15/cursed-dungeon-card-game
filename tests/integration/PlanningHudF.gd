@@ -1,0 +1,376 @@
+extends Node
+
+const Shell := preload("res://game/bootstrap/GameShell.tscn")
+const Scene := preload("res://game/RunScreen.tscn")
+const Phase := DungeonRun.Phase
+const Status := DungeonBattle.Statuses
+
+var screen: RunScreen
+var run: DungeonRun
+var checks := 0
+var failures := 0
+var captures := ""
+var hud: Control
+
+func _ready() -> void:
+	verify.call_deferred()
+
+func verify() -> void:
+	if not OS.get_cmdline_user_args().is_empty():
+		captures = OS.get_cmdline_user_args()[0]
+		DirAccess.make_dir_recursive_absolute(captures)
+	var shell := Shell.instantiate()
+	add_child(shell)
+	screen = Scene.instantiate()
+	shell.add_child(screen)
+	hud = screen.hud
+	run = screen.run
+	Localization.apply_locale("uk")
+	if not check(run.start(71), "Штатний реєстр запускає F"):
+		finish()
+		return
+	shell.install_battle(screen)
+	run.encounter("enemy_rotting_guard")
+	run.face = 5
+	run.finish_roll(run.roll_id)
+	run.battle.deck.hand.assign(["lab_counterstrike", "step_back", "strike", "lunge"])
+	run.command("keep", [], run.revision)
+	run.hero.block = 3
+	screen.refresh()
+	await verify_cards()
+	await verify_effects()
+	await verify_order_and_condition()
+	await verify_prepared_bonuses()
+	await verify_vow_display()
+	await verify_bonus_cards()
+	await verify_periodic_marker()
+	await verify_enemy_block_card()
+	finish()
+
+func verify_cards() -> void:
+	var fight := run.battle
+	var initial_rng := run.rng.state
+	await frames()
+	check(values().slice(0, 3) == ["0", "0", "0"] and hud.get_node_or_null("NextTurn") == null, "Порожній підсумок і відсутня стара панель")
+	screen._on_action("card", 0, run.revision)
+	await frames()
+	check(values().slice(0, 3) == ["4", "3", "1"], "Контрудар · шкода, блок, резерв")
+	screen._on_action("card", 0, run.revision)
+	await frames()
+	check(values() == ["4", "6", "2", "+2"], "Крок Назад додає блок і добір")
+	check("Крок Назад — +2" in hud.card_summary.tooltip_text and "Крок Назад" not in hud.hero_effects.tooltip_text,
+		"Відкладений добір має єдине джерело на HUD")
+	check(fight.hp == 25 and run.hero.block == 3 and run.rng.state == initial_rng, "Прогноз зберігає HP, блок і RNG живого бою")
+	screen._on_action("undo", 1, run.revision)
+	await frames()
+	check(values().slice(0, 3) == ["4", "3", "1"] and values().size() == 3, "Повернення карти знімає всі її ефекти")
+	await wait_returns()
+
+func verify_effects() -> void:
+	var fight := run.battle
+	screen._on_action("card", fight.deck.hand.find("step_back"), run.revision)
+	fight.player.block = 6
+	fight.first_hit_reduction = 2
+	var first: BoxContainer = hud.hero_effects.get_node("Content/First")
+	var second: BoxContainer = hud.hero_effects.get_node("Content/Second")
+	var ids := [Status.FLESH_ROT, Status.EXHAUSTION, Status.MUSCLE_DECAY, Status.BONE_WEAKNESS]
+	for count in range(1, 6):
+		if count > 1:
+			fight.create_statuses()
+			fight.statuses.apply(ids[count - 2], "intent_4")
+			fight.statuses.begin_exchange()
+		if count == 1:
+			fight.player.block = 0
+		screen.refresh()
+		await frames()
+		check(first.get_child_count() == mini(count, 3) and second.get_child_count() == maxi(count - 3, 0),
+			"Комірка вміщує %d ефектів у погодженій кількості рядків" % count)
+		check("Знак Витримки" in hud.hero_effects.tooltip_text and "Крок Назад" not in hud.hero_effects.tooltip_text,
+			"Пасив і картковий добір рознесено")
+		await capture("effects-%d" % count)
+	check("Кісткова неміч" in hud.hero_effects.tooltip_text and "Гниття плоті" in hud.hero_effects.tooltip_text,
+		"Повний опис усіх ефектів")
+	hud.hero_effects.grab_focus()
+	var inspect := InputEventJoypadButton.new()
+	inspect.button_index = JOY_BUTTON_X
+	inspect.pressed = true
+	get_viewport().push_input(inspect)
+	check(hud.navigation.details.visible and "Кісткова неміч" in hud.navigation.description.text,
+		"X відкриває повний опис ефектів героя")
+	Localization.apply_locale("en")
+	hud.relocalize_battle()
+	await frames()
+	check("Bone Weakness" in hud.navigation.description.text and "Step Back" in hud.card_summary.tooltip_text,
+		"Перемикання на англійську оновлює відкриті деталі")
+	await capture("effects-5-en")
+	var portrait: Control = hud.get_node("HeroNiche")
+	var deck: Control = hud.get_node("DrawStone")
+	var oath: Control = hud.get_node("Oath")
+	check(is_equal_approx(portrait.get_global_rect().get_center().x, deck.get_global_rect().get_center().x)
+		and portrait.get_global_rect().end.x < oath.get_global_rect().position.x
+		and hud.get_node("HeroArt").get_global_rect().is_equal_approx(hud.get_node("HeroArchivolt").get_global_rect()),
+		"Портрет і маска під колодою, Клятва праворуч")
+	var header: Control = hud.get_node("TopStrip")
+	check(header.get_global_rect().encloses(first.get_global_rect()) and header.get_global_rect().encloses(second.get_global_rect())
+		and first.get_global_rect().end.y <= second.get_global_rect().position.y, "Обидва рядки в межах рамки")
+
+func verify_order_and_condition() -> void:
+	var fight := run.battle
+	fight.statuses.clear("battle_end")
+	fight.prepared.clear()
+	fight.deck.hand.assign(["strike", "lunge", "guarded_step"])
+	fight.player.energy = 3
+	fight.block = 6
+	screen.refresh()
+	screen._on_action("card", 0, run.revision)
+	screen._on_action("card", 0, run.revision)
+	await frames()
+	check(values()[0] == "11", "Удар знімає блок, наступний Випад дає 5")
+	screen._on_action("undo", 0, run.revision)
+	await frames()
+	check(values()[0] == "8", "Після повернення Удару Випад бачить блок")
+	screen._on_action("undo", 0, run.revision)
+	await wait_returns()
+	screen._on_action("card", 0, run.revision)
+	await frames()
+	check(values().has("+1") and "Guarded Step" in hud.card_summary.tooltip_text and "Guarded Step" not in hud.hero_effects.tooltip_text,
+		"ЕН Вартового Кроку видно лише в підсумку ряду")
+	screen._on_action("card", 0, run.revision)
+	await frames()
+	check(not values().has("+1"), "Додавання атаки скасовує умовну ЕН Вартового Кроку")
+
+func verify_prepared_bonuses() -> void:
+	Localization.apply_locale("uk")
+	hud.relocalize_battle()
+	run.encounter("enemy_rotting_guard")
+	run.face = 4
+	run.finish_roll(run.roll_id)
+	run.battle.deck.hand.assign(["guarded_step", "step_back"])
+	run.command("keep", [], run.revision)
+	run.command("card", 0, run.revision)
+	run.command("card", 0, run.revision)
+	screen.refresh()
+	await frames()
+	check(values() == ["0", "9", "2", "+4", "+2", "+1"]
+		and "буде підготовлено" in hud.card_summary.tooltip_text, "Поточний ряд і прогноз нового +4 розділені")
+	check(run.battle.prepared_bonus().is_empty(), "Прогноз не створює підготовку в живому бою")
+	check(marker(hud.card_summary.get_node("Content/Row/Metrics").get_child(3)) == "◷",
+		"Майбутній бонус ворога має годинник")
+	run.command("end", null, run.revision)
+	run.face = 5
+	run.finish_roll(run.roll_id)
+	run.battle.deck.hand.assign(["lab_interrupting_strike"])
+	screen.refresh()
+	await frames()
+	check(values() == ["0", "0", "0", "+4", "+2", "+1"]
+		and "витратить підготовку" in hud.card_summary.tooltip_text
+		and "Добрано +2" in hud.card_summary.tooltip_text and "дав +1 ЕН" in hud.card_summary.tooltip_text,
+		"Наступний хід зберігає підготовку і показує зараховані бонуси карт навіть за порожнього ряду")
+	check("+4" not in hud.hero_effects.tooltip_text and "Добрано +2" not in hud.hero_effects.tooltip_text,
+		"Підготовка й зараховані бонуси не дублюються в ефектах героя")
+	check(marker(hud.card_summary.get_node("Content/Row/Metrics").get_child(3)).is_empty(),
+		"Бонус ворога в поточній відповіді показується без годинника")
+	await capture("bonus-next-turn")
+	run.command("card", 0, run.revision)
+	screen.refresh()
+	await frames()
+	check("+4" not in values() and "Підготовку зірвано" in hud.card_summary.tooltip_text
+		and run.battle.prepared_bonus().damage == 4, "Запланований зрив прибирає +4 лише з прогнозу")
+	await capture("bonus-disrupted")
+	run.command("undo", 0, run.revision)
+	screen.refresh()
+	await frames()
+	check("+4" in values(), "Повернення Переривального Удару відновлює +4 в підсумку")
+	run.command("end", null, run.revision)
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	screen.refresh()
+	await frames()
+	check(values().size() == 3 and run.battle.prepared_bonus().is_empty(), "Витрачений бонус і бонуси минулого старту зникають")
+	await verify_ritual_warning()
+
+func verify_ritual_warning() -> void:
+	run.hero.hp = run.hero.hp_max
+	run.encounter("enemy_bone_priest")
+	run.face = 4
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	screen.refresh()
+	await frames()
+	var first: Control = hud.hero_effects.get_node("Content/First")
+	check(values() == ["0", "0", "0"] and run.battle.status_state().pending.is_empty()
+		and "Ритуал ворога" in first.get_child(0).get_node("Content/Metric/Value").text
+		and "буде підготовлено" in hud.hero_effects.tooltip_text,
+		"Порожній ряд і каст підготовки показують попередження в ефектах героя")
+	await capture("ritual-warning")
+	run.command("end", null, run.revision)
+	run.face = 2
+	run.finish_roll(run.roll_id)
+	run.battle.deck.hand.assign(["lab_interrupting_strike"])
+	screen.refresh()
+	await frames()
+	check(values() == ["0", "0", "0"] and "витратить підготовку" in hud.hero_effects.tooltip_text
+		and "Гниття плоті" in hud.hero_effects.tooltip_text, "Оголошена атака попереджає про реалізацію Ритуалу")
+	run.command("card", 0, run.revision)
+	screen.refresh()
+	await frames()
+	check("Гниття плоті" not in hud.hero_effects.tooltip_text and "Підготовку зірвано" in hud.card_summary.tooltip_text,
+		"Переривальний Удар прибирає попередження з прогнозу")
+	run.command("undo", 0, run.revision)
+	run.command("end", null, run.revision)
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	screen.refresh()
+	await frames()
+	check("Гниття плоті" in hud.hero_effects.tooltip_text and "активно" in hud.hero_effects.tooltip_text
+		and first.get_children().all(func(cell: Control): return "Ритуал ворога" not in cell.get_node("Content/Metric/Value").text),
+		"Після реалізації ритуалу комірка показує накладене Гниття")
+
+func verify_vow_display() -> void:
+	run.hero.hp = run.hero.hp_max
+	run.encounter("enemy_rotting_guard")
+	run.face = 4
+	run.finish_roll(run.roll_id)
+	run.battle.deck.hand.assign(["vow", "guarded_step", "strike"])
+	run.command("keep", [], run.revision)
+	screen.refresh()
+	await frames()
+	var vow: Button = hud.hand.get_child(0)
+	var vow_effect: Control = vow.get_node("Footer/Effects").get_child(1)
+	var step_effect: Control = hud.hand.get_child(1).get_node("Footer/Effects").get_child(1)
+	check(not vow_effect.get_node("Content/Metric/Icon/Marker").visible
+		and vow_effect.get_node("Content/Caption").text == "цього ходу"
+		and "після Обітниці в цьому ж ході" in vow.tooltip_text, "Обітниця пояснює бонус цього ходу без годинника")
+	check(step_effect.get_node("Content/Metric/Icon/Marker").visible, "Відкладена енергія лишає позначку часу")
+	run.command("card", 0, run.revision)
+	screen.refresh()
+	await frames()
+	var summary_bonus: Control = hud.card_summary.get_node("Content/Row/Metrics").get_child(4)
+	check(not summary_bonus.get_node("Content/Metric/Icon/Marker").visible
+		and "в цьому ж ході" in summary_bonus.tooltip_text, "Бонус Обітниці у підсумку без годинника")
+	await capture("vow-this-turn")
+	Localization.apply_locale("en")
+	hud.relocalize_battle()
+	check("after Vow deals 3 extra damage this turn" in hud.arena.staged[0].tooltip_text
+		and hud.arena.staged[0].get_node("Footer/Effects").get_child(1).get_node("Content/Caption").text == "this turn",
+		"Англійський опис вказує поточний хід")
+
+func verify_bonus_cards() -> void:
+	Localization.apply_locale("uk")
+	run.encounter("enemy_rotting_guard")
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	var fight := run.battle
+	fight.deck.hand.assign(["oath_strike", "defend", "restrained_step", "step_back", "dark_resolve"])
+	run.command("keep", [], run.revision)
+	fight.player.block = 0
+	fight.block = 2
+	screen.refresh()
+	await frames()
+	var oath_hit: Button = hud.hand.get_child(0)
+	var restrained: Button = hud.hand.get_child(2)
+	var retreat: Button = hud.hand.get_child(3)
+	var dark: Button = hud.hand.get_child(4)
+	check("у героя є хоча б 1 блок" in oath_hit.tooltip_text and marker(oath_hit.get_node("Footer/Effects").get_child(1)) == "?",
+		"Клятвений Удар має умовний бонус без відкладення й пояснює чий блок")
+	check(marker(restrained.get_node("Footer/Effects").get_child(1)) == "◷?"
+		and marker(retreat.get_node("Footer/Effects").get_child(1)) == "◷"
+		and marker(dark.get_node("Footer/Effects").get_child(0)) == "◷"
+		and marker(dark.get_node("Footer/Effects").get_child(1)).is_empty(),
+		"Годинник позначає добір, Скверна застосовується зараз")
+	await capture("card-bonuses-uk")
+	Localization.apply_locale("en")
+	hud.relocalize_battle()
+	check("hero has at least 1 block just before this attack" in oath_hit.tooltip_text, "Умова Клятвеного Удару англійською")
+	for card in [restrained, retreat, dark]:
+		check("share a limit of 2 extra cards per turn" in card.tooltip_text, "Спільний ліміт добору в підказці")
+	await capture("card-bonuses-en")
+	run.command("card", 0, run.revision)
+	screen.refresh()
+	await frames()
+	check(values()[0] == "6", "Сам блок ворога не посилює Клятвений Удар")
+	run.command("undo", 0, run.revision)
+	run.command("card", fight.deck.hand.find("defend"), run.revision)
+	run.command("card", fight.deck.hand.find("oath_strike"), run.revision)
+	screen.refresh()
+	await frames()
+	check(values()[0] == "11", "Блок героя перед Клятвеним Ударом додає +5")
+	run.command("card", fight.deck.hand.find("dark_resolve"), run.revision)
+	run.command("undo", 1, run.revision)
+	run.command("card", fight.deck.hand.find("step_back"), run.revision)
+	screen.refresh()
+	await frames()
+	check(values().count("+2") == 1 and values().count("+1") == 1 and not values().has("+4"),
+		"Два джерела добору дають разом +2, а Скверна додається окремо")
+
+func verify_periodic_marker() -> void:
+	Localization.apply_locale("uk")
+	run.encounter("enemy_rotting_guard")
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	run.battle.deck.hand.assign(["lab_deep_cut", "lab_injuring_strike"])
+	run.command("keep", [], run.revision)
+	run.command("card", 0, run.revision)
+	run.command("card", 0, run.revision)
+	screen.refresh()
+	await frames()
+	var summary: Control = hud.card_summary.get_node("Content/Row/Metrics")
+	check("Розсічення" in summary.get_child(3).tooltip_text and marker(summary.get_child(3)) == "◷"
+		and "Травмування" in summary.get_child(4).tooltip_text and marker(summary.get_child(4)).is_empty(),
+		"У підсумку майбутні тики Розсічення відрізняються від негайного Травмування")
+	await capture("status-bonuses")
+
+func verify_enemy_block_card() -> void:
+	run.encounter("enemy_rotting_guard")
+	run.face = 4
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	var fight := run.battle
+	fight.create_statuses()
+	fight.statuses.apply(Status.BROKEN_STANCE, "lab_break_stance")
+	fight.statuses.begin_exchange()
+	screen.refresh()
+	await frames()
+	var cell: Control = hud.get_node("Intent/Footer/Effects").get_child(1)
+	check(int(fight.intent.block) == 6 and cell.get_node("Content/Metric/Value").text == "3" and marker(cell) == "◷",
+		"Карта наміру показує 3 майбутнього блоку зі Зривом Стійки")
+	var planned: Control = hud.enemy_statuses.get_node("Content/Row/Metrics").get_child(0)
+	check(planned.get_node("Content/Metric/Value").text == "3" and marker(planned) == "◷",
+		"Індикатор біля портрета ворога теж показує 3 майбутнього блоку")
+	await capture("broken-stance-intent")
+
+func marker(cell: Control) -> String:
+	return cell.get_node("Content/Metric/Icon/Marker").text
+
+func values() -> Array[String]:
+	var out: Array[String] = []
+	for cell in hud.card_summary.get_node("Content/Row/Metrics").get_children():
+		out.append(cell.get_node("Content/Metric/Value").text)
+	return out
+
+func wait_returns() -> void:
+	var deadline := Time.get_ticks_msec() + 4000
+	while not hud.deck_motion.active_returns.is_empty() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+func frames() -> void:
+	for unused in 3:
+		await get_tree().process_frame
+
+func capture(label: String) -> void:
+	if captures.is_empty():
+		return
+	RenderingServer.force_draw(true)
+	var image := get_viewport().get_texture().get_image()
+	check(image.save_png(captures.path_join(label + ".png")) == OK, "Кадр " + label)
+
+func check(condition: bool, label: String) -> bool:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(label)
+	return condition
+
+func finish() -> void:
+	print("Новий HUD · %d перевірок · %d помилок" % [checks, failures])
+	get_tree().quit(int(failures > 0))

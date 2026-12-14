@@ -22,10 +22,10 @@ func show_effects(effects: Dictionary, unplayable: bool = false) -> void:
 		add_metric("damage", EnemyIntent.damage_text(effects))
 	elif damage > 0:
 		add_metric("damage", "%d×%d" % [damage, hits] if hits > 1 else str(damage))
-	var block := int(effects.get("block", 0))
+	var block := int(effects.get("effective_block", effects.get("block", 0)))
 	if block > 0:
 		add_metric("block", str(block), "effect.next_exchange" if intent else "", false, CLOCK if intent else "")
-	add_conditional(effects, "empower", "damage", "effect.next_attack", "+", CLOCK)
+	add_conditional(effects, "empower", "damage", "effect.next_attack")
 	add_conditional(effects, "vs_block", "damage", "effect.against_block", "+", CONDITIONAL)
 	add_conditional(effects, "reserve", "energy", "effect.no_attacks", "+", CLOCK + CONDITIONAL)
 	add_conditional(effects, "with_oath_block", "damage", "effect.oath_block", "+", CONDITIONAL)

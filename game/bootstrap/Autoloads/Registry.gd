@@ -34,13 +34,13 @@ func load_all() -> bool:
 	var heroes := read_object("res://game/data/archetypes/player_archetypes.json")
 	if not error.is_empty():
 		return false
-	var level := read_object("res://game/data/dungeons/dungeon_demo_v11.json")
+	var level := read_object("res://game/data/dungeons/dungeon_demo_v13_1.json")
 	if not error.is_empty():
 		return false
 	var profiles := read_object("res://game/data/difficulty/demo_profiles.json")
 	if not error.is_empty():
 		return false
-	error = ContentCheck.validate(pack, heroes, level, profiles)
+	error = ContentCheck.validate_f(pack, heroes, level, profiles)
 	if not error.is_empty():
 		return false
 	player_archetypes_by_id = {}

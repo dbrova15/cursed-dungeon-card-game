@@ -6,6 +6,8 @@ enum Phase { START, ROLL_INTENT, MULLIGAN, PLAY, ESCAPE, REWARD, EVENT, TARGET, 
 const DICE_FACE_COUNT := 6
 const INTENT_FACES_PER_ACTION := 2
 const MAX_INTENT_STREAK := 2
+const RewardPositions := preload("res://game/run/RewardPositions.gd")
+const LAB_INTENT_COUNT := 5
 
 var phase := Phase.START
 var hero: PlayerState
@@ -34,6 +36,7 @@ var selection_id := ""
 var selection_forced := false
 var notices: Array[Dictionary] = []
 var observe_metrics := false
+var observe_reward_pool := false
 var metrics_trace: Array[Dictionary] = []
 
 func start(run_seed: int, difficulty_id := "normal") -> bool:
@@ -88,6 +91,7 @@ func encounter(id: String) -> void:
 		reduction += int(Registry.get_reward(reward_id).effects.first_hit_reduction)
 	battle = DungeonBattle.new(hero, cards, Registry.get_enemy(id), rng, rules, oath.carry, profile, modifiers, reduction)
 	battle.observe_metrics = observe_metrics
+	battle.observe_feedback = rules.has("reward_positions") and not observe_metrics
 	modifiers = {}
 	last_intent_action = -1
 	intent_streak = 0
@@ -97,6 +101,11 @@ func roll_intent() -> void:
 	phase = Phase.ROLL_INTENT
 	roll_id += 1
 	var capped := intent_streak >= MAX_INTENT_STREAK
+	if battle.enemy.actions.size() == LAB_INTENT_COUNT:
+		face = rng.randi_range(1, DICE_FACE_COUNT)
+		while face > LAB_INTENT_COUNT or (capped and face - 1 == last_intent_action):
+			face = rng.randi_range(1, DICE_FACE_COUNT)
+		return
 	face = rng.randi_range(1, DICE_FACE_COUNT - INTENT_FACES_PER_ACTION if capped else DICE_FACE_COUNT)
 	if capped and face > last_intent_action * INTENT_FACES_PER_ACTION:
 		face += INTENT_FACES_PER_ACTION
@@ -105,6 +114,10 @@ func finish_roll(token: int) -> void:
 	if token != roll_id or phase != Phase.ROLL_INTENT:
 		return
 	var action := (face - 1) >> 1
+	if battle.enemy.actions.size() == LAB_INTENT_COUNT:
+		if face < 1 or face > LAB_INTENT_COUNT or (intent_streak >= MAX_INTENT_STREAK and face - 1 == last_intent_action):
+			return
+		action = face - 1
 	intent_streak = intent_streak + 1 if action == last_intent_action else 1
 	last_intent_action = action
 	battle.begin_turn(action)
@@ -159,6 +172,7 @@ func apply_command(action: String, arg: Variant) -> bool:
 				if observe_metrics:
 					metrics_trace.append({"kind": "escape", "id": battle.enemy.id, "corruption": price,
 						"room": room + 1, "hp": hero.hp})
+				battle.clear_temporary("escape")
 				next_room()
 				return true
 		Phase.EVENT:
@@ -320,17 +334,34 @@ func add_corruption(count: int) -> void:
 		cards.append(RunChoices.CORRUPTION)
 
 func reward_available(id: String) -> bool:
+	return reward_unavailable(id).is_empty()
+
+func reward_unavailable(id: String) -> String:
 	var prize := Registry.get_reward(id)
-	return (id not in equipment and not prize.is_empty()
-		and RunChoices.unavailable(prize.effects, hero, cards, profile).is_empty())
+	if id in equipment:
+		return "equipped"
+	if prize.is_empty():
+		return "unknown"
+	return str(RunChoices.unavailable(prize.effects, hero, cards, profile).get("kind", ""))
 
 func open_rewards(source: String) -> void:
 	var available: Array = rules.rewards.filter(reward_available)
 	var count := int(rules.reward_choices)
-	reward_ids.assign(RouteGenerator.sample(available, count, rng) if available.size() > count else available)
+	if rules.has("reward_positions") and available.size() >= count:
+		var positions := RewardPositions.eligible(rules.reward_positions, available)
+		reward_ids.assign(RewardPositions.draw(positions, count, rng))
+	else:
+		reward_ids.assign(RouteGenerator.sample(available, count, rng) if available.size() > count else available)
 	if observe_metrics:
-		metrics_trace.append({"kind": "offer", "source": source, "room": room + 1,
-			"available": available, "offered": reward_ids.duplicate()})
+		var offer := {"kind": "offer", "source": source, "room": room + 1,
+			"available": available, "offered": reward_ids.duplicate()}
+		if observe_reward_pool:
+			var filtered := {}
+			for id: String in rules.rewards:
+				if id not in available:
+					filtered[id] = reward_unavailable(id)
+			offer.filtered = filtered
+		metrics_trace.append(offer)
 	reward_source = source
 	if reward_ids.is_empty():
 		notices.append({"kind": "no_rewards"})

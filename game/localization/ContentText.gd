@@ -1,7 +1,7 @@
 class_name ContentText
 extends RefCounted
 
-const INTENT_SLOTS := ["a", "b", "c"]
+const INTENT_SLOTS := ["a", "b", "c", "d", "e"]
 
 static func field(group: String, id: String, field_name: String) -> String:
 	return Localization.text("%s.%s.%s" % [group, id, field_name])
