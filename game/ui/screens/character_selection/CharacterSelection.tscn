@@ -7,6 +7,30 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/ui_button_press.wav" id="click"]
 
+[ext_resource type="Script" path="res://game/ui/screens/character_selection/LockIcon.gd" id="lock_icon"]
+[ext_resource type="Shader" path="res://game/ui/screens/character_selection/LockedPortrait.gdshader" id="locked_portrait"]
+
+[sub_resource type="ShaderMaterial" id="locked_portrait_material"]
+shader = ExtResource("locked_portrait")
+
+[sub_resource type="StyleBoxFlat" id="portrait_lock_plate"]
+content_margin_left = 13.0
+content_margin_top = 5.0
+content_margin_right = 13.0
+content_margin_bottom = 5.0
+bg_color = Color(0.105, 0.079, 0.06, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.37, 0.24, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+shadow_color = Color(0.035, 0.021, 0.014, 0.62)
+shadow_size = 3
+
 [sub_resource type="StyleBoxFlat" id="outer"]
 draw_center = false
 border_width_left = 1
@@ -68,6 +92,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("selection")
+locked_portrait_material = SubResource("locked_portrait_material")
 
 [node name="Backdrop" type="TextureRect" parent="."]
 layout_mode = 1
@@ -176,6 +201,7 @@ stretch_mode = 6
 
 [node name="HeroArt" type="TextureRect" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel/Stage"]
 unique_name_in_owner = true
+texture_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -185,6 +211,46 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+
+[node name="PortraitLock" type="PanelContainer" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel/Stage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -221.0
+offset_top = -47.0
+offset_right = -15.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("portrait_lock_plate")
+
+[node name="Center" type="CenterContainer" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel/Stage/PortraitLock"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Contents" type="HBoxContainer" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel/Stage/PortraitLock/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="Control" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel/Stage/PortraitLock/Center/Contents"]
+custom_minimum_size = Vector2(17, 16)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("lock_icon")
+icon_scale = 1.25
+
+[node name="PortraitLockText" type="Label" parent="ViewportScroll/Margins/Stack/Featured/HeroPanel/Stage/PortraitLock/Center/Contents"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.76, 0.57, 1)
+theme_override_font_sizes/font_size = 15
 
 [node name="DescriptionPanel" type="PanelContainer" parent="ViewportScroll/Margins/Stack/Featured"]
 unique_name_in_owner = true
@@ -212,7 +278,19 @@ theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 37
 theme_override_colors/font_color = Color(1, 0.89, 0.69, 1)
 
-[node name="Availability" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info"]
+[node name="AvailabilityRow" type="HBoxContainer" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ProfileLock" type="Control" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info/AvailabilityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(13, 16)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("lock_icon")
+
+[node name="Availability" type="Label" parent="ViewportScroll/Margins/Stack/Featured/DescriptionPanel/Info/AvailabilityRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 14

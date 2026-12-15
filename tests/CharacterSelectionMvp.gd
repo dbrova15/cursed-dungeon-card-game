@@ -79,9 +79,15 @@ func verify_hero(index: int, locale: String) -> void:
 	var data := Registry.character_options[index]
 	var active := index == 0
 	var art := selection.hero_art
+	var card := selection.hero_cards[index]
 	check(selection.selected_id == id and art.texture.resource_path == data.full_art_path
 		and art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		and art.self_modulate == Color.WHITE, "HERO-02 · portrait " + locale + " " + id)
+	check(art.texture.get_size() == Vector2(512, 768) and art.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR
+		and card.portrait.texture.resource_path == data.portrait_path
+		and card.portrait.texture.get_size() == Vector2(192, 288)
+		and card.portrait.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR,
+		"HERO-02 · textures sized for the two slots " + locale + " " + id)
 	check(selection.get_node("%HeroName").text == NAMES[locale][index]
 		and selection.get_node("%Summary").text == selection.section_text("selection.role", data.role)
 			+ "\n" + Localization.text(data.description)
@@ -89,7 +95,13 @@ func verify_hero(index: int, locale: String) -> void:
 		and selection.get_node("%PlayStyle").text == selection.section_text("selection.style", data.play_style)
 		and not selection.has_node("%Features"),
 		"HERO-02 · profile " + locale + " " + id)
-	var pressed := selection.hero_cards.filter(func(card: HeroPortraitCard): return card.button_pressed)
+	check(card.lock_badge.visible != active and selection.profile_lock.visible != active
+		and selection.portrait_lock.visible != active
+		and (art.material == selection.locked_portrait_material) != active
+		and card.portrait.self_modulate == (Color.WHITE if active else card.locked_portrait_tint)
+		and selection.portrait_lock_text.text == Localization.text("selection.card_unavailable"),
+		"HERO-03 · lock indicators " + locale + " " + id)
+	var pressed := selection.hero_cards.filter(func(hero_card: HeroPortraitCard): return hero_card.button_pressed)
 	var availability_key := "selection.available" if active else "selection.unavailable"
 	check(pressed == [selection.hero_cards[index]] and not selection.hero_cards[index].disabled
 		and selection.start_button.disabled != active

@@ -5,9 +5,14 @@ signal back_requested
 signal confirm_requested(character_id: String)
 
 @export_range(0.0, 0.5, 0.01, "suffix:s") var transition_seconds := 0.2
+@export var locked_portrait_material: ShaderMaterial
 
 @onready var roster: HBoxContainer = %Roster
 @onready var hero_art: TextureRect = %HeroArt
+@onready var available_portrait_material: Material = hero_art.material
+@onready var portrait_lock: PanelContainer = %PortraitLock
+@onready var portrait_lock_text: Label = %PortraitLockText
+@onready var profile_lock: Control = %ProfileLock
 @onready var description_panel: PanelContainer = %DescriptionPanel
 @onready var details_scroll: ScrollContainer = %DetailsScroll
 @onready var back_button: Button = %Back
@@ -106,6 +111,10 @@ func localize() -> void:
 		hero_cards[index].update_card(Localization.text(data.display_name), Localization.text(availability), playable)
 	var entry := Registry.character_options[selected_index]
 	var available := Registry.is_character_available_in_demo(selected_id)
+	hero_art.material = available_portrait_material if available else locked_portrait_material
+	portrait_lock.visible = not available
+	portrait_lock_text.text = Localization.text("selection.card_unavailable")
+	profile_lock.visible = not available
 	%HeroName.text = Localization.text(entry.display_name)
 	%Summary.text = section_text("selection.role", entry.role) + "\n" + Localization.text(entry.description)
 	%Biography.text = Localization.text(entry.biography)
