@@ -1,7 +1,9 @@
 extends RefCounted
 
+const EffectValue := preload("res://tests/balance/v13/EffectValue.gd")
 const IDS := ["random", "aggressive", "defensive", "balanced", "tactical"]
-const VERSIONS := {"random": 1, "aggressive": 1, "defensive": 1, "balanced": 1, "tactical": 1}
+const VERSIONS := {"random": 2, "aggressive": 2, "defensive": 2, "balanced": 2, "tactical": 2}
+const V13_VERSIONS := {"random": 3, "aggressive": 3, "defensive": 3, "balanced": 3, "tactical": 3}
 const WEIGHTS := {
 	"random": {"damage": 1.0, "health": 1.0, "carry": 0.6, "draw": 0.8, "blight": 1.0, "risk": 0.20},
 	"aggressive": {"damage": 1.8, "health": 0.75, "carry": 0.15, "draw": 1.15, "blight": 0.65, "risk": 0.52},
@@ -13,9 +15,11 @@ const WEIGHTS := {
 var id: String
 var weights: Dictionary
 var rng := RandomNumberGenerator.new()
+var v13: bool
 
-func _init(strategy: String, run_seed: int) -> void:
+func _init(strategy: String, run_seed: int, experimental := false) -> void:
 	id = strategy
+	v13 = experimental
 	weights = WEIGHTS[id]
 	rng.seed = run_seed ^ 50937213
 
@@ -45,6 +49,8 @@ func score(view: Dictionary, forecast: Dictionary) -> float:
 		var usable_share := 1.0 - float(view.corruption) / float(maxi(1, view.deck_size))
 		value += 0.45 * float(forecast.next_hand) * usable_share
 		value += 0.75 * float(forecast.next_energy) - 0.25 * float(forecast.next_enemy_block)
+	if v13 and forecast.continues and forecast.has("statuses"):
+		value += EffectValue.future(view, forecast, weights)
 	return value
 
 func flee(view: Dictionary, forecast: Dictionary) -> bool:
@@ -53,7 +59,10 @@ func flee(view: Dictionary, forecast: Dictionary) -> bool:
 	var cost := float(view.escape_cost) * float(weights.blight) * remaining_weight(view)
 	var health := float(view.hp)
 	if id == "random":
-		return view.enemy_hp > 6 and view.incoming >= view.hp and health < 10.0 and rng.randf() < 0.32 / maxf(1.0, cost)
+		var danger := int(view.incoming)
+		if v13:
+			danger += int(view.get("hero_tick_due", 0))
+		return view.enemy_hp > 6 and danger >= view.hp and health < 10.0 and rng.randf() < 0.32 / maxf(1.0, cost)
 	if forecast.hp_loss >= view.hp:
 		return true
 	var danger := float(forecast.hp_loss) / health
@@ -126,6 +135,7 @@ func hand_value(card: Dictionary, view: Dictionary) -> float:
 		return -1.3
 	var effects: Dictionary = card.effects
 	var value := float(effects.get("damage", 0)) * float(weights.damage) * 0.36
+	value += float(mini(int(effects.get("strip_enemy_block", 0)), int(view.get("enemy_block", 2)))) * float(weights.damage) * 0.36
 	var block_need := 1.0 + minf(1.0, float(view.get("incoming", 7)) / 15.0)
 	value += float(effects.get("block", 0)) * weights.health * 0.23 * block_need
 	value += float(effects.get("empower", 0)) * weights.damage * 0.23
@@ -133,6 +143,8 @@ func hand_value(card: Dictionary, view: Dictionary) -> float:
 	value += float(effects.get("next_draw", 0)) * weights.draw * 0.55
 	value += float(effects.get("draw_without_attacks", 0)) * weights.draw * 0.4
 	value -= float(effects.get("corruption", 0)) * weights.blight
+	if v13:
+		value += EffectValue.hand(effects, view, weights)
 	return value - float(card.cost) * (1.0 if int(view.get("energy", 3)) <= 2 else 0.6)
 
 func hand_synergy(keep: Array, view: Dictionary) -> float:

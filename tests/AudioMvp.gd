@@ -18,12 +18,13 @@ func verify() -> void:
 	check(shell.menu_click.playing, "Підтверджена кнопка меню відтворює клік")
 	var difficulty := GameRoot.preferences.difficulty_id
 	GameRoot.preferences.difficulty_id = "unavailable"
-	check(shell.prepare_battle() == null, "Відхилений запуск не встановлює забіг")
+	check(shell.prepare_battle(CharacterCatalog.DEFAULT_ID) == null, "Відхилений запуск не встановлює забіг")
 	GameRoot.preferences.difficulty_id = difficulty
-	var screen: RunScreen = shell.prepare_battle()
+	var screen: RunScreen = shell.prepare_battle(CharacterCatalog.DEFAULT_ID)
 	check(screen != null, "Підготовлено забіг")
 	if screen != null:
 		screen.run.encounter("enemy_rotting_guard")
+		screen.run.face = 5
 		screen.refresh()
 		check(not screen.run_audio.ambience.playing and not screen.run_audio.guard_growl.playing,
 			"Прихований забіг ще не звучить")
@@ -31,11 +32,12 @@ func verify() -> void:
 		verify_lifecycle(shell, screen)
 		await verify_cards(screen)
 		await verify_exchange(screen)
+		verify_sword_intents(screen)
 		verify_contact(screen)
 		await verify_rewards(screen)
 		await verify_outcomes(screen)
 		var previous: AudioStreamPlayer = screen.run_audio.ambience
-		var replacement: RunScreen = shell.prepare_battle()
+		var replacement: RunScreen = shell.prepare_battle(CharacterCatalog.DEFAULT_ID)
 		check(replacement != null, "Забіг для перезапуску підготовлено")
 		if replacement != null:
 			shell.install_battle(replacement)
@@ -90,6 +92,7 @@ func verify_cards(screen: RunScreen) -> void:
 func verify_exchange(screen: RunScreen) -> void:
 	var audio: Node = screen.run_audio
 	var swing: AudioStreamPlayer = screen.hud.arena.sword_swing
+	check(screen.run.battle.intent_slot == 4, "Бойовий контакт перевіряється з наміром E Сторожа")
 	screen._on_action("end", null, screen.run.revision)
 	check(await wait_until(func() -> bool: return swing.playing), "Замах звучить під час зближення карт")
 	check(not audio.sword_hit.playing and not audio.shield_block.playing, "Під час замаху контакт ще не звучить")
@@ -100,24 +103,44 @@ func verify_exchange(screen: RunScreen) -> void:
 	audio.sword_hit.stop()
 	audio.shield_block.stop()
 
+func verify_sword_intents(screen: RunScreen) -> void:
+	var run := DungeonRun.new()
+	if not run.start(0):
+		check(false, "Запущено контрольний забіг F")
+		return
+	run.encounter("enemy_rotting_guard")
+	var battle := run.battle
+	var audio: Node = screen.run_audio
+	battle.begin_turn(3)
+	var stance: String = screen.hud.intent_art_id(battle)
+	check(not audio.has_sword_swing(battle, stance), "Стійка D Сторожа без замаху")
+	battle.prepared.assign(["lab_break_stance"])
+	check(not audio.has_sword_swing(battle, stance), "Таранний удар щитом без звуку меча")
+	battle.prepared.assign(["lab_piercing_strike"])
+	check(audio.has_sword_swing(battle, stance), "Пробивний удар героя має звук замаху")
+	battle.prepared.clear()
+	battle.begin_turn(4)
+	check(audio.has_sword_swing(battle, screen.hud.intent_art_id(battle)), "Подвійний удар E має звук замаху")
+
 func verify_contact(screen: RunScreen) -> void:
 	var audio: Node = screen.run_audio
-	var battle := screen.run.battle
+	var art := "enemy_rotting_guard.intent.e"
 	var turn := DungeonBattle.TurnResult.new()
-	turn.attacks = [{"id": "strike", "hp_lost": 6, "immune": false}]
+	turn.attacks = [{"id": "lab_piercing_strike", "hp_lost": 4, "immune": false}]
 	turn.hero_block_used = 2
-	audio.play_exchange(battle, turn)
+	audio.play_exchange(turn, art)
 	check(audio.shield_block.playing and not audio.sword_hit.playing, "Блок має пріоритет над ударом")
 	audio.shield_block.stop()
 	turn.hero_block_used = 0
-	audio.play_exchange(battle, turn)
+	audio.play_exchange(turn, art)
 	check(audio.sword_hit.playing and not audio.shield_block.playing, "Шкода від меча озвучується")
 	audio.sword_hit.stop()
 	turn.attacks[0].merge({"hp_lost": 0, "immune": true}, true)
 	turn.corruption_gained = 2
-	audio.play_exchange(battle, turn)
+	turn.periodic_enemy_hp = 3
+	audio.play_exchange(turn, art)
 	check(audio.blight_gain.playing and not audio.sword_hit.playing and not audio.shield_block.playing,
-		"Скверна озвучується без фальшивого контакту з імунною ціллю")
+		"Скверна озвучується, імунна ціль і періодична шкода не дають звуку контакту")
 	audio.blight_gain.stop()
 
 func verify_rewards(screen: RunScreen) -> void:
@@ -140,7 +163,11 @@ func verify_rewards(screen: RunScreen) -> void:
 	run.phase = Phase.REWARD
 	screen.refresh()
 	popup.rewards.get_child(0).get_child(0).pressed.emit()
-	check(popup.reward_claim.playing, "Отримання нагороди без перевороту озвучується")
+	check(await wait_until(func() -> bool: return popup.reward_claim.playing), "Одинична сліпа нагорода має звук перевороту")
+	check(await wait_until(func() -> bool: return popup.reward_ok.is_visible_in_tree()), "Одинична нагорода потребує підтвердження")
+	popup.reward_claim.stop()
+	popup.reward_ok.pressed.emit()
+	check(run.phase != Phase.REWARD and not popup.reward_claim.playing, "Підтвердження одиничної нагороди без дубля")
 
 func verify_outcomes(screen: RunScreen) -> void:
 	var audio: Node = screen.run_audio

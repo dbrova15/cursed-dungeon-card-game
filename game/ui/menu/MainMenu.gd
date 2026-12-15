@@ -74,6 +74,7 @@ func show_page(next: Page, opener: Button) -> void:
 		_: back.grab_focus()
 
 func request_start() -> void:
+	last_home_action = new_game
 	start_requested.emit()
 
 func request_quit() -> void:

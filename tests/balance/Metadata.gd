@@ -11,9 +11,13 @@ static func collect(cfg: Dictionary, configuration: Dictionary, elapsed_ms: int)
 	var git_root := OS.get_environment("CURSED_BALANCE_GIT_ROOT")
 	if git_root.is_empty():
 		git_root = ProjectSettings.globalize_path("res://")
+	var v13: bool = configuration.get("v13", false)
+	var v131: bool = configuration.limits.get("v131", false)
+	var version := "1.0.0-v13.1-lab" if v131 else "1.0.0-v13-lab" if v13 else Settings.VERSION
 	return {
-		"schema": Settings.SCHEMA, "simulator": Settings.VERSION, "strategy_versions": Strategy.VERSIONS,
-		"date_utc": Time.get_datetime_string_from_system(true) + "Z",
+		"schema": 4 if v131 else 3 if v13 else Settings.SCHEMA, "simulator": version,
+		"strategy_versions": Strategy.V13_VERSIONS if v13 else Strategy.VERSIONS,
+		"date_utc": Time.get_datetime_string_from_system(true) + "Z", "balance_profile": configuration.balance_profile,
 		"git_sha": git_value(git_root, ["rev-parse", "HEAD"]),
 		"git_analytics_dirty": git_value(git_root, ["status", "--porcelain", "--", "game/battle", "game/run",
 			"game/data", "game/state", "game/factories", "tests/balance"]),

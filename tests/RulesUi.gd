@@ -25,7 +25,7 @@ func verify(main: Node, hud: Control) -> void:
 	var version := run.revision
 	await click.call(hud.hand.get_child(0))
 	var confirm: Button = hud.actions.get_child(0)
-	check.call(confirm.disabled and confirm.text == "Замінити · 2 HP" and "щонайменше 1 HP" in hud.info.text
+	check.call(confirm.disabled and confirm.text == "Замінити · −2 HP" and "щонайменше 1 HP" in hud.info.text
 		and hud.info.get_visible_line_count() == hud.info.get_line_count(), "UI показує смертельну ціну, причину й повний статус")
 	await click.call(confirm)
 	check.call(run.revision == version and run.hero.hp == 2 and run.phase == P.MULLIGAN, "Недоступна кнопка заміни не виконує команду")
@@ -69,13 +69,13 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		and not hud.hero_vitals.blight_label.is_visible_in_tree(),
 		"Куля HP відділена від наміру й кінця ходу, Скверна лишається у верхній планці")
 	var status_metrics: Control = hud.hero_statuses.get_node("Content/Row/Metrics")
-	var sign: Control = status_metrics.get_child(3)
+	var sign: Control = hud.hero_effects.get_node("Content/First").get_child(0)
 	await move_pointer(hud.get_viewport(), sign.get_global_rect().get_center())
 	var sign_hovered := hud.get_viewport().gui_get_hovered_control() == sign
 	await move_pointer(hud.get_viewport(), Vector2(1060, 430))
 	check.call(sign_hovered and hud.get_viewport().gui_get_hovered_control() != sign
 		and "Знак Витримки" in sign.tooltip_text and "на 2" in sign.tooltip_text,
-		"Знак Витримки має власну підказку при наведенні в об’єднаному ряду")
+		"Знак Витримки має власну підказку при наведенні в комірці ефектів героя")
 	var battle_actions = hud.battle_actions
 	var escape: Button = battle_actions.escape_button
 	var finish: Button = battle_actions.end_turn_button
@@ -176,43 +176,43 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	main.refresh()
 	await tree.process_frame
 	lunge = hud.arena.staged[0]
-	var next_turn: Button = hud.next_turn_view
-	check.call("Підготовлена Обітниця" in hud.hero_statuses.tooltip_text
-		and "Темна Рішучість" not in hud.hero_statuses.tooltip_text
-		and "Темна Рішучість" in next_turn.tooltip_text and "Зал Присяг" in next_turn.tooltip_text,
-		"Поточна Обітниця є у верхній планці, джерела наступного добору й енергії — у прогнозі")
-	var forecast_bounds := next_turn.get_global_rect()
+	var summary: Button = hud.card_summary
+	check.call("Підготовлена Обітниця" in summary.tooltip_text
+		and "Темна Рішучість" in summary.tooltip_text and "Зал Присяг" not in summary.tooltip_text
+		and "Зал Присяг" in hud.hero_effects.tooltip_text and "Темна Рішучість" not in hud.hero_effects.tooltip_text,
+		"Карткові бонуси лишаються в підсумку, енергія події лишається в ефектах героя")
+	var forecast_bounds := summary.get_global_rect()
 	var hero_status_bounds: Rect2 = hud.hero_statuses.get_global_rect()
 	var header: Rect2 = hud.get_node("TopStrip").get_global_rect()
 	var message_bounds: Rect2 = hud.turn_hint_stone.get_global_rect()
 	var arena_bounds: Rect2 = hud.arena.get_global_rect()
 	var hand_bounds: Rect2 = hud.hand.get_global_rect()
-	check.call(next_turn.visible and bounds.encloses(forecast_bounds)
+	check.call(summary.visible and bounds.encloses(forecast_bounds)
 		and message_bounds.end.y < arena_bounds.position.y
 		and is_equal_approx(message_bounds.get_center().x, arena_bounds.get_center().x)
 		and arena_bounds.end.y < forecast_bounds.position.y and forecast_bounds.end.y < hand_bounds.position.y
 		and header.encloses(hero_status_bounds)
 		and header.end.y < hud.enemy_statuses.get_global_rect().position.y,
 		"Підказка над ареною, прогноз між ареною та рукою, статуси героя у верхній планці")
-	check.call(status_contents_fit(next_turn) and status_contents_fit(hud.hero_statuses),
+	check.call(status_contents_fit(summary) and status_contents_fit(hud.hero_statuses),
 		"Піктограми, значення й підписи вміщуються у прогноз і верхню планку")
 	var previous_focus := hud.get_viewport().gui_get_focus_owner()
-	await click.call(next_turn)
-	check.call(hud.navigation.details.visible and hud.navigation.description.text == next_turn.tooltip_text
+	await click.call(summary)
+	check.call(hud.navigation.details.visible and hud.navigation.description.text == summary.tooltip_text
 		and hud.get_viewport().gui_get_focus_owner() == previous_focus,
 		"Клік показує повний прогноз і зберігає поточний фокус")
 	Localization.apply_locale("en")
 	hud.relocalize_battle()
-	check.call("Expected draw" in hud.navigation.description.text and "HP lost" in lunge.tooltip_text,
+	check.call("Dark Resolve" in hud.navigation.description.text and "HP lost" in lunge.tooltip_text,
 		"Зміна мови оновлює вже відкритий прогноз і підказку карти")
 	Localization.apply_locale("uk")
 	hud.relocalize_battle()
 	battle.hp = 1
 	main.refresh()
-	check.call(not next_turn.visible and hud.arena.staged[0].get_node("Forecast").visible,
-		"За прогнозу завершення бою панель наступного ходу ховається, прогноз атаки лишається")
-	check.call("Зал Присяг" in hud.hero_statuses.tooltip_text and "діє наступного" not in hud.hero_statuses.tooltip_text,
-		"Чинний бонус Залу Присяг видно й перед добиванням без обіцянки наступного ходу")
+	check.call(summary.visible and hud.arena.staged[0].get_node("Forecast").visible,
+		"За прогнозу завершення бою підсумок ряду й прогноз атаки лишаються видимими")
+	check.call("Зал Присяг" not in hud.hero_effects.tooltip_text and "Темна Рішучість" not in summary.tooltip_text,
+		"Перед добиванням підсумок і ефекти не обіцяють наступний хід")
 	run.command("end", null, run.revision)
 	main.refresh()
 	hud.show_turn_result(run, battle)
@@ -333,15 +333,17 @@ func verify_top_strip(main: Node, hud: Control) -> void:
 	var menu: Rect2 = hud.pause_slot.get_global_rect()
 	var metrics: Control = hud.hero_statuses.get_node("Content/Row/Metrics")
 	var slot_width := phase.size.x
+	var effects: Rect2 = hud.hero_effects.get_global_rect()
 	check.call(strip.get_global_rect().encloses(phase.merge(journal).merge(menu))
-		and phase.end.x <= journal.position.x and journal.end.x <= menu.position.x
+		and phase.end.x <= effects.position.x and effects.end.x <= journal.position.x and journal.end.x <= menu.position.x
+		and effects.size.x > 3 * slot_width
 		and absf(journal.size.x - slot_width) <= 1.0 and absf(menu.size.x - slot_width) <= 1.0
 		and metrics.get_children().all(func(cell: Control): return absf(cell.size.x - slot_width) <= 1.0)
 		and hud.journal.button.text.is_empty() and hud.journal.button.icon != null
 		and strip.get_global_rect().end.y < notice.position.y
 		and notice.end.y < message.get_global_rect().position.y
 		and hud.notice.get_visible_line_count() == hud.notice.get_line_count(),
-		"Верхня планка має рівні секції, а довге сповіщення вміщується між планкою й підказкою")
+		"Верхня планка має широку секцію ефектів і рівні сусідні секції, а довге сповіщення вміщується між планкою й підказкою")
 	run.notices.clear()
 	main.refresh()
 	await tree.process_frame

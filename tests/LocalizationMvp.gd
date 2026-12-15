@@ -11,6 +11,9 @@ var checks := 0
 var failures := 0
 
 func _ready() -> void:
+	if not preload("res://tests/fixtures/HistoricalV11.gd").install():
+		get_tree().quit(1)
+		return
 	verify.call_deferred()
 
 func check(condition: bool, description: String) -> void:
@@ -178,22 +181,12 @@ func verify_menu() -> void:
 		check(false, "Нова гра доступна з коректними даними")
 		return
 	new_game.pressed.emit()
-	var intro: Control = shell.intro
+	check(shell.character_selection.visible and shell.battle == null, "Нова гра відкриває вибір без забігу")
 	new_game.pressed.emit()
-	check(intro != null and shell.intro == intro and shell.battle == null and not menu.visible,
-		"Подвійний старт відкриває один вступ, до підтвердження бій відсутній")
-	if intro == null:
-		return
-	check(intro.continue_button.text == "Prepare for Battle" and intro.continue_button.has_focus(),
-		"Вступ успадкував мову меню й отримав фокус")
-	intro.continue_button.pressed.emit()
-	intro.continue_button.pressed.emit()
-	await intro.continue_requested
+	await confirm_character_and_intro(shell)
 	var battle: Node = shell.battle
-	check(shell.intro == null and battle != null and battle.run.difficulty == "hardcore"
-		and battle.run.current_room().kind == "battle", "Підтвердження запускає перший бій на вибраній складності")
-	if battle == null:
-		return
+	check(battle != null and shell.battle == battle and battle.run.difficulty == "hardcore"
+		and battle.run.current_room().kind == "battle", "Подвійний старт запускає один забіг із потрібним профілем")
 	check(not background.is_visible_in_tree() and not background_stage.is_processing()
 		and background_view.render_target_update_mode == SubViewport.UPDATE_DISABLED,
 		"Під час забігу фон меню зупиняє анімацію й рендер")
@@ -242,26 +235,40 @@ func verify_menu() -> void:
 		and background_view.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE,
 		"Повернення до меню відновлює анімований фон")
 	new_game.pressed.emit()
-	intro = shell.intro
-	check(intro != null and shell.battle == null, "Нова гра після поразки повторно відкриває вступ")
-	if intro == null:
-		return
-	intro.continue_button.pressed.emit()
-	await intro.continue_requested
+	await confirm_character_and_intro(shell)
 	battle = shell.battle
+	if battle == null:
+		check(false, "Повторний вибір запускає забіг")
+		shell.queue_free()
+		return
 	battle.run.phase = P.WON
 	battle.refresh()
 	battle.hud.actions.get_child(0).pressed.emit()
 	check(menu.visible and shell.battle == null, "Перемога також повертає до меню")
 	GameRoot.ready_to_play = false
 	menu.show_home()
-	shell.start_run()
+	new_game.pressed.emit()
 	check(new_game.disabled and shell.battle == null and menu.get_node("%StartError").is_visible_in_tree(),
 		"Помилка даних залишає меню доступним і блокує створення забігу")
 	open_help.pressed.emit()
 	check(help.is_visible_in_tree(), "При помилці даних доступна довідка")
 	GameRoot.ready_to_play = true
 	shell.queue_free()
+
+func confirm_character_and_intro(shell: Node) -> void:
+	var selection: CharacterSelection = shell.character_selection
+	selection.start_button.pressed.emit()
+	await get_tree().create_timer(selection.transition_seconds + 0.05).timeout
+	var intro: Control = shell.intro
+	check(intro != null and shell.battle == null, "Вибір відкриває один вступ до бою")
+	if intro != null:
+		check(intro.continue_button.text == "Prepare for Battle" and intro.continue_button.has_focus(),
+			"Вступ успадкував мову меню й отримав фокус")
+		intro.fade_out_seconds = 0.0
+		intro.continue_button.pressed.emit()
+		intro.continue_button.pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 func press_escape() -> void:
 	var event := InputEventKey.new()

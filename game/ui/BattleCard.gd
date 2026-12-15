@@ -6,8 +6,14 @@ const APPROVED_ART := {
 	"vow": preload("res://game/assets/art/catacombs/card_faces/vow.webp"),
 }
 const CARD_THEME := preload("res://game/ui/Catacombs.tres")
+const V13_HERO_CARD_IDS := [
+	"lab_counterstrike", "lab_decisive_charge", "lab_injuring_strike", "lab_break_stance",
+	"lab_deep_cut", "lab_interrupting_strike", "lab_piercing_strike",
+]
 @export_range(8, 18, 1) var wrapped_title_size := 13
 @export_range(0, 18, 1) var effect_caption_font_size := 0
+@export var mulligan_free_style: StyleBox
+@export var mulligan_paid_style: StyleBox
 var drag_payload: Dictionary = {}
 var base_inspection: Callable
 @onready var title_right_with_badge: float = $Name.offset_right
@@ -19,9 +25,7 @@ func _ready() -> void:
 
 func show_card(id: String, title: String, detail: String, cost: int = -1, effects: Dictionary = {}, returnable: bool = false) -> void:
 	var picture := $Picture as TextureRect
-	picture.texture = APPROVED_ART.get(id)
-	if picture.texture == null:
-		picture.texture = CatacombArt.texture(id)
+	picture.texture = card_art(id)
 	var model := Registry.get_card(id) if effects.is_empty() else {}
 	var unplayable: bool = model.get("card_type") == "corruption"
 	$Footer/Effects.show_effects(model.get("effects", effects), unplayable)
@@ -31,12 +35,16 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	$Badge/Cost.visible = not returnable
 	$Badge/Cost.text = str(cost)
 	set_card_title(title)
-	if model.has("tooltip"):
+	if model.has("tooltip") or V13_HERO_CARD_IDS.has(id):
 		detail = ContentText.field("card", id, "tooltip")
 	BattleText.clear(self, &"tooltip_text")
 	tooltip_text = title if detail.is_empty() else "%s\n%s" % [title, detail]
 	if returnable:
 		tooltip_text += "\n" + Localization.text("card.return")
+
+static func card_art(id: String) -> Texture2D:
+	var approved := APPROVED_ART.get(id) as Texture2D
+	return approved if approved != null else CatacombArt.texture(id)
 
 func set_card_title(title: String) -> void:
 	var heading := $Name as Label
@@ -48,7 +56,7 @@ func set_card_title(title: String) -> void:
 
 func show_localized_card(id: String, title: Callable, detail: Callable, cost: int = -1, effects: Dictionary = {}, returnable: bool = false) -> void:
 	show_card(id, title.call(), detail.call(), cost, effects, returnable)
-	if effects.is_empty() and Registry.get_card(id).has("tooltip"):
+	if effects.is_empty() and (Registry.get_card(id).has("tooltip") or V13_HERO_CARD_IDS.has(id)):
 		detail = ContentText.field.bind("card", id, "tooltip")
 	BattleText.bind($Name, &"text", title)
 	var tooltip := BattleText.join.bind(title, detail)
@@ -56,6 +64,19 @@ func show_localized_card(id: String, title: Callable, detail: Callable, cost: in
 		tooltip = BattleText.join.bind(tooltip, Localization.text.bind("card.return"))
 	BattleText.bind(self, &"tooltip_text", tooltip)
 	base_inspection = tooltip
+
+func show_mulligan_price(cost: int, limited: bool = false) -> void:
+	var key := "hud.mulligan_card_free"
+	if limited:
+		key = "hud.mulligan_card_limit"
+	elif cost > 0:
+		key = "hud.mulligan_card_paid"
+	var badge := $MulliganPrice as Panel
+	badge.add_theme_stylebox_override("panel", mulligan_paid_style if cost > 0 and not limited else mulligan_free_style)
+	badge.show()
+	var caption := Localization.text.bind(key, {"cost": cost})
+	BattleText.bind($MulliganPrice/Caption, &"text", caption)
+	BattleText.bind(self, &"tooltip_text", BattleText.join.bind(base_inspection, caption))
 
 func show_forecast(attack: Dictionary) -> void:
 	$Forecast.visible = not attack.is_empty()

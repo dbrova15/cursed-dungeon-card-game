@@ -12,8 +12,8 @@ var resolving := false
 func _ready() -> void:
 	refresh()
 
-func start_new_run(difficulty_id: String, seed_value: int) -> bool:
-	if run.phase != DungeonRun.Phase.START or not run.start(seed_value, difficulty_id):
+func start_new_run(difficulty_id: String, seed_value: int, character_id := CharacterCatalog.DEFAULT_ID) -> bool:
+	if run.phase != DungeonRun.Phase.START or not run.start(seed_value, difficulty_id, character_id):
 		return false
 	refresh()
 	return true
@@ -126,10 +126,11 @@ func return_card(index: int, version: int) -> void:
 func finish_exchange(version: int) -> void:
 	resolving = true
 	var finished_battle := run.battle
-	hud.show_exchange(run, run_audio.has_sword_swing(finished_battle))
+	var intent_art: String = hud.intent_art_id(finished_battle)
+	hud.show_exchange(run, run_audio.has_sword_swing(finished_battle, intent_art))
 	await hud.arena.contact
 	if run.command("end", null, version):
-		run_audio.play_exchange(finished_battle, finished_battle.turn_history.back())
+		run_audio.play_exchange(finished_battle.turn_history.back(), intent_art)
 	var discard: Tween = hud.discard_hand()
 	if run.battle == finished_battle:
 		hud.display_battle(run)

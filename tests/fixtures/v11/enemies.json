@@ -1,0 +1,188 @@
+{
+  "enemy_rotting_guard": {
+    "id": "enemy_rotting_guard",
+    "name": "Гнилий Сторож",
+    "hp": 25,
+    "seal": false,
+    "actions": [
+      {
+        "name": "Удар Сторожа",
+        "art_id": "enemy_rotting_guard_strike_slime",
+        "damage": 7,
+        "hits": 1,
+        "block": 0
+      },
+      {
+        "name": "Прикритий удар",
+        "art_id": "enemy_rotting_guard_guarded_strike_slime",
+        "damage": 5,
+        "hits": 1,
+        "block": 2
+      },
+      {
+        "name": "Важкий замах",
+        "art_id": "enemy_rotting_guard_heavy_swing_straight",
+        "damage": 12,
+        "hits": 1,
+        "block": 0
+      }
+    ]
+  },
+  "enemy_bone_hound": {
+    "id": "enemy_bone_hound",
+    "name": "Кістяний Пес",
+    "hp": 20,
+    "seal": false,
+    "actions": [
+      {
+        "name": "Подвійний укус",
+        "art_id": "enemy_bone_hound_double_bite_v2",
+        "damage": 7,
+        "hits": 2,
+        "block": 0
+      },
+      {
+        "name": "Кидок Пса",
+        "art_id": "enemy_bone_hound_leap_v2",
+        "damage": 10,
+        "hits": 1,
+        "block": 0
+      },
+      {
+        "name": "Наскок",
+        "art_id": "enemy_bone_hound_pounce_v2",
+        "damage": 10,
+        "hits": 1,
+        "block": 0,
+        "energy_loss_on_hit": 1
+      }
+    ]
+  },
+  "enemy_bone_priest": {
+    "id": "enemy_bone_priest",
+    "name": "Кістяний Жрець",
+    "hp": 30,
+    "seal": true,
+    "actions": [
+      {
+        "name": "Дотик гниття",
+        "art_id": "enemy_bone_priest_touch_of_rot",
+        "damage": 16,
+        "hits": 1,
+        "block": 0
+      },
+      {
+        "name": "Кістяний оберіг",
+        "art_id": "enemy_bone_priest_bone_ward",
+        "damage": 7,
+        "hits": 1,
+        "block": 3
+      },
+      {
+        "name": "Гнів Гнилого Бога",
+        "art_id": "enemy_bone_priest_wrath_of_the_rotting_god",
+        "damage": 14,
+        "hits": 1,
+        "block": 0,
+        "corruption_after_seal": 1,
+        "damage_after_seal": 18
+      }
+    ],
+    "boss": true
+  },
+  "enemy_forgotten_slave": {
+    "id": "enemy_forgotten_slave",
+    "name": "Забутий Раб",
+    "hp": 22,
+    "seal": false,
+    "actions": [
+      {
+        "name": "Ривок кайданами",
+        "art_id": "enemy_forgotten_slave_shackle_lunge",
+        "damage": 10,
+        "block": 0,
+        "hits": 1
+      },
+      {
+        "name": "Удар ланцюгом",
+        "art_id": "enemy_forgotten_slave_chain_strike",
+        "damage": 8,
+        "block": 0,
+        "hits": 1
+      },
+      {
+        "name": "Шалений напад",
+        "art_id": "enemy_forgotten_slave_frenzied_assault",
+        "damage": 6,
+        "block": 0,
+        "hits": 2,
+        "break_block": true
+      }
+    ],
+    "escape_extra": 1
+  },
+  "enemy_catacomb_whisper": {
+    "id": "enemy_catacomb_whisper",
+    "name": "Катакомбний Шепіт",
+    "hp": 23,
+    "seal": false,
+    "actions": [
+      {
+        "name": "Заражений шепіт",
+        "art_id": "enemy_catacomb_whisper_infected_whisper",
+        "damage": 6,
+        "block": 0,
+        "hits": 1,
+        "corruption_on_survival": 1
+      },
+      {
+        "name": "Примарний удар",
+        "art_id": "enemy_catacomb_whisper_spectral_strike",
+        "damage": 9,
+        "block": 0,
+        "hits": 1
+      },
+      {
+        "name": "Хвиля гниття",
+        "art_id": "enemy_catacomb_whisper_rot_wave",
+        "damage": 7,
+        "block": 0,
+        "hits": 1,
+        "corruption_on_hit": 2
+      }
+    ],
+    "ignore_first_corruption": true
+  },
+  "enemy_fallen_acolyte": {
+    "id": "enemy_fallen_acolyte",
+    "name": "Падший Послушник",
+    "hp": 27,
+    "seal": false,
+    "actions": [
+      {
+        "name": "Удар Послушника",
+        "art_id": "enemy_fallen_acolyte_strike",
+        "damage": 8,
+        "block": 0,
+        "hits": 1,
+        "damage_after_no_attack": 10
+      },
+      {
+        "name": "Прикриття обітом",
+        "art_id": "enemy_fallen_acolyte_vow_guard",
+        "damage": 6,
+        "block": 4,
+        "hits": 1,
+        "damage_after_no_attack": 8
+      },
+      {
+        "name": "Кара",
+        "art_id": "enemy_fallen_acolyte_punishment",
+        "damage": 11,
+        "block": 0,
+        "hits": 1,
+        "damage_after_no_attack": 15
+      }
+    ]
+  }
+}

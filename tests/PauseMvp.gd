@@ -12,6 +12,9 @@ var checks := 0
 var failures := 0
 
 func _ready() -> void:
+	if not preload("res://tests/fixtures/HistoricalV11.gd").install():
+		get_tree().quit(1)
+		return
 	verify.call_deferred()
 
 func verify() -> void:
@@ -24,8 +27,7 @@ func verify() -> void:
 	pause_menu = shell.pause_menu
 	await frames()
 	check(shell.menu.get_node("%QuitGame").text == "Вийти з гри", "Вихід є в головному меню")
-	shell.start_run()
-	await confirm_intro()
+	await start_new_game()
 	battle = shell.battle
 	if battle != null:
 		hud = battle.hud
@@ -131,7 +133,10 @@ func verify_mulligan_and_settings() -> void:
 		and hud.hand.get_child(0) == card and card.button_pressed and card.has_focus(),
 		"Зміна локалі не створила нові карти, не скинула вибір і фокус")
 	check(hud.title.text == "Opening Hand" and card.get_node("Name").text != name_before
-		and card.tooltip_text.begins_with(card.get_node("Name").text) and "HP" in hud.mulligan_confirm.text,
+		and card.tooltip_text.begins_with(card.get_node("Name").text)
+		and card.tooltip_text.contains("Free swap")
+		and card.get_node("MulliganPrice/Caption").text == "Free swap"
+		and hud.mulligan_confirm.text == "Replace for free",
 		"Стартова рука, підказки і ціна заміни перекладені на місці")
 	card.button_pressed = false
 	hud.mulligan_confirm.pressed.emit()
@@ -298,30 +303,41 @@ func verify_transitions() -> void:
 		and snapshot() == before and get_tree().paused, "Відхилений старт зберігає старий забіг і паузу")
 	pause_menu.get_node("%NewGame").pressed.emit()
 	pause_menu.confirm.pressed.emit()
-	pause_menu.confirm.pressed.emit()
+	check(shell.intro != null and shell.battle == old_battle and snapshot() == before
+		and get_tree().paused, "Вступ зберігає попередній забіг до підтвердження")
 	await confirm_intro()
 	var replacement: Node = shell.battle
-	check(replacement != null and replacement != old_battle and not get_tree().paused
+	pause_menu.confirm.pressed.emit()
+	check(replacement != null and replacement != old_battle and shell.battle == replacement and not get_tree().paused
 		and replacement.run.difficulty == "hardcore", "Підтвердження створює один новий забіг із новою складністю")
+	if replacement == null:
+		return
 	shell.open_pause()
 	pause_menu.get_node("%ReturnToMenu").pressed.emit()
 	pause_menu.confirm.pressed.emit()
 	check(shell.battle == null and shell.menu.visible and not get_tree().paused, "Підтвердження повертає до головного меню")
-	shell.start_run()
-	await confirm_intro()
+	await start_new_game()
+	if shell.battle == null:
+		check(false, "Повторний вибір після повернення запускає забіг")
+		return
 	shell.battle.run.phase = P.WON
 	shell.battle.refresh()
 	shell.open_pause()
 	pause_menu.get_node("%ReturnToMenu").pressed.emit()
 	check(shell.battle == null and shell.menu.visible and not get_tree().paused, "Із підсумку можна повернутися одразу")
 
+func start_new_game() -> void:
+	shell.menu.get_node("%NewGame").pressed.emit()
+	var selection: CharacterSelection = shell.character_selection
+	selection.start_button.pressed.emit()
+	await get_tree().create_timer(selection.transition_seconds + 0.05).timeout
+	await confirm_intro()
+
 func confirm_intro() -> void:
-	var intro: Control = shell.intro
-	if intro == null:
-		check(false, "Новий забіг відкриває вступ")
-		return
-	intro.continue_button.pressed.emit()
-	await intro.continue_requested
+	if shell.intro != null:
+		shell.intro.fade_out_seconds = 0.0
+		shell.intro.continue_button.pressed.emit()
+	await frames()
 
 func change_language(button_name: String) -> void:
 	pause_menu.get_node("%OpenSettings").pressed.emit()

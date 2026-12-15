@@ -20,8 +20,8 @@ script = ExtResource("main")
 
 [node name="Audio" type="Node" parent="."]
 script = ExtResource("audio")
-sword_cards = Array[String](["strike", "lunge", "empowered_strike", "oath_strike", "forbidden_technique"])
-sword_intent_art = Array[String](["enemy_rotting_guard_strike_slime", "enemy_rotting_guard_guarded_strike_slime", "enemy_rotting_guard_heavy_swing_straight"])
+sword_cards = Array[String](["strike", "lunge", "empowered_strike", "oath_strike", "forbidden_technique", "lab_counterstrike", "lab_decisive_charge", "lab_deep_cut", "lab_injuring_strike", "lab_interrupting_strike", "lab_piercing_strike"])
+sword_intent_art = Array[String](["enemy_rotting_guard_strike_slime", "enemy_rotting_guard_guarded_strike_slime", "enemy_rotting_guard_heavy_swing_straight", "enemy_rotting_guard.intent.e"])
 
 [node name="Ambience" type="AudioStreamPlayer" parent="Audio"]
 stream = ExtResource("ambience")

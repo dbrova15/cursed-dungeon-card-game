@@ -81,6 +81,8 @@ static func intent(intent_data: Dictionary) -> String:
 
 static func attack_preview(attack: Dictionary) -> String:
 	var detail := Localization.text("forecast.attack", attack)
+	if int(attack.get("nominal", attack.damage)) != int(attack.damage):
+		detail += "\n" + Localization.text("effect_f.modified_attack", {"nominal": attack.nominal, "damage": attack.damage})
 	if attack.immune:
 		detail += "\n" + Localization.text("status.immunity")
 	for line in attack_effects(attack):
@@ -103,6 +105,8 @@ static func status_details(metrics: Array[Dictionary]) -> String:
 	return "\n".join(lines)
 
 static func status_detail(metric: Dictionary) -> String:
+	if metric.has("localized_detail"):
+		return metric.localized_detail.call()
 	var arguments: Dictionary = metric.arguments.duplicate()
 	arguments["value"] = metric.value
 	if arguments.has("enemy_id"):
@@ -160,6 +164,7 @@ static func exchange_effects(result: DungeonBattle.TurnResult, battle: DungeonBa
 	for attack in result.attacks:
 		if not attack.immune:
 			lines.append_array(attack_effects(attack))
+	lines.append_array(BattleEffectText.exchange(result, battle))
 	if int(result.start_effects.get("first_hit_reduction", 0)) > 0:
 		lines.append(Localization.text("journal.endurance_spent", {"count": result.start_effects.first_hit_reduction}))
 	if result.corruption_ignored:

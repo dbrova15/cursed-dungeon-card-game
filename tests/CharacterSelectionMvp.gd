@@ -1,0 +1,221 @@
+extends Node
+
+const SHELL := preload("res://game/bootstrap/GameShell.tscn")
+const IDS := ["oathbearer", "punisher", "exile", "huntress", "renegade", "confessor"]
+const NAMES := {
+	"uk": ["Вартовий", "Каратель", "Вигнанець", "Мисливиця", "Відступник", "Сповідник"],
+	"en": ["The Guardian", "The Punisher", "The Exile", "The Huntress", "The Renegade", "The Confessor"],
+}
+
+var viewport: SubViewport
+var shell: Node
+var selection: CharacterSelection
+var checks := 0
+var failures := 0
+var checked: Dictionary = {}
+var screenshot_dir := ""
+
+func _ready() -> void:
+	verify.call_deferred()
+
+func verify() -> void:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--screenshots="):
+			screenshot_dir = argument.trim_prefix("--screenshots=")
+	if not screenshot_dir.is_empty():
+		if DisplayServer.get_name() == "headless" or DirAccess.make_dir_recursive_absolute(screenshot_dir) != OK:
+			push_error("HERO-09 · capture environment unavailable")
+			get_tree().quit(1)
+			return
+	var previous_locale := TranslationServer.get_locale()
+	Localization.apply_locale("uk")
+	viewport = SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	shell = SHELL.instantiate()
+	viewport.add_child(shell)
+	selection = shell.character_selection
+	await frames()
+	check(Registry.character_options.size() == IDS.size() and selection.hero_cards.size() == IDS.size(), "HERO-02 · six catalog entries and cards")
+	check(GameRoot.ready_to_play and shell.menu.visible and not selection.visible and shell.battle == null, "HERO-01 · fresh home")
+	if failures > 0:
+		await finish(previous_locale)
+		return
+
+	await click(shell.menu.get_node("%NewGame"))
+	check(selection.visible and not shell.menu.visible and shell.intro == null and shell.battle == null,
+		"HERO-01 · mouse opens only the selection")
+	check(selection.selected_id == IDS[0] and selection.hero_cards[0].has_focus() and not selection.start_button.disabled,
+		"HERO-01 · default and focus")
+
+	for index in IDS.size():
+		await click(selection.hero_cards[index])
+		verify_hero(index, "uk")
+		await capture(IDS[index])
+	await click(selection.back_button)
+	check(shell.menu.visible and not selection.visible and shell.battle == null, "HERO-01 · Back leaves no run")
+	await click(shell.menu.get_node("%NewGame"))
+	check(selection.selected_id == IDS[0] and selection.hero_cards[0].has_focus(), "HERO-01 · reopen resets selection")
+
+	Localization.apply_locale("en")
+	await frames()
+	for index in IDS.size():
+		selection.hero_cards[index].pressed.emit()
+		verify_hero(index, "en")
+	for index in IDS.size():
+		selection.hero_cards[index].pressed.emit()
+	selection.hero_cards[3].pressed.emit()
+	check(selection.selected_id == "huntress" and selection.start_button.disabled,
+		"HERO-08 · last of rapid selections wins")
+
+	await verify_layouts()
+	verify_rejections()
+	await verify_start()
+	await finish(previous_locale)
+
+func verify_hero(index: int, locale: String) -> void:
+	var id: String = IDS[index]
+	var data := Registry.character_options[index]
+	var active := index == 0
+	var art := selection.hero_art
+	var card := selection.hero_cards[index]
+	check(selection.selected_id == id and art.texture.resource_path == data.full_art_path
+		and art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		and art.self_modulate == Color.WHITE, "HERO-02 · portrait " + locale + " " + id)
+	check(art.texture.get_size() == Vector2(512, 768) and art.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR
+		and card.portrait.texture.resource_path == data.portrait_path
+		and card.portrait.texture.get_size() == Vector2(192, 288)
+		and card.portrait.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR,
+		"HERO-02 · textures sized for the two slots " + locale + " " + id)
+	check(selection.get_node("%HeroName").text == NAMES[locale][index]
+		and selection.get_node("%Summary").text == selection.section_text("selection.role", data.role)
+			+ "\n" + Localization.text(data.description)
+		and selection.get_node("%Biography").text == Localization.text(data.biography)
+		and selection.get_node("%PlayStyle").text == selection.section_text("selection.style", data.play_style)
+		and not selection.has_node("%Features"),
+		"HERO-02 · profile " + locale + " " + id)
+	check(card.lock_badge.visible != active and selection.profile_lock.visible != active
+		and selection.portrait_lock.visible != active
+		and (art.material == selection.locked_portrait_material) != active
+		and card.portrait.self_modulate == (Color.WHITE if active else card.locked_portrait_tint)
+		and selection.portrait_lock_text.text == Localization.text("selection.card_unavailable"),
+		"HERO-03 · lock indicators " + locale + " " + id)
+	var pressed := selection.hero_cards.filter(func(hero_card: HeroPortraitCard): return hero_card.button_pressed)
+	var availability_key := "selection.available" if active else "selection.unavailable"
+	check(pressed == [selection.hero_cards[index]] and not selection.hero_cards[index].disabled
+		and selection.start_button.disabled != active
+		and selection.get_node("%Availability").text == Localization.text(availability_key)
+		and selection.get_node("%DemoNote").visible != active
+		and selection.start_button.text == Localization.text("selection.start" if active else "selection.start_locked"),
+		"HERO-03 · selection and availability " + locale + " " + id)
+	check(shell.battle == null and shell.intro == null, "HERO-01 · preview never starts " + locale + " " + id)
+
+func verify_layouts() -> void:
+	for resolution in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		viewport.size = resolution
+		viewport.size_2d_override = Vector2i(1280, 720)
+		viewport.size_2d_override_stretch = true
+		await frames()
+		var frame := selection.get_viewport_rect()
+		var portrait := selection.hero_art.get_global_rect()
+		var info := selection.description_panel.get_global_rect()
+		var row := selection.roster.get_global_rect()
+		var start := selection.start_button.get_global_rect()
+		var details := selection.details_scroll.get_node("Details") as Control
+		check(frame.encloses(portrait) and frame.encloses(info) and frame.encloses(row) and frame.encloses(start)
+			and not portrait.intersects(info) and row.position.y >= info.end.y and start.position.y >= row.end.y,
+			"HERO-07 · scene layout %s" % [resolution])
+		for locale: String in NAMES:
+			Localization.apply_locale(locale)
+			for index in IDS.size():
+				selection.hero_cards[index].pressed.emit()
+				await frames()
+				var scroll := selection.details_scroll.get_v_scroll_bar()
+				check(scroll.max_value <= scroll.page + 1 and details.size.x <= selection.details_scroll.size.x,
+					"HERO-07 · complete text %s %s %s" % [resolution, locale, IDS[index]])
+			if resolution.x == 1920 and not screenshot_dir.is_empty():
+				var index := 0 if locale == "uk" else 4
+				selection.hero_cards[index].pressed.emit()
+				selection.hero_cards[index].grab_focus()
+				await capture("%s-%s-1920x1080" % [IDS[index], locale])
+	selection.hero_cards[5].pressed.emit()
+	viewport.size = Vector2i(1280, 720)
+	await frames()
+
+func verify_rejections() -> void:
+	for id: String in ["punisher", "exile", "huntress", "renegade", "confessor", "missing"]:
+		var trial := DungeonRun.new()
+		var accepted := trial.start(239, "normal", id)
+		shell.start_run(id)
+		check(not accepted and trial.hero == null and trial.cards.is_empty() and trial.route.is_empty() and trial.revision == 0
+			and shell.battle == null and shell.intro == null and selection.visible,
+			"HERO-03 · direct launch rejects " + id)
+	selection.start_button.pressed.emit()
+	check(shell.intro == null and shell.battle == null, "HERO-03 · disabled signal cannot start")
+
+func verify_start() -> void:
+	selection.hero_cards[0].pressed.emit()
+	check(not selection.start_button.disabled, "HERO-03 · Guardian re-enables confirmation")
+	selection.start_button.pressed.emit()
+	selection.start_button.pressed.emit()
+	await get_tree().create_timer(0.30).timeout
+	var intro: Control = shell.intro
+	check(intro != null and shell.battle == null and not selection.visible, "HERO-04 · selection confirmation opens one intro")
+	if intro == null:
+		return
+	intro.fade_out_seconds = 0.0
+	intro.continue_button.pressed.emit()
+	intro.continue_button.pressed.emit()
+	await frames()
+	var screen: RunScreen = shell.battle
+	var runs := shell.get_children().filter(func(child: Node): return child is RunScreen)
+	check(screen != null and runs == [screen] and shell.intro == null, "HERO-04 · one run after repeat confirmation")
+	if screen == null:
+		return
+	var run := screen.run
+	var base := Registry.get_player_archetype(IDS[0])
+	var expected_cards := DeckFactory.create_starting_deck(Registry, base.starting_deck, false).draw_pile
+	check(run.archetype_id == IDS[0] and run.cards == expected_cards and run.hero.hp_max == int(base.base_stats.hp)
+		and run.hero.energy_max == int(base.base_stats.energy_per_turn) and run.oath.id == base.starting_oath
+		and run.difficulty == GameRoot.preferences.difficulty_id and run.current_room().kind == "battle",
+		"HERO-04 · unchanged Guardian rules and first room")
+
+func capture(id: String) -> void:
+	if screenshot_dir.is_empty():
+		return
+	await get_tree().create_timer(0.25).timeout
+	await RenderingServer.frame_post_draw
+	var image := viewport.get_texture().get_image()
+	check(image != null and not image.is_empty() and image.save_png(screenshot_dir.path_join(id + ".png")) == OK,
+		"HERO-09 · capture " + id)
+
+func click(button: Control) -> void:
+	await frames()
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = button.get_global_rect().get_center()
+	event.pressed = true
+	viewport.push_input(event, true)
+	event = event.duplicate() as InputEventMouseButton
+	event.pressed = false
+	viewport.push_input(event, true)
+	await frames()
+
+func frames() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+func finish(previous_locale: String) -> void:
+	Localization.apply_locale(previous_locale)
+	viewport.queue_free()
+	await frames()
+	print("Вибір персонажа · перевірок %d · помилок %d" % [checks, failures])
+	get_tree().quit(int(failures > 0))
+
+func check(condition: bool, label: String) -> void:
+	checks += 1
+	if not condition or checked.has(label):
+		failures += 1
+		push_error(label)
+	checked[label] = true

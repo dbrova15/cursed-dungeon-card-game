@@ -6,6 +6,7 @@ const IntroScreen := preload("res://game/ui/screens/IntroScreen.gd")
 @export var intro_scene: PackedScene
 
 @onready var menu := $MainMenu
+@onready var character_selection: CharacterSelection = $CharacterSelection
 @onready var pause_menu := $PauseLayer/PauseMenu
 @onready var pause_access := $PauseAccess
 @onready var menu_click: AudioStreamPlayer = $MenuClick
@@ -46,13 +47,30 @@ func _input(event: InputEvent) -> void:
 	else:
 		open_pause()
 
-func start_run() -> void:
-	if battle != null or intro != null or quitting or not GameRoot.ready_to_play:
+func open_character_selection() -> void:
+	if battle != null or intro != null or quitting or not menu.visible:
 		return
-	show_intro()
+	if not GameRoot.ready_to_play:
+		menu.show_start_error()
+		return
+	menu.hide()
+	character_selection.open()
 
-func show_intro() -> void:
-	if not GameRoot.ready_to_play or intro_scene == null:
+func close_character_selection() -> void:
+	if not character_selection.visible or character_selection.confirming:
+		return
+	character_selection.hide()
+	menu.show_home()
+
+func start_run(character_id: String) -> void:
+	if battle != null or intro != null or quitting or not character_selection.visible:
+		return
+	if not character_selection.confirming or character_selection.selected_id != character_id:
+		return
+	show_intro(character_id)
+
+func show_intro(character_id: String) -> void:
+	if not GameRoot.ready_to_play or not Registry.is_character_available_in_demo(character_id) or intro_scene == null:
 		show_run_start_error()
 		return
 	var screen := intro_scene.instantiate()
@@ -61,15 +79,16 @@ func show_intro() -> void:
 		screen.free()
 		show_run_start_error()
 		return
-	intro.continue_requested.connect(complete_intro, CONNECT_ONE_SHOT)
+	intro.continue_requested.connect(complete_intro.bind(character_id), CONNECT_ONE_SHOT)
 	menu.hide()
+	character_selection.hide()
 	pause_menu.hide()
 	intro_layer.add_child(intro)
 
-func complete_intro() -> void:
+func complete_intro(character_id: String) -> void:
 	if intro == null or quitting:
 		return
-	var next := prepare_battle() if GameRoot.ready_to_play else null
+	var next := prepare_battle(character_id)
 	intro_layer.remove_child(intro)
 	intro.queue_free()
 	intro = null
@@ -80,17 +99,18 @@ func complete_intro() -> void:
 
 func show_run_start_error() -> void:
 	if battle == null:
-		menu.show_home()
-		menu.show_start_error()
+		character_selection.show_start_error()
 	else:
 		pause_menu.show()
 		pause_menu.show_start_error()
 
-func prepare_battle() -> RunScreen:
+func prepare_battle(character_id: String) -> RunScreen:
+	if not GameRoot.ready_to_play or not Registry.is_character_available_in_demo(character_id):
+		return null
 	var next := RunScene.instantiate() as RunScreen
 	next.hide()
 	add_child(next)
-	if not next.start_new_run(GameRoot.preferences.difficulty_id, randi()):
+	if not next.start_new_run(GameRoot.preferences.difficulty_id, randi(), character_id):
 		remove_child(next)
 		next.queue_free()
 		return null
@@ -160,7 +180,7 @@ func do_pause_transition(action: StringName) -> void:
 	if not pause_menu.visible or battle == null or intro != null or quitting:
 		return
 	match action:
-		&"restart": show_intro()
+		&"restart": show_intro(battle.run.archetype_id)
 		&"return": return_to_menu()
 		&"quit": quit_application()
 

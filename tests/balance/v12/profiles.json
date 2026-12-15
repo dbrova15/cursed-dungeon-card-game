@@ -1,0 +1,34 @@
+{
+  "actions": {
+    "enemy_rotting_guard": [
+      {"name":"Глуха оборона","hits":0,"damage":0,"block":6},
+      {"name":"Подвійний удар","hits":2,"damage":4,"block":0}
+    ],
+    "enemy_bone_hound": [
+      {"name":"Відскок","hits":0,"damage":0,"block":5},
+      {"name":"Хижий маневр","hits":1,"damage":7,"block":2}
+    ],
+    "enemy_forgotten_slave": [
+      {"name":"Захист кайданами","hits":0,"damage":0,"block":6},
+      {"name":"Караючий удар","hits":1,"damage":5,"block":0,"block_threshold":6,"damage_if_hero_block":9}
+    ],
+    "enemy_catacomb_whisper": [
+      {"name":"Примарна завіса","hits":0,"damage":0,"block":6},
+      {"name":"Дотик мороку","hits":1,"damage":5,"block":3,"corruption_on_survival":1}
+    ],
+    "enemy_fallen_acolyte": [
+      {"name":"Непорушний обіт","hits":0,"damage":0,"block":8},
+      {"name":"Відплата","hits":1,"damage":5,"block":0,"damage_if_attacked":10}
+    ],
+    "enemy_bone_priest": [
+      {"name":"Кістяний панцир","hits":0,"damage":0,"block":8},
+      {"name":"Подвійне прокляття","hits":2,"damage":5,"block":0,"damage_after_seal":6}
+    ]
+  },
+  "step_back_block": 3,
+  "candidates": {
+    "E3a": {"id":"lab_counterstrike","name":"Контрудар","card_type":"attack","cost":1,"description":"4 шкоди, потім 3 блоку.","effects":{"damage":4,"block":3}},
+    "E3b": {"id":"lab_decisive_charge","name":"Рішучий Натиск","card_type":"attack","cost":2,"description":"13 шкоди, потім 2 блоку.","effects":{"damage":13,"block":2}},
+    "E3c": {"id":"lab_break_stance","name":"Зрив Стійки","card_type":"attack","cost":1,"description":"Зняти до 4 блоку ворога, потім завдати 3 шкоди.","effects":{"strip_enemy_block":4,"damage":3}}
+  }
+}
