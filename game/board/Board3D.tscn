@@ -9,6 +9,23 @@
 [ext_resource type="Shader" path="res://game/board/ArenaStone.gdshader" id="moss_shader"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/arena_masonry.webp" id="masonry_art"]
 [ext_resource type="Shader" path="res://game/board/SealRelief.gdshader" id="seal_material"]
+[ext_resource type="Script" path="res://game/board/dice/DicePhysicsAudio.gd" id="dice_audio"]
+[ext_resource type="Resource" path="res://game/board/dice/BoneOnStone.tres" id="dice_profile"]
+
+[sub_resource type="PhysicsMaterial" id="stone_physics"]
+friction = 0.78
+
+[sub_resource type="BoxShape3D" id="stone_shape"]
+size = Vector3(12.95, 0.4, 12.95)
+
+[sub_resource type="PhysicsMaterial" id="edge_physics"]
+friction = 0.78
+bounce = 1.0
+absorbent = true
+
+[sub_resource type="BoxShape3D" id="edge_shape"]
+size = Vector3(0.32, 6, 12.88)
+
 [sub_resource type="ShaderMaterial" id="etch"]
 shader = ExtResource("seal_material")
 shader_parameter/patina = Color(0.36, 0.345, 0.31, 1)
@@ -27,6 +44,9 @@ ambient_light_color = Color(0.8,0.82,0.74,1)
 ambient_light_energy = 0.8
 [node name="Board3D" type="Node3D"]
 script = ExtResource("script")
+launch_velocity = Vector3(7.6, 0.55, 0)
+launch_spin = Vector3(0, 0, -9.4)
+launch_tilt = 85.0
 [node name="Distance" type="CanvasLayer" parent="."]
 layer = -10
 [node name="Arcades" type="TextureRect" parent="Distance"]
@@ -63,12 +83,62 @@ position = Vector3(0,0.002,0)
 scale = Vector3(1.68,0.10,1.30)
 material_override = SubResource("etch")
 
+[node name="Stone" type="StaticBody3D" parent="Platform" groups=["dice_stone"]]
+position = Vector3(0, -0.2, 0)
+collision_layer = 64
+collision_mask = 0
+physics_material_override = SubResource("stone_physics")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform/Stone"]
+shape = SubResource("stone_shape")
+
+[node name="DiceBounds" type="StaticBody3D" parent="Platform"]
+position = Vector3(0, 2.8, 0)
+collision_layer = 64
+collision_mask = 0
+physics_material_override = SubResource("edge_physics")
+
+[node name="Left" type="CollisionShape3D" parent="Platform/DiceBounds"]
+position = Vector3(-6.44, 0, 0)
+shape = SubResource("edge_shape")
+
+[node name="Right" type="CollisionShape3D" parent="Platform/DiceBounds"]
+position = Vector3(6.44, 0, 0)
+shape = SubResource("edge_shape")
+
+[node name="Back" type="CollisionShape3D" parent="Platform/DiceBounds"]
+position = Vector3(0, 0, -6.44)
+rotation = Vector3(0, 1.5707963, 0)
+shape = SubResource("edge_shape")
+
+[node name="Front" type="CollisionShape3D" parent="Platform/DiceBounds"]
+position = Vector3(0, 0, 6.44)
+rotation = Vector3(0, 1.5707963, 0)
+shape = SubResource("edge_shape")
+
 [node name="Start" type="Marker3D" parent="Platform"]
-position = Vector3(-4.7,0.66,-3.8)
+position = Vector3(-5.4, 1.63, -1.65)
 
 [node name="Finish" type="Marker3D" parent="Platform"]
-position = Vector3(4.7,0.516,-3.8)
+position = Vector3(4.7,0.516,-1.65)
 
-[node name="Die" parent="Platform" instance=ExtResource("die")]
-position = Vector3(4.7,0.516,-3.8)
-scale = Vector3(0.86,0.86,0.86)
+[node name="Result" type="Label3D" parent="Platform/Finish"]
+visible = false
+modulate = Color(0.95, 0.85, 0.63, 1)
+outline_modulate = Color(0.13, 0.08, 0.06, 1)
+position = Vector3(0, 0.15, 0)
+billboard = 1
+no_depth_test = true
+font_size = 96
+outline_size = 12
+pixel_size = 0.012
+
+[node name="Die" parent="Platform" node_paths=PackedStringArray("stone_surface") instance=ExtResource("die")]
+position = Vector3(4.7,0.516,-1.65)
+stone_surface = NodePath("../Stone/CollisionShape3D")
+
+[node name="DiceAudio" type="Node" parent="."]
+script = ExtResource("dice_audio")
+profile = ExtResource("dice_profile")
+
+[connection signal="impact" from="Platform/Die" to="." method="_on_die_impact"]

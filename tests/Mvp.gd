@@ -38,8 +38,15 @@ func check_ui() -> void:
 	check(timings.all(func(seconds: float): return is_equal_approx(seconds, 1.0)), "Усі рухи карт налаштовано на одну секунду")
 	check(main.start_new_run("easy", 11) and main.run.phase == P.ROLL_INTENT and main.run.difficulty == "easy",
 		"Старт забігу з переданою складністю")
-	await get_tree().create_timer(0.83).timeout
+	var roll_deadline := get_tree().create_timer(main.get_node("Board").max_roll_seconds + 0.20)
+	while main.run.phase == P.ROLL_INTENT and roll_deadline.time_left > 0.0:
+		await get_tree().physics_frame
 	check(hud.hand.get_child_count()==5 and main.run.phase == P.MULLIGAN,"Сигнал кубика та п’ять карт")
+	# Роздача готує графіку після кадрів компонування, незалежно від тривалості кидка.
+	for frame in 4:
+		if hud.deck_motion.get_child_count() > 0:
+			break
+		await get_tree().process_frame
 	await check_deal_and_mulligan(main, hud)
 	var intent: Button = hud.get_node("Intent")
 	var intent_title: String = main.run.battle.intent.name
@@ -322,6 +329,12 @@ func check_journal(main: Node, hud: Control) -> Node:
 	await click(journal.get_node("HistoryPanel/Column/Header/Close"))
 	check(not journal.panel.visible, "Журнал закривається")
 	await get_tree().create_timer(journal.summary_timer.time_left + 0.1).timeout
+	var hint_key := "hud.rolling" if main.run.phase == P.ROLL_INTENT else "hud.turn"
+	check(not journal.summary.visible and hud.info.visible and hud.info.text == Localization.text(hint_key),
+		"Підсумок зникає, а підказка відповідає поточній фазі")
+	var roll_deadline := get_tree().create_timer(main.get_node("Board").max_roll_seconds + 0.20)
+	while main.run.phase == P.ROLL_INTENT and roll_deadline.time_left > 0.0:
+		await get_tree().physics_frame
 	var next_turn_hint := Localization.text("hud.turn")
 	check(not journal.summary.visible and hud.info.visible and hud.info.text == next_turn_hint
 		and hud.turn_hint_stone.visible and hud.turn_number.text == "Хід 2",

@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/dice/DiceAudioTest.gd" id="test"]
+[ext_resource type="PackedScene" path="res://game/board/Board3D.tscn" id="board"]
+
+[node name="DiceAudioTest" type="Node"]
+script = ExtResource("test")
+
+[node name="Board" parent="." instance=ExtResource("board")]
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="Interface"]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 415.0
+
+[node name="Margin" type="MarginContainer" parent="Interface/Panel"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Controls" type="VBoxContainer" parent="Interface/Panel/Margin"]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Interface/Panel/Margin/Controls"]
+theme_override_font_sizes/font_size = 22
+text = "Фізичний звук кубика"
+
+[node name="SourceInfo" type="Label" parent="Interface/Panel/Margin/Controls"]
+unique_name_in_owner = true
+
+[node name="Scenario" type="OptionButton" parent="Interface/Panel/Margin/Controls"]
+unique_name_in_owner = true
+
+[node name="Roll" type="Button" parent="Interface/Panel/Margin/Controls"]
+unique_name_in_owner = true
+text = "Кинути"
+
+[node name="Mute" type="CheckButton" parent="Interface/Panel/Margin/Controls"]
+text = "Вимкнути звук кубика"
+
+[node name="VolumeLabel" type="Label" parent="Interface/Panel/Margin/Controls"]
+text = "Гучність кубика"
+
+[node name="Volume" type="HSlider" parent="Interface/Panel/Margin/Controls"]
+unique_name_in_owner = true
+min_value = -36.0
+max_value = 0.0
+value = 0.0
+
+[node name="Variation" type="CheckButton" parent="Interface/Panel/Margin/Controls"]
+button_pressed = true
+text = "Варіація семплів і висоти"
+
+[node name="Samples" type="OptionButton" parent="Interface/Panel/Margin/Controls"]
+unique_name_in_owner = true
+
+[node name="Preview" type="Button" parent="Interface/Panel/Margin/Controls"]
+text = "Прослухати семпл"
+
+[node name="Stats" type="Label" parent="Interface/Panel/Margin/Controls"]
+unique_name_in_owner = true
+
+[node name="Latest" type="Label" parent="Interface/Panel/Margin/Controls"]
+unique_name_in_owner = true
+
+[connection signal="pressed" from="Interface/Panel/Margin/Controls/Roll" to="." method="run_scenario"]
+[connection signal="toggled" from="Interface/Panel/Margin/Controls/Mute" to="." method="change_mute"]
+[connection signal="value_changed" from="Interface/Panel/Margin/Controls/Volume" to="." method="change_volume"]
+[connection signal="toggled" from="Interface/Panel/Margin/Controls/Variation" to="." method="change_variation"]
+[connection signal="pressed" from="Interface/Panel/Margin/Controls/Preview" to="." method="preview_sample"]

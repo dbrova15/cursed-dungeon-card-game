@@ -19,9 +19,11 @@ func start_new_run(difficulty_id: String, seed_value: int, character_id := Chara
 	return true
 
 func activate_audio() -> void:
+	$Board.sound_enabled = true
 	run_audio.activate(run)
 
 func stop_audio() -> void:
+	$Board.cancel_roll()
 	for player: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 
@@ -32,9 +34,11 @@ func has_unfinished_run() -> bool:
 	return run.phase not in [DungeonRun.Phase.WON, DungeonRun.Phase.LOST]
 
 func prepare_for_pause() -> void:
+	$Board.set_sound_paused(true)
 	hud.set_pause_focus_blocked(true)
 
 func prepare_to_resume(locale_changed: bool) -> void:
+	$Board.set_sound_paused(false)
 	if locale_changed:
 		hud.relocalize_battle()
 	hud.set_pause_focus_blocked(false)
@@ -92,6 +96,7 @@ func _on_landed(token: int) -> void:
 		return
 	if run.phase != DungeonRun.Phase.ROLL_INTENT:
 		return
+	$Board.finish_external(token)
 	var first := run.battle.deck.hand.size()
 	var available := run.battle.deck.draw_pile.size()
 	run.finish_roll(token)

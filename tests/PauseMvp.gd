@@ -63,8 +63,11 @@ func verify_roll_and_deal() -> void:
 		and button_bounds.end.y < hud.get_node("EnemyNiche").get_global_rect().position.y
 		and button.text.is_empty() and button.icon != null,
 		"Кнопка меню з піктограмою знаходиться у верхній планці над ворогом")
-	var roll: Tween = battle.get_node("Board").motion
-	var roll_time := roll.get_total_elapsed_time()
+	var board := battle.get_node("Board")
+	var die_pose: Transform3D = board.die.transform
+	var die_velocity: Vector3 = board.die.linear_velocity
+	var token: int = board.active_token
+	check(token == run.roll_id, "Фізичний кидок активний перед паузою")
 	var before := snapshot()
 	click(button)
 	check(get_tree().paused and pause_menu.visible and not shell.pause_access.visible,
@@ -72,7 +75,8 @@ func verify_roll_and_deal() -> void:
 	shell.open_pause()
 	battle._on_action("end", null, run.revision)
 	await get_tree().create_timer(0.15).timeout
-	check(snapshot() == before and roll.get_total_elapsed_time() == roll_time,
+	check(snapshot() == before and board.active_token == token and board.die.transform == die_pose
+		and board.die.linear_velocity == die_velocity and board.dice_audio.voice_count() == 0,
 		"Кубик, випадковість і стан забігу завмерли")
 	escape()
 	check(not get_tree().paused and not pause_menu.visible, "Esc відновлює забіг")

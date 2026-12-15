@@ -15,6 +15,7 @@
 process_mode = 1
 script = ExtResource("main")
 [node name="Board" parent="." instance=ExtResource("board")]
+sound_enabled = false
 [node name="Interface" type="CanvasLayer" parent="."]
 [node name="HUD" parent="Interface" instance=ExtResource("hud")]
 

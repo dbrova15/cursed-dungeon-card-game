@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/board/dice/DiceImpactProfile.gd" id="profile"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/weak_01.wav" id="weak_01"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/weak_02.wav" id="weak_02"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/weak_03.wav" id="weak_03"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/weak_04.wav" id="weak_04"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/weak_05.wav" id="weak_05"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/medium_01.wav" id="medium_01"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/medium_02.wav" id="medium_02"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/medium_03.wav" id="medium_03"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/medium_04.wav" id="medium_04"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/medium_05.wav" id="medium_05"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/hard_01.wav" id="hard_01"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/hard_02.wav" id="hard_02"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/hard_03.wav" id="hard_03"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/hard_04.wav" id="hard_04"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/dice/hard_05.wav" id="hard_05"]
+
+[resource]
+script = ExtResource("profile")
+weak = Array[AudioStream]([ExtResource("weak_01"), ExtResource("weak_02"), ExtResource("weak_03"), ExtResource("weak_04"), ExtResource("weak_05")])
+medium = Array[AudioStream]([ExtResource("medium_01"), ExtResource("medium_02"), ExtResource("medium_03"), ExtResource("medium_04"), ExtResource("medium_05")])
+hard = Array[AudioStream]([ExtResource("hard_01"), ExtResource("hard_02"), ExtResource("hard_03"), ExtResource("hard_04"), ExtResource("hard_05")])

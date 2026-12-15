@@ -1,13 +1,39 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="ArrayMesh" path="res://game/assets/art/catacombs/overgrown/carved_bone_die.obj" id="1_mesh"]
 [ext_resource type="Shader" path="res://game/board/CarvedBone.gdshader" id="2_shader"]
 
+[ext_resource type="Script" path="res://game/board/dice/DiceBody.gd" id="3_body"]
+[ext_resource type="Resource" path="res://game/board/dice/BoneOnStone.tres" id="4_profile"]
+
+[sub_resource type="PhysicsMaterial" id="bone_physics"]
+friction = 0.32
+bounce = 0.46
+
+[sub_resource type="BoxShape3D" id="die_shape"]
+size = Vector3(1.032, 1.032, 1.032)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bone"]
 shader = ExtResource("2_shader")
 
-[node name="Die" type="Node3D"]
+[node name="Die" type="RigidBody3D"]
+collision_layer = 0
+collision_mask = 64
+mass = 0.22
+physics_material_override = SubResource("bone_physics")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 16
+freeze = true
+linear_damp = 0.45
+angular_damp = 0.7
+script = ExtResource("3_body")
+profile = ExtResource("4_profile")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("die_shape")
 
 [node name="Bone" type="MeshInstance3D" parent="."]
+scale = Vector3(0.86, 0.86, 0.86)
 material_override = SubResource("ShaderMaterial_bone")
 mesh = ExtResource("1_mesh")
