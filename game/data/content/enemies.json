@@ -40,7 +40,7 @@
         "name": "Хижий маневр"
       }
     ],
-    "hp": 20.0,
+    "hp": 22.0,
     "id": "enemy_bone_hound",
     "name": "Кістяний Пес",
     "seal": false
@@ -88,7 +88,9 @@
       }
     ],
     "boss": true,
+    "hero_energy_after_seal": 1.0,
     "hp": 30.0,
+    "hp_after_seal": 11.0,
     "id": "enemy_bone_priest",
     "name": "Кістяний Жрець",
     "seal": true
@@ -114,7 +116,7 @@
         "art_id": "enemy_catacomb_whisper_rot_wave",
         "block": 0.0,
         "corruption_on_hit": 2.0,
-        "damage": 7.0,
+        "damage": 9.0,
         "hits": 1.0,
         "name": "Хвиля гниття"
       },
@@ -133,7 +135,7 @@
         "status_on_hp_loss": false
       }
     ],
-    "hp": 23.0,
+    "hp": 25.0,
     "id": "enemy_catacomb_whisper",
     "ignore_first_corruption": true,
     "name": "Катакомбний Шепіт",
@@ -180,7 +182,7 @@
         "status_on_hp_loss": false
       }
     ],
-    "hp": 27.0,
+    "hp": 30.0,
     "id": "enemy_fallen_acolyte",
     "name": "Падший Послушник",
     "seal": false
@@ -225,7 +227,7 @@
       }
     ],
     "escape_extra": 1.0,
-    "hp": 22.0,
+    "hp": 24.0,
     "id": "enemy_forgotten_slave",
     "name": "Забутий Раб",
     "seal": false
@@ -269,7 +271,7 @@
         "name": "Подвійний удар"
       }
     ],
-    "hp": 25.0,
+    "hp": 28.0,
     "id": "enemy_rotting_guard",
     "name": "Гнилий Сторож",
     "seal": false

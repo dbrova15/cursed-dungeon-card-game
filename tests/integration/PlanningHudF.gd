@@ -50,20 +50,36 @@ func verify() -> void:
 func verify_cards() -> void:
 	var fight := run.battle
 	var initial_rng := run.rng.state
+	var initial_enemy_hp := fight.hp
 	await frames()
 	check(values().slice(0, 3) == ["0", "0", "0"] and hud.get_node_or_null("NextTurn") == null, "Порожній підсумок і відсутня стара панель")
+	var counter: Button = hud.hand.get_child(0)
+	var conditional: Control = counter.get_node("Footer/Effects").get_child(2)
+	check("оголошений намір ворога містить атаку" in counter.tooltip_text
+		and "6 шкоди" in counter.tooltip_text and marker(conditional) == "?",
+		"Контрудар показує умову бонусної шкоди українською")
+	Localization.apply_locale("en")
+	hud.relocalize_battle()
+	check("announced enemy intent includes an attack" in counter.tooltip_text and "6 damage" in counter.tooltip_text,
+		"Контрудар показує умову бонусної шкоди англійською")
+	Localization.apply_locale("uk")
+	hud.relocalize_battle()
 	screen._on_action("card", 0, run.revision)
 	await frames()
-	check(values().slice(0, 3) == ["4", "3", "1"], "Контрудар · шкода, блок, резерв")
+	check(values().slice(0, 3) == ["6", "3", "1"], "Контрудар проти оголошеної атаки · шкода, блок, резерв")
+	check("+3 шкоди проти оголошеної атаки ворога" in hud.arena.staged[0].tooltip_text,
+		"Прогноз Контрудару пояснює джерело додаткової шкоди")
+	await capture("counterstrike-uk")
 	screen._on_action("card", 0, run.revision)
 	await frames()
-	check(values() == ["4", "6", "2", "+2"], "Крок Назад додає блок і добір")
+	check(values() == ["6", "6", "2", "+2"], "Крок Назад додає блок і добір")
 	check("Крок Назад — +2" in hud.card_summary.tooltip_text and "Крок Назад" not in hud.hero_effects.tooltip_text,
 		"Відкладений добір має єдине джерело на HUD")
-	check(fight.hp == 25 and run.hero.block == 3 and run.rng.state == initial_rng, "Прогноз зберігає HP, блок і RNG живого бою")
+	check(fight.hp == initial_enemy_hp and run.hero.block == 3 and run.rng.state == initial_rng,
+		"Прогноз зберігає HP, блок і RNG живого бою")
 	screen._on_action("undo", 1, run.revision)
 	await frames()
-	check(values().slice(0, 3) == ["4", "3", "1"] and values().size() == 3, "Повернення карти знімає всі її ефекти")
+	check(values().slice(0, 3) == ["6", "3", "1"] and values().size() == 3, "Повернення карти знімає всі її ефекти")
 	await wait_returns()
 
 func verify_effects() -> void:
@@ -170,11 +186,20 @@ func verify_prepared_bonuses() -> void:
 		"Підготовка й зараховані бонуси не дублюються в ефектах героя")
 	check(marker(hud.card_summary.get_node("Content/Row/Metrics").get_child(3)).is_empty(),
 		"Бонус ворога в поточній відповіді показується без годинника")
+	var interruption: Button = hud.hand.get_child(0)
+	check("5 шкоди" in interruption.tooltip_text and "підготовку ворога навіть крізь блок" in interruption.tooltip_text
+		and interruption.get_node("Footer/Effects").get_child_count() == 1, "Зрив замаху показує шкоду й умову українською")
+	Localization.apply_locale("en")
+	hud.relocalize_battle()
+	check("5 damage" in interruption.tooltip_text and "existing enemy preparation even through block" in interruption.tooltip_text,
+		"Зрив замаху показує шкоду й умову англійською")
+	Localization.apply_locale("uk")
+	hud.relocalize_battle()
 	await capture("bonus-next-turn")
 	run.command("card", 0, run.revision)
 	screen.refresh()
 	await frames()
-	check("+4" not in values() and "Підготовку зірвано" in hud.card_summary.tooltip_text
+	check(values().slice(0, 3) == ["5", "0", "1"] and "+4" not in values() and "Підготовку зірвано" in hud.card_summary.tooltip_text
 		and run.battle.prepared_bonus().damage == 4, "Запланований зрив прибирає +4 лише з прогнозу")
 	await capture("bonus-disrupted")
 	run.command("undo", 0, run.revision)
@@ -273,7 +298,8 @@ func verify_bonus_cards() -> void:
 	var dark: Button = hud.hand.get_child(4)
 	check("у героя є хоча б 1 блок" in oath_hit.tooltip_text and marker(oath_hit.get_node("Footer/Effects").get_child(1)) == "?",
 		"Клятвений Удар має умовний бонус без відкладення й пояснює чий блок")
-	check(marker(restrained.get_node("Footer/Effects").get_child(1)) == "◷?"
+	check("5 блоку" in restrained.tooltip_text and "рівно одну карту атаки" in restrained.tooltip_text
+		and marker(restrained.get_node("Footer/Effects").get_child(1)) == "◷?"
 		and marker(retreat.get_node("Footer/Effects").get_child(1)) == "◷"
 		and marker(dark.get_node("Footer/Effects").get_child(0)) == "◷"
 		and marker(dark.get_node("Footer/Effects").get_child(1)).is_empty(),
@@ -282,6 +308,8 @@ func verify_bonus_cards() -> void:
 	Localization.apply_locale("en")
 	hud.relocalize_battle()
 	check("hero has at least 1 block just before this attack" in oath_hit.tooltip_text, "Умова Клятвеного Удару англійською")
+	check("5 block" in restrained.tooltip_text and "exactly one attack card" in restrained.tooltip_text,
+		"Стриманий Крок показує нову умову англійською")
 	for card in [restrained, retreat, dark]:
 		check("share a limit of 2 extra cards per turn" in card.tooltip_text, "Спільний ліміт добору в підказці")
 	await capture("card-bonuses-en")

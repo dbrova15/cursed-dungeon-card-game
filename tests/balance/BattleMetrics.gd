@@ -110,7 +110,8 @@ func record_cards(result: DungeonBattle.TurnResult) -> Dictionary:
 			Counts.add(stats, "overkill", attack.overkill)
 			Counts.add(stats, "immune_attacks", int(attack.immune))
 			Counts.add(stats, "phase_prevented", attack.phase_prevented)
-			Counts.add(stats, "conditional", int(not attack.immune and (attack.vs_block > 0 or attack.oath_block > 0)))
+			var conditional := int(attack.vs_block) + int(attack.oath_block) + int(attack.get("vs_attack", 0))
+			Counts.add(stats, "conditional", int(not attack.immune and conditional > 0))
 			if not attack.immune and attack.empower > 0:
 				for source: String in empower_sources:
 					Counts.add(Counts.bucket(cards, source), "conditional", empower_sources[source])

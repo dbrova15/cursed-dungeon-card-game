@@ -210,7 +210,7 @@ func display_battle(run: DungeonRun) -> void:
 	if enemy_phase_stone.visible:
 		BattleText.bind($Foe, &"tooltip_text", ContentText.field.bind("enemy", b.enemy.id, "description"))
 		BattleText.message(enemy_phase, "hud.enemy_phase_one" if b.seal else "hud.enemy_phase_two")
-		BattleText.bind(enemy_phase, &"tooltip_text", RunText.lethal_passive_detail.bind(b.seal))
+		BattleText.bind(enemy_phase, &"tooltip_text", RunText.lethal_passive_detail.bind(b.seal, b.enemy))
 	$EnemyHP.max_value = b.enemy.hp
 	$EnemyHP.value = b.hp
 	BattleText.message($EnemyVital, "hud.enemy_vital", {"hp": b.hp, "max": int(b.enemy.hp), "block": b.block})

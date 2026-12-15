@@ -178,8 +178,12 @@ func verify_start() -> void:
 	var expected_cards := DeckFactory.create_starting_deck(Registry, base.starting_deck, false).draw_pile
 	check(run.archetype_id == IDS[0] and run.cards == expected_cards and run.hero.hp_max == int(base.base_stats.hp)
 		and run.hero.energy_max == int(base.base_stats.energy_per_turn) and run.oath.id == base.starting_oath
-		and run.difficulty == GameRoot.preferences.difficulty_id and run.current_room().kind == "battle",
-		"HERO-04 · unchanged Guardian rules and first room")
+		and run.difficulty == "hardcore" and run.profile == Registry.difficulty_profiles.hardcore
+		and run.current_room().kind == "battle", "HERO-04 · Guardian starts the demo with the Hardcore profile")
+	for difficulty_id: String in ["easy", "normal"]:
+		var trial := DungeonRun.new()
+		check(trial.start(239, difficulty_id) and trial.profile == Registry.difficulty_profiles[difficulty_id],
+			"HERO-04 · internal run uses the explicit profile " + difficulty_id)
 
 func capture(id: String) -> void:
 	if screenshot_dir.is_empty():
