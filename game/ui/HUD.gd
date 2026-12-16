@@ -161,13 +161,15 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			option("menu.main", "main_menu", null, run)
 
 func render_decisions(run: DungeonRun) -> void:
-	var modal_open: bool = decision_popup.covers(run)
+	set_battle_modal_open(decision_popup.covers(run))
+	choice_panel.render(run)
+	decision_popup.render(run)
+
+func set_battle_modal_open(modal_open: bool) -> void:
 	if modal_open:
 		journal.panel.hide()
 	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if modal_open else scene_mouse_behavior
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
-	choice_panel.render(run)
-	decision_popup.render(run)
 
 func position_message() -> void:
 	if not is_node_ready():
@@ -201,16 +203,19 @@ func update_hero(run: DungeonRun) -> void:
 			metrics.append(BattleStatusData.metric("block", run.hero.block, "status.hero_block", {}, "", "hud.block"))
 	hero_statuses.render(metrics)
 
+func enemy_portrait(id: String) -> Texture2D:
+	var portrait: Texture2D = enemy_portrait_overrides.get(id)
+	return portrait if portrait != null else CatacombArt.texture(id)
+
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle
-	var portrait: Texture2D = enemy_portrait_overrides.get(b.enemy.id)
-	$Portrait.texture = portrait if portrait != null else CatacombArt.texture(b.enemy.id)
+	$Portrait.texture = enemy_portrait(b.enemy.id)
 	BattleText.bind($Foe, &"text", ContentText.title.bind("enemy", b.enemy.id))
 	enemy_phase_stone.visible = b.enemy.seal
 	if enemy_phase_stone.visible:
 		BattleText.bind($Foe, &"tooltip_text", ContentText.field.bind("enemy", b.enemy.id, "description"))
 		BattleText.message(enemy_phase, "hud.enemy_phase_one" if b.seal else "hud.enemy_phase_two")
-		BattleText.bind(enemy_phase, &"tooltip_text", RunText.lethal_passive_detail.bind(b.seal))
+		BattleText.bind(enemy_phase, &"tooltip_text", RunText.lethal_passive_detail.bind(b.seal, b.enemy))
 	$EnemyHP.max_value = b.enemy.hp
 	$EnemyHP.value = b.hp
 	BattleText.message($EnemyVital, "hud.enemy_vital", {"hp": b.hp, "max": int(b.enemy.hp), "block": b.block})
@@ -243,7 +248,7 @@ func show_battle_information(run: DungeonRun, active_turn: bool, forecast: Dicti
 	enemy_statuses.render(BattleStatusData.enemy(battle, active_turn))
 	card_summary.render(PreparedCards.rows(battle, forecast))
 	if not forecast.is_empty():
-		arena.show_forecast(forecast.result.attacks)
+		arena.show_forecast(forecast.result.card_effects)
 
 func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bool) -> String:
 	return BattleEffectText.intent_detail(face, intent, intent, has_seal, seal_ready, {})

@@ -40,6 +40,10 @@ var notices: Array[Dictionary] = []
 var observe_metrics := false
 var observe_reward_pool := false
 var metrics_trace: Array[Dictionary] = []
+var _confirm_forced_events: bool
+
+func _init(confirm_forced_events := false) -> void:
+	_confirm_forced_events = confirm_forced_events
 
 func start(run_seed: int, difficulty_id := "normal", character_id := CharacterCatalog.DEFAULT_ID) -> bool:
 	if not GameRoot.ready_to_play or not Registry.difficulty_profiles.has(difficulty_id) \
@@ -181,9 +185,7 @@ func apply_command(action: String, arg: Variant) -> bool:
 				next_room()
 				return true
 		Phase.EVENT:
-			if action == "event" and arg is String and arg in event_choice_ids():
-				if choose(Registry.get_event(current_room().id).choices[arg], arg, Phase.EVENT, false):
-					return true
+			return apply_event_command(action, arg)
 		Phase.REWARD:
 			if action == "reward" and arg is String and arg in reward_ids and reward_available(arg):
 				return choose(Registry.get_reward(arg), arg, Phase.REWARD, false)
@@ -220,25 +222,38 @@ func enter_event(event: Dictionary, risky: bool) -> void:
 				unavailable[id] = reason.kind
 		metrics_trace.append({"kind": "event_enter", "id": event.id, "room": room + 1,
 			"risky": risky, "unavailable": unavailable})
-	if not risky:
-		return
-	var choice_id: String = event.forced
-	var choice: Dictionary = event.choices[choice_id]
-	var reason := RunChoices.unavailable(choice.effects, hero, cards, profile)
-	if not reason.is_empty():
-		choice_id = event.fallback
-		choice = event.choices[choice_id]
-		if observe_metrics:
-			metrics_trace.append({"kind": "event_fallback", "id": event.id, "room": room + 1,
-				"choice": choice_id, "unavailable": reason.kind})
-	notices.append({
+	if risky and not _confirm_forced_events:
+		resolve_forced_event(event)
+
+func needs_forced_event_confirmation() -> bool:
+	return _confirm_forced_events and phase == Phase.EVENT and current_room().get("risky", false)
+
+func apply_event_command(action: String, arg: Variant) -> bool:
+	var event := Registry.get_event(current_room().id)
+	if needs_forced_event_confirmation():
+		return action == "confirm_event" and resolve_forced_event(event)
+	if action != "event" or not arg is String or arg not in event_choice_ids():
+		return false
+	return choose(event.choices[arg], arg, Phase.EVENT, false)
+
+func forced_event_preview(event: Dictionary) -> Dictionary:
+	var cause := RunChoices.unavailable(event.choices[event.forced].effects, hero, cards, profile)
+	var choice_id: String = event.forced if cause.is_empty() else event.fallback
+	return {
 		"kind": "event",
 		"event_id": event.id,
 		"choice_id": choice_id,
-		"cause": reason,
-		"values": RunChoices.effect_values(choice.effects, hero, profile, difficulty, cards),
-	})
-	choose(choice, choice_id, Phase.EVENT, true)
+		"cause": cause,
+		"values": RunChoices.effect_values(event.choices[choice_id].effects, hero, profile, difficulty, cards),
+	}
+
+func resolve_forced_event(event: Dictionary) -> bool:
+	var outcome := forced_event_preview(event)
+	if observe_metrics and not outcome.cause.is_empty():
+		metrics_trace.append({"kind": "event_fallback", "id": event.id, "room": room + 1,
+			"choice": outcome.choice_id, "unavailable": outcome.cause.kind})
+	notices.append(outcome)
+	return choose(event.choices[outcome.choice_id], outcome.choice_id, Phase.EVENT, true)
 
 func event_choice_ids() -> Array:
 	var event := Registry.get_event(current_room().id)

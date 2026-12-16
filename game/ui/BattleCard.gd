@@ -16,8 +16,11 @@ const V13_HERO_CARD_IDS := [
 @export var mulligan_paid_style: StyleBox
 var drag_payload: Dictionary = {}
 var base_inspection: Callable
+var gives_block := false
 @onready var title_right_with_badge: float = $Name.offset_right
 @onready var title_font_size: int = $Name.get_theme_font_size("font_size")
+@onready var forecast_damage: Label = $Forecast/Metrics/Damage
+@onready var forecast_block: HBoxContainer = $Forecast/Metrics/Block
 
 func _ready() -> void:
 	if effect_caption_font_size > 0:
@@ -28,7 +31,9 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	picture.texture = card_art(id)
 	var model := Registry.get_card(id) if effects.is_empty() else {}
 	var unplayable: bool = model.get("card_type") == "corruption"
-	$Footer/Effects.show_effects(model.get("effects", effects), unplayable)
+	var card_effects: Dictionary = model.get("effects", effects)
+	gives_block = int(card_effects.get("block", 0)) > 0
+	$Footer/Effects.show_effects(card_effects, unplayable)
 	$Badge.visible = (cost >= 0 and not unplayable) or returnable
 	$Badge/Return.visible = returnable
 	$Badge/Diamond.visible = not returnable
@@ -78,12 +83,19 @@ func show_mulligan_price(cost: int, limited: bool = false) -> void:
 	BattleText.bind($MulliganPrice/Caption, &"text", caption)
 	BattleText.bind(self, &"tooltip_text", BattleText.join.bind(base_inspection, caption))
 
-func show_forecast(attack: Dictionary) -> void:
-	$Forecast.visible = not attack.is_empty()
-	BattleText.bind(self, &"tooltip_text", base_inspection if attack.is_empty() else
-		BattleText.join.bind(base_inspection, RunText.attack_preview.bind(attack)))
-	if $Forecast.visible:
-		$Forecast/Value.text = "→ %d" % attack.damage if not attack.immune else "→ 0 HP"
+func show_forecast(report: Dictionary) -> void:
+	var attack: Dictionary = report.get("attack", {})
+	forecast_damage.visible = not attack.is_empty()
+	forecast_block.visible = gives_block and report.has("block")
+	$Forecast.visible = forecast_damage.visible or forecast_block.visible
+	var inspection := base_inspection
+	if forecast_damage.visible:
+		forecast_damage.text = "→ %d HP" % attack.hp_lost
+		inspection = BattleText.join.bind(inspection, RunText.attack_preview.bind(attack))
+	if forecast_block.visible:
+		$Forecast/Metrics/Block/Value.text = "+%d" % report.block
+		inspection = BattleText.join.bind(inspection, Localization.text.bind("forecast.card_block", {"value": report.block}))
+	BattleText.bind(self, &"tooltip_text", inspection)
 
 func set_selection_highlight(marked: bool) -> void:
 	modulate = Color(1, 0.83, 0.55) if marked else Color.WHITE

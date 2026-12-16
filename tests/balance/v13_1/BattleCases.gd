@@ -17,10 +17,10 @@ static func baseline(qa) -> void:
 	qa.check(not Registry.get_card(INTERRUPT).effects.has("block") and int(Registry.get_card("lunge").effects.damage) == 4,
 		"B0 зберігає старий Випад і Переривальний Удар")
 
-static func run(qa) -> void:
+static func run(qa, interrupt_damage := 4, interrupt_block := 2) -> void:
 	lunge(qa)
 	new_block(qa)
-	interrupt(qa)
+	interrupt(qa, interrupt_damage, interrupt_block)
 	enemy_conditions(qa)
 	ticks(qa)
 	tick_terminals(qa)
@@ -57,17 +57,18 @@ static func new_block(qa) -> void:
 	var expired: DungeonBattle.TurnResult = qa.exchange_case(span, [])
 	qa.check(expired.enemy_block_gained == 6, "Порушення стійки не діє в T+2")
 
-static func interrupt(qa) -> void:
+static func interrupt(qa, damage: int, block: int) -> void:
 	var run: DungeonRun = qa.fixture_case(GUARD, 3, [INTERRUPT])
 	qa.seed_status(run.battle, S.BONE_WEAKNESS)
 	var none: DungeonBattle.TurnResult = qa.exchange_case(run, [INTERRUPT])
-	qa.check(none.card_effects[0].block == 2 and none.hero_block_carried == 2 and not none.card_effects[0].disrupted,
-		"Переривальний Удар створює і переносить блок без цілі")
+	qa.check(none.attacks[0].damage == damage and none.card_effects[0].block == block
+		and none.hero_block_carried == block and not none.card_effects[0].disrupted,
+		"Зрив без цілі застосовує тільки базові ефекти карти")
 	qa.advance_case(run, 2, [INTERRUPT])
 	var disrupted: DungeonBattle.TurnResult = qa.exchange_case(run, [INTERRUPT])
 	qa.check(disrupted.enemy_hp_lost == 0 and disrupted.card_effects[0].disrupted
-		and disrupted.hero_hp_lost == 8 and disrupted.response.hit_damage == [12],
-		"Старий блок поглинає атаку, герой додає 2 блоку, C відповідає без підготовки")
+		and disrupted.hero_hp_lost == 12 - 2 * block and disrupted.response.hit_damage == [12],
+		"Старий блок поглинає атаку, C відповідає без підготовки")
 	var again: DungeonRun = qa.fixture_case(GUARD, 3, [])
 	qa.exchange_case(again, [])
 	qa.advance_case(again, 3, [INTERRUPT])
@@ -76,7 +77,7 @@ static func interrupt(qa) -> void:
 	var priest: DungeonRun = qa.fixture_case(PRIEST, 2, ["vow", INTERRUPT, "guarded_step"])
 	priest.battle.hp = 6
 	var final: DungeonBattle.TurnResult = qa.exchange_case(priest, ["vow", INTERRUPT, "guarded_step"])
-	qa.check(final.seal_broken and final.attacks[0].damage == 7 and final.step_energy == 0 and final.corruption_gained == 1
+	qa.check(final.seal_broken and final.attacks[0].damage == damage + 3 and final.step_energy == 0 and final.corruption_gained == 1
 		and final.response.damage == 14, "Обітниця, умова без атаки та фіксована фаза Жерця")
 
 static func enemy_conditions(qa) -> void:
@@ -140,8 +141,12 @@ static func tick_terminals(qa) -> void:
 	priest.battle.hp = 3
 	qa.seed_status(priest.battle, S.LACERATION)
 	var transformed: DungeonBattle.TurnResult = qa.exchange_case(priest, [])
-	qa.check(transformed.periodic_enemy_hp == 2 and transformed.seal_broken and transformed.corruption_gained == 1,
+	var production: bool = priest.battle.enemy.has("hp_after_seal")
+	qa.check(transformed.periodic_enemy_hp == (3 if production else 2) and transformed.seal_broken
+		and transformed.corruption_gained == 1 and priest.battle.hp == (11 if production else 1),
 		"Летальний тик 3 активує фазу II")
+	qa.advance_case(priest, 1, [])
+	qa.check(priest.hero.energy == (4 if production else 3), "Летальний тик нараховує ЕН лише у штатному бою")
 	var immune: DungeonRun = qa.fixture_case(PRIEST, 1, ["strike"])
 	immune.battle.hp = 6
 	qa.seed_status(immune.battle, S.LACERATION)

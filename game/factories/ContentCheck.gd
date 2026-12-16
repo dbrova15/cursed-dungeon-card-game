@@ -3,8 +3,8 @@ extends RefCounted
 
 const Statuses := preload("res://game/battle/BattleStatuses.gd")
 const PROFILES := ["easy", "normal", "hardcore"]
-const CARD_EFFECTS := ["damage", "vs_block", "block", "empower", "reserve", "with_oath_block",
-	"draw_without_attacks", "next_draw", "corruption"]
+const CARD_EFFECTS := ["damage", "vs_block", "vs_attack", "block", "empower", "reserve", "with_oath_block",
+	"draw_without_attacks", "draw_with_one_attack", "next_draw", "corruption"]
 const LAB_CARD_EFFECT := "strip_enemy_block"
 const ENEMY_NUMBERS := ["damage", "block", "energy_loss_on_hit", "corruption_after_seal",
 	"damage_after_seal", "damage_after_no_attack", "corruption_on_survival", "corruption_on_hit"]
@@ -109,6 +109,10 @@ static func item_error(group: String, item: Dictionary, cards: Dictionary, actio
 static func enemy_error(enemy: Dictionary, action_count := 3, v13 := false) -> String:
 	if not number(enemy.get("hp"), 1) or not enemy.get("seal") is bool:
 		return "hp/seal"
+	if enemy.has("hp_after_seal") and (not enemy.seal or not number(enemy.hp_after_seal, 1) or enemy.hp_after_seal > enemy.hp):
+		return "hp_after_seal"
+	if enemy.has("hero_energy_after_seal") and (not enemy.seal or not number(enemy.hero_energy_after_seal)):
+		return "hero_energy_after_seal"
 	for field in ["boss","ignore_first_corruption"]:
 		if not enemy.get(field, false) is bool:
 			return field

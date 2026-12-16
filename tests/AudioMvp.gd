@@ -16,20 +16,23 @@ func verify() -> void:
 		check(AudioServer.get_bus_index(bus) > 0, "Шина %s є в міксі" % bus)
 	shell.menu.get_node("%OpenHelp").pressed.emit()
 	check(shell.menu_click.playing, "Підтверджена кнопка меню відтворює клік")
-	var difficulty := GameRoot.preferences.difficulty_id
-	GameRoot.preferences.difficulty_id = "unavailable"
-	check(shell.prepare_battle(CharacterCatalog.DEFAULT_ID) == null, "Відхилений запуск не встановлює забіг")
-	GameRoot.preferences.difficulty_id = difficulty
+	check(shell.prepare_battle("unavailable") == null, "Відхилений запуск не встановлює забіг")
 	var screen: RunScreen = shell.prepare_battle(CharacterCatalog.DEFAULT_ID)
 	check(screen != null, "Підготовлено забіг")
 	if screen != null:
 		screen.run.encounter("enemy_rotting_guard")
 		screen.run.face = 5
 		screen.refresh()
-		check(not screen.run_audio.ambience.playing and not screen.run_audio.guard_growl.playing,
+		check(not screen.run_audio.ambience.playing and not screen.enemy_intro.sound.playing,
 			"Прихований забіг ще не звучить")
 		shell.install_battle(screen)
 		verify_lifecycle(shell, screen)
+		var board := screen.get_node("Board")
+		check(board.active_token < 0 and not screen.hud.deck_motion.card_draw.playing,
+			"До підтвердження ворога кубик і роздача чекають")
+		screen.enemy_intro.continue_button.pressed.emit()
+		check(board.active_token == screen.run.roll_id and not screen.enemy_intro.sound.playing,
+			"Підтвердження зупиняє гарчання й запускає фізичний кидок")
 		await verify_cards(screen)
 		await verify_exchange(screen)
 		verify_sword_intents(screen)
@@ -56,10 +59,12 @@ func verify_lifecycle(shell: Node, screen: RunScreen) -> void:
 	var stream := ambience.stream as AudioStreamOggVorbis
 	check(ambience.playing and stream != null and stream.loop and is_zero_approx(stream.loop_offset)
 		and is_equal_approx(stream.get_length(), 44.75), "Цикл атмосфери запускається після показу")
-	check(screen.run_audio.guard_growl.playing, "Гнилий Сторож гарчить на початку зустрічі")
-	screen.run_audio.guard_growl.stop()
+	var growl: AudioStreamPlayer = screen.enemy_intro.sound
+	check(growl.playing and growl.bus == &"SFX" and growl.stream.resource_path.ends_with("undead_warrior_growl.wav"),
+		"Гнилий Сторож гарчить у попапі на шині SFX")
+	growl.stop()
 	screen.refresh()
-	check(not screen.run_audio.guard_growl.playing, "Оновлення бою не повторює гарчання")
+	check(not growl.playing, "Оновлення бою не повторює гарчання")
 	shell.open_pause()
 	check(ambience.stream_paused and shell.menu_click.playing
 		and shell.menu_click.can_process(), "Пауза заморожує атмосферу й дозволяє звук меню")
@@ -145,6 +150,9 @@ func verify_contact(screen: RunScreen) -> void:
 
 func verify_rewards(screen: RunScreen) -> void:
 	var run := screen.run
+	# Ізолюємо підтвердження нагород від попапів наступних боїв.
+	for offset in [1, 2]:
+		run.route[run.room + offset] = {"kind": "event", "id": "oath_hall", "risky": false}
 	var popup: Control = screen.hud.decision_popup
 	run.reward_ids.assign(["purified_vow", "endurance_mark", "blade"])
 	run.reward_source = "battle"
@@ -181,12 +189,19 @@ func verify_outcomes(screen: RunScreen) -> void:
 	run.route[run.room] = {"kind": "event", "id": "oath_hall", "risky": true}
 	run.enter_event(Registry.get_event("oath_hall"), true)
 	screen.refresh()
-	check(audio.blight_gain.playing, "Примусова подія озвучує отриману Скверну")
+	check(not audio.blight_gain.playing, "Попап показує примусову подію до застосування Скверни")
+	screen._on_action("confirm_event", null, run.revision)
+	check(audio.blight_gain.playing, "Підтверджена примусова подія озвучує отриману Скверну")
 	audio.blight_gain.stop()
 	run.encounter("enemy_bone_hound")
 	screen.refresh()
-	check(audio.hound_growl.playing, "Зустріч із Кістяним Псом озвучується")
-	run.finish_roll(run.roll_id)
+	var growl: AudioStreamPlayer = screen.enemy_intro.sound
+	check(growl.playing and growl.stream.resource_path.ends_with("bone_hound_growl.wav"),
+		"Зустріч із Кістяним Псом озвучується в попапі")
+	screen.enemy_intro.continue_button.pressed.emit()
+	if not await wait_until(func() -> bool: return run.phase == Phase.MULLIGAN and not screen.resolving):
+		check(false, "Роздача після представлення Кістяного Пса завершилася")
+		return
 	run.command("keep", [], run.revision)
 	screen.refresh()
 	screen._on_action("escape", null, run.revision)

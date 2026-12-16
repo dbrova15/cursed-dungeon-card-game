@@ -38,6 +38,22 @@ func check_ui() -> void:
 	check(timings.all(func(seconds: float): return is_equal_approx(seconds, 1.0)), "Усі рухи карт налаштовано на одну секунду")
 	check(main.start_new_run("easy", 11) and main.run.phase == P.ROLL_INTENT and main.run.difficulty == "easy",
 		"Старт забігу з переданою складністю")
+	var intro: Control = main.enemy_intro
+	var board := main.get_node("Board")
+	check(intro.visible and board.active_token < 0 and hud.hand.get_child_count() == 0,
+		"Попап ворога відкривається до першого кидка й роздачі")
+	var revision: int = main.run.revision
+	main._on_landed(main.run.roll_id)
+	check(main.run.revision == revision and main.run.battle.round_number == 0,
+		"Сигнал кубика під попапом не починає перший хід")
+	await click(intro.continue_button)
+	check(not intro.visible and main.displayed_roll == main.run.roll_id and not intro.sound.playing,
+		"До бою закриває попап, зупиняє звук і запускає перший кидок")
+	var first_roll: int = board.active_token
+	var launched_velocity: Vector3 = board.die.linear_velocity
+	intro.continue_button.pressed.emit()
+	check(first_roll == main.run.roll_id and board.active_token == first_roll
+		and board.die.linear_velocity == launched_velocity, "Повторне підтвердження не запускає другий кидок")
 	var roll_deadline := get_tree().create_timer(main.get_node("Board").max_roll_seconds + 0.20)
 	while main.run.phase == P.ROLL_INTENT and roll_deadline.time_left > 0.0:
 		await get_tree().physics_frame
@@ -365,6 +381,7 @@ func check_journal(main: Node, hud: Control) -> Node:
 	check(menu_requests.size() == 1 and main.start_new_run("easy", 11)
 		and not journal.panel.visible and journal.battle.turn_history.is_empty(),
 		"Повернення до меню і новий забіг відкривають порожній журнал")
+	await click(main.enemy_intro.continue_button)
 	var absorbed := DungeonBattle.TurnResult.new()
 	absorbed.enemy_block_used = 6
 	journal.show_floats(absorbed)

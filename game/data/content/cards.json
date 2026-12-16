@@ -88,10 +88,11 @@
   "lab_counterstrike": {
     "card_type": "attack",
     "cost": 1.0,
-    "description": "4 шкоди, потім 3 блоку.",
+    "description": "3 шкоди, потім 3 блоку. Якщо оголошений намір ворога містить атаку, завдає 6 шкоди замість 3.",
     "effects": {
       "block": 3.0,
-      "damage": 4.0
+      "damage": 3.0,
+      "vs_attack": 3.0
     },
     "id": "lab_counterstrike",
     "name": "Контрудар"
@@ -110,7 +111,7 @@
   "lab_deep_cut": {
     "card_type": "attack",
     "cost": 1.0,
-    "description": "4 шкоди. Розсічення на 3 майбутні тики за втрати HP.",
+    "description": "4 шкоди. Якщо цей удар знімає HP, ворог втрачає по 3 HP наприкінці двох наступних обмінів.",
     "effects": {
       "damage": 4.0,
       "status": "laceration"
@@ -132,10 +133,9 @@
   "lab_interrupting_strike": {
     "card_type": "attack",
     "cost": 1.0,
-    "description": "4 шкоди. Скасувати наявну підготовку ворога.",
+    "description": "5 шкоди. Скасовує наявну підготовку ворога навіть крізь блок. Базовий намір ворога виконується.",
     "effects": {
-      "block": 2.0,
-      "damage": 4.0,
+      "damage": 5.0,
       "disruption": true
     },
     "id": "lab_interrupting_strike",
@@ -155,14 +155,14 @@
   "lunge": {
     "card_type": "attack",
     "cost": 1.0,
-    "description": "4 шкоди. Проти ворога з блоком — 8.",
+    "description": "5 шкоди. Проти ворога з блоком — 8.",
     "effects": {
       "damage": 5.0,
       "vs_block": 3.0
     },
     "id": "lunge",
     "name": "Випад",
-    "tooltip": "Завдає 4 шкоди. Якщо перед цією атакою у ворога є блок, завдає 8 шкоди. Блок ворога поглинає завдану шкоду."
+    "tooltip": "Завдає 5 шкоди. Якщо перед цією атакою у ворога є блок, завдає 8 шкоди. Блок ворога поглинає завдану шкоду."
   },
   "oath_strike": {
     "card_type": "attack",
@@ -178,10 +178,10 @@
   "restrained_step": {
     "card_type": "skill",
     "cost": 1.0,
-    "description": "6 блоку. Хід без атак: +1 карта наступного ходу.",
+    "description": "5 блоку. Якщо за весь хід зіграно рівно одну карту атаки, доберіть 1 додаткову карту на початку наступного ходу. Спільний ліміт бонусного добору — 2 карти за хід.",
     "effects": {
-      "block": 6.0,
-      "draw_without_attacks": 1.0
+      "block": 5.0,
+      "draw_with_one_attack": 1.0
     },
     "id": "restrained_step",
     "name": "Стриманий Крок"
@@ -189,7 +189,7 @@
   "step_back": {
     "card_type": "skill",
     "cost": 1.0,
-    "description": "Доберіть 2 додаткові карти наступного ходу.",
+    "description": "Дає 3 блоку. Доберіть 2 додаткові карти на початку наступного ходу. Спільний ліміт бонусного добору — 2 карти за хід.",
     "effects": {
       "block": 3.0,
       "next_draw": 2.0

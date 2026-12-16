@@ -147,8 +147,19 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 		and "після виконання" in hud.enemy_statuses.tooltip_text and "Активний" not in hud.enemy_statuses.tooltip_text,
 		"Прикритий удар відділяє запланований блок піктограмою та підказкою")
 	var one_status_height: float = hud.enemy_statuses.size.y
-	battle.block = 2
+	battle.block = 4
 	run.command("card", 0, run.revision)
+	main.refresh()
+	await tree.process_frame
+	var strike: Button = hud.arena.staged[0]
+	var strike_forecast: Label = strike.get_node("Forecast/Metrics/Damage")
+	check.call(strike_forecast.text == "→ 2 HP" and "4 поглинуто блоком" in strike.tooltip_text,
+		"Удар на 6 проти 4 блоку прогнозує втрату 2 HP")
+	battle.block = 6
+	main.refresh()
+	await tree.process_frame
+	check.call(hud.arena.staged[0].get_node("Forecast/Metrics/Damage").text == "→ 0 HP", "Повний блок прогнозує втрату 0 HP")
+	battle.block = 2
 	run.command("card", 0, run.revision)
 	main.refresh()
 	await tree.process_frame
@@ -163,13 +174,20 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Статуси ворога стають у колонку ліворуч від портрета й розширюються донизу")
 	var lunge: Button = hud.arena.staged[1]
 	var footer: Control = lunge.get_node("Footer/Effects")
-	check.call(lunge.get_node("Forecast/Value").text == "→ 4" and footer.get_child(1).get_node("Content/Metric/Value").text == "+4"
+	check.call(lunge.get_node("Forecast/Metrics/Damage").text == "→ 4 HP" and footer.get_child(1).get_node("Content/Metric/Value").text == "+4"
 		and "4 шкоди" in lunge.tooltip_text, "Прогноз підготовленої карти окремий від базових ефектів")
+	var badge: Control = lunge.get_node("Forecast")
+	var card_bounds := lunge.get_global_rect()
+	var badge_bounds := badge.get_global_rect()
+	check.call(badge_bounds.position.y > card_bounds.end.y
+		and is_equal_approx(badge_bounds.get_center().x, card_bounds.get_center().x)
+		and badge_bounds.end.y < hud.card_summary.get_global_rect().position.y
+		and badge.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Позначка під картою не зачіпає підсумок і не перехоплює ввід")
 	run.command("undo", 0, run.revision)
 	main.refresh()
 	await tree.process_frame
 	lunge = hud.arena.staged[0]
-	check.call(lunge.get_node("Forecast/Value").text == "→ 8" and "2 поглинуто блоком" in lunge.tooltip_text
+	check.call(lunge.get_node("Forecast/Metrics/Damage").text == "→ 6 HP" and "2 поглинуто блоком" in lunge.tooltip_text
 		and "6 втрачено HP" in lunge.tooltip_text, "Повернення карти одразу оновлює результат Випаду")
 	run.command("card", 0, run.revision)
 	run.command("card", 0, run.revision)
@@ -209,8 +227,9 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	hud.relocalize_battle()
 	battle.hp = 1
 	main.refresh()
-	check.call(summary.visible and hud.arena.staged[0].get_node("Forecast").visible,
-		"За прогнозу завершення бою підсумок ряду й прогноз атаки лишаються видимими")
+	check.call(summary.visible and hud.arena.staged[0].get_node("Forecast").visible
+		and hud.arena.staged[0].get_node("Forecast/Metrics/Damage").text == "→ 1 HP",
+		"Прогноз добивання показує втрату останнього 1 HP")
 	check.call("Зал Присяг" not in hud.hero_effects.tooltip_text and "Темна Рішучість" not in summary.tooltip_text,
 		"Перед добиванням підсумок і ефекти не обіцяють наступний хід")
 	run.command("end", null, run.revision)
@@ -503,8 +522,11 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	await click.call(popup.confirm)
 	check.call(run.phase == P.ROLL_INTENT and run.room == 2 and not popup.visible
 		and run.hero.hp == 29 and run.cards.size() == deck.size() - 1
-		and hud.focus_behavior_recursive == hud.scene_focus_behavior and hud.mouse_behavior_recursive == hud.scene_mouse_behavior,
-		"Підтвердження оплачується один раз, відкриває наступну кімнату й повертає ввід")
+		and main.enemy_intro.visible and hud.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_DISABLED,
+		"Підтвердження оплачується один раз і показує ворога наступної кімнати")
+	await click.call(main.enemy_intro.continue_button)
+	check.call(not main.enemy_intro.visible and hud.focus_behavior_recursive == hud.scene_focus_behavior
+		and hud.mouse_behavior_recursive == hud.scene_mouse_behavior, "До бою відновлює ввід після нагороди")
 
 func verify_forced_diary(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -514,8 +536,13 @@ func verify_forced_diary(main: Node, hud: Control) -> void:
 	main.refresh()
 	await tree.process_frame
 	var popup = hud.decision_popup
+	check.call(run.phase == P.EVENT and popup.event_art.texture.resource_path.ends_with("/forgotten_diary.webp")
+		and popup.forced_event_ok.has_focus() and popup.event_choices.get_child_count() == 0
+		and not popup.reward_body.visible and run.cards.count("corruption") == 0,
+		"Примусовий Щоденник показує опис і чекає ОК, перш ніж додати Скверну й відкрити нагороди")
+	await click.call(popup.forced_event_ok)
 	var diary_art := (popup as Control).get_node_or_null("%DiaryArt") as TextureRect
-	check.call(shows_diary_art(diary_art), "Примусове читання одразу показує ілюстрацію Щоденника")
+	check.call(shows_diary_art(diary_art), "Примусове читання зберігає ілюстрацію на екрані нагород")
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible
 		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text
 		and hud.get_viewport().gui_get_focus_owner() == popup,
@@ -600,6 +627,7 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	await click.call(popup.reward_ok)
 	check.call(run.room == 1 and run.phase == P.ROLL_INTENT and not popup.visible and "restrained_step" in run.cards,
 		"Вибрана післябойова нагорода додається до колоди й відкриває наступну кімнату")
+	await click.call(main.enemy_intro.continue_button)
 
 func verify_temple_cleansing(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run
@@ -671,6 +699,7 @@ func verify_ritual_preview(main: Node, hud: Control, bounds: Rect2) -> void:
 			check.call(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards
 				and not popup.visible, "Ритуал застосовується після ОК без додаткового вікна · %s · %d" % [locale, count])
 			var outcome := RunText.notices(run.notices)
+			await click.call(main.enemy_intro.continue_button)
 			run.finish_roll(run.roll_id)
 			run.command("keep", [], run.revision)
 			main.refresh()

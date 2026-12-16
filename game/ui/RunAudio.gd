@@ -7,14 +7,11 @@ extends Node
 @onready var ambience: AudioStreamPlayer = $Ambience
 @onready var sword_hit: AudioStreamPlayer = $SwordHit
 @onready var shield_block: AudioStreamPlayer = $ShieldBlock
-@onready var guard_growl: AudioStreamPlayer = $GuardGrowl
-@onready var hound_growl: AudioStreamPlayer = $HoundGrowl
 @onready var blight_gain: AudioStreamPlayer = $BlightGain
 @onready var victory: AudioStreamPlayer = $Victory
 @onready var ambience_volume_db := ambience.volume_db
 
 var active := false
-var presented_battle: DungeonBattle
 var presented_corruption := 0
 var victory_played := false
 
@@ -28,12 +25,6 @@ func activate(run: DungeonRun) -> void:
 func present(run: DungeonRun) -> void:
 	if not active:
 		return
-	if presented_battle != run.battle:
-		presented_battle = run.battle
-		if presented_battle != null:
-			match String(presented_battle.enemy.id):
-				"enemy_rotting_guard": guard_growl.play()
-				"enemy_bone_hound": hound_growl.play()
 	if run.corruption_added_outside_battle > presented_corruption:
 		blight_gain.play()
 	presented_corruption = run.corruption_added_outside_battle

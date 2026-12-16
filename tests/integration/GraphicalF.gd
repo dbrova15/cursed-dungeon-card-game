@@ -187,7 +187,7 @@ func boss_fixture() -> void:
 	priest.statuses.begin_exchange()
 	screen.refresh()
 	await send("end")
-	check(not priest.seal and priest.hp == 1, "T09 · Жрець переходить у фазу II від тика")
+	check(not priest.seal and priest.hp == 11, "T09 · Жрець переходить у фазу II з 11 HP від тика")
 	screen.hud.journal.toggle_history()
 	await capture("06-boss-transition-en")
 	screen.hud.journal.toggle_history()

@@ -111,7 +111,6 @@ visible = false
 unique_name_in_owner = true
 visible = false
 size_flags_vertical = 3
-show_next_run_hint = true
 
 [node name="Help" parent="Frame/Padding/Stack" instance=ExtResource("help")]
 unique_name_in_owner = true

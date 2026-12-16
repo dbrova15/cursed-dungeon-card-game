@@ -3,11 +3,10 @@
 [ext_resource type="PackedScene" path="res://game/ui/HUD.tscn" id="hud"]
 [ext_resource type="Script" path="res://game/RunScreen.gd" id="main"]
 [ext_resource type="Script" path="res://game/ui/RunAudio.gd" id="audio"]
+[ext_resource type="PackedScene" path="res://game/ui/EnemyIntroPopup.tscn" id="enemy_intro"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/catacombs_ambience.ogg" id="ambience"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/sword_hit.wav" id="hit"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/shield_block.wav" id="shield"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/undead_warrior_growl.wav" id="guard"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/bone_hound_growl.wav" id="hound"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/blight_gain.wav" id="blight"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/victory_stinger.wav" id="victory"]
 
@@ -18,6 +17,7 @@ script = ExtResource("main")
 sound_enabled = false
 [node name="Interface" type="CanvasLayer" parent="."]
 [node name="HUD" parent="Interface" instance=ExtResource("hud")]
+[node name="EnemyIntroPopup" parent="Interface" instance=ExtResource("enemy_intro")]
 
 [node name="Audio" type="Node" parent="."]
 script = ExtResource("audio")
@@ -38,16 +38,6 @@ stream = ExtResource("shield")
 volume_db = -7.0
 bus = &"SFX"
 
-[node name="GuardGrowl" type="AudioStreamPlayer" parent="Audio"]
-stream = ExtResource("guard")
-volume_db = -8.0
-bus = &"SFX"
-
-[node name="HoundGrowl" type="AudioStreamPlayer" parent="Audio"]
-stream = ExtResource("hound")
-volume_db = -10.0
-bus = &"SFX"
-
 [node name="BlightGain" type="AudioStreamPlayer" parent="Audio"]
 stream = ExtResource("blight")
 volume_db = -3.0
@@ -57,6 +47,8 @@ bus = &"SFX"
 stream = ExtResource("victory")
 bus = &"SFX"
 
+[connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
+[connection signal="completed" from="Interface/EnemyIntroPopup" to="." method="refresh"]
 [connection signal="landed" from="Board" to="." method="_on_landed"]
 [connection signal="action" from="Interface/HUD" to="." method="_on_action"]
 [connection signal="finished" from="Audio/Victory" to="Audio" method="restore_ambience"]

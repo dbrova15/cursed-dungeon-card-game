@@ -2,6 +2,7 @@ extends Node
 
 const RunScene := preload("res://game/RunScreen.tscn")
 const IntroScreen := preload("res://game/ui/screens/IntroScreen.gd")
+const DEMO_DIFFICULTY := "hardcore"
 
 @export var intro_scene: PackedScene
 
@@ -110,7 +111,7 @@ func prepare_battle(character_id: String) -> RunScreen:
 	var next := RunScene.instantiate() as RunScreen
 	next.hide()
 	add_child(next)
-	if not next.start_new_run(GameRoot.preferences.difficulty_id, randi(), character_id):
+	if not next.start_new_run(DEMO_DIFFICULTY, randi(), character_id):
 		remove_child(next)
 		next.queue_free()
 		return null

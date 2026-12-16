@@ -32,6 +32,7 @@ func verify() -> void:
 	if battle != null:
 		hud = battle.hud
 		run = battle.run
+		await verify_enemy_intro()
 		await verify_roll_and_deal()
 		if run.phase == P.MULLIGAN:
 			await verify_mulligan_and_settings()
@@ -50,6 +51,19 @@ func verify() -> void:
 	await get_tree().create_timer(0.10).timeout
 	print("Меню паузи · перевірок %d · помилок %d" % [checks, failures])
 	get_tree().quit(int(failures > 0))
+
+func verify_enemy_intro() -> void:
+	var intro: Control = battle.enemy_intro
+	var before := snapshot()
+	escape()
+	var remaining: float = intro.timer.time_left
+	intro.continue_button.pressed.emit()
+	await get_tree().create_timer(0.15).timeout
+	check(get_tree().paused and intro.visible and intro.timer.time_left == remaining and snapshot() == before,
+		"Пауза зупиняє таймер попапу ворога та блокує підтвердження")
+	escape()
+	check(not get_tree().paused and intro.continue_button.has_focus(), "Після паузи фокус повертається на «До бою»")
+	intro.continue_button.pressed.emit()
 
 func verify_roll_and_deal() -> void:
 	await frames()
@@ -123,17 +137,18 @@ func verify_mulligan_and_settings() -> void:
 	escape()
 	pause_menu.get_node("%OpenSettings").pressed.emit()
 	var settings: Control = pause_menu.settings
+	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),
+		"Налаштування паузи фокусують активну мову")
 	settings.get_node("%English").pressed.emit()
-	settings.get_node("%Hardcore").pressed.emit()
 	await frames()
 	check(pause_menu.get_node("%Title").text == "Settings"
-		and "next run" in settings.get_node("%NextRun").text and GameRoot.preferences.difficulty_id == "hardcore",
-		"Налаштування перекладаються й пояснюють, коли застосовується складність")
+		and settings.get_node("%LanguageLabel").text == "Language" and settings.get_node("%English").button_pressed,
+		"Мова паузи оновлюється відразу")
 	check(card.get_node("Name").text == name_before, "Тексти фону очікують на продовження")
 	escape()
 	check(pause_menu.get_node("%OpenSettings").has_focus(), "Повернення з налаштувань відновлює фокус")
 	escape()
-	check(snapshot() == before and run.difficulty == "normal" and hud.selected == [0]
+	check(snapshot() == before and run.difficulty == "hardcore" and hud.selected == [0]
 		and hud.hand.get_child(0) == card and card.button_pressed and card.has_focus(),
 		"Зміна локалі не створила нові карти, не скинула вибір і фокус")
 	check(hud.title.text == "Opening Hand" and card.get_node("Name").text != name_before
@@ -313,7 +328,8 @@ func verify_transitions() -> void:
 	var replacement: Node = shell.battle
 	pause_menu.confirm.pressed.emit()
 	check(replacement != null and replacement != old_battle and shell.battle == replacement and not get_tree().paused
-		and replacement.run.difficulty == "hardcore", "Підтвердження створює один новий забіг із новою складністю")
+		and replacement.run.difficulty == "hardcore" and GameRoot.preferences.difficulty_id == "normal",
+		"Перезапуск створює один забіг Hardcore зі старим значенням Normal")
 	if replacement == null:
 		return
 	shell.open_pause()
@@ -324,6 +340,7 @@ func verify_transitions() -> void:
 	if shell.battle == null:
 		check(false, "Повторний вибір після повернення запускає забіг")
 		return
+	shell.battle.enemy_intro.continue_button.pressed.emit()
 	shell.battle.run.phase = P.WON
 	shell.battle.refresh()
 	shell.open_pause()

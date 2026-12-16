@@ -104,7 +104,7 @@ msgid "card.oath_strike.name"
 msgstr "Oath Strike"
 
 msgid "card.restrained_step.description"
-msgstr "Gain 6 block. If you make no attacks this turn, draw 1 extra card at the start of your next turn. All sources share a limit of 2 extra cards per turn."
+msgstr "Gain 5 block. If you play exactly one attack card this turn, draw 1 extra card at the start of your next turn. All sources share a limit of 2 extra cards per turn."
 
 msgid "card.restrained_step.name"
 msgstr "Measured Step"
@@ -201,7 +201,10 @@ msgstr "Choose one reward."
 msgid "decision.face_down_reward"
 msgstr "Face-down reward {position}"
 
-msgid "decision.reward_ok"
+msgid "decision.forced_event"
+msgstr "Required action — {choice}\n{detail}"
+
+msgid "decision.ok"
 msgstr "OK"
 
 msgid "decision.diary_read"
@@ -216,6 +219,9 @@ msgstr "Remove Selected"
 #. Короткий підпис у нижній частині карти.
 msgid "effect.against_block"
 msgstr "vs block"
+
+msgid "effect.against_attack"
+msgstr "vs attack"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.carry"
@@ -237,6 +243,9 @@ msgstr "next turn"
 msgid "effect.no_attacks"
 msgstr "no attacks"
 
+msgid "effect.one_attack"
+msgstr "1 attack only"
+
 #. Короткий підпис у нижній частині карти.
 msgid "effect.on_survival"
 msgstr "if alive"
@@ -252,6 +261,27 @@ msgstr "oath + block"
 #. Короткий підпис у нижній частині карти.
 msgid "effect.on_hit"
 msgstr "on HP loss"
+
+msgid "enemy_intro.continue"
+msgstr "To Battle"
+
+msgid "enemy.enemy_bone_hound.intro"
+msgstr "The Bone Hound crouches low, ready to pounce."
+
+msgid "enemy.enemy_bone_priest.intro"
+msgstr "The seals have weakened. The Bone Priest has resumed his ritual for the Rotting God."
+
+msgid "enemy.enemy_catacomb_whisper.intro"
+msgstr "A whisper rises from the dark. Blight seeps into the passage behind it."
+
+msgid "enemy.enemy_fallen_acolyte.intro"
+msgstr "The Acolyte murmurs a cursed vow and raises his weapon."
+
+msgid "enemy.enemy_forgotten_slave.intro"
+msgstr "Shackles scrape on stone. The Forgotten Slave draws back his chain for a strike."
+
+msgid "enemy.enemy_rotting_guard.intro"
+msgstr "The Rotting Guard blocks the passage, raising his shield and blade."
 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "enemy.enemy_bone_hound.intent.a.name"
@@ -459,13 +489,13 @@ msgid "help.goal.title"
 msgstr "Goal of a Run"
 
 msgid "help.hud.body"
-msgstr "Difficulty affects how many events are risky and the costs of actions such as fleeing and replacing opening cards. It applies for the whole run. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
+msgstr "The demo uses Hardcore rules. Each run has two risky events. The base cost of fleeing is 3 Blight. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
 
 msgid "help.hud.title"
 msgstr "Difficulty and HUD Symbols"
 
 msgid "help.opening.body"
-msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Additional regular cards and every Blight card cost HP based on difficulty. The full cost appears before you confirm."
+msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Replacing each additional regular card and each Blight card costs 3 HP. The full cost appears before you confirm."
 
 msgid "help.opening.title"
 msgstr "Starting a Turn and Reading Intent"
@@ -783,6 +813,9 @@ msgstr "Expected enemy block at the start of the next turn — {value}."
 msgid "forecast.attack"
 msgstr "Forecast for this attack — {damage} damage, {blocked} absorbed, {hp_lost} HP lost."
 
+msgid "forecast.card_block"
+msgstr "Forecast for this card — {value} new block."
+
 msgid "status.hero_block"
 msgstr "Active hero block — {value}. Absorbs damage during this exchange."
 
@@ -853,7 +886,7 @@ msgid "status.priest_phase_two"
 msgstr "Phase II · Possessed. Newly announced Wrath of the Rotting God is stronger and can add Blight."
 
 msgid "status.will_ready"
-msgstr "Will of the Rotting God is ready. The first lethal hit leaves the Priest at 1 HP and protects him until the next turn begins."
+msgstr "Will of the Rotting God is ready. The first lethal hit or tick brings the Priest into Phase II and protects him until the next turn begins."
 
 msgid "status.immunity"
 msgstr "Immunity from the Will of the Rotting God lasts until the start of the next turn."
@@ -863,6 +896,9 @@ msgstr "{card} — {amount} damage against active block."
 
 msgid "journal.damage_oath_block"
 msgstr "{card} — {amount} damage from the Oath of Resolve and active hero block."
+
+msgid "journal.damage_vs_attack"
+msgstr "{card} — {amount} damage against an announced enemy attack."
 
 msgid "journal.damage_empower"
 msgstr "{card} — {amount} damage from Vow."
@@ -984,9 +1020,6 @@ msgstr "Measured Step"
 msgid "reward.step_back.name"
 msgstr "Step Back"
 
-msgid "settings.difficulty"
-msgstr "Difficulty"
-
 msgid "settings.difficulty.easy"
 msgstr "Easy"
 
@@ -1035,18 +1068,18 @@ msgstr "Progress in this run will be lost. Return to the main menu?"
 msgid "pause.warning.quit"
 msgstr "Progress in this run will be lost. Quit the game?"
 
-msgid "pause.difficulty_hint"
-msgstr "Difficulty applies to the next run."
-
 msgid "passive.will_of_the_rotten_god.name"
 msgstr "Will of the Rotting God"
 
 msgid "passive.will_of_the_rotten_god.description"
 msgstr ""
-"After the first lethal blow, the Bone Priest stays at 1 HP,\n"
-"gives the hero 1 Blight, and enters phase II.\n"
+"After the first lethal hit or tick, the Bone Priest enters\n"
+"Phase II with {hp} HP and gives the hero 1 Blight.\n"
 "Further attacks deal no HP damage to him during this\n"
 "exchange. His announced action stays the same."
+
+msgid "passive.will_of_the_rotten_god.hero_energy"
+msgstr "The hero gains +{energy} energy at the start of the first full turn of Phase II."
 
 msgid "ending.title"
 msgstr "Silence Before the Dark"
@@ -1061,10 +1094,10 @@ msgid "reward.lab_counterstrike.name"
 msgstr "Counterstrike"
 
 msgid "card.lab_counterstrike.description"
-msgstr "Deal 4 damage, then gain 3 block."
+msgstr "Deal 3 damage, then gain 3 block. If the announced enemy intent includes an attack, deal 6 damage instead of 3."
 
 msgid "card.lab_counterstrike.tooltip"
-msgstr "Deal 4 damage, then gain 3 block."
+msgstr "Deal 3 damage, then gain 3 block. If the announced enemy intent includes an attack, deal 6 damage instead of 3."
 
 msgid "card.lab_decisive_charge.name"
 msgstr "Decisive Charge"
@@ -1121,10 +1154,10 @@ msgid "reward.lab_interrupting_strike.name"
 msgstr "Break the Swing"
 
 msgid "card.lab_interrupting_strike.description"
-msgstr "Deal 4 damage, then gain 2 block. Removes existing enemy preparation even through block. The enemy still performs its base intent."
+msgstr "Deal 5 damage. Remove existing enemy preparation even through block. The enemy still performs its base intent."
 
 msgid "card.lab_interrupting_strike.tooltip"
-msgstr "Deal 4 damage, then gain 2 block. Removes existing enemy preparation even through block. The enemy still performs its base intent."
+msgstr "Deal 5 damage. Remove existing enemy preparation even through block. The enemy still performs its base intent."
 
 msgid "card.lab_piercing_strike.name"
 msgstr "Piercing Strike"

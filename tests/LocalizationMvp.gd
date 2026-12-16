@@ -28,7 +28,10 @@ func verify() -> void:
 	verify_catalogs()
 	verify_rules()
 	verify_preferences(path)
+	var saved_preferences := GamePreferences.new(path)
+	check(saved_preferences.set_difficulty("easy") == OK, "Записано налаштування зі старим значенням складності")
 	GameRoot.preferences = GamePreferences.new(path)
+	GameRoot.preferences.load_values()
 	Localization.apply_locale("uk")
 	await verify_menu()
 	GameRoot.preferences = initial
@@ -63,7 +66,7 @@ func verify_catalogs() -> void:
 		var model := Registry.get_card(id)
 		require_keys(uk_keys, "card." + str(id), ["name", "description", "tooltip"] if model.has("tooltip") else ["name", "description"])
 	for id in Registry.enemies_by_id:
-		require_keys(uk_keys, "enemy." + str(id), ["name", "intent.a.name", "intent.b.name", "intent.c.name"])
+		require_keys(uk_keys, "enemy." + str(id), ["name", "intro", "intent.a.name", "intent.b.name", "intent.c.name"])
 	for id in Registry.events_by_id:
 		require_keys(uk_keys, "event." + str(id), ["name", "description"])
 		for choice_id in Registry.get_event(id).choices:
@@ -155,20 +158,20 @@ func verify_menu() -> void:
 	open_settings.pressed.emit()
 	check(settings.is_visible_in_tree() and settings.get_node("%SoundNote").text == "Налаштування звуків і музики в розробці",
 		"Заглушка звуку в налаштуваннях")
+	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),
+		"Налаштування меню фокусують активну мову")
 	var language: Button = settings.get_node("%English")
 	language.pressed.emit()
 	await get_tree().process_frame
 	check(language.button_pressed and not settings.get_node("%Ukrainian").button_pressed
 		and settings.is_visible_in_tree() and menu.get_node("%PageTitle").text == "Settings"
 		and settings.get_node("%SoundNote").text == "Sound and music settings are in development", "Екран налаштувань негайно переходить на англійську")
-	var difficulty: Button = settings.get_node("%Hardcore")
-	difficulty.set_pressed(true)
-	difficulty.pressed.emit()
 	back.pressed.emit()
 	open_help.pressed.emit()
 	await get_tree().process_frame
 	check(help.is_visible_in_tree() and help.has_focus()
-		and help.get_node("Sections/Opening/Body").text.contains("twice in a row"),
+		and help.get_node("Sections/Opening/Body").text.contains("twice in a row")
+		and help.get_node("Sections/Opening/Body").text.contains("costs 3 HP"),
 		"Англійська довідка з правилами та фокусом")
 	var scroll := InputEventKey.new()
 	scroll.keycode = KEY_PAGEDOWN
@@ -186,13 +189,17 @@ func verify_menu() -> void:
 	await confirm_character_and_intro(shell)
 	var battle: Node = shell.battle
 	check(battle != null and shell.battle == battle and battle.run.difficulty == "hardcore"
-		and battle.run.current_room().kind == "battle", "Подвійний старт запускає один забіг із потрібним профілем")
+		and battle.run.current_room().kind == "battle" and GameRoot.preferences.difficulty_id == "easy",
+		"Новий забіг запускає Hardcore зі збереженим старим значенням Easy")
 	check(not background.is_visible_in_tree() and not background_stage.is_processing()
 		and background_view.render_target_update_mode == SubViewport.UPDATE_DISABLED,
 		"Під час забігу фон меню зупиняє анімацію й рендер")
 	if battle == null:
 		return
 	var run: DungeonRun = battle.run
+	check(battle.enemy_intro.visible and battle.enemy_intro.continue_button.text == "To Battle",
+		"Знайомство з першим ворогом відкривається англійською")
+	battle.enemy_intro.continue_button.pressed.emit()
 	run.finish_roll(run.roll_id)
 	battle.refresh()
 	await get_tree().process_frame
@@ -230,7 +237,7 @@ func verify_menu() -> void:
 	check(return_button.text == "Main Menu", "Дія повернення з підсумку перекладена")
 	return_button.pressed.emit()
 	check(menu.visible and shell.battle == null and GameRoot.preferences.locale == "en"
-		and GameRoot.preferences.difficulty_id == "hardcore", "Меню після завершення зберігає налаштування")
+		and GameRoot.preferences.difficulty_id == "easy", "Меню після завершення зберігає налаштування")
 	check(background.is_visible_in_tree() and background_stage.is_processing()
 		and background_view.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE,
 		"Повернення до меню відновлює анімований фон")
@@ -241,6 +248,7 @@ func verify_menu() -> void:
 		check(false, "Повторний вибір запускає забіг")
 		shell.queue_free()
 		return
+	battle.enemy_intro.continue_button.pressed.emit()
 	battle.run.phase = P.WON
 	battle.refresh()
 	battle.hud.actions.get_child(0).pressed.emit()

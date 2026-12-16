@@ -91,8 +91,8 @@ static func attack_preview(attack: Dictionary) -> String:
 
 static func attack_effects(attack: Dictionary) -> PackedStringArray:
 	var lines: PackedStringArray = []
-	for key in ["vs_block", "oath_block", "empower", "modifier"]:
-		if int(attack[key]) != 0:
+	for key in ["vs_block", "oath_block", "vs_attack", "empower", "modifier"]:
+		if int(attack.get(key, 0)) != 0:
 			lines.append(Localization.text("journal.damage_" + key, {
 				"card": ContentText.title("card", attack.id), "amount": "%+d" % attack[key],
 			}))
@@ -204,5 +204,9 @@ static func lethal_passive_status(ready: bool) -> String:
 	var ability := Localization.text("passive.will_of_the_rotten_god.name")
 	return Localization.text("hud.passive_ready" if ready else "hud.passive_spent", {"name": ability})
 
-static func lethal_passive_detail(ready: bool) -> String:
-	return lethal_passive_status(ready) + "\n" + Localization.text("passive.will_of_the_rotten_god.description")
+static func lethal_passive_detail(ready: bool, enemy: Dictionary) -> String:
+	var detail := Localization.text("passive.will_of_the_rotten_god.description", {"hp": int(enemy.get("hp_after_seal", 1))})
+	var energy := int(enemy.get("hero_energy_after_seal", 0))
+	if energy > 0:
+		detail += "\n" + Localization.text("passive.will_of_the_rotten_god.hero_energy", {"energy": energy})
+	return lethal_passive_status(ready) + "\n" + detail

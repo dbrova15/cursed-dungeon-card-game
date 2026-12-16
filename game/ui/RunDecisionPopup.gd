@@ -13,6 +13,9 @@ const Phase := DungeonRun.Phase
 @onready var event_art: TextureRect = %EventArt
 @onready var event_description: Label = %Description
 @onready var event_choices: VBoxContainer = %Choices
+@onready var forced_event: VBoxContainer = %ForcedEvent
+@onready var forced_event_summary: Label = %ForcedEventSummary
+@onready var forced_event_ok: Button = %ForcedEventOk
 @onready var reward_hint: Label = %RewardHint
 @onready var reward_body: HBoxContainer = %RewardBody
 @onready var diary_art: TextureRect = %DiaryArt
@@ -129,6 +132,12 @@ func render_event_context(run: DungeonRun, illustration: TextureRect) -> Diction
 func render_event(run: DungeonRun) -> Button:
 	var event := render_event_context(run, event_art)
 	BattleText.bind(event_description, &"text", ContentText.field.bind("event", event.id, "description"))
+	forced_event.visible = run.needs_forced_event_confirmation()
+	event_choices.visible = not forced_event.visible
+	if forced_event.visible:
+		BattleText.bind(forced_event_summary, &"text", forced_event_text.bind(run.forced_event_preview(event)))
+		BattleText.message(forced_event_ok, "decision.ok")
+		return forced_event_ok
 	var first: Button
 	for id in run.event_choice_ids():
 		var choice: Dictionary = event.choices[id]
@@ -148,6 +157,18 @@ func render_event(run: DungeonRun) -> Button:
 		button.pressed.connect(action.emit.bind("event", id, version))
 		event_choices.add_child(button)
 	return first
+
+func forced_event_text(outcome: Dictionary) -> String:
+	var text := Localization.text("decision.forced_event", {
+		"choice": ContentText.choice(outcome.event_id, outcome.choice_id),
+		"detail": RunText.effect_summary(outcome.values),
+	})
+	var reason := RunText.reason(outcome.cause)
+	return text if reason.is_empty() else reason + "\n" + text
+
+func confirm_forced_event() -> void:
+	if forced_event.is_visible_in_tree():
+		action.emit("confirm_event", null, version)
 
 func render_targets(run: DungeonRun, diary_step: bool) -> Button:
 	var selection_title := ContentText.title.bind("reward", run.selection_id)
@@ -246,7 +267,7 @@ func forward_reward(key: String, value: Variant, revision: int) -> void:
 func render_reward_result() -> void:
 	reward_hint.hide()
 	BattleText.bind(reward_description, &"text", rewards.revealed_description())
-	BattleText.message(reward_ok, "decision.reward_ok")
+	BattleText.message(reward_ok, "decision.ok")
 	reward_description.show()
 	reward_result.show()
 

@@ -80,12 +80,9 @@ func render(ids: Array[String], version: int, planning: bool, retain_row: bool =
 func fly_from_hand(origin: Vector2, start_scale: Vector2) -> void:
 	launch_staged(get_global_transform().affine_inverse() * origin, start_scale)
 
-func show_forecast(attacks: Array[Dictionary]) -> void:
-	var by_index := {}
-	for attack in attacks:
-		by_index[attack.index] = attack
+func show_forecast(card_effects: Array[Dictionary]) -> void:
 	for index in staged.size():
-		staged[index].show_forecast(by_index.get(index, {}))
+		staged[index].show_forecast(card_effects[index] if index < card_effects.size() else {})
 
 func launch_staged(origin: Vector2, start_scale: Vector2) -> void:
 	var card := staged.back() as Button

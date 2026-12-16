@@ -79,6 +79,24 @@ autowrap_mode = 3
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
+[node name="ForcedEvent" type="VBoxContainer" parent="Panel/Margin/Content/EventBody/Details"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ForcedEventSummary" type="Label" parent="Panel/Margin/Content/EventBody/Details/ForcedEvent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="ForcedEventOk" type="Button" parent="Panel/Margin/Content/EventBody/Details/ForcedEvent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(165, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+
 [node name="RewardHint" type="Label" parent="Panel/Margin/Content"]
 unique_name_in_owner = true
 visible = false
@@ -163,6 +181,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 38)
 text = "Видалити обране"
 
+[connection signal="pressed" from="Panel/Margin/Content/EventBody/Details/ForcedEvent/ForcedEventOk" to="." method="confirm_forced_event"]
 [connection signal="pressed" from="Panel/Margin/Content/Footer/Back" to="." method="go_back"]
 [connection signal="pressed" from="Panel/Margin/Content/Footer/Confirm" to="." method="confirm_targets"]
 [connection signal="action" from="Panel/Margin/Content/RewardBody/RewardCards" to="." method="forward_reward"]

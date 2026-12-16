@@ -208,7 +208,7 @@ func undo(index: int) -> bool:
 	player.gain_energy(Registry.get_card(id).cost)
 	return true
 
-func apply_effects(effects: Dictionary, source := "") -> Dictionary:
+func apply_effects(effects: Dictionary, source := "", attack_count := 0) -> Dictionary:
 	var report := {}
 	var stripped := mini(block, int(effects.get("strip_enemy_block", 0)))
 	if stripped > 0:
@@ -225,6 +225,8 @@ func apply_effects(effects: Dictionary, source := "") -> Dictionary:
 	next_draw += int(effects.get("next_draw", 0))
 	if not attacked:
 		next_draw += int(effects.get("draw_without_attacks", 0))
+	if attack_count == 1:
+		next_draw += int(effects.get("draw_with_one_attack", 0))
 	add_corruption_cards(effects.get("corruption", 0))
 	report.draw = mini(next_draw, draw_limit) - previous_draw
 	return report
@@ -239,10 +241,9 @@ func attack(effects: Dictionary) -> Dictionary:
 	if statuses != null:
 		statuses.modifier(Statuses.MUSCLE_DECAY, "damage", int(report.after_outgoing) - int(report.nominal))
 		statuses.modifier(Statuses.BREACHED_DEFENSE, "damage", damage - int(report.after_outgoing))
-	damage_enemy_hp(maxi(0, damage - block))
+	report.hp_lost = damage_enemy_hp(maxi(0, damage - block))
 	block = maxi(0, block - damage)
 	report.blocked = block_before - block
-	report.hp_lost = hp_before - hp
 	if observe_metrics:
 		report.overkill = 0 if report.immune else maxi(0, damage - int(report.blocked) - hp_before)
 		report.phase_prevented = int(seal_broken_this_round and not report.immune)
@@ -254,9 +255,10 @@ func attack_damage(effects: Dictionary, bonus: int, enemy_block: int, hero_block
 func damage_breakdown(effects: Dictionary, bonus: int, enemy_block: int, hero_block: int) -> Dictionary:
 	var vs_block := int(effects.get("vs_block", 0)) if enemy_block > 0 else 0
 	var oath_block := int(effects.get("with_oath_block", 0)) if hero_block > 0 and carry > 0 else 0
-	var nominal := maxi(0, int(effects.damage) + bonus + attack_modifier + vs_block + oath_block)
+	var vs_attack := int(effects.get("vs_attack", 0)) if int(intent.get("hits", 0)) > 0 else 0
+	var nominal := maxi(0, int(effects.damage) + bonus + attack_modifier + vs_block + oath_block + vs_attack)
 	var report := {"damage": nominal, "empower": bonus, "modifier": attack_modifier,
-		"vs_block": vs_block, "oath_block": oath_block}
+		"vs_block": vs_block, "oath_block": oath_block, "vs_attack": vs_attack}
 	if statuses != null:
 		var outgoing := Statuses.OUTGOING_PERCENT if statuses.count(Statuses.MUSCLE_DECAY) > 0 else 100
 		var incoming := Statuses.INCOMING_PERCENT if statuses.count(Statuses.BREACHED_DEFENSE) > 0 else 100
@@ -272,8 +274,11 @@ func damage_enemy_hp(damage: int) -> int:
 	if hp == 0 and seal:
 		seal = false
 		seal_broken_this_round = true
-		hp = 1
+		hp = int(enemy.get("hp_after_seal", 1))
 		add_corruption_cards(1)
+		# У штатному бою печать відновлює HP після удару. Історичні профілі рахують 1 HP як залишок.
+		if enemy.has("hp_after_seal"):
+			return before
 	return before - hp
 
 func add_corruption_cards(count: int) -> void:
@@ -302,7 +307,6 @@ func end_turn() -> void:
 	result.number = round_number
 	result.intent_slot = intent_slot
 	result.start_effects = turn_start
-	var enemy_hp_before := hp
 	var enemy_block_before := block
 	var cards_before := collection.size()
 	if observe_metrics:
@@ -313,7 +317,6 @@ func end_turn() -> void:
 			"phase": ("I" if seal else "II") if enemy.get("boss", false) else "",
 		}
 	resolve_prepared(result)
-	result.enemy_hp_lost = enemy_hp_before - hp
 	result.enemy_block_used = enemy_block_before - block - result.enemy_block_removed
 	result.seal_broken = seal_broken_this_round
 	result.unused_empower = empower
@@ -353,6 +356,8 @@ func end_turn() -> void:
 		result.hero_block_after_response = player.block
 		result.energy_left = player.energy
 	if result.continues:
+		if result.seal_broken:
+			next_energy += int(enemy.get("hero_energy_after_seal", 0))
 		player.block = mini(carry, player.block) if player.energy > 0 else 0
 		result.hero_block_carried = player.block
 	else:
@@ -370,17 +375,18 @@ func end_turn() -> void:
 	turn_history.append(result)
 
 func resolve_prepared(result: TurnResult) -> void:
+	var attack_count := 0
 	for id in prepared:
 		if Registry.get_card(id).card_type == "attack":
-			attacked = true
-			break
+			attack_count += 1
+	attacked = attack_count > 0
 	for index in prepared.size():
 		var id := prepared[index]
 		var model := Registry.get_card(id)
 		var before_block := player.block
 		var before_draw := next_draw
 		var before_reserve := reserve
-		var report := apply_effects(model.effects, id)
+		var report := apply_effects(model.effects, id, attack_count)
 		result.enemy_block_removed += int(report.get("enemy_block_removed", 0))
 		report.id = id
 		if observe_metrics or observe_feedback:
@@ -395,6 +401,7 @@ func resolve_prepared(result: TurnResult) -> void:
 			var attack_report: Dictionary = report.attack
 			attack_report.index = index
 			attack_report.id = id
+			result.enemy_hp_lost += int(attack_report.hp_lost)
 			result.attacks.append(attack_report)
 		result.card_effects.append(report)
 		deck.discard_pile.append(id)
