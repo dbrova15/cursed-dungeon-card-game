@@ -4,6 +4,10 @@
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/bone_hound_growl.wav" id="hound"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/undead_warrior_growl.wav" id="guard"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/fallen_acolyte_prayer.wav" id="acolyte"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/forgotten_slave_chain_drag.wav" id="slave"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/catacomb_whisper_presence.wav" id="whisper"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/bone_priest_spawn.wav" id="priest"]
 
 [node name="EnemyIntroPopup" type="Control"]
 visible = false
@@ -17,8 +21,18 @@ mouse_force_pass_scroll_events = false
 theme = ExtResource("theme")
 script = ExtResource("popup")
 appearance_sounds = Dictionary[String, AudioStream]({
+"enemy_bone_priest": ExtResource("priest"),
 "enemy_bone_hound": ExtResource("hound"),
+"enemy_catacomb_whisper": ExtResource("whisper"),
+"enemy_fallen_acolyte": ExtResource("acolyte"),
+"enemy_forgotten_slave": ExtResource("slave"),
 "enemy_rotting_guard": ExtResource("guard")
+})
+appearance_volume_offsets = Dictionary[String, float]({
+"enemy_bone_priest": -2.0,
+"enemy_catacomb_whisper": 5.0,
+"enemy_fallen_acolyte": 5.0,
+"enemy_forgotten_slave": 10.0
 })
 
 [node name="Shade" type="ColorRect" parent="."]

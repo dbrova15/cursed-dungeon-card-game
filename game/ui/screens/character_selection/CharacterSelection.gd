@@ -17,8 +17,6 @@ signal confirm_requested(character_id: String)
 @onready var details_scroll: ScrollContainer = %DetailsScroll
 @onready var back_button: Button = %Back
 @onready var start_button: Button = %StartRun
-@onready var select_sound: AudioStreamPlayer = $SelectSound
-@onready var confirm_sound: AudioStreamPlayer = $ConfirmSound
 
 var selected_id := ""
 var selected_index := 0
@@ -82,8 +80,6 @@ func select_character(index: int, animated := true) -> void:
 	hero_art.texture = full_art[index]
 	details_scroll.scroll_vertical = 0
 	localize()
-	if animated:
-		select_sound.play()
 	present_preview(animated)
 
 func present_preview(animated: bool) -> void:
@@ -145,7 +141,6 @@ func request_start() -> void:
 		return
 	confirming = true
 	localize()
-	confirm_sound.play()
 	if transition_seconds > 0.0:
 		if screen_transition != null:
 			screen_transition.kill()

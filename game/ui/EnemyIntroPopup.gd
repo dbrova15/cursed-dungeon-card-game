@@ -3,23 +3,31 @@ extends Control
 signal completed
 
 @export var appearance_sounds: Dictionary[String, AudioStream]
+@export var appearance_volume_offsets: Dictionary[String, float]
 
 @onready var timer: Timer = $DisplayTimer
 @onready var sound: AudioStreamPlayer = $AppearanceSound
 @onready var continue_button: Button = %ContinueButton
+@onready var appearance_volume_db := sound.volume_db
 
 var enemy_id := ""
+var auto_dismiss := true
 
-func present(id: String, portrait: Texture2D) -> void:
+func present(id: String, portrait: Texture2D, advance_automatically := true) -> void:
 	enemy_id = id
+	auto_dismiss = advance_automatically
 	%Portrait.texture = portrait
 	localize()
 	show()
 	reset_focus.call_deferred()
 	sound.stream = appearance_sounds.get(id)
 	if sound.stream != null:
+		sound.volume_db = appearance_volume_db + appearance_volume_offsets.get(id, 0.0)
 		sound.play()
-	timer.start()
+	if auto_dismiss:
+		timer.start()
+	else:
+		timer.stop()
 
 func reset_focus() -> void:
 	if is_visible_in_tree() and not get_tree().paused:
@@ -35,11 +43,11 @@ func localize() -> void:
 	continue_button.text = Localization.text("enemy_intro.continue")
 
 func _on_display_timeout() -> void:
-	if not sound.playing:
+	if auto_dismiss and not sound.playing:
 		_on_continue_pressed()
 
 func _on_appearance_finished() -> void:
-	if timer.is_stopped():
+	if auto_dismiss and timer.is_stopped():
 		_on_continue_pressed()
 
 func _on_continue_pressed() -> void:

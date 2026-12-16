@@ -9,6 +9,14 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/shield_block.wav" id="shield"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/blight_gain.wav" id="blight"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/victory_stinger.wav" id="victory"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/forgotten_slave_chain_snap.wav" id="chain"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/fallen_acolyte_curse.wav" id="curse"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/catacomb_whisper_attack.wav" id="whisper"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/bone_priest_ritual.wav" id="ritual"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/bone_priest_seal_break.wav" id="seal"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/heal_apply.wav" id="heal"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/corruption_cleanse.wav" id="cleanse"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/defeat_stinger.wav" id="defeat"]
 
 [node name="RunScreen" type="Node2D"]
 process_mode = 1
@@ -45,6 +53,45 @@ bus = &"SFX"
 
 [node name="Victory" type="AudioStreamPlayer" parent="Audio"]
 stream = ExtResource("victory")
+volume_db = -2.0
+bus = &"SFX"
+
+[node name="Defeat" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("defeat")
+volume_db = 4.0
+bus = &"SFX"
+
+[node name="ChainLunge" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("chain")
+bus = &"SFX"
+
+[node name="AcolyteCurse" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("curse")
+bus = &"SFX"
+
+[node name="WhisperAttack" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("whisper")
+volume_db = -2.0
+bus = &"SFX"
+
+[node name="PriestRitual" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("ritual")
+volume_db = -2.0
+bus = &"SFX"
+
+[node name="PriestSeal" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("seal")
+volume_db = -3.0
+bus = &"SFX"
+
+[node name="Heal" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("heal")
+volume_db = -2.0
+bus = &"SFX"
+
+[node name="Cleanse" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("cleanse")
+volume_db = -2.0
 bus = &"SFX"
 
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
@@ -52,3 +99,4 @@ bus = &"SFX"
 [connection signal="landed" from="Board" to="." method="_on_landed"]
 [connection signal="action" from="Interface/HUD" to="." method="_on_action"]
 [connection signal="finished" from="Audio/Victory" to="Audio" method="restore_ambience"]
+[connection signal="finished" from="Audio/WhisperAttack" to="Audio" method="play_blight_gain"]

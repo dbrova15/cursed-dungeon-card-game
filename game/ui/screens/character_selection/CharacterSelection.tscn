@@ -5,7 +5,6 @@
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/background_clean.png" id="background"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/ui_button_press.wav" id="click"]
 
 [ext_resource type="Script" path="res://game/ui/screens/character_selection/LockIcon.gd" id="lock_icon"]
 [ext_resource type="Shader" path="res://game/ui/screens/character_selection/LockedPortrait.gdshader" id="locked_portrait"]
@@ -398,15 +397,6 @@ theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("start")
 theme_override_styles/hover = SubResource("start_hover")
 theme_override_styles/pressed = SubResource("start_hover")
-
-[node name="SelectSound" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("click")
-volume_db = -7.0
-
-[node name="ConfirmSound" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("click")
-volume_db = -3.0
-pitch_scale = 0.88
 
 [connection signal="pressed" from="ViewportScroll/Margins/Stack/Footer/Back" to="." method="request_back"]
 [connection signal="pressed" from="ViewportScroll/Margins/Stack/Footer/StartRun" to="." method="request_start"]

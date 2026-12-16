@@ -84,6 +84,8 @@ func verify_timing() -> void:
 	var popups := [silent, short_sound, long_sound]
 	for popup in popups:
 		add_child(popup)
+	silent.appearance_sounds = silent.appearance_sounds.duplicate()
+	silent.appearance_sounds.erase(SILENT_ENEMY)
 	var sample := AudioStreamWAV.new()
 	sample.mix_rate = 22050
 	var data := PackedByteArray()

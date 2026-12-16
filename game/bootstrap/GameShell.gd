@@ -22,9 +22,14 @@ var last_menu_click_frame := -1
 
 func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(remember_battle_focus)
-	for menu_root: Control in [menu, pause_menu]:
-		for button: BaseButton in menu_root.find_children("*", "BaseButton", true, false):
-			button.pressed.connect(play_menu_click)
+	get_tree().node_added.connect(connect_button_click)
+	for button in find_children("*", "BaseButton", true, false):
+		connect_button_click(button)
+
+func connect_button_click(node: Node) -> void:
+	var button := node as BaseButton
+	if button != null and is_ancestor_of(button) and not button.pressed.is_connected(play_menu_click):
+		button.pressed.connect(play_menu_click)
 
 func play_menu_click() -> void:
 	var frame := Engine.get_process_frames()
@@ -192,8 +197,10 @@ func quit_from_main_menu() -> void:
 func quit_application() -> void:
 	if quitting:
 		return
+	play_menu_click()
 	quitting = true
-	menu_click.stop()
 	if battle != null:
 		battle.stop_audio()
+	if menu_click.playing:
+		await menu_click.finished
 	get_tree().quit()

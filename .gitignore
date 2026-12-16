@@ -7,6 +7,14 @@
 *.import
 !/game/assets/audio/catacombs/catacombs_ambience.ogg.import
 !/game/assets/audio/catacombs/dice/*.wav.import
+!/game/assets/audio/catacombs/fallen_acolyte_*.wav.import
+!/game/assets/audio/catacombs/forgotten_slave_chain_*.wav.import
+!/game/assets/audio/catacombs/catacomb_whisper_*.wav.import
+!/game/assets/audio/catacombs/bone_priest_*.wav.import
+!/game/assets/audio/catacombs/heal_apply.wav.import
+!/game/assets/audio/catacombs/corruption_cleanse.wav.import
+!/game/assets/audio/catacombs/defeat_stinger.wav.import
+!/game/assets/audio/catacombs/victory_stinger.wav.import
 
 # Локальні налаштування експорту й тимчасові файли
 export.cfg

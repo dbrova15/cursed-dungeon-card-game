@@ -46,6 +46,8 @@ func verify() -> void:
 	await click(shell.menu.get_node("%NewGame"))
 	check(selection.visible and not shell.menu.visible and shell.intro == null and shell.battle == null,
 		"HERO-01 · mouse opens only the selection")
+	check(shell.menu_click.playing and shell.menu_click.stream.resource_path.ends_with("ui_button_press.wav"),
+		"Нова гра використовує спільний звук кнопки")
 	check(selection.selected_id == IDS[0] and selection.hero_cards[0].has_focus() and not selection.start_button.disabled,
 		"HERO-01 · default and focus")
 
@@ -157,17 +159,18 @@ func verify_rejections() -> void:
 func verify_start() -> void:
 	selection.hero_cards[0].pressed.emit()
 	check(not selection.start_button.disabled, "HERO-03 · Guardian re-enables confirmation")
-	selection.start_button.pressed.emit()
+	await click(selection.start_button)
+	check(shell.menu_click.playing, "Підтвердження персонажа використовує спільний клік")
 	selection.start_button.pressed.emit()
 	await get_tree().create_timer(0.30).timeout
 	var intro: Control = shell.intro
 	check(intro != null and shell.battle == null and not selection.visible, "HERO-04 · selection confirmation opens one intro")
 	if intro == null:
 		return
-	intro.fade_out_seconds = 0.0
+	await click(intro.continue_button)
+	check(shell.menu_click.playing, "Кнопка вступу використовує спільний клік")
 	intro.continue_button.pressed.emit()
-	intro.continue_button.pressed.emit()
-	await frames()
+	await get_tree().create_timer(intro.fade_out_seconds + 0.10).timeout
 	var screen: RunScreen = shell.battle
 	var runs := shell.get_children().filter(func(child: Node): return child is RunScreen)
 	check(screen != null and runs == [screen] and shell.intro == null, "HERO-04 · one run after repeat confirmation")
@@ -180,6 +183,16 @@ func verify_start() -> void:
 		and run.hero.energy_max == int(base.base_stats.energy_per_turn) and run.oath.id == base.starting_oath
 		and run.difficulty == "hardcore" and run.profile == Registry.difficulty_profiles.hardcore
 		and run.current_room().kind == "battle", "HERO-04 · Guardian starts the demo with the Hardcore profile")
+	var popup := screen.enemy_intro
+	var board := screen.get_node("Board")
+	check(popup.is_visible_in_tree() and popup.enemy_id == run.battle.enemy.id and board.active_token < 0,
+		"Перший ворог представлений відразу після вступу, кубик ще чекає")
+	await get_tree().create_timer(5.60).timeout
+	check(popup.is_visible_in_tree() and not popup.sound.playing and run.phase == DungeonRun.Phase.ROLL_INTENT,
+		"Перший попап лишається після завершення звуку й часу автоматичного показу")
+	await click(popup.continue_button)
+	check(not popup.visible and board.active_token == run.roll_id and shell.menu_click.playing,
+		"«До бою» відтворює клік і запускає перший кидок")
 	for difficulty_id: String in ["easy", "normal"]:
 		var trial := DungeonRun.new()
 		check(trial.start(239, difficulty_id) and trial.profile == Registry.difficulty_profiles[difficulty_id],
@@ -212,8 +225,11 @@ func frames() -> void:
 
 func finish(previous_locale: String) -> void:
 	Localization.apply_locale(previous_locale)
+	if shell.battle != null:
+		shell.return_to_menu()
 	viewport.queue_free()
-	await frames()
+	# Мікшер асинхронно звільняє звуки, зупинені при виході з бою.
+	await get_tree().create_timer(0.15).timeout
 	print("Вибір персонажа · перевірок %d · помилок %d" % [checks, failures])
 	get_tree().quit(int(failures > 0))
 

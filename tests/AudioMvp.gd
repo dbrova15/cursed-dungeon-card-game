@@ -163,11 +163,16 @@ func verify_rewards(screen: RunScreen) -> void:
 	run.reward_source = "battle"
 	run.phase = Phase.REWARD
 	screen.refresh()
+	var click: AudioStreamPlayer = screen.get_parent().menu_click
+	click.stop()
 	popup.rewards.get_child(0).get_child(0).pressed.emit()
+	check(click.playing, "Динамічна кнопка нагороди використовує спільний клік")
 	check(await wait_until(func() -> bool: return popup.reward_claim.playing), "Відкриття пропозиції озвучується")
 	check(await wait_until(func() -> bool: return popup.reward_ok.is_visible_in_tree()), "Розкрилася кнопка підтвердження")
 	popup.reward_claim.stop()
+	click.stop()
 	popup.reward_ok.pressed.emit()
+	check(click.playing, "ОК у попапі використовує спільний клік")
 	check(run.phase == Phase.TARGET and not popup.reward_claim.playing, "Підтвердження відкритої карти без дубля")
 	screen._on_action("target", [0], run.revision)
 	check(run.phase != Phase.TARGET and not popup.reward_claim.playing, "Вибір цілі після перевороту без дубля")

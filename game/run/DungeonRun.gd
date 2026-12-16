@@ -1,6 +1,8 @@
 class_name DungeonRun
 extends RefCounted
 
+signal choice_effects_applied(healed: int, corruption_removed: int)
+
 enum Phase { START, ROLL_INTENT, MULLIGAN, PLAY, ESCAPE, REWARD, EVENT, TARGET, WON, LOST }
 
 const DICE_FACE_COUNT := 6
@@ -303,12 +305,15 @@ func apply_removal(indices: Array, effects: Dictionary, choice_id: String, origi
 	descending.sort()
 	descending.reverse()
 	var removed: Array[String] = []
+	var corruption_removed := 0
 	for index in descending:
+		if cards[index] == RunChoices.CORRUPTION:
+			corruption_removed += 1
 		if observe_metrics:
 			removed.append(cards[index])
 		cards.remove_at(index)
 	clear_selection()
-	apply_choice(effects, choice_id, origin, forced, removed)
+	apply_choice(effects, choice_id, origin, forced, removed, corruption_removed)
 
 func clear_selection() -> void:
 	selection_effects = {}
@@ -316,11 +321,13 @@ func clear_selection() -> void:
 	selection_id = ""
 	selection_forced = false
 
-func apply_choice(effects: Dictionary, choice_id: String, origin: Phase, forced: bool, removed: Array[String] = []) -> void:
+func apply_choice(effects: Dictionary, choice_id: String, origin: Phase, forced: bool,
+		removed: Array[String] = [], corruption_removed := 0) -> void:
 	var cost := RunChoices.cost(effects, profile)
 	hero.hp -= cost
 	var hp_after_cost := hero.hp
 	hero.heal(effects.get("heal", 0))
+	var healed := hero.hp - hp_after_cost
 	var corruption := RunChoices.corruption(effects, difficulty)
 	add_corruption(corruption)
 	if effects.has("card"):
@@ -339,7 +346,7 @@ func apply_choice(effects: Dictionary, choice_id: String, origin: Phase, forced:
 		metrics_trace.append({"kind": "event" if origin == Phase.EVENT else "reward",
 			"id": current_room().id if origin == Phase.EVENT else choice_id,
 			"choice": choice_id, "room": room + 1, "forced": forced, "hp_cost": cost,
-			"heal": hero.hp - hp_after_cost, "corruption": corruption, "removed": removed,
+			"heal": healed, "corruption": corruption, "removed": removed,
 			"card": effects.get("card", ""), "modifiers": source,
 			"encounter": effects.has("encounter"), "offers_reward": effects.has("reward")})
 	if effects.has("encounter"):
@@ -348,6 +355,8 @@ func apply_choice(effects: Dictionary, choice_id: String, origin: Phase, forced:
 		open_rewards("diary")
 	else:
 		next_room()
+	if healed > 0 or corruption_removed > 0:
+		choice_effects_applied.emit(healed, corruption_removed)
 
 func add_corruption(count: int) -> void:
 	for unused in count:

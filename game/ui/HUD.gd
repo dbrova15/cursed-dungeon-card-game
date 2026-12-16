@@ -421,14 +421,15 @@ func option(title_key: String, key: String, value: Variant, run: DungeonRun) -> 
 	button.pressed.connect(action.emit.bind(key, value, run.revision))
 	return button
 
-func show_exchange(run: DungeonRun, sword_swing := false) -> void:
+func show_exchange(run: DungeonRun, sword_swing := false, approach_cue := Callable()) -> void:
 	journal.clear_summary()
 	BattleText.message(info, "hud.exchange")
 	var origin: Vector2 = arena.get_global_transform().affine_inverse() * intent_card.global_position
 	intent_card.hide()
 	var battle := run.battle
 	show_battle_information(run, true, {})
-	arena.resolve_localized(intent_art_id(battle), ContentText.intent.bind(battle.enemy.id, battle.intent_slot), RunText.intent.bind(battle.intent.duplicate(true)), origin, battle.intent, sword_swing)
+	arena.resolve_localized(intent_art_id(battle), ContentText.intent.bind(battle.enemy.id, battle.intent_slot),
+		RunText.intent.bind(battle.intent.duplicate(true)), origin, battle.intent, sword_swing, approach_cue)
 
 func show_turn_result(run: DungeonRun, finished_battle: DungeonBattle) -> void:
 	var outcome := ""

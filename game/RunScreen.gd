@@ -12,6 +12,7 @@ var resolving := false
 @onready var enemy_intro := $Interface/EnemyIntroPopup
 
 func _ready() -> void:
+	run.choice_effects_applied.connect(run_audio.play_choice_effects)
 	refresh()
 
 func start_new_run(difficulty_id: String, seed_value: int, character_id := CharacterCatalog.DEFAULT_ID) -> bool:
@@ -23,6 +24,8 @@ func start_new_run(difficulty_id: String, seed_value: int, character_id := Chara
 func activate_audio() -> void:
 	$Board.sound_enabled = true
 	run_audio.activate(run)
+	if introduced_roll < 0:
+		refresh()
 
 func stop_audio() -> void:
 	$Board.cancel_roll()
@@ -137,10 +140,11 @@ func finish_exchange(version: int) -> void:
 	resolving = true
 	var finished_battle := run.battle
 	var intent_art: String = hud.intent_art_id(finished_battle)
-	hud.show_exchange(run, run_audio.has_sword_swing(finished_battle, intent_art))
+	hud.show_exchange(run, run_audio.has_sword_swing(finished_battle, intent_art),
+		run_audio.approach_cue(finished_battle))
 	await hud.arena.contact
 	if run.command("end", null, version):
-		run_audio.play_exchange(finished_battle.turn_history.back(), intent_art)
+		run_audio.play_exchange(finished_battle.turn_history.back(), intent_art, finished_battle.enemy.id)
 	var discard: Tween = hud.discard_hand()
 	if run.battle == finished_battle:
 		hud.display_battle(run)
@@ -164,9 +168,10 @@ func refresh() -> void:
 	run_audio.present(run)
 	var pending_roll := run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id
 	if pending_roll and run.battle.round_number == 0 and introduced_roll != run.roll_id:
+		var auto_dismiss := introduced_roll >= 0
 		introduced_roll = run.roll_id
 		var enemy_id: String = run.battle.enemy.id
-		enemy_intro.present(enemy_id, hud.enemy_portrait(enemy_id))
+		enemy_intro.present(enemy_id, hud.enemy_portrait(enemy_id), auto_dismiss)
 	if enemy_intro.visible:
 		hud.set_battle_modal_open(true)
 		return

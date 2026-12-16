@@ -20,6 +20,7 @@ const RECOIL_SECONDS := 0.12
 @export_range(0.1, 1.0) var impact_hold_seconds := 0.24
 @export_range(0.1, 3.0) var discard_seconds := 1.0
 @export_range(0.0, 1.0, 0.01, "suffix:s") var sword_swing_lead := 0.30
+@export_range(0.0, 1.0, 0.001, "suffix:s") var contact_cue_lead := 0.214
 @export var discard_target: Control
 @export var card_play: AudioStreamPlayer
 @export var sword_swing: AudioStreamPlayer
@@ -165,7 +166,8 @@ func make_card(id: String, title: Callable, detail: Callable, effects: Dictionar
 func resolve(art_id: String, title: String, intent: String, origin: Vector2, effects: Dictionary) -> void:
 	await resolve_localized(art_id, func(): return title, func(): return intent, origin, effects)
 
-func resolve_localized(art_id: String, title: Callable, intent: Callable, origin: Vector2, effects: Dictionary, play_swing := false) -> void:
+func resolve_localized(art_id: String, title: Callable, intent: Callable, origin: Vector2,
+		effects: Dictionary, play_swing := false, approach_cue := Callable()) -> void:
 	enabled = false
 	var enemy := make_card(art_id, title, intent, effects)
 	enemy.position = origin
@@ -182,14 +184,14 @@ func resolve_localized(art_id: String, title: Callable, intent: Callable, origin
 
 	var cards := staged.duplicate()
 	cards.append(enemy)
-	await approach_contact(cards, play_swing).finished
+	await approach_contact(cards, play_swing, approach_cue).finished
 	contact.emit()
 	await recoil_from_contact(cards, enemy).finished
 	await discard_cards(cards).finished
 	enemy.queue_free()
 	settled.emit()
 
-func approach_contact(cards: Array[Button], play_swing: bool) -> Tween:
+func approach_contact(cards: Array[Button], play_swing: bool, approach_cue: Callable) -> Tween:
 	var card_size := cards[0].size
 	var gap_width := (cards.size() - 1) * CLASH_GAP
 	var available_width := size.x - 2.0 * RECOIL_DISTANCE - gap_width
@@ -204,6 +206,8 @@ func approach_contact(cards: Array[Button], play_swing: bool) -> Tween:
 	var travel := approach_seconds - RECOIL_SECONDS
 	if play_swing:
 		approach.tween_callback(sword_swing.play).set_delay(maxf(0.0, travel - sword_swing_lead))
+	if approach_cue.is_valid():
+		approach.tween_callback(approach_cue).set_delay(maxf(0.0, travel - contact_cue_lead))
 	for i in cards.size():
 		approach.tween_property(cards[i], "position", first + Vector2(i * span, 0.0), travel)
 		approach.tween_property(cards[i], "scale", Vector2.ONE * clash_scale, travel)
