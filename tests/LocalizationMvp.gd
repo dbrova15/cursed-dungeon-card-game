@@ -64,7 +64,7 @@ func verify_catalogs() -> void:
 		var model := Registry.get_card(id)
 		require_keys(uk_keys, "card." + str(id), ["name", "description", "tooltip"] if model.has("tooltip") else ["name", "description"])
 	for id in Registry.enemies_by_id:
-		require_keys(uk_keys, "enemy." + str(id), ["name", "intent.a.name", "intent.b.name", "intent.c.name"])
+		require_keys(uk_keys, "enemy." + str(id), ["name", "intro", "intent.a.name", "intent.b.name", "intent.c.name"])
 	for id in Registry.events_by_id:
 		require_keys(uk_keys, "event." + str(id), ["name", "description"])
 		for choice_id in Registry.get_event(id).choices:
@@ -195,6 +195,9 @@ func verify_menu() -> void:
 	if battle == null:
 		return
 	var run: DungeonRun = battle.run
+	check(battle.enemy_intro.visible and battle.enemy_intro.continue_button.text == "To Battle",
+		"Знайомство з першим ворогом відкривається англійською")
+	battle.enemy_intro.continue_button.pressed.emit()
 	run.finish_roll(run.roll_id)
 	battle.refresh()
 	await get_tree().process_frame
@@ -243,6 +246,7 @@ func verify_menu() -> void:
 		check(false, "Повторний вибір запускає забіг")
 		shell.queue_free()
 		return
+	battle.enemy_intro.continue_button.pressed.emit()
 	battle.run.phase = P.WON
 	battle.refresh()
 	battle.hud.actions.get_child(0).pressed.emit()

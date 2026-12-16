@@ -5,8 +5,10 @@ signal main_menu_requested
 
 var run := DungeonRun.new()
 var displayed_roll := -1
+var introduced_roll := -1
 var resolving := false
 @onready var hud := $Interface/HUD
+@onready var enemy_intro := $Interface/EnemyIntroPopup
 
 func _ready() -> void:
 	refresh()
@@ -32,6 +34,9 @@ func prepare_to_resume(locale_changed: bool) -> void:
 	hud.set_pause_focus_blocked(false)
 
 func restore_focus_after_pause(previous: Control) -> bool:
+	if enemy_intro.visible:
+		enemy_intro.reset_focus()
+		return true
 	if is_instance_valid(previous) and previous.is_visible_in_tree() and previous.focus_mode != Control.FOCUS_NONE \
 			and not (previous is BaseButton and previous.disabled):
 		previous.grab_focus()
@@ -47,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_action("cancel", null, run.revision)
 
 func _on_action(key: String, value: Variant, version: int) -> void:
-	if get_tree().paused or resolving or version != run.revision:
+	if get_tree().paused or enemy_intro.visible or resolving or version != run.revision:
 		return
 	if key == "card" and value is int and hud.deck_motion.is_returning(value):
 		return
@@ -77,7 +82,7 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 	refresh()
 
 func _on_landed(token: int) -> void:
-	if token != run.roll_id:
+	if token != run.roll_id or enemy_intro.visible:
 		return
 	if run.phase != DungeonRun.Phase.ROLL_INTENT:
 		return
@@ -132,8 +137,16 @@ func finish_exchange(version: int) -> void:
 
 func refresh() -> void:
 	hud.render(run)
+	var pending_roll := run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id
+	if pending_roll and run.battle.round_number == 0 and introduced_roll != run.roll_id:
+		introduced_roll = run.roll_id
+		var enemy_id: String = run.battle.enemy.id
+		enemy_intro.present(enemy_id, hud.enemy_portrait(enemy_id))
+	if enemy_intro.visible:
+		hud.set_battle_modal_open(true)
+		return
 	if not resolving:
 		hud.navigation.restore_focus()
-	if run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id:
+	if pending_roll:
 		displayed_roll = run.roll_id
 		$Board.roll(run.face,run.roll_id)

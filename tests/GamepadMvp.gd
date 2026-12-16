@@ -98,6 +98,10 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(get_tree().paused and shell.pause_menu.visible, "Menu відкриває паузу")
 	await press(JOY_BUTTON_B)
 	check(not get_tree().paused and run.revision == revision, "B поновлює забіг без дій у бою")
+	check(screen.enemy_intro.visible and screen.enemy_intro.continue_button.has_focus(),
+		"Геймпад після паузи фокусує кнопку «До бою»")
+	await press(JOY_BUTTON_A)
+	check(not screen.enemy_intro.visible, "A підтверджує представлення ворога")
 	if not await wait_until(func(): return run.phase == P.MULLIGAN and not screen.resolving):
 		check(false, "Початкова роздача завершилася")
 		return
@@ -236,6 +240,7 @@ func verify_choices(screen: RunScreen) -> void:
 	await press(JOY_BUTTON_A)
 	check(run.cards.size() == deck_size - 1 and run.room == 2 and not popup.visible,
 		"A застосовує очищення й переходить до наступної кімнати")
+	await press(JOY_BUTTON_A)
 
 func verify_ritual(screen: RunScreen) -> void:
 	var run := screen.run
@@ -258,8 +263,10 @@ func verify_ritual(screen: RunScreen) -> void:
 		and "Видалити 1 карту Скверни" in popup.reward_description.text and run.hero.hp == 5,
 		"Геймпад фокусує ОК після показу точної ціни й кількості")
 	await press(JOY_BUTTON_A)
-	check(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards and not popup.visible,
-		"A застосовує Ритуал без додаткового вибору")
+	check(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards
+		and not popup.visible and screen.enemy_intro.visible,
+		"A застосовує Ритуал і відкриває представлення наступного ворога")
+	await press(JOY_BUTTON_A)
 
 func navigate_to(target: Control) -> bool:
 	var start := focused()

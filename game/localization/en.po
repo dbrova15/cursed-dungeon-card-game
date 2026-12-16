@@ -259,6 +259,27 @@ msgstr "oath + block"
 msgid "effect.on_hit"
 msgstr "on HP loss"
 
+msgid "enemy_intro.continue"
+msgstr "To Battle"
+
+msgid "enemy.enemy_bone_hound.intro"
+msgstr "The Bone Hound crouches low, ready to pounce."
+
+msgid "enemy.enemy_bone_priest.intro"
+msgstr "The seals have weakened. The Bone Priest has resumed his ritual for the Rotting God."
+
+msgid "enemy.enemy_catacomb_whisper.intro"
+msgstr "A whisper rises from the dark. Blight seeps into the passage behind it."
+
+msgid "enemy.enemy_fallen_acolyte.intro"
+msgstr "The Acolyte murmurs a cursed vow and raises his weapon."
+
+msgid "enemy.enemy_forgotten_slave.intro"
+msgstr "Shackles scrape on stone. The Forgotten Slave draws back his chain for a strike."
+
+msgid "enemy.enemy_rotting_guard.intro"
+msgstr "The Rotting Guard blocks the passage, raising his shield and blade."
+
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "enemy.enemy_bone_hound.intent.a.name"
 msgstr "Double Bite"

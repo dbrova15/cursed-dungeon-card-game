@@ -32,6 +32,7 @@ func verify() -> void:
 	if battle != null:
 		hud = battle.hud
 		run = battle.run
+		await verify_enemy_intro()
 		await verify_roll_and_deal()
 		if run.phase == P.MULLIGAN:
 			await verify_mulligan_and_settings()
@@ -47,6 +48,19 @@ func verify() -> void:
 		DirAccess.remove_absolute(path)
 	print("Меню паузи · перевірок %d · помилок %d" % [checks, failures])
 	get_tree().quit(int(failures > 0))
+
+func verify_enemy_intro() -> void:
+	var intro: Control = battle.enemy_intro
+	var before := snapshot()
+	escape()
+	var remaining: float = intro.timer.time_left
+	intro.continue_button.pressed.emit()
+	await get_tree().create_timer(0.15).timeout
+	check(get_tree().paused and intro.visible and intro.timer.time_left == remaining and snapshot() == before,
+		"Пауза зупиняє таймер попапу ворога та блокує підтвердження")
+	escape()
+	check(not get_tree().paused and intro.continue_button.has_focus(), "Після паузи фокус повертається на «До бою»")
+	intro.continue_button.pressed.emit()
 
 func verify_roll_and_deal() -> void:
 	await frames()
@@ -312,6 +326,7 @@ func verify_transitions() -> void:
 	if shell.battle == null:
 		check(false, "Повторний вибір після повернення запускає забіг")
 		return
+	shell.battle.enemy_intro.continue_button.pressed.emit()
 	shell.battle.run.phase = P.WON
 	shell.battle.refresh()
 	shell.open_pause()

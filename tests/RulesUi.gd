@@ -503,8 +503,11 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	await click.call(popup.confirm)
 	check.call(run.phase == P.ROLL_INTENT and run.room == 2 and not popup.visible
 		and run.hero.hp == 29 and run.cards.size() == deck.size() - 1
-		and hud.focus_behavior_recursive == hud.scene_focus_behavior and hud.mouse_behavior_recursive == hud.scene_mouse_behavior,
-		"Підтвердження оплачується один раз, відкриває наступну кімнату й повертає ввід")
+		and main.enemy_intro.visible and hud.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_DISABLED,
+		"Підтвердження оплачується один раз і показує ворога наступної кімнати")
+	await click.call(main.enemy_intro.continue_button)
+	check.call(not main.enemy_intro.visible and hud.focus_behavior_recursive == hud.scene_focus_behavior
+		and hud.mouse_behavior_recursive == hud.scene_mouse_behavior, "До бою відновлює ввід після нагороди")
 
 func verify_forced_diary(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -600,6 +603,7 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	await click.call(popup.reward_ok)
 	check.call(run.room == 1 and run.phase == P.ROLL_INTENT and not popup.visible and "restrained_step" in run.cards,
 		"Вибрана післябойова нагорода додається до колоди й відкриває наступну кімнату")
+	await click.call(main.enemy_intro.continue_button)
 
 func verify_temple_cleansing(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run
@@ -671,6 +675,7 @@ func verify_ritual_preview(main: Node, hud: Control, bounds: Rect2) -> void:
 			check.call(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards
 				and not popup.visible, "Ритуал застосовується після ОК без додаткового вікна · %s · %d" % [locale, count])
 			var outcome := RunText.notices(run.notices)
+			await click.call(main.enemy_intro.continue_button)
 			run.finish_roll(run.roll_id)
 			run.command("keep", [], run.revision)
 			main.refresh()

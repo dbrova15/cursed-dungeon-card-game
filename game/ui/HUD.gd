@@ -161,13 +161,15 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			option("menu.main", "main_menu", null, run)
 
 func render_decisions(run: DungeonRun) -> void:
-	var modal_open: bool = decision_popup.covers(run)
+	set_battle_modal_open(decision_popup.covers(run))
+	choice_panel.render(run)
+	decision_popup.render(run)
+
+func set_battle_modal_open(modal_open: bool) -> void:
 	if modal_open:
 		journal.panel.hide()
 	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if modal_open else scene_mouse_behavior
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
-	choice_panel.render(run)
-	decision_popup.render(run)
 
 func position_message() -> void:
 	if not is_node_ready():
@@ -201,10 +203,13 @@ func update_hero(run: DungeonRun) -> void:
 			metrics.append(BattleStatusData.metric("block", run.hero.block, "status.hero_block", {}, "", "hud.block"))
 	hero_statuses.render(metrics)
 
+func enemy_portrait(id: String) -> Texture2D:
+	var portrait: Texture2D = enemy_portrait_overrides.get(id)
+	return portrait if portrait != null else CatacombArt.texture(id)
+
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle
-	var portrait: Texture2D = enemy_portrait_overrides.get(b.enemy.id)
-	$Portrait.texture = portrait if portrait != null else CatacombArt.texture(b.enemy.id)
+	$Portrait.texture = enemy_portrait(b.enemy.id)
 	BattleText.bind($Foe, &"text", ContentText.title.bind("enemy", b.enemy.id))
 	enemy_phase_stone.visible = b.enemy.seal
 	if enemy_phase_stone.visible:

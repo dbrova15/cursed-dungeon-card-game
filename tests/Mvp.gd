@@ -38,6 +38,19 @@ func check_ui() -> void:
 	check(timings.all(func(seconds: float): return is_equal_approx(seconds, 1.0)), "Усі рухи карт налаштовано на одну секунду")
 	check(main.start_new_run("easy", 11) and main.run.phase == P.ROLL_INTENT and main.run.difficulty == "easy",
 		"Старт забігу з переданою складністю")
+	var intro: Control = main.enemy_intro
+	check(intro.visible and main.get_node("Board").motion == null and hud.hand.get_child_count() == 0,
+		"Попап ворога відкривається до першого кидка й роздачі")
+	var revision: int = main.run.revision
+	main._on_landed(main.run.roll_id)
+	check(main.run.revision == revision and main.run.battle.round_number == 0,
+		"Сигнал кубика під попапом не починає перший хід")
+	await click(intro.continue_button)
+	check(not intro.visible and main.displayed_roll == main.run.roll_id and not intro.sound.playing,
+		"До бою закриває попап, зупиняє звук і запускає перший кидок")
+	var first_roll: Tween = main.get_node("Board").motion
+	intro.continue_button.pressed.emit()
+	check(main.get_node("Board").motion == first_roll, "Повторне підтвердження не запускає другий кидок")
 	await get_tree().create_timer(0.83).timeout
 	check(hud.hand.get_child_count()==5 and main.run.phase == P.MULLIGAN,"Сигнал кубика та п’ять карт")
 	await check_deal_and_mulligan(main, hud)
@@ -352,6 +365,7 @@ func check_journal(main: Node, hud: Control) -> Node:
 	check(menu_requests.size() == 1 and main.start_new_run("easy", 11)
 		and not journal.panel.visible and journal.battle.turn_history.is_empty(),
 		"Повернення до меню і новий забіг відкривають порожній журнал")
+	await click(main.enemy_intro.continue_button)
 	var absorbed := DungeonBattle.TurnResult.new()
 	absorbed.enemy_block_used = 6
 	journal.show_floats(absorbed)

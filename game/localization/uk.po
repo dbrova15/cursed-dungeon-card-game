@@ -260,6 +260,27 @@ msgstr "клятва й блок"
 msgid "effect.on_hit"
 msgstr "при шкоді"
 
+msgid "enemy_intro.continue"
+msgstr "До бою"
+
+msgid "enemy.enemy_bone_hound.intro"
+msgstr "Кістяний Пес припадає до підлоги. Мить — і він стрибне."
+
+msgid "enemy.enemy_bone_priest.intro"
+msgstr "Печаті ослабли. Кістяний Жрець відновив ритуал на славу Гнилого Бога."
+
+msgid "enemy.enemy_catacomb_whisper.intro"
+msgstr "З темряви долинає шепіт. За ним у коридор просочується Скверна."
+
+msgid "enemy.enemy_fallen_acolyte.intro"
+msgstr "Послушник шепоче проклятий обіт і здіймає зброю."
+
+msgid "enemy.enemy_forgotten_slave.intro"
+msgstr "По каменю волочаться кайдани. Забутий Раб замахується ланцюгом."
+
+msgid "enemy.enemy_rotting_guard.intro"
+msgstr "Гнилий Сторож заступає прохід, піднімаючи щит і клинок."
+
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "enemy.enemy_bone_hound.intent.a.name"
 msgstr "Подвійний укус"
