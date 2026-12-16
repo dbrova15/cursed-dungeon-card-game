@@ -27,6 +27,12 @@ const CURSED_VOW := 4
 var active := false
 var presented_corruption := 0
 var ending_played := false
+var ambience_fade: Tween
+
+func fade_in_ambience(seconds: float) -> void:
+	ambience.volume_linear = 0.0
+	ambience_fade = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	ambience_fade.tween_property(ambience, "volume_linear", db_to_linear(ambience_volume_db), seconds)
 
 func activate(run: DungeonRun) -> void:
 	if active:
@@ -44,6 +50,8 @@ func present(run: DungeonRun) -> void:
 	if not ending_played and run.phase in [DungeonRun.Phase.WON, DungeonRun.Phase.LOST]:
 		ending_played = true
 		if run.phase == DungeonRun.Phase.WON:
+			if ambience_fade != null:
+				ambience_fade.kill()
 			ambience.volume_db = ambience_volume_db + ending_ambience_reduction_db
 			victory.play()
 		else:

@@ -26,7 +26,7 @@ func verify() -> void:
 		check(not screen.run_audio.ambience.playing and not screen.enemy_intro.sound.playing,
 			"Прихований забіг ще не звучить")
 		shell.install_battle(screen)
-		verify_lifecycle(shell, screen)
+		await verify_lifecycle(shell, screen)
 		var board := screen.get_node("Board")
 		check(board.active_token < 0 and not screen.hud.deck_motion.card_draw.playing,
 			"До підтвердження ворога кубик і роздача чекають")
@@ -56,6 +56,7 @@ func verify() -> void:
 
 func verify_lifecycle(shell: Node, screen: RunScreen) -> void:
 	var ambience: AudioStreamPlayer = screen.run_audio.ambience
+	var music: AudioStreamPlayer = shell.menu_music
 	var stream := ambience.stream as AudioStreamOggVorbis
 	check(ambience.playing and stream != null and stream.loop and is_zero_approx(stream.loop_offset)
 		and is_equal_approx(stream.get_length(), 44.75), "Цикл атмосфери запускається після показу")
@@ -66,10 +67,14 @@ func verify_lifecycle(shell: Node, screen: RunScreen) -> void:
 	screen.refresh()
 	check(not growl.playing, "Оновлення бою не повторює гарчання")
 	shell.open_pause()
-	check(ambience.stream_paused and shell.menu_click.playing
+	check(ambience.stream_paused and music.stream_paused and shell.menu_click.playing
 		and shell.menu_click.can_process(), "Пауза заморожує атмосферу й дозволяє звук меню")
+	var levels := Vector2(music.volume_linear, ambience.volume_linear)
+	await get_tree().create_timer(0.15).timeout
+	check(Vector2(music.volume_linear, ambience.volume_linear).is_equal_approx(levels),
+		"На паузі рівні обох фонів завмирають")
 	shell.resume_run()
-	check(ambience.playing and not ambience.stream_paused, "Атмосфера продовжується")
+	check(ambience.playing and not ambience.stream_paused and not music.stream_paused, "Плавний перехід продовжується")
 
 func verify_cards(screen: RunScreen) -> void:
 	var draw: AudioStreamPlayer = screen.hud.deck_motion.card_draw

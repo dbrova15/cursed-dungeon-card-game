@@ -6,11 +6,16 @@ const DEMO_DIFFICULTY := "hardcore"
 
 @export var intro_scene: PackedScene
 
+@export_group("Музичні переходи")
+@export_range(0.0, 8.0, 0.1, "suffix:s") var startup_music_fade_seconds := 2.5
+@export_range(0.0, 8.0, 0.1, "suffix:s") var dungeon_crossfade_seconds := 3.0
+
 @onready var menu := $MainMenu
 @onready var character_selection: CharacterSelection = $CharacterSelection
 @onready var pause_menu := $PauseLayer/PauseMenu
 @onready var pause_access := $PauseAccess
 @onready var menu_click: AudioStreamPlayer = $MenuClick
+@onready var menu_music: AudioStreamPlayer = $MenuMusic
 @onready var intro_layer: CanvasLayer = $IntroLayer
 
 var battle: RunScreen
@@ -19,12 +24,23 @@ var battle_focus: WeakRef
 var initial_locale := ""
 var quitting := false
 var last_menu_click_frame := -1
+var menu_music_volume := 1.0
+var menu_music_fade: Tween
+
+func _enter_tree() -> void:
+	var player: AudioStreamPlayer = $MenuMusic
+	menu_music_volume = player.volume_linear
+	if startup_music_fade_seconds > 0.0:
+		player.volume_linear = 0.0
 
 func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(remember_battle_focus)
 	get_tree().node_added.connect(connect_button_click)
 	for button in find_children("*", "BaseButton", true, false):
 		connect_button_click(button)
+	if startup_music_fade_seconds > 0.0:
+		menu_music_fade = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		menu_music_fade.tween_property(menu_music, "volume_linear", menu_music_volume, startup_music_fade_seconds)
 
 func connect_button_click(node: Node) -> void:
 	var button := node as BaseButton
@@ -129,8 +145,24 @@ func install_battle(next: RunScreen) -> void:
 	menu.hide()
 	close_pause_layer()
 	battle.show()
+	transition_to_dungeon_audio()
 	battle.activate_audio()
 	pause_access.bind_slot(battle.get_pause_slot())
+
+func transition_to_dungeon_audio() -> void:
+	cancel_menu_music_fade()
+	if not menu_music.playing or dungeon_crossfade_seconds <= 0.0:
+		menu_music.stop()
+		return
+	menu_music_fade = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	menu_music_fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	menu_music_fade.tween_property(menu_music, "volume_linear", 0.0, dungeon_crossfade_seconds)
+	menu_music_fade.tween_callback(menu_music.stop)
+	battle.run_audio.fade_in_ambience(dungeon_crossfade_seconds)
+
+func cancel_menu_music_fade() -> void:
+	if menu_music_fade != null:
+		menu_music_fade.kill()
 
 func return_to_menu() -> void:
 	if battle == null or quitting:
@@ -138,6 +170,9 @@ func return_to_menu() -> void:
 	remove_battle()
 	close_pause_layer()
 	menu.show_home()
+	cancel_menu_music_fade()
+	menu_music.volume_linear = menu_music_volume
+	menu_music.play()
 
 func remove_battle() -> void:
 	pause_access.bind_slot(null)
@@ -165,6 +200,8 @@ func open_pause() -> void:
 	initial_locale = TranslationServer.get_locale()
 	battle.prepare_for_pause()
 	get_tree().paused = true
+	if menu_music.playing:
+		menu_music.stream_paused = true
 	pause_access.visible = false
 	pause_menu.open(battle.has_unfinished_run())
 
@@ -181,6 +218,7 @@ func resume_run() -> void:
 func close_pause_layer() -> void:
 	pause_menu.hide()
 	get_tree().paused = false
+	menu_music.stream_paused = false
 
 func do_pause_transition(action: StringName) -> void:
 	if not pause_menu.visible or battle == null or intro != null or quitting:
@@ -199,6 +237,8 @@ func quit_application() -> void:
 		return
 	play_menu_click()
 	quitting = true
+	cancel_menu_music_fade()
+	menu_music.stop()
 	if battle != null:
 		battle.stop_audio()
 	if menu_click.playing:

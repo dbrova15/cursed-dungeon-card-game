@@ -6,6 +6,7 @@
 # Локальні метадані імпорту Godot
 *.import
 !/game/assets/audio/catacombs/catacombs_ambience.ogg.import
+!/game/assets/audio/catacombs/the_oath_below_iron.ogg.import
 !/game/assets/audio/catacombs/dice/*.wav.import
 !/game/assets/audio/catacombs/fallen_acolyte_*.wav.import
 !/game/assets/audio/catacombs/forgotten_slave_chain_*.wav.import

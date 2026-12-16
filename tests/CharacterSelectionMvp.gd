@@ -36,6 +36,8 @@ func verify() -> void:
 	shell = SHELL.instantiate()
 	viewport.add_child(shell)
 	selection = shell.character_selection
+	var music: AudioStreamPlayer = shell.menu_music
+	var opening_level := music.volume_linear
 	await frames()
 	check(Registry.character_options.size() == IDS.size() and selection.hero_cards.size() == IDS.size(), "HERO-02 · six catalog entries and cards")
 	check(GameRoot.ready_to_play and shell.menu.visible and not selection.visible and shell.battle == null, "HERO-01 · fresh home")
@@ -43,11 +45,20 @@ func verify() -> void:
 		await finish(previous_locale)
 		return
 
+	var track := music.stream as AudioStreamOggVorbis
+	check(music.playing and track != null and track.loop and is_equal_approx(track.get_length(), 120.0),
+		"Головне меню одразу вмикає двохвилинну тему з повтором")
+	await get_tree().create_timer(0.20).timeout
+	check(is_zero_approx(opening_level) and music.volume_linear > opening_level
+		and music.volume_linear < shell.menu_music_volume, "Тема при запуску поступово наростає з нуля")
+	var music_position := music.get_playback_position()
 	await click(shell.menu.get_node("%NewGame"))
 	check(selection.visible and not shell.menu.visible and shell.intro == null and shell.battle == null,
 		"HERO-01 · mouse opens only the selection")
 	check(shell.menu_click.playing and shell.menu_click.stream.resource_path.ends_with("ui_button_press.wav"),
 		"Нова гра використовує спільний звук кнопки")
+	check(music.playing and music.get_playback_position() >= music_position and music_position > 0.0,
+		"Вибір персонажа продовжує ту саму музику з поточної позиції")
 	check(selection.selected_id == IDS[0] and selection.hero_cards[0].has_focus() and not selection.start_button.disabled,
 		"HERO-01 · default and focus")
 
@@ -55,8 +66,11 @@ func verify() -> void:
 		await click(selection.hero_cards[index])
 		verify_hero(index, "uk")
 		await capture(IDS[index])
+	music_position = music.get_playback_position()
 	await click(selection.back_button)
 	check(shell.menu.visible and not selection.visible and shell.battle == null, "HERO-01 · Back leaves no run")
+	check(music.playing and music.get_playback_position() >= music_position,
+		"Повернення з вибору до меню продовжує трек")
 	await click(shell.menu.get_node("%NewGame"))
 	check(selection.selected_id == IDS[0] and selection.hero_cards[0].has_focus(), "HERO-01 · reopen resets selection")
 
@@ -157,6 +171,8 @@ func verify_rejections() -> void:
 	check(shell.intro == null and shell.battle == null, "HERO-03 · disabled signal cannot start")
 
 func verify_start() -> void:
+	var music: AudioStreamPlayer = shell.menu_music
+	var music_position := music.get_playback_position()
 	selection.hero_cards[0].pressed.emit()
 	check(not selection.start_button.disabled, "HERO-03 · Guardian re-enables confirmation")
 	await click(selection.start_button)
@@ -167,8 +183,11 @@ func verify_start() -> void:
 	check(intro != null and shell.battle == null and not selection.visible, "HERO-04 · selection confirmation opens one intro")
 	if intro == null:
 		return
+	check(music.playing and music.get_playback_position() >= music_position,
+		"Під час вступу тема меню продовжується")
 	await click(intro.continue_button)
 	check(shell.menu_click.playing, "Кнопка вступу використовує спільний клік")
+	check(music.playing and shell.battle == null, "Тема ще звучить під час виходу зі вступу")
 	intro.continue_button.pressed.emit()
 	await get_tree().create_timer(intro.fade_out_seconds + 0.10).timeout
 	var screen: RunScreen = shell.battle
@@ -176,6 +195,13 @@ func verify_start() -> void:
 	check(screen != null and runs == [screen] and shell.intro == null, "HERO-04 · one run after repeat confirmation")
 	if screen == null:
 		return
+	var ambience: AudioStreamPlayer = screen.run_audio.ambience
+	check(music.playing and ambience.playing and ambience.volume_linear < db_to_linear(screen.run_audio.ambience_volume_db),
+		"Після вступу обидва потоки звучать під час плавного переходу")
+	var transition_levels := Vector2(music.volume_linear, ambience.volume_linear)
+	await get_tree().create_timer(0.35).timeout
+	check(music.playing and music.volume_linear < transition_levels.x and ambience.volume_linear > transition_levels.y,
+		"Тема спадає, поки атмосфера катакомб наростає")
 	var run := screen.run
 	var base := Registry.get_player_archetype(IDS[0])
 	var expected_cards := DeckFactory.create_starting_deck(Registry, base.starting_deck, false).draw_pile
@@ -188,6 +214,9 @@ func verify_start() -> void:
 	check(popup.is_visible_in_tree() and popup.enemy_id == run.battle.enemy.id and board.active_token < 0,
 		"Перший ворог представлений відразу після вступу, кубик ще чекає")
 	await get_tree().create_timer(5.60).timeout
+	check(not music.playing and is_zero_approx(music.volume_linear) and ambience.playing
+		and is_equal_approx(ambience.volume_db, screen.run_audio.ambience_volume_db),
+		"Плавний перехід закінчується штатною гучністю катакомб")
 	check(popup.is_visible_in_tree() and not popup.sound.playing and run.phase == DungeonRun.Phase.ROLL_INTENT,
 		"Перший попап лишається після завершення звуку й часу автоматичного показу")
 	await click(popup.continue_button)
@@ -197,6 +226,9 @@ func verify_start() -> void:
 		var trial := DungeonRun.new()
 		check(trial.start(239, difficulty_id) and trial.profile == Registry.difficulty_profiles[difficulty_id],
 			"HERO-04 · internal run uses the explicit profile " + difficulty_id)
+	shell.return_to_menu()
+	check(music.playing and not ambience.playing and is_equal_approx(music.volume_linear, shell.menu_music_volume),
+		"Після забігу тема меню одразу повертається до штатної гучності")
 
 func capture(id: String) -> void:
 	if screenshot_dir.is_empty():
