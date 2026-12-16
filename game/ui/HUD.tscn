@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://game/ui/RunFocus.gd" id="run_focus"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleStatusView.tscn" id="battle_status"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/card_draw.wav" id="card_draw"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/reward_claim.wav" id="card_flip"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/card_play.wav" id="card_play"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/deck_shuffle_short.wav" id="deck_shuffle"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/sword_swing_short.wav" id="sword_swing"]
@@ -704,12 +705,18 @@ stream = ExtResource("card_draw")
 max_polyphony = 2
 bus = &"SFX"
 
+[node name="CardFlip" type="AudioStreamPlayer" parent="CardAudio"]
+stream = ExtResource("card_flip")
+volume_db = 3.0
+max_polyphony = 2
+bus = &"SFX"
+
 [node name="DeckShuffle" type="AudioStreamPlayer" parent="CardAudio"]
 stream = ExtResource("deck_shuffle")
 volume_db = -6.0
 bus = &"SFX"
 
-[node name="DeckMotion" type="Control" parent="." node_paths=PackedStringArray("draw_top", "discard_top", "card_draw", "deck_shuffle")]
+[node name="DeckMotion" type="Control" parent="." node_paths=PackedStringArray("draw_top", "discard_top", "card_draw", "card_flip", "deck_shuffle")]
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
@@ -717,6 +724,7 @@ script = ExtResource("deck_motion")
 draw_top = NodePath("../DrawIcon")
 discard_top = NodePath("../DiscardIcon")
 card_draw = NodePath("../CardAudio/CardDraw")
+card_flip = NodePath("../CardAudio/CardFlip")
 deck_shuffle = NodePath("../CardAudio/DeckShuffle")
 
 [node name="DemoEnding" type="PanelContainer" parent="."]

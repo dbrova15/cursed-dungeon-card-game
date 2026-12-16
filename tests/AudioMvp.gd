@@ -73,7 +73,12 @@ func verify_lifecycle(shell: Node, screen: RunScreen) -> void:
 
 func verify_cards(screen: RunScreen) -> void:
 	var draw: AudioStreamPlayer = screen.hud.deck_motion.card_draw
+	var flip: AudioStreamPlayer = screen.hud.deck_motion.card_flip
 	check(await wait_until(func() -> bool: return draw.playing), "Рух добору запускає шелест")
+	check(not flip.playing, "У польоті сорочкою догори звук перевороту ще не грає")
+	check(flip.stream == screen.hud.decision_popup.reward_claim.stream and flip.stream != draw.stream,
+		"Переворот використовує готовий звук нагороди, окремий від шелесту добору")
+	check(await wait_until(func() -> bool: return flip.playing), "Після прильоту звучить переворот карти")
 	if not await wait_until(func() -> bool: return screen.run.phase == Phase.MULLIGAN and not screen.resolving):
 		check(false, "Роздача завершилася")
 		return

@@ -20,6 +20,7 @@ class ReturnFlight:
 @export_range(0.01, 0.3) var interval := 0.055
 @export_range(0.0, 0.3, 0.01, "suffix:s") var draw_sound_interval := 0.10
 @export var card_draw: AudioStreamPlayer
+@export var card_flip: AudioStreamPlayer
 @export var deck_shuffle: AudioStreamPlayer
 
 var active_returns: Array[ReturnFlight] = []
@@ -55,12 +56,13 @@ func deal(cards: Array[Node], available: int) -> void:
 		back.scale = Vector2.ONE * minf(scale_to_origin.x, scale_to_origin.y)
 		back.modulate.a = 0.0
 		var delay := i * interval + (deal_seconds if i >= available else 0.0)
+		var flip_start := delay + travel
+		var reveal := flip_start + flip
 		flight.tween_callback(reveal_card.bind(back)).set_delay(delay)
 		if delay - last_draw_sound_at >= draw_sound_interval:
 			last_draw_sound_at = delay
 			flight.tween_callback(card_draw.play).set_delay(delay)
-		var flip_start := delay + travel
-		var reveal := flip_start + flip
+			flight.tween_callback(card_flip.play).set_delay(flip_start)
 		flight.tween_property(back, "position", destination, travel).set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		flight.tween_property(back, "scale", target_scale, travel).set_delay(delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		flight.tween_property(back, "scale:x", 0.02, flip).set_delay(flip_start)
