@@ -147,8 +147,19 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 		and "після виконання" in hud.enemy_statuses.tooltip_text and "Активний" not in hud.enemy_statuses.tooltip_text,
 		"Прикритий удар відділяє запланований блок піктограмою та підказкою")
 	var one_status_height: float = hud.enemy_statuses.size.y
-	battle.block = 2
+	battle.block = 4
 	run.command("card", 0, run.revision)
+	main.refresh()
+	await tree.process_frame
+	var strike: Button = hud.arena.staged[0]
+	var strike_forecast: Label = strike.get_node("Forecast/Metrics/Damage")
+	check.call(strike_forecast.text == "→ 2 HP" and "4 поглинуто блоком" in strike.tooltip_text,
+		"Удар на 6 проти 4 блоку прогнозує втрату 2 HP")
+	battle.block = 6
+	main.refresh()
+	await tree.process_frame
+	check.call(hud.arena.staged[0].get_node("Forecast/Metrics/Damage").text == "→ 0 HP", "Повний блок прогнозує втрату 0 HP")
+	battle.block = 2
 	run.command("card", 0, run.revision)
 	main.refresh()
 	await tree.process_frame
@@ -163,13 +174,20 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Статуси ворога стають у колонку ліворуч від портрета й розширюються донизу")
 	var lunge: Button = hud.arena.staged[1]
 	var footer: Control = lunge.get_node("Footer/Effects")
-	check.call(lunge.get_node("Forecast/Value").text == "→ 4" and footer.get_child(1).get_node("Content/Metric/Value").text == "+4"
+	check.call(lunge.get_node("Forecast/Metrics/Damage").text == "→ 4 HP" and footer.get_child(1).get_node("Content/Metric/Value").text == "+4"
 		and "4 шкоди" in lunge.tooltip_text, "Прогноз підготовленої карти окремий від базових ефектів")
+	var badge: Control = lunge.get_node("Forecast")
+	var card_bounds := lunge.get_global_rect()
+	var badge_bounds := badge.get_global_rect()
+	check.call(badge_bounds.position.y > card_bounds.end.y
+		and is_equal_approx(badge_bounds.get_center().x, card_bounds.get_center().x)
+		and badge_bounds.end.y < hud.card_summary.get_global_rect().position.y
+		and badge.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Позначка під картою не зачіпає підсумок і не перехоплює ввід")
 	run.command("undo", 0, run.revision)
 	main.refresh()
 	await tree.process_frame
 	lunge = hud.arena.staged[0]
-	check.call(lunge.get_node("Forecast/Value").text == "→ 8" and "2 поглинуто блоком" in lunge.tooltip_text
+	check.call(lunge.get_node("Forecast/Metrics/Damage").text == "→ 6 HP" and "2 поглинуто блоком" in lunge.tooltip_text
 		and "6 втрачено HP" in lunge.tooltip_text, "Повернення карти одразу оновлює результат Випаду")
 	run.command("card", 0, run.revision)
 	run.command("card", 0, run.revision)
@@ -209,8 +227,9 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	hud.relocalize_battle()
 	battle.hp = 1
 	main.refresh()
-	check.call(summary.visible and hud.arena.staged[0].get_node("Forecast").visible,
-		"За прогнозу завершення бою підсумок ряду й прогноз атаки лишаються видимими")
+	check.call(summary.visible and hud.arena.staged[0].get_node("Forecast").visible
+		and hud.arena.staged[0].get_node("Forecast/Metrics/Damage").text == "→ 1 HP",
+		"Прогноз добивання показує втрату останнього 1 HP")
 	check.call("Зал Присяг" not in hud.hero_effects.tooltip_text and "Темна Рішучість" not in summary.tooltip_text,
 		"Перед добиванням підсумок і ефекти не обіцяють наступний хід")
 	run.command("end", null, run.revision)

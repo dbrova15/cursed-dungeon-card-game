@@ -813,6 +813,9 @@ msgstr "Expected enemy block at the start of the next turn — {value}."
 msgid "forecast.attack"
 msgstr "Forecast for this attack — {damage} damage, {blocked} absorbed, {hp_lost} HP lost."
 
+msgid "forecast.card_block"
+msgstr "Forecast for this card — {value} new block."
+
 msgid "status.hero_block"
 msgstr "Active hero block — {value}. Absorbs damage during this exchange."
 

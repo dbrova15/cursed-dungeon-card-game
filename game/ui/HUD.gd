@@ -248,7 +248,7 @@ func show_battle_information(run: DungeonRun, active_turn: bool, forecast: Dicti
 	enemy_statuses.render(BattleStatusData.enemy(battle, active_turn))
 	card_summary.render(PreparedCards.rows(battle, forecast))
 	if not forecast.is_empty():
-		arena.show_forecast(forecast.result.attacks)
+		arena.show_forecast(forecast.result.card_effects)
 
 func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bool) -> String:
 	return BattleEffectText.intent_detail(face, intent, intent, has_seal, seal_ready, {})

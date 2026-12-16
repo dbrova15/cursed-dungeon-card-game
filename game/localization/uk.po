@@ -817,6 +817,9 @@ msgstr "Прогноз блоку ворога на початку наступ�
 msgid "forecast.attack"
 msgstr "Прогноз цієї атаки — {damage} шкоди, {blocked} поглинуто блоком, {hp_lost} втрачено HP."
 
+msgid "forecast.card_block"
+msgstr "Прогноз цієї карти — {value} нового блоку."
+
 msgid "status.hero_block"
 msgstr "Активний блок героя — {value}. Поглинає шкоду в цьому обміні."
 

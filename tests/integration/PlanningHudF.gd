@@ -45,7 +45,52 @@ func verify() -> void:
 	await verify_bonus_cards()
 	await verify_periodic_marker()
 	await verify_enemy_block_card()
+	await verify_defense_forecast()
 	finish()
+
+func verify_defense_forecast() -> void:
+	Localization.apply_locale("uk")
+	run.hero.hp = run.hero.hp_max
+	run.encounter("enemy_rotting_guard")
+	run.face = 5
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	var fight := run.battle
+	fight.block = 4
+	fight.create_statuses()
+	fight.statuses.apply(Status.BONE_WEAKNESS, "intent_4")
+	fight.statuses.begin_exchange()
+	fight.deck.hand.assign(["defend", "lab_counterstrike", "strike"])
+	for index in range(3):
+		run.command("card", 0, run.revision)
+	screen.refresh()
+	await frames()
+	var row: Array[Button] = hud.arena.staged
+	if not check(row.size() == 3, "Ряд містить захист, комбіновану карту й атаку"):
+		return
+	var defense: Control = row[0].get_node("Forecast/Metrics")
+	check(not defense.get_node("Damage").is_visible_in_tree()
+		and defense.get_node("Block/Value").text == "+4" and "4 нового блоку" in row[0].tooltip_text,
+		"Кісткова неміч знижує прогноз захисту з 5 до 4 нового блоку")
+	var combined: Control = row[1].get_node("Forecast/Metrics")
+	var hit: Label = combined.get_node("Damage")
+	var block: Control = combined.get_node("Block")
+	check(hit.is_visible_in_tree() and hit.text == "→ 2 HP" and block.is_visible_in_tree()
+		and block.get_node("Value").text == "+2" and hit.get_global_rect().end.x < block.get_global_rect().position.x,
+		"Контрудар показує втрату 2 HP ворога і 2 нового блоку героя окремо")
+	var attack: Control = row[2].get_node("Forecast/Metrics")
+	check(attack.get_node("Damage").text == "→ 6 HP" and not attack.get_node("Block").is_visible_in_tree()
+		and values()[1] == "6", "Чиста атака показує лише втрату HP, підсумок блоку збігається з картами")
+	await capture("defense-forecast-uk")
+	Localization.apply_locale("en")
+	hud.relocalize_battle()
+	check("2 new block" in row[1].tooltip_text and "2 HP lost" in row[1].tooltip_text,
+		"Переклад комбінованої підказки зберігає прогноз атаки й блоку")
+	run.command("undo", 0, run.revision)
+	screen.refresh()
+	await frames()
+	check(hud.arena.staged[0].get_node("Forecast/Metrics/Block/Value").text == "+2" and values()[1] == "2",
+		"Повернення карти захисту знімає її блок і зберігає прогноз комбінованої карти")
 
 func verify_cards() -> void:
 	var fight := run.battle
