@@ -517,8 +517,13 @@ func verify_forced_diary(main: Node, hud: Control) -> void:
 	main.refresh()
 	await tree.process_frame
 	var popup = hud.decision_popup
+	check.call(run.phase == P.EVENT and popup.event_art.texture.resource_path.ends_with("/forgotten_diary.webp")
+		and popup.forced_event_ok.has_focus() and popup.event_choices.get_child_count() == 0
+		and not popup.reward_body.visible and run.cards.count("corruption") == 0,
+		"Примусовий Щоденник показує опис і чекає ОК, перш ніж додати Скверну й відкрити нагороди")
+	await click.call(popup.forced_event_ok)
 	var diary_art := (popup as Control).get_node_or_null("%DiaryArt") as TextureRect
-	check.call(shows_diary_art(diary_art), "Примусове читання одразу показує ілюстрацію Щоденника")
+	check.call(shows_diary_art(diary_art), "Примусове читання зберігає ілюстрацію на екрані нагород")
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible
 		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text
 		and hud.get_viewport().gui_get_focus_owner() == popup,

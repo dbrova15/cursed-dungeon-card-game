@@ -201,7 +201,10 @@ msgstr "Choose one reward."
 msgid "decision.face_down_reward"
 msgstr "Face-down reward {position}"
 
-msgid "decision.reward_ok"
+msgid "decision.forced_event"
+msgstr "Required action — {choice}\n{detail}"
+
+msgid "decision.ok"
 msgstr "OK"
 
 msgid "decision.diary_read"

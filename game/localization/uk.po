@@ -202,7 +202,10 @@ msgstr "Оберіть одну нагороду."
 msgid "decision.face_down_reward"
 msgstr "Закрита нагорода №{position}"
 
-msgid "decision.reward_ok"
+msgid "decision.forced_event"
+msgstr "Обов’язкова дія — {choice}\n{detail}"
+
+msgid "decision.ok"
 msgstr "ОК"
 
 msgid "decision.diary_read"

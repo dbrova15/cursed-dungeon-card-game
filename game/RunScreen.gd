@@ -3,7 +3,7 @@ extends Node2D
 
 signal main_menu_requested
 
-var run := DungeonRun.new()
+var run := DungeonRun.new(true)
 var displayed_roll := -1
 var introduced_roll := -1
 var resolving := false

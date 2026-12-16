@@ -1,0 +1,136 @@
+extends Node
+
+const SCREEN := preload("res://game/RunScreen.tscn")
+const P := DungeonRun.Phase
+const AFTER_CONFIRM := {
+	"oath_hall": P.ROLL_INTENT,
+	"bone_altar": P.TARGET,
+	"forgotten_diary": P.REWARD,
+	"broken_seals": P.ROLL_INTENT,
+	"temple": P.ROLL_INTENT,
+	"corridor": P.ROLL_INTENT,
+	"dim_stream": P.ROLL_INTENT,
+}
+
+var viewport: SubViewport
+var checks := 0
+var failures := 0
+
+func _ready() -> void:
+	verify.call_deferred()
+
+func verify() -> void:
+	viewport = SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	add_child(viewport)
+	for locale: String in Localization.LOCALES:
+		Localization.apply_locale(locale)
+		for id: String in AFTER_CONFIRM:
+			await verify_event(id, locale)
+	await verify_altar_fallback()
+	viewport.queue_free()
+	# Звуковому мікшеру потрібен час, щоб звільнити щойно запущене гарчання після закриття сцени.
+	await get_tree().create_timer(0.1).timeout
+	print("Примусові події · перевірок %d · помилок %d" % [checks, failures])
+	get_tree().quit(int(failures > 0))
+
+func open_event(id: String, hp: int) -> RunScreen:
+	var screen := SCREEN.instantiate() as RunScreen
+	viewport.add_child(screen)
+	if not screen.run.start(19, "hardcore"):
+		push_error("Не вдалося запустити штатний забіг Hardcore")
+		get_tree().quit(2)
+		return screen
+	screen.run.route[1] = {"kind": "event", "id": id, "risky": true}
+	screen.run.route[2] = {"kind": "battle", "id": "enemy_rotting_guard"}
+	screen.run.hero.hp = hp
+	screen.run.add_corruption(1)
+	screen.run.next_room()
+	screen.refresh()
+	return screen
+
+func verify_event(id: String, locale: String) -> void:
+	var screen := open_event(id, 27)
+	var run := screen.run
+	var popup: Control = screen.hud.decision_popup
+	var scope := "%s · %s" % [id, locale]
+	for frame in 3:
+		await get_tree().process_frame
+	var button: Button = popup.forced_event_ok
+	var summary: Label = popup.forced_event_summary
+	var art: TextureRect = popup.event_art
+	var bounds := Rect2(Vector2.ZERO, Vector2(viewport.size))
+	var choice: String = Registry.get_event(id).forced
+	check(run.phase == P.EVENT and run.room == 1 and popup.visible and art.is_visible_in_tree()
+		and art.texture == CatacombArt.texture(id) and popup.heading.text == ContentText.title("event", id)
+		and popup.event_description.text == ContentText.field("event", id, "description")
+		and not popup.event_choices.visible and not popup.target_scroll.visible and not popup.reward_body.visible,
+		"Видно опис і власну ілюстрацію без списку дій · " + scope)
+	check(button.has_focus() and button.text == ("ОК" if locale == "uk" else "OK")
+		and summary.text.contains(ContentText.choice(id, choice)) and bounds.encloses(button.get_global_rect())
+		and summary.get_global_rect().position.y >= popup.event_description.get_global_rect().end.y
+		and summary.get_visible_line_count() == summary.get_line_count(), "Повний текст під описом і доступне ОК · " + scope)
+	var revision := run.revision
+	var rng_state := run.rng.state
+	check(not run.command("event", Registry.get_event(id).safe, revision)
+		and not run.command("confirm_event", null, revision - 1) and not run.command("back", null, revision)
+		and run.revision == revision and run.rng.state == rng_state and run.hero.hp == 27
+		and run.cards.count("corruption") == 1 and run.notices.is_empty(), "Подія чекає чинного ОК без витрат · " + scope)
+	press_enter()
+	check(run.phase == AFTER_CONFIRM[id] and run.revision == revision + 1 and not popup.forced_event.is_visible_in_tree()
+		and not run.command("confirm_event", null, revision), "ОК продовжує подію рівно один раз · " + scope)
+	if id == "bone_altar":
+		check(run.selection_forced and popup.target_scroll.visible and not popup.back.visible and popup.confirm.disabled
+			and run.hero.hp == 27 and run.cards.count("corruption") == 1, "Спершу обирається карта для жертви · " + scope)
+		var count := run.cards.size()
+		var first: Button = popup.target_grid.get_child(0)
+		first.button_pressed = true
+		popup.confirm.pressed.emit()
+		check(run.hero.hp == 23 and run.cards.size() == count - 1 and run.cards.count("corruption") == 1,
+			"Підтвердження жертви стягує 4 HP і прибирає звичайну карту · " + scope)
+	if id == "corridor":
+		check(run.room == 1 and run.battle.enemy.id == run.reserve_enemy and screen.enemy_intro.visible,
+			"ОК у Коридорі відкриває попап резервного ворога · " + scope)
+	screen.free()
+
+func verify_altar_fallback() -> void:
+	Localization.apply_locale("uk")
+	viewport.size = Vector2i(1920, 1080)
+	var screen := open_event("bone_altar", 4)
+	var run := screen.run
+	var popup: Control = screen.hud.decision_popup
+	for frame in 3:
+		await get_tree().process_frame
+	var summary: Label = popup.forced_event_summary
+	check(run.phase == P.EVENT and run.hero.hp == 4 and run.cards.count("corruption") == 1
+		and summary.text.contains("Пройти") and summary.text.contains("Скверна +1")
+		and summary.text.contains("Потрібно щонайменше 5 HP"), "Недоступна жертва пояснює примусовий прохід до ОК")
+	var revision := run.revision
+	screen.prepare_for_pause()
+	get_tree().paused = true
+	popup.forced_event_ok.pressed.emit()
+	check(run.revision == revision and run.phase == P.EVENT and run.cards.count("corruption") == 1,
+		"Пауза блокує застосування примусової дії")
+	Localization.apply_locale("en")
+	screen.prepare_to_resume(true)
+	get_tree().paused = false
+	screen.restore_focus_after_pause(popup.forced_event_ok)
+	check(popup.forced_event_ok.has_focus() and summary.text.contains("Blight +1")
+		and summary.get_visible_line_count() == summary.get_line_count(), "Переклад відкритого попапу зберігає фокус і повний текст")
+	press_enter()
+	check(run.room == 2 and run.phase == P.ROLL_INTENT and run.hero.hp == 4 and run.cards.count("corruption") == 2,
+		"ОК застосовує запасну дію без втрати HP чи вибору карти")
+	screen.free()
+
+func press_enter() -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_ENTER
+		key.pressed = pressed
+		viewport.push_input(key, true)
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)
