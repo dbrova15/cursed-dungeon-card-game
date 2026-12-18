@@ -19,7 +19,7 @@
 | ID карти або дії | Файл WebP | Погоджена версія | SHA-256 PNG |
 | --- | --- | --- | --- |
 | `lab_counterstrike` | `lab_counterstrike.webp` | v1 · варіант A | `cbf342407f8b829fe7b8d2c99b566c35d503fc83ece981f42fe9276698061002` |
-| `lab_decisive_charge` | `lab_decisive_charge.webp` | Варіант A | `b486fd4dc58c11161920f3d0b4484e832af524f332b169d6a48c023ce434a252` |
+| `lab_decisive_charge` | `lab_decisive_charge.webp` | Варіант A з очищеним щитом | `9b3da8a0785bde8fbadfedfd2855c86e5d48606e1839f66b98c7e9ad67f14587` |
 | `lab_injuring_strike` | `lab_injuring_strike.webp` | v12 | `e82b88fd33c7041c9ac29639085f9da8b7c836a854c64cd3cc1e325b941f7234` |
 | `lab_break_stance` | `lab_break_stance.webp` | v7 | `a85be9a02b4660b0cfdafc8099a4a7cc66fdd2b55b1512a752f355364408199a` |
 | `lab_deep_cut` | `lab_deep_cut.webp` | v3 | `178c97c2c68e4de8da6f576b8462804c041ac2d7d518b9c6a3c9dcf7c485c59e` |
