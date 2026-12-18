@@ -88,9 +88,15 @@ func check_ui() -> void:
 	var metric: Label = card.get_node("Footer/Effects").get_child(0).get_node("Content/Metric/Value")
 	check(metric.text == str(int(model.effects.damage)) and String(model.tooltip) in card.tooltip_text,
 		"На карті видно шкоду, повні правила доступні в підказці")
-	await drag(card, Vector2(205, 454))
+	var play_sound: AudioStreamPlayer = hud.arena.card_play
+	var check_pickup_sound := func() -> void:
+		check(get_viewport().gui_is_dragging() and play_sound.playing, "Карта озвучується при підхопленні")
+		play_sound.stop()
+	await drag(card, Vector2(205, 454), check_pickup_sound)
 	check(main.run.battle.prepared.is_empty(), "Відпускання поза ареною")
-	await drag(card, hud.arena.get_global_rect().get_center())
+	check(not play_sound.playing, "Відпускання поза ареною не повторює звук")
+	await drag(card, hud.arena.get_global_rect().get_center(), check_pickup_sound)
+	check(not play_sound.playing, "Відпускання на арені не повторює звук підхоплення")
 	check(main.run.hero.energy==2 and hud.hand.get_child_count()==4 and hud.arena.staged.size()==1,"Перетягування на арену")
 	var positions_after_play: Array[Vector2] = []
 	for remaining: Control in hud.hand.get_children():
@@ -121,6 +127,7 @@ func check_ui() -> void:
 	clicked.pressed.connect(func():
 		var launched: Button = hud.arena.staged[1]
 		check(launched.global_position.is_equal_approx(origin) and hud.arena.arrivals.has(launched), "Клік запускає карту з руки")
+		check(play_sound.playing, "Звичайний клік озвучує політ карти")
 	, CONNECT_ONE_SHOT)
 	await click(clicked)
 	var landing: Button = hud.arena.staged[1]
@@ -435,7 +442,7 @@ func click(button: Button) -> void:
 	await get_tree().process_frame
 
 
-func drag(button: Button, target: Vector2) -> void:
+func drag(button: Button, target: Vector2, on_lift: Callable) -> void:
 	await get_tree().process_frame
 	var start := button.get_global_rect().get_center()
 	var down := InputEventMouseButton.new()
@@ -444,7 +451,9 @@ func drag(button: Button, target: Vector2) -> void:
 	down.pressed = true
 	get_viewport().push_input(down, true)
 	var previous := start
-	for position in [start + Vector2(0,-24), target]:
+	var points := [start + Vector2(0, -24), target]
+	for index in points.size():
+		var position: Vector2 = points[index]
 		var motion := InputEventMouseMotion.new()
 		motion.position = position
 		motion.relative = position - previous
@@ -452,6 +461,8 @@ func drag(button: Button, target: Vector2) -> void:
 		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
 		get_viewport().push_input(motion, true)
 		await get_tree().process_frame
+		if index == 0:
+			on_lift.call()
 	var up := InputEventMouseButton.new()
 	up.position = target
 	up.button_index = MOUSE_BUTTON_LEFT

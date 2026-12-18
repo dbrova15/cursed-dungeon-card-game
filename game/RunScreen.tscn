@@ -49,6 +49,10 @@ stream = ExtResource("hit")
 volume_db = -7.0
 bus = &"SFX"
 
+[node name="SwordHitDelay" type="Timer" parent="Audio"]
+wait_time = 0.16
+one_shot = true
+
 [node name="ShieldBlock" type="AudioStreamPlayer" parent="Audio"]
 stream = ExtResource("shield")
 volume_db = -7.0
@@ -58,6 +62,10 @@ bus = &"SFX"
 stream = ExtResource("blight")
 volume_db = -3.0
 bus = &"SFX"
+
+[node name="HealBlightDelay" type="Timer" parent="Audio"]
+wait_time = 0.24
+one_shot = true
 
 [node name="Victory" type="AudioStreamPlayer" parent="Audio"]
 stream = ExtResource("victory")
@@ -87,6 +95,10 @@ bus = &"SFX"
 stream = ExtResource("ritual")
 volume_db = -2.0
 bus = &"SFX"
+
+[node name="PriestRitualDelay" type="Timer" parent="Audio"]
+wait_time = 0.3
+one_shot = true
 
 [node name="PriestSeal" type="AudioStreamPlayer" parent="Audio"]
 stream = ExtResource("seal")
@@ -146,5 +158,9 @@ bus = &"SFX"
 [connection signal="completed" from="Interface/EnemyIntroPopup" to="." method="refresh"]
 [connection signal="landed" from="Board" to="." method="_on_landed"]
 [connection signal="action" from="Interface/HUD" to="." method="_on_action"]
+[connection signal="timeout" from="Audio/SwordHitDelay" to="Audio/SwordHit" method="play"]
+[connection signal="timeout" from="Audio/HealBlightDelay" to="Audio" method="play_blight_gain"]
+[connection signal="timeout" from="Audio/PriestRitualDelay" to="Audio/PriestRitual" method="play"]
 [connection signal="finished" from="Audio/Victory" to="Audio" method="restore_ambience"]
 [connection signal="finished" from="Audio/WhisperAttack" to="Audio" method="play_blight_gain"]
+[connection signal="finished" from="Audio/DiaryRead" to="Audio" method="finish_diary_read"]

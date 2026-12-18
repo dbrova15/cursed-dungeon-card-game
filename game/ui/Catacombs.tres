@@ -114,8 +114,35 @@ bg_color = Color(0.65, 0.48, 0.22, 0.13)
 [sub_resource type="StyleBoxFlat" id="bar_action_pressed"]
 bg_color = Color(0.65, 0.48, 0.22, 0.24)
 
+[sub_resource type="StyleBoxFlat" id="volume_track"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.32, 0.28, 0.22, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="volume_fill"]
+bg_color = Color(0.65, 0.49, 0.27, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="volume_fill_highlight"]
+bg_color = Color(0.88, 0.68, 0.37, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
 [resource]
 default_font_size = 16
+VolumeSlider/base_type = &"HSlider"
+VolumeSlider/styles/slider = SubResource("volume_track")
+VolumeSlider/styles/grabber_area = SubResource("volume_fill")
+VolumeSlider/styles/grabber_area_highlight = SubResource("volume_fill_highlight")
 Panel/styles/panel = SubResource("slate")
 ChoiceFrame/base_type = &"PanelContainer"
 ChoiceFrame/styles/panel = SubResource("panel_surface")

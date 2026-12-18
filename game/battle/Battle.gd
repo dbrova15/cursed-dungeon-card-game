@@ -16,6 +16,7 @@ class TurnResult:
 	var hero_block_broken: int
 	var block_breach: bool
 	var corruption_gained: int
+	var enemy_action_corruption_gained: int
 	var seal_broken: bool
 	var continues: bool
 	var enemy_block_gained: int
@@ -33,6 +34,7 @@ class TurnResult:
 	var status_events: Array[Dictionary]
 	var preparation_events: Array[Dictionary]
 	var response: Dictionary
+	var applied_intent_status: String
 	var periodic_hero_hp: int
 	var periodic_enemy_hp: int
 
@@ -419,6 +421,7 @@ func apply_enemy_aftereffects(hp_lost: int, result: TurnResult) -> void:
 		result.corruption_ignored = true
 		corruption -= 1
 	add_corruption_cards(corruption)
+	result.enemy_action_corruption_gained = corruption
 
 
 func status_state() -> Dictionary:
@@ -458,8 +461,10 @@ func apply_response_statuses(response: Dictionary, hits: Dictionary, result: Tur
 		preparation.consume(round_number, int(response.get("preparation_damage", 0)), int(hits.preparation_hp), applied)
 	if response.has("status"):
 		var applied := apply_hero_status(response.status, response.status_on_hp_loss, hp_lost, "intent_" + str(intent_slot))
-		if applied and response.status == Statuses.EXHAUSTION:
-			result.pounce_loss = 1
+		if applied:
+			result.applied_intent_status = response.status
+			if response.status == Statuses.EXHAUSTION:
+				result.pounce_loss = 1
 	if response.has("prepare"):
 		create_preparation()
 		preparation.create(response.prepare, round_number)

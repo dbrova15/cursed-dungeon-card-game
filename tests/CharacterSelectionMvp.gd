@@ -46,8 +46,9 @@ func verify() -> void:
 		return
 
 	var track := music.stream as AudioStreamOggVorbis
-	check(music.playing and track != null and track.loop and is_equal_approx(track.get_length(), 120.0),
-		"Головне меню одразу вмикає двохвилинну тему з повтором")
+	check(music.playing and track != null and track.loop and is_equal_approx(track.get_length(), 170.0)
+		and track.resource_path.ends_with("cursed_dungeon_theme.ogg"),
+		"Головне меню вмикає нову тему тривалістю 2 хв 50 с із повтором")
 	await get_tree().create_timer(0.20).timeout
 	check(is_zero_approx(opening_level) and music.volume_linear > opening_level
 		and music.volume_linear < shell.menu_music_volume, "Тема при запуску поступово наростає з нуля")

@@ -3,6 +3,7 @@ extends Node
 const Shell := preload("res://game/bootstrap/GameShell.tscn")
 const Phase := DungeonRun.Phase
 const Statuses := preload("res://game/battle/BattleStatuses.gd")
+const ContactCapture := preload("res://tests/ContactAudioCapture.gd")
 const ACOLYTE := "enemy_fallen_acolyte"
 const SLAVE := "enemy_forgotten_slave"
 const WHISPER := "enemy_catacomb_whisper"
@@ -44,9 +45,16 @@ func verify() -> void:
 func verify_scenarios() -> void:
 	await verify_appearances()
 	await verify_attacks()
+	await verify_sword_and_shield(false)
+	await verify_sword_and_shield(true)
+	for ignored in [true, false]:
+		for card_adds_corruption in [false, true]:
+			await verify_whisper(ignored, card_adds_corruption)
 	await verify_priest(false)
 	await verify_priest(true)
 	await verify_choices()
+	await verify_bitter_potion(true)
+	await verify_bitter_potion(false)
 	await verify_endings()
 
 func open_encounter(enemy_id: String, slot: int) -> RunScreen:
@@ -106,23 +114,88 @@ func verify_attacks() -> void:
 	check(await wait_until(func() -> bool: return audio.acolyte_curse.playing), "Проклятий обіт")
 	await keep_tail(audio.acolyte_curse)
 
-	for ignored in [false, true]:
-		screen = await ready_to_exchange(WHISPER, 0)
-		audio = screen.run_audio
-		var battle := screen.run.battle
-		battle.ignore_corruption = ignored
-		screen.run.hero.block = 30
-		screen._on_action("end", null, screen.run.revision)
-		if ignored:
-			check(await wait_until(func() -> bool: return not battle.turn_history.is_empty())
-				and battle.turn_history.back().corruption_gained == 0 and not audio.whisper_attack.playing
-				and not audio.blight_gain.playing, "Відвернена Скверна не озвучується")
-		else:
-			check(await wait_until(func() -> bool: return audio.whisper_attack.playing)
-				and not audio.blight_gain.playing, "Шепіт звучить за фактичного отримання Скверни")
-			check(await wait_until(func() -> bool: return audio.blight_gain.playing),
-				"Акцент Скверни звучить після шепоту")
-			await keep_tail(audio.blight_gain)
+func verify_sword_and_shield(enemy_blocks: bool) -> void:
+	var screen := await ready_to_exchange(GUARD, 0)
+	var battle := screen.run.battle
+	var audio := screen.run_audio
+	battle.prepared.assign(["strike"])
+	battle.block = 30 if enemy_blocks else 0
+	screen.run.hero.block = 30
+	var delay: Timer = audio.sword_hit_delay
+	var probe: ContactCapture
+	var timeout_seen: Array[bool] = []
+	if not enemy_blocks:
+		probe = ContactCapture.new(audio.shield_block, audio.sword_hit)
+		delay.timeout.connect(func() -> void: timeout_seen.append(true), CONNECT_ONE_SHOT)
+	screen._on_action("end", null, screen.run.revision)
+	if not await wait_until(func() -> bool: return not battle.turn_history.is_empty()):
+		if probe != null:
+			probe.close()
+		check(false, "Завершився обмін мечем і щитом")
+		return
+	var result: DungeonBattle.TurnResult = battle.turn_history.back()
+	check(result.hero_block_used > 0 and result.hero_hp_lost == 0
+		and (result.attacks[0].hp_lost == 0) == enemy_blocks, "Обидва бойові контакти виконані")
+	check(audio.shield_block.playing and not audio.sword_hit.playing and delay.is_stopped() == enemy_blocks,
+		"Щит звучить на контакті, відкладено лише фактичне влучання · блок ворога=%s" % enemy_blocks)
+	if not enemy_blocks:
+		await verify_recorded_contact(probe, delay, func() -> bool: return not timeout_seen.is_empty())
+		audio.play_exchange(result, screen.hud.intent_art_id(battle), GUARD)
+		shell.open_pause()
+		var remaining := delay.time_left
+		await get_tree().create_timer(delay.wait_time + 0.04).timeout
+		check(not audio.sword_hit.playing and is_equal_approx(delay.time_left, remaining),
+			"Пауза зберігає затримку влучання")
+		shell.resume_run()
+		check(await wait_until(func() -> bool: return audio.sword_hit.playing),
+			"Влучання звучить після відновлення обміну")
+	await keep_tail(audio.shield_block)
+	if not enemy_blocks:
+		audio.play_exchange(result, screen.hud.intent_art_id(battle), GUARD)
+		check(not delay.is_stopped(), "Окреме влучання очікує запуску")
+		screen.stop_audio()
+		await get_tree().create_timer(delay.wait_time + 0.04).timeout
+		check(delay.is_stopped() and not audio.sword_hit.playing, "Закриття аудіо забігу скасовує відкладене влучання")
+
+func verify_recorded_contact(probe: ContactCapture, delay: Timer, has_timed_out: Callable) -> void:
+	const FRAME_TOLERANCE := 0.04
+	var contact_ready := func() -> bool: return probe.sword.playing or has_timed_out.call()
+	check(await wait_until(contact_ready) and has_timed_out.call() and delay.is_stopped() and probe.sword.playing,
+		"Одноразовий таймер запускає влучання своїм сигналом завершення")
+	if await wait_until(probe.read_onsets):
+		var gap := probe.onset_gap()
+		# Різні драйвери приймають команду у блоках різної довжини.
+		var mix_block := AudioServer.get_time_since_last_mix() + AudioServer.get_time_to_next_mix()
+		check(probe.capture.get_discarded_frames() == 0 and gap > 0.0
+			and absf(gap - delay.wait_time) <= mix_block + FRAME_TOLERANCE,
+			"PCM-акцент щита передує мечу в межах буфера драйвера")
+		print("Щит і меч · між початками PCM %.0f мс · буфер %.0f мс" % [gap * 1000.0, mix_block * 1000.0])
+	else:
+		check(false, "У записі мікшера є обидва акценти")
+	probe.close()
+
+func verify_whisper(ignored: bool, card_adds_corruption: bool) -> void:
+	var screen := await ready_to_exchange(WHISPER, 0)
+	var battle := screen.run.battle
+	var audio := screen.run_audio
+	battle.ignore_corruption = ignored
+	if card_adds_corruption:
+		battle.prepared.assign(["forbidden_technique"])
+	screen.run.hero.block = 30
+	screen._on_action("end", null, screen.run.revision)
+	if not await wait_until(func() -> bool: return not battle.turn_history.is_empty()):
+		check(false, "Завершився обмін із Катакомбним Шепотом")
+		return
+	var result: DungeonBattle.TurnResult = battle.turn_history.back()
+	var sources := " · Скверну ворога відвернуто=%s, карта героя=%s" % [ignored, card_adds_corruption]
+	check(result.corruption_gained == int(card_adds_corruption) + int(not ignored)
+		and result.corruption_ignored == ignored, "Очікуваний приріст Скверни" + sources)
+	check(audio.whisper_attack.playing == (not ignored) and audio.blight_gain.playing == (ignored and card_adds_corruption),
+		"Голос і загальний звук відповідають джерелу Скверни" + sources)
+	if not ignored:
+		check(await wait_until(func() -> bool: return audio.blight_gain.playing),
+			"Акцент Скверни звучить після шепоту" + sources)
+	await keep_tail(audio.blight_gain)
 
 func verify_priest(periodic: bool) -> void:
 	var screen := await ready_to_exchange(PRIEST, 3)
@@ -181,22 +254,66 @@ func verify_choices() -> void:
 	screen.refresh()
 	check(not audio.cleanse.playing, "Очищення не повторюється при рендері")
 
+func verify_bitter_potion(wounded: bool) -> void:
+	var screen: RunScreen = shell.prepare_battle(CharacterCatalog.DEFAULT_ID)
+	var run := screen.run
+	if wounded:
+		run.hero.hp -= 12
+	var hp_before := run.hero.hp
+	var corruption_before := run.corruption_added_outside_battle
+	offer_reward(screen, "bitter_potion")
+	shell.install_battle(screen)
+	var popup: Control = screen.hud.decision_popup
+	var audio := screen.run_audio
+	popup.rewards.choose_reward("bitter_potion", run.revision)
+	check(await wait_until(func() -> bool: return popup.reward_ok.is_visible_in_tree())
+		and not audio.heal.playing and not audio.blight_gain.playing,
+		"Переворот зілля ще не застосовує лікування чи Скверну")
+	popup.reward_ok.pressed.emit()
+	check(run.hero.hp == hp_before + (10 if wounded else 0)
+		and run.corruption_added_outside_battle == corruption_before + 1
+		and audio.heal.playing == wounded and audio.blight_gain.playing != wounded,
+		"Після зілля лікування має пріоритет лише за фактичного відновлення HP")
+	if wounded:
+		screen.refresh()
+		check(not audio.blight_gain.playing, "Оновлення не випереджає відкладену Скверну")
+		check(await wait_until(func() -> bool: return audio.blight_gain.playing), "Скверна після акценту лікування")
+	await keep_tail(audio.blight_gain)
+	audio.blight_gain.stop()
+	screen.refresh()
+	check(not audio.blight_gain.playing, "Наслідок зілля не повторюється")
+
 func verify_endings() -> void:
 	for won in [false, true]:
-		var screen := await ready_to_exchange(PRIEST if won else GUARD, 0)
+		var screen := await ready_to_exchange(PRIEST if won else GUARD, 3 if won else 0)
 		var audio := screen.run_audio
+		var battle := screen.run.battle
 		if won:
-			screen.run.battle.seal = false
-			screen.run.battle.hp = 1
-			screen.run.battle.prepared.assign(["strike"])
+			battle.seal = false
+			battle.hp = 1
+			battle.prepared.assign(["strike"])
 		else:
 			screen.run.hero.hp = 1
 		screen._on_action("end", null, screen.run.revision)
+		if won:
+			if not await wait_until(func() -> bool: return not battle.turn_history.is_empty()):
+				check(false, "Останній обмін Жерця завершився")
+				continue
+			var result: DungeonBattle.TurnResult = battle.turn_history.back()
+			var preparations := result.preparation_events.map(func(event: Dictionary) -> String: return event.kind)
+			check("created" in preparations and "unused" in preparations and not result.continues
+				and audio.priest_ritual_delay.is_stopped()
+				and not audio.priest_ritual.playing and not audio.victory.playing,
+				"Ритуал у летальному обміні не запускається до показу перемоги")
+			# Відтворюємо хвіст попереднього ритуалу окремо від скасованої підготовки.
+			audio.priest_ritual.play()
+			check(audio.priest_ritual.playing, "Змодельовано хвіст попереднього Темного ритуалу")
 		var ending: AudioStreamPlayer = audio.victory if won else audio.defeat
 		check(await wait_until(func() -> bool: return ending.playing)
 			and screen.run.phase == (Phase.WON if won else Phase.LOST)
 			and not audio.battle_victory.playing, "Початок фіналу без сигналу звичайної перемоги")
 		if won:
+			check(not audio.priest_ritual.playing, "На початку фанфари хвіст ритуалу вже зупинено")
 			check(audio.ambience.volume_db < audio.ambience_volume_db, "При перемозі фон приглушено")
 		else:
 			check(audio.ambience.playing and is_equal_approx(audio.ambience.volume_db, audio.ambience_volume_db)

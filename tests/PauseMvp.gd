@@ -141,6 +141,12 @@ func verify_mulligan_and_settings() -> void:
 	var settings: Control = pause_menu.settings
 	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),
 		"Налаштування паузи фокусують активну мову")
+	var effects: HSlider = settings.get_node("%AudioMixer/SFX")
+	var effects_bus := AudioServer.get_bus_index(&"SFX")
+	var base_db := AudioServer.get_bus_volume_db(effects_bus)
+	effects.value = 60
+	check(get_tree().paused and is_equal_approx(AudioServer.get_bus_volume_db(effects_bus), base_db + linear_to_db(0.6)),
+		"Налаштування паузи негайно змінюють рівень ефектів")
 	settings.get_node("%English").pressed.emit()
 	await frames()
 	check(pause_menu.get_node("%Title").text == "Settings"
@@ -153,6 +159,10 @@ func verify_mulligan_and_settings() -> void:
 	check(snapshot() == before and run.difficulty == "hardcore" and hud.selected == [0]
 		and hud.hand.get_child(0) == card and card.button_pressed and card.has_focus(),
 		"Зміна локалі не створила нові карти, не скинула вибір і фокус")
+	check(GameRoot.preferences.audio_volume(&"SFX") == 60
+		and is_equal_approx(AudioServer.get_bus_volume_db(effects_bus), base_db + linear_to_db(0.6)),
+		"Після продовження ефекти зберігають новий рівень")
+	GameRoot.set_audio_volume(&"SFX", 100)
 	check(hud.title.text == "Opening Hand" and card.get_node("Name").text != name_before
 		and card.tooltip_text.begins_with(card.get_node("Name").text)
 		and card.tooltip_text.contains("Free swap")

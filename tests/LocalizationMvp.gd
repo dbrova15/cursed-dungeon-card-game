@@ -102,20 +102,39 @@ func verify_preferences(path: String) -> void:
 	preferences.load_values()
 	check(preferences.locale == "uk" and preferences.difficulty_id == "normal"
 		and not FileAccess.file_exists(path), "Перший запуск не записує файл")
+	check(GamePreferences.AUDIO_BUSES.all(func(bus: StringName): return preferences.audio_volume(bus) == 100),
+		"Усі регулятори починають зі штатної гучності")
 	check(preferences.set_language("en") == OK and preferences.set_difficulty("hardcore") == OK, "Записано обидва параметри")
+	check(preferences.set_audio_volume(&"Music", 42) == OK and preferences.set_audio_volume(&"UI", 0) == OK,
+		"Збережено часткову гучність музики й вимкнення інтерфейсу")
 	var restarted := GamePreferences.new(path)
 	restarted.load_values()
 	check(restarted.locale == "en" and restarted.difficulty_id == "hardcore", "Параметри завантажено повторно")
+	check(restarted.audio_volume(&"Music") == 42 and restarted.audio_volume(&"UI") == 0,
+		"Гучність і вимкнення збереглися після повторного завантаження")
 	var broken := ConfigFile.new()
 	broken.set_value("preferences", "locale", 999)
 	broken.set_value("preferences", "difficulty_id", "easy")
 	check(broken.save(path) == OK, "Створено приклад частково некоректних налаштувань")
 	restarted.load_values()
 	check(restarted.locale == "uk" and restarted.difficulty_id == "easy", "Невалідне поле не скидає коректне")
+	check(restarted.audio_volume(&"Music") == 100, "Старий файл без секції аудіо відновлює штатну гучність")
+	broken.set_value("audio", "Music", 58)
+	broken.set_value("audio", "UI", 101)
+	broken.set_value("audio", "Ambience", "loud")
+	check(broken.save(path) == OK, "Підготовлено файл із частково невалідною гучністю")
+	restarted.load_values()
+	check(restarted.audio_volume(&"Music") == 58 and restarted.audio_volume(&"UI") == 100
+		and restarted.audio_volume(&"Ambience") == 100, "Кожен регулятор завантажується окремо")
+	check(restarted.set_audio_volume(&"Music", -1) == ERR_INVALID_PARAMETER
+		and restarted.set_audio_volume(&"Missing", 50) == ERR_INVALID_PARAMETER
+		and restarted.audio_volume(&"Music") == 58, "Невалідна шина чи гучність не змінюють налаштування")
 	check(restarted.set_language("pl") == ERR_INVALID_PARAMETER and restarted.locale == "uk", "Відхилення непідтримуваної мови")
 	check(restarted.set_difficulty("absent") == ERR_INVALID_PARAMETER and restarted.difficulty_id == "easy", "Відхилення невідомої складності")
 	var denied := GamePreferences.new(path + "/settings.cfg")
 	check(denied.set_language("en") != OK and denied.locale == "en", "При відмові запису налаштування сеансу діє")
+	check(denied.set_audio_volume(&"SFX", 38) != OK and denied.audio_volume(&"SFX") == 38,
+		"При відмові запису гучність сеансу діє")
 	var invalid := FileAccess.open(path, FileAccess.WRITE)
 	invalid.store_string("[preferences\nlocale=\"en\"")
 	invalid.close()
@@ -156,8 +175,8 @@ func verify_menu() -> void:
 	await press_escape()
 	check(menu.get_node("%Home").is_visible_in_tree() and load_game.has_focus(), "Esc повертає фокус на Завантаження")
 	open_settings.pressed.emit()
-	check(settings.is_visible_in_tree() and settings.get_node("%SoundNote").text == "Налаштування звуків і музики в розробці",
-		"Заглушка звуку в налаштуваннях")
+	check(settings.is_visible_in_tree() and settings.get_node("%AudioMixer/MusicLabel").text == "Музика",
+		"Регулятори гучності доступні українською")
 	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),
 		"Налаштування меню фокусують активну мову")
 	var language: Button = settings.get_node("%English")
@@ -165,7 +184,9 @@ func verify_menu() -> void:
 	await get_tree().process_frame
 	check(language.button_pressed and not settings.get_node("%Ukrainian").button_pressed
 		and settings.is_visible_in_tree() and menu.get_node("%PageTitle").text == "Settings"
-		and settings.get_node("%SoundNote").text == "Sound and music settings are in development", "Екран налаштувань негайно переходить на англійську")
+		and settings.get_node("%AudioMixer/AmbienceLabel").text == "Dungeon Ambience",
+		"Екран налаштувань негайно переходить на англійську")
+	await verify_audio_settings(settings)
 	back.pressed.emit()
 	open_help.pressed.emit()
 	await get_tree().process_frame
@@ -251,6 +272,7 @@ func verify_menu() -> void:
 	battle.enemy_intro.continue_button.pressed.emit()
 	battle.run.phase = P.WON
 	battle.refresh()
+	await get_tree().create_timer(0.05).timeout
 	battle.hud.actions.get_child(0).pressed.emit()
 	check(menu.visible and shell.battle == null, "Перемога також повертає до меню")
 	GameRoot.ready_to_play = false
@@ -261,6 +283,7 @@ func verify_menu() -> void:
 	open_help.pressed.emit()
 	check(help.is_visible_in_tree(), "При помилці даних доступна довідка")
 	GameRoot.ready_to_play = true
+	await get_tree().create_timer(0.10).timeout
 	shell.queue_free()
 
 func confirm_character_and_intro(shell: Node) -> void:
@@ -277,6 +300,54 @@ func confirm_character_and_intro(shell: Node) -> void:
 		intro.continue_button.pressed.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+func verify_audio_settings(settings: Control) -> void:
+	var mixer: GridContainer = settings.get_node("%AudioMixer")
+	for bus in GamePreferences.AUDIO_BUSES:
+		var slider := mixer.get_node(NodePath(bus)) as HSlider
+		check(slider.is_visible_in_tree() and slider.min_value == 0 and slider.max_value == 100
+			and slider.value == 100, "Штатний діапазон регулятора · %s" % bus)
+		var index := AudioServer.get_bus_index(bus)
+		var base := AudioServer.get_bus_volume_db(index)
+		slider.value = 0
+		check(AudioServer.is_bus_mute(index) and GameRoot.preferences.audio_volume(bus) == 0,
+			"Нуль вимикає шину · %s" % bus)
+		slider.value = 50
+		check(not AudioServer.is_bus_mute(index) and is_equal_approx(AudioServer.get_bus_volume_db(index), base + linear_to_db(0.5)),
+			"Половина рівня одразу застосовується в мікшері · %s" % bus)
+		slider.value = 100
+		check(is_equal_approx(AudioServer.get_bus_volume_db(index), base), "100%% повертає авторський рівень · %s" % bus)
+	var music: HSlider = mixer.get_node("Music")
+	var ambience_index := AudioServer.get_bus_index(&"Ambience")
+	var ambience_db := AudioServer.get_bus_volume_db(ambience_index)
+	var snapshot := GamePreferences.new(GameRoot.preferences.settings_path)
+	music.drag_started.emit()
+	music.value = 64
+	snapshot.load_values()
+	check(GameRoot.preferences.audio_volume(&"Music") == 64 and snapshot.audio_volume(&"Music") == 100
+		and mixer.get_node("MusicValue").text == "64%", "Значення оновлюється під час перетягування")
+	music.drag_ended.emit(true)
+	snapshot.load_values()
+	check(snapshot.audio_volume(&"Music") == 64 and is_equal_approx(AudioServer.get_bus_volume_db(ambience_index), ambience_db),
+		"Відпускання зберігає музику окремо від фону катакомб")
+	music.grab_focus()
+	var left := InputEventKey.new()
+	left.keycode = KEY_LEFT
+	left.pressed = true
+	get_viewport().push_input(left)
+	await get_tree().process_frame
+	snapshot.load_values()
+	check(music.value == 63 and snapshot.audio_volume(&"Music") == 63,
+		"Клавіатура змінює і зберігає гучність сфокусованого повзунка")
+	for pressed in [true, false]:
+		var right := InputEventJoypadButton.new()
+		right.button_index = JOY_BUTTON_DPAD_RIGHT
+		right.pressed = pressed
+		Input.parse_input_event(right)
+		Input.flush_buffered_events()
+		await get_tree().process_frame
+	check(music.value == 64 and music.has_focus(), "Геймпад змінює гучність зі збереженням фокуса")
+	music.value = 100
 
 func press_escape() -> void:
 	var event := InputEventKey.new()

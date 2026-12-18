@@ -1041,8 +1041,20 @@ msgstr "The change applies for this session. Settings could not be saved."
 msgid "settings.sound"
 msgstr "Sound and Music"
 
-msgid "settings.sound_placeholder"
-msgstr "Sound and music settings are in development"
+msgid "settings.volume.master"
+msgstr "Master Volume"
+
+msgid "settings.volume.music"
+msgstr "Music"
+
+msgid "settings.volume.ambience"
+msgstr "Dungeon Ambience"
+
+msgid "settings.volume.sfx"
+msgstr "Sound Effects"
+
+msgid "settings.volume.ui"
+msgstr "Interface"
 
 msgid "menu.quit"
 msgstr "Quit Game"

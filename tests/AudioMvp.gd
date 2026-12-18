@@ -12,7 +12,7 @@ func _ready() -> void:
 func verify() -> void:
 	var shell := Shell.instantiate()
 	add_child(shell)
-	for bus in [&"Ambience", &"SFX", &"UI"]:
+	for bus in [&"Music", &"Ambience", &"SFX", &"UI"]:
 		check(AudioServer.get_bus_index(bus) > 0, "Шина %s є в міксі" % bus)
 	shell.menu.get_node("%OpenHelp").pressed.emit()
 	check(shell.menu_click.playing, "Підтверджена кнопка меню відтворює клік")
@@ -36,7 +36,7 @@ func verify() -> void:
 		await verify_cards(screen)
 		await verify_exchange(screen)
 		verify_sword_intents(screen)
-		verify_contact(screen)
+		await verify_contact(screen)
 		await verify_rewards(screen)
 		await verify_outcomes(screen)
 		var previous: AudioStreamPlayer = screen.run_audio.ambience
@@ -57,6 +57,8 @@ func verify() -> void:
 func verify_lifecycle(shell: Node, screen: RunScreen) -> void:
 	var ambience: AudioStreamPlayer = screen.run_audio.ambience
 	var music: AudioStreamPlayer = shell.menu_music
+	check(music.bus == &"Music" and ambience.bus == &"Ambience" and shell.menu_click.bus == &"UI",
+		"Музика, фон катакомб і кліки мають незалежні шини")
 	var stream := ambience.stream as AudioStreamOggVorbis
 	check(ambience.playing and stream != null and stream.loop and is_zero_approx(stream.loop_offset)
 		and is_equal_approx(stream.get_length(), 44.75), "Цикл атмосфери запускається після показу")
@@ -144,14 +146,18 @@ func verify_contact(screen: RunScreen) -> void:
 	turn.attacks = [{"id": "lab_piercing_strike", "hp_lost": 4, "immune": false}]
 	turn.hero_block_used = 2
 	audio.play_exchange(turn, art)
-	check(audio.shield_block.playing and not audio.sword_hit.playing, "Блок має пріоритет над ударом")
+	check(audio.shield_block.playing and not audio.sword_hit.playing, "При одночасному контакті щит звучить першим")
+	check(await wait_until(func() -> bool: return audio.sword_hit.playing), "Влучання меча звучить після акценту щита")
 	audio.shield_block.stop()
+	audio.sword_hit.stop()
 	turn.hero_block_used = 0
 	audio.play_exchange(turn, art)
 	check(audio.sword_hit.playing and not audio.shield_block.playing, "Шкода від меча озвучується")
 	audio.sword_hit.stop()
 	turn.attacks[0].merge({"hp_lost": 0, "immune": true}, true)
 	turn.corruption_gained = 2
+	turn.hero_hp_lost = 3
+	turn.periodic_hero_hp = 3
 	turn.periodic_enemy_hp = 3
 	audio.play_exchange(turn, art)
 	check(audio.blight_gain.playing and not audio.sword_hit.playing and not audio.shield_block.playing,

@@ -1045,8 +1045,20 @@ msgstr "Зміна діє в цьому сеансі. Зберегти нала�
 msgid "settings.sound"
 msgstr "Звуки й музика"
 
-msgid "settings.sound_placeholder"
-msgstr "Налаштування звуків і музики в розробці"
+msgid "settings.volume.master"
+msgstr "Загальна гучність"
+
+msgid "settings.volume.music"
+msgstr "Музика"
+
+msgid "settings.volume.ambience"
+msgstr "Фон катакомб"
+
+msgid "settings.volume.sfx"
+msgstr "Звукові ефекти"
+
+msgid "settings.volume.ui"
+msgstr "Інтерфейс"
 
 msgid "menu.quit"
 msgstr "Вийти з гри"

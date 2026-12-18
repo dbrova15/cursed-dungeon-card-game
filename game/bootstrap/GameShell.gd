@@ -5,6 +5,7 @@ const IntroScreen := preload("res://game/ui/screens/IntroScreen.gd")
 const DEMO_DIFFICULTY := "hardcore"
 
 @export var intro_scene: PackedScene
+@export var startup_layer: CanvasLayer
 
 @export_group("Музичні переходи")
 @export_range(0.0, 8.0, 0.1, "suffix:s") var startup_music_fade_seconds := 2.5
@@ -38,9 +39,21 @@ func _ready() -> void:
 	get_tree().node_added.connect(connect_button_click)
 	for button in find_children("*", "BaseButton", true, false):
 		connect_button_click(button)
+	if startup_layer == null:
+		start_menu_music()
+	else:
+		menu.hide()
+
+func start_menu_music() -> void:
+	menu_music.play()
 	if startup_music_fade_seconds > 0.0:
 		menu_music_fade = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		menu_music_fade.tween_property(menu_music, "volume_linear", menu_music_volume, startup_music_fade_seconds)
+
+func finish_studio_splash() -> void:
+	startup_layer.queue_free()
+	startup_layer = null
+	menu.show_home()
 
 func connect_button_click(node: Node) -> void:
 	var button := node as BaseButton

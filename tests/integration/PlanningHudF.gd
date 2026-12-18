@@ -27,7 +27,7 @@ func verify() -> void:
 	run = screen.run
 	Localization.apply_locale("uk")
 	if not check(run.start(71), "Штатний реєстр запускає F"):
-		finish()
+		await finish(shell)
 		return
 	shell.install_battle(screen)
 	# Перший попап тримає ввід заблокованим до підтвердження.
@@ -51,7 +51,7 @@ func verify() -> void:
 	await verify_enemy_block_card()
 	await verify_defense_forecast()
 	await verify_enemy_effect_tooltip()
-	finish()
+	await finish(shell)
 
 func verify_defense_forecast() -> void:
 	Localization.apply_locale("uk")
@@ -532,6 +532,9 @@ func check(condition: bool, label: String) -> bool:
 		push_error(label)
 	return condition
 
-func finish() -> void:
+func finish(shell: Node) -> void:
+	shell.queue_free()
+	# Зупинені потоки звільняються після обробки аудіомікшером.
+	await get_tree().create_timer(0.10).timeout
 	print("Новий HUD · %d перевірок · %d помилок" % [checks, failures])
 	get_tree().quit(int(failures > 0))

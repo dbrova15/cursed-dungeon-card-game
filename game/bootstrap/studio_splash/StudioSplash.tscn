@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/bootstrap/studio_splash/CorruptionSigil.png" id="1_logo"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/corruption_fog.png" id="2_fog"]
+[ext_resource type="Shader" path="res://game/bootstrap/studio_splash/StudioMist.gdshader" id="3_mist"]
+[ext_resource type="Script" path="res://game/bootstrap/studio_splash/StudioSplash.gd" id="4_script"]
+[ext_resource type="PackedScene" path="res://game/bootstrap/GameShell.tscn" id="5_shell"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_back"]
+shader = ExtResource("3_mist")
+shader_parameter/fog_density = ExtResource("2_fog")
+shader_parameter/playhead = 0.0
+shader_parameter/foreground = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_front"]
+shader = ExtResource("3_mist")
+shader_parameter/fog_density = ExtResource("2_fog")
+shader_parameter/playhead = 0.0
+shader_parameter/foreground = true
+
+[sub_resource type="Animation" id="Animation_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Background:material:shader_parameter/playhead")
+tracks/0/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0.0]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Foreground:material:shader_parameter/playhead")
+tracks/1/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0.0]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Logo:scale")
+tracks/2/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [Vector2(1, 1)]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Logo:modulate")
+tracks/3/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [Color(1, 1, 1, 0)]}
+
+[sub_resource type="Animation" id="Animation_splash"]
+resource_name = "splash"
+length = 5.4
+tracks/0/type = "value"
+tracks/0/path = NodePath("Background:material:shader_parameter/playhead")
+tracks/0/keys = {"times": PackedFloat32Array(0, 5.4), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 5.4]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Foreground:material:shader_parameter/playhead")
+tracks/1/keys = {"times": PackedFloat32Array(0, 5.4), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 5.4]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Logo:scale")
+tracks/2/keys = {"times": PackedFloat32Array(0, 1.63, 4.95, 5.4), "transitions": PackedFloat32Array(1, -2, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1, 1), Vector2(0.888, 0.888), Vector2(0.888, 0.888)]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Logo:modulate")
+tracks/3/keys = {"times": PackedFloat32Array(0, 0.13, 1.21, 1.94, 2.94, 3.93, 4.33, 5.13, 5.4), "transitions": PackedFloat32Array(1, -2, 1, -1.55, 1, 1, 0.72, 1, 1), "update": 0, "values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(0.85, 0.85, 0.85, 1), Color(0.64, 0.64, 0.64, 1), Color(0.61, 0.61, 0.61, 0.74), Color(0.61, 0.61, 0.61, 0), Color(0.61, 0.61, 0.61, 0)]}
+tracks/4/type = "method"
+tracks/4/path = NodePath(".")
+tracks/4/keys = {"times": PackedFloat32Array(0.13), "transitions": PackedFloat32Array(1), "values": [{"args": [], "method": &"cue_music"}]}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_splash"]
+_data = {&"RESET": SubResource("Animation_reset"), &"splash": SubResource("Animation_splash")}
+
+[node name="GameShell" node_paths=PackedStringArray("startup_layer") instance=ExtResource("5_shell")]
+startup_layer = NodePath("StartupLayer")
+startup_music_fade_seconds = 0.7
+
+[node name="StartupLayer" type="CanvasLayer" parent="." index="7"]
+layer = 20
+
+[node name="StudioSplash" type="Control" parent="StartupLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_script")
+
+[node name="Background" type="ColorRect" parent="StartupLayer/StudioSplash"]
+material = SubResource("ShaderMaterial_back")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Logo" type="TextureRect" parent="StartupLayer/StudioSplash"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -211.0
+offset_top = -203.0
+offset_right = 211.0
+offset_bottom = 219.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(211, 211)
+mouse_filter = 2
+texture = ExtResource("1_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Foreground" type="ColorRect" parent="StartupLayer/StudioSplash"]
+material = SubResource("ShaderMaterial_front")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="StartupLayer/StudioSplash"]
+libraries = {&"": SubResource("AnimationLibrary_splash")}
+autoplay = "splash"
+
+[connection signal="animation_finished" from="StartupLayer/StudioSplash/AnimationPlayer" to="StartupLayer/StudioSplash" method="finish"]
+[connection signal="music_cued" from="StartupLayer/StudioSplash" to="." method="start_menu_music"]
+[connection signal="completed" from="StartupLayer/StudioSplash" to="." method="finish_studio_splash"]

@@ -32,7 +32,10 @@ var arrival_columns: Dictionary[Button, Tween] = {}
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN:
-		$DropHint.visible = _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
+		var can_prepare := _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
+		$DropHint.visible = can_prepare
+		if can_prepare:
+			card_play.play()
 	elif what == NOTIFICATION_DRAG_END:
 		$DropHint.hide()
 
@@ -78,6 +81,7 @@ func render(ids: Array[String], version: int, planning: bool, retain_row: bool =
 			card.scale = Vector2.ONE * prepared_card_scale
 
 func fly_from_hand(origin: Vector2, start_scale: Vector2) -> void:
+	card_play.play()
 	launch_staged(get_global_transform().affine_inverse() * origin, start_scale)
 
 func show_forecast(card_effects: Array[Dictionary]) -> void:
@@ -89,7 +93,6 @@ func launch_staged(origin: Vector2, start_scale: Vector2) -> void:
 	var destination := card.position
 	card.position = origin
 	card.scale = start_scale
-	card_play.play()
 	land(card, destination)
 
 func land(card: Button, destination: Vector2) -> void:

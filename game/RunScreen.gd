@@ -13,6 +13,8 @@ var resolving := false
 
 func _ready() -> void:
 	run.choice_effects_applied.connect(run_audio.play_choice_effects)
+	var rewards = hud.decision_popup.rewards
+	rewards.faces_shown.connect(run_audio.fade_battle_victory.bind(rewards.flip_half_seconds))
 	refresh()
 
 func start_new_run(difficulty_id: String, seed_value: int, character_id := CharacterCatalog.DEFAULT_ID) -> bool:
@@ -29,6 +31,7 @@ func activate_audio() -> void:
 
 func stop_audio() -> void:
 	$Board.cancel_roll()
+	run_audio.deactivate()
 	for player: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 
@@ -92,10 +95,12 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 		var applies_reward := key == "reward" or (key == "target" and run.selection_origin == DungeonRun.Phase.REWARD)
 		var reward_without_reveal: bool = applies_reward and not hud.decision_popup.rewards.has_revealed_reward()
 		var reads_diary: bool = run_audio.reads_diary(run, key, value)
+		var is_choice := run.phase in [DungeonRun.Phase.EVENT, DungeonRun.Phase.REWARD, DungeonRun.Phase.TARGET]
+		var hp_before := run.hero.hp if is_choice else -1
+		var corruption_before := run.corruption_added_outside_battle
 		if not run.command(key, value, version):
 			return
-		if reads_diary:
-			run_audio.play_diary_read()
+		run_audio.play_choice_result(run, reads_diary, hp_before >= 0 and run.hero.hp > hp_before, corruption_before)
 		if key == "card":
 			hud.hand_card_played(value)
 		if reward_without_reveal and run.phase != DungeonRun.Phase.TARGET:
@@ -148,6 +153,7 @@ func finish_exchange(version: int) -> void:
 	await hud.arena.contact
 	if run.command("end", null, version):
 		run_audio.play_exchange(finished_battle.turn_history.back(), intent_art, finished_battle.enemy.id)
+		run_audio.play_battle_victory(run)
 	var discard: Tween = hud.discard_hand()
 	if run.battle == finished_battle:
 		hud.display_battle(run)
@@ -157,6 +163,7 @@ func finish_exchange(version: int) -> void:
 	await hud.arena.settled
 	if discard and discard.is_running():
 		await discard.finished
+	await run_audio.wait_for_battle_victory(run)
 	resolving = false
 	refresh()
 
