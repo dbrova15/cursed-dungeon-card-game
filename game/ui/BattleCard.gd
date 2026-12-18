@@ -6,12 +6,14 @@ const APPROVED_ART := {
 	"vow": preload("res://game/assets/art/catacombs/card_faces/vow.webp"),
 }
 const CARD_THEME := preload("res://game/ui/Catacombs.tres")
+const COUNTERSTRIKE_ID := "lab_counterstrike"
 const V13_HERO_CARD_IDS := [
-	"lab_counterstrike", "lab_decisive_charge", "lab_injuring_strike", "lab_break_stance",
+	COUNTERSTRIKE_ID, "lab_decisive_charge", "lab_injuring_strike", "lab_break_stance",
 	"lab_deep_cut", "lab_interrupting_strike", "lab_piercing_strike",
 ]
 @export_range(8, 18, 1) var wrapped_title_size := 13
 @export_range(0, 18, 1) var effect_caption_font_size := 0
+@export_range(0, 20, 1) var attack_total_extension := 0
 @export var mulligan_free_style: StyleBox
 @export var mulligan_paid_style: StyleBox
 var drag_payload: Dictionary = {}
@@ -19,6 +21,9 @@ var base_inspection: Callable
 var gives_block := false
 @onready var title_right_with_badge: float = $Name.offset_right
 @onready var title_font_size: int = $Name.get_theme_font_size("font_size")
+@onready var picture_bottom: float = $Picture.offset_bottom
+@onready var footer_top: float = $Footer.offset_top
+@onready var effects_bottom: float = $Footer/Effects.offset_bottom
 @onready var forecast_damage: Label = $Forecast/Metrics/Damage
 @onready var forecast_block: HBoxContainer = $Forecast/Metrics/Block
 
@@ -33,7 +38,7 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	var unplayable: bool = model.get("card_type") == "corruption"
 	var card_effects: Dictionary = model.get("effects", effects)
 	gives_block = int(card_effects.get("block", 0)) > 0
-	$Footer/Effects.show_effects(card_effects, unplayable)
+	display_effects(id, card_effects, unplayable)
 	$Badge.visible = (cost >= 0 and not unplayable) or returnable
 	$Badge/Return.visible = returnable
 	$Badge/Diamond.visible = not returnable
@@ -46,6 +51,23 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	tooltip_text = title if detail.is_empty() else "%s\n%s" % [title, detail]
 	if returnable:
 		tooltip_text += "\n" + Localization.text("card.return")
+
+func display_effects(id: String, effects: Dictionary, unplayable: bool) -> void:
+	var bonus := int(effects.get("vs_attack", 0)) if id == COUNTERSTRIKE_ID else 0
+	var show_total := bonus > 0
+	var extension := attack_total_extension if show_total else 0
+	var rule: ColorRect = $Footer/AttackTotalRule
+	$Footer.offset_top = footer_top - extension
+	$Picture.offset_bottom = picture_bottom - extension
+	$Footer/Effects.offset_bottom = rule.offset_top if show_total else effects_bottom
+	rule.visible = show_total
+	$Footer/AttackTotal.visible = show_total
+	if show_total:
+		BattleText.message($Footer/AttackTotal/Condition, "effect.damage_against_attack")
+		$Footer/AttackTotal/Damage/Value.text = str(int(effects.get("damage", 0)) + bonus)
+		effects = effects.duplicate()
+		effects.erase("vs_attack")
+	$Footer/Effects.show_effects(effects, unplayable)
 
 static func card_art(id: String) -> Texture2D:
 	var approved := APPROVED_ART.get(id) as Texture2D

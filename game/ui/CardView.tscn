@@ -8,6 +8,10 @@
 atlas = ExtResource("effect_icons")
 region = Rect2(20, 0, 20, 20)
 
+[sub_resource type="AtlasTexture" id="attack_total_sword"]
+atlas = ExtResource("effect_icons")
+region = Rect2(0, 0, 20, 20)
+
 [sub_resource type="StyleBoxFlat" id="landing_glint"]
 bg_color = Color(0.96, 0.69, 0.32, 0.80)
 corner_radius_top_left = 3
@@ -31,6 +35,10 @@ corner_radius_bottom_right = 3
 
 [sub_resource type="SystemFont" id="sans"]
 font_names = PackedStringArray("DejaVu Sans", "Liberation Sans")
+oversampling = 3.0
+
+[sub_resource type="SystemFont" id="attack_caption"]
+font_names = PackedStringArray("Liberation Sans", "Arial")
 oversampling = 3.0
 
 [sub_resource type="SystemFont" id="serif"]
@@ -66,6 +74,7 @@ custom_minimum_size = Vector2(115, 169)
 theme = ExtResource("theme")
 theme_type_variation = &"BattleCard"
 script = ExtResource("card")
+attack_total_extension = 9
 mulligan_free_style = SubResource("mulligan_free")
 mulligan_paid_style = SubResource("mulligan_paid")
 
@@ -176,6 +185,61 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 script = ExtResource("effects")
+
+[node name="AttackTotalRule" type="ColorRect" parent="Footer"]
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -19.0
+offset_right = -6.0
+offset_bottom = -18.0
+mouse_filter = 2
+color = Color(0.317647, 0.282353, 0.192157, 1)
+
+[node name="AttackTotal" type="HBoxContainer" parent="Footer"]
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -18.0
+offset_right = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Condition" type="Label" parent="Footer/AttackTotal"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.894118, 0.854902, 0.764706, 1)
+theme_override_fonts/font = SubResource("attack_caption")
+theme_override_font_sizes/font_size = 12
+vertical_alignment = 1
+
+[node name="Damage" type="HBoxContainer" parent="Footer/AttackTotal"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="Footer/AttackTotal/Damage"]
+modulate = Color(0.913725, 0.796078, 0.494118, 1)
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("attack_total_sword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Footer/AttackTotal/Damage"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.913725, 0.796078, 0.494118, 1)
+theme_override_fonts/font = SubResource("sans")
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
 
 [node name="LandingGlint" type="Panel" parent="."]
 visible = false

@@ -224,6 +224,9 @@ msgstr "проти блоку"
 msgid "effect.against_attack"
 msgstr "ворог атакує"
 
+msgid "effect.damage_against_attack"
+msgstr "Проти атаки"
+
 #. Короткий підпис у нижній частині карти.
 msgid "effect.carry"
 msgstr "блок далі"

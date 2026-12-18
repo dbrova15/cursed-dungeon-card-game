@@ -223,6 +223,9 @@ msgstr "vs block"
 msgid "effect.against_attack"
 msgstr "vs attack"
 
+msgid "effect.damage_against_attack"
+msgstr "Vs. attack"
+
 #. Короткий підпис у нижній частині карти.
 msgid "effect.carry"
 msgstr "carry block"

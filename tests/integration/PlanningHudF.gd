@@ -40,6 +40,7 @@ func verify() -> void:
 	run.command("keep", [], run.revision)
 	run.hero.block = 3
 	screen.refresh()
+	await verify_counterstrike_hand()
 	await verify_cards()
 	await verify_effects()
 	await verify_order_and_condition()
@@ -96,6 +97,46 @@ func verify_defense_forecast() -> void:
 	check(hud.arena.staged[0].get_node("Forecast/Metrics/Block/Value").text == "+2" and values()[1] == "2",
 		"Повернення карти захисту знімає її блок і зберігає прогноз комбінованої карти")
 
+func verify_counterstrike_hand() -> void:
+	var hand_cards := run.battle.deck.hand
+	var original := hand_cards.duplicate()
+	var sample: Array[String] = ["defend", "strike", "lab_counterstrike", "vow", "lunge", "step_back", "defend"]
+	for count in [5, 7]:
+		hand_cards.assign(sample.slice(0, count))
+		screen.refresh()
+		await frames()
+		var counter: Button = hud.hand.get_child(2)
+		var footer: Control = counter.get_node("Footer")
+		var effects: Control = footer.get_node("Effects")
+		var attack_total: Control = footer.get_node("AttackTotal")
+		var condition: Label = attack_total.get_node("Condition")
+		var damage: Label = attack_total.get_node("Damage/Value")
+		var strike: Button = hud.hand.get_child(1)
+		check(hud.hand.get_child_count() == count
+			and (is_equal_approx(counter.scale.x, 1.0) if count == 5 else counter.scale.x < 1.0)
+			and not strike.get_node("Footer/AttackTotal").visible,
+			"Контрудар у штатній розкладці руки на %d карт" % count)
+		check(effects.get_child_count() == 2
+			and effects.get_child(0).get_node("Content/Metric/Value").text == "3"
+			and effects.get_child(1).get_node("Content/Metric/Value").text == "3"
+			and attack_total.visible and damage.text == "6"
+			and damage.get_theme_color("font_color").is_equal_approx(Color("#e9cb7e")),
+			"Контрудар у руці на %d карт показує 3 шкоди, 3 блоку й золоту 6" % count)
+		for locale in ["uk", "en"]:
+			Localization.apply_locale(locale)
+			hud.relocalize_battle()
+			await frames()
+			var lower := condition.get_global_rect().merge(damage.get_global_rect())
+			check(condition.text == ("Проти атаки" if locale == "uk" else "Vs. attack")
+				and footer.get_global_rect().encloses(lower)
+				and effects.get_global_rect().end.y < lower.position.y
+				and condition.get_global_rect().end.x < damage.get_global_rect().position.x,
+				"Контрудар у руці на %d карт · обидва рядки в рамці · %s" % [count, locale])
+			await capture("counterstrike-hand-%d-%s" % [count, locale])
+		Localization.apply_locale("uk")
+	hand_cards.assign(original)
+	screen.refresh()
+
 func verify_cards() -> void:
 	var fight := run.battle
 	var initial_rng := run.rng.state
@@ -103,9 +144,8 @@ func verify_cards() -> void:
 	await frames()
 	check(values().slice(0, 3) == ["0", "0", "0"] and hud.get_node_or_null("NextTurn") == null, "Порожній підсумок і відсутня стара панель")
 	var counter: Button = hud.hand.get_child(0)
-	var conditional: Control = counter.get_node("Footer/Effects").get_child(2)
 	check("оголошений намір ворога містить атаку" in counter.tooltip_text
-		and "6 шкоди" in counter.tooltip_text and marker(conditional) == "?",
+		and "6 шкоди" in counter.tooltip_text,
 		"Контрудар показує умову бонусної шкоди українською")
 	Localization.apply_locale("en")
 	hud.relocalize_battle()
