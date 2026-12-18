@@ -465,6 +465,10 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	await tree.process_frame
 	var popup = hud.decision_popup
 	check.call(await modal_blocks_input(hud, run), "Щоденник блокує кліки, колесо й клавіатурний фокус фону")
+	var diary_art: TextureRect = popup.diary_art
+	var art_bounds := diary_art.get_global_rect()
+	check.call(shows_diary_art(diary_art) and not popup.event_art.is_visible_in_tree(),
+		"У вступі Щоденника видно постійну ілюстрацію")
 	var before_read := run.cards.size()
 	popup.event_choices.get_child(0).grab_focus()
 	await press_key(hud.get_viewport(), KEY_ENTER)
@@ -480,10 +484,9 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	for column: VBoxContainer in popup.rewards.get_children():
 		for child: Control in column.get_children():
 			display_fits = display_fits and panel_bounds.encloses(child.get_global_rect())
-	var diary_art := (popup as Control).get_node_or_null("%DiaryArt") as TextureRect
 	check.call(shows_diary_art(diary_art) and panel_bounds.encloses(diary_art.get_global_rect())
-		and not diary_art.get_global_rect().intersects(popup.rewards.get_global_rect()),
-		"Після читання ілюстрація Щоденника вміщується поруч із нагородами")
+		and art_bounds.is_equal_approx(diary_art.get_global_rect()) and not art_bounds.intersects(popup.rewards.get_global_rect()),
+		"Після читання ілюстрація лишається на місці поруч із нагородами")
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible and display_fits
 		and popup.heading.text == "Забутий Щоденник" and "Скверна +1" in popup.reward_hint.text
 		and face_down_rewards(popup) and run.cards.size() == before_read + 7,
@@ -492,9 +495,16 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	var before := run.reward_ids.duplicate()
 	var deck := run.cards.duplicate()
 	var rng_state := run.rng.state
+	var card_bounds := reward_card_rects(popup)
 	await click.call(popup.rewards.get_child(0).get_child(0))
 	if not await wait_for_reward_result(popup):
 		return
+	await tree.process_frame
+	check.call(art_bounds.is_equal_approx(diary_art.get_global_rect())
+		and not art_bounds.intersects(popup.reward_description.get_global_rect()),
+		"Після відкриття нагород ілюстрація зберігає місце й розмір поруч з описом")
+	check.call(card_bounds == reward_card_rects(popup) and reward_description_fits(popup, card_bounds[0].position.y),
+		"У Щоденнику багаторядковий опис і кнопка ОК не зсувають карти")
 	check.call(run.phase == P.REWARD and revealed_rewards(popup, 0) and run.cards == deck
 		and "Очищений Обіт" in popup.reward_description.text and popup.reward_ok.text == "ОК",
 		"Щоденник відкриває всі три карти й показує опис вибраної до підтвердження")
@@ -505,6 +515,8 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	popup.target_scroll.ensure_control_visible(last)
 	await tree.process_frame
 	var clipped: Rect2 = popup.target_scroll.get_global_rect()
+	check.call(shows_diary_art(diary_art) and art_bounds.is_equal_approx(diary_art.get_global_rect())
+		and not art_bounds.intersects(clipped), "Вибір карти для очищення зберігає нерухому ілюстрацію")
 	check.call(run.phase == P.TARGET and popup.heading.text == "Забутий Щоденник"
 		and "Очищений Обіт" in popup.target_hint.text and clipped.encloses(last.get_global_rect())
 		and bounds.encloses(popup.confirm.get_global_rect()) and popup.confirm.disabled
@@ -515,8 +527,8 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 	await click.call(popup.back)
 	check.call(run.phase == P.REWARD and popup.visible and run.reward_ids == before and run.hero.hp == 32
 		and run.cards == deck and run.rng.state == rng_state and popup.reward_ok.has_focus()
-		and shows_diary_art(diary_art) and revealed_rewards(popup, 0),
-		"Назад відновлює відкриті нагороди й той самий вибір зі збереженням HP, колоди й RNG")
+		and shows_diary_art(diary_art) and art_bounds.is_equal_approx(diary_art.get_global_rect()) and revealed_rewards(popup, 0),
+		"Назад відновлює нагороди й вибір без зміни ілюстрації, HP, колоди й RNG")
 	await click.call(popup.reward_ok)
 	await click.call(popup.target_grid.get_child(0))
 	await click.call(popup.confirm)
@@ -536,13 +548,16 @@ func verify_forced_diary(main: Node, hud: Control) -> void:
 	main.refresh()
 	await tree.process_frame
 	var popup = hud.decision_popup
-	check.call(run.phase == P.EVENT and popup.event_art.texture.resource_path.ends_with("/forgotten_diary.webp")
+	var diary_art: TextureRect = popup.diary_art
+	var art_bounds := diary_art.get_global_rect()
+	check.call(run.phase == P.EVENT and shows_diary_art(diary_art)
 		and popup.forced_event_ok.has_focus() and popup.event_choices.get_child_count() == 0
 		and not popup.reward_body.visible and run.cards.count("corruption") == 0,
 		"Примусовий Щоденник показує опис і чекає ОК, перш ніж додати Скверну й відкрити нагороди")
 	await click.call(popup.forced_event_ok)
-	var diary_art := (popup as Control).get_node_or_null("%DiaryArt") as TextureRect
-	check.call(shows_diary_art(diary_art), "Примусове читання зберігає ілюстрацію на екрані нагород")
+	await tree.process_frame
+	check.call(shows_diary_art(diary_art) and art_bounds.is_equal_approx(diary_art.get_global_rect()),
+		"Примусове читання зберігає розмір і місце ілюстрації")
 	check.call(run.phase == P.REWARD and popup.visible and not hud.choice_panel.visible
 		and "Прочитати обов’язково" in popup.reward_hint.text and "Скверна +2" in popup.reward_hint.text
 		and hud.get_viewport().gui_get_focus_owner() == popup,
@@ -618,10 +633,14 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	main.refresh()
 	await tree.process_frame
 	check.call(face_down_rewards(popup), "Нова пропозиція починається із закритих карт")
+	var card_bounds := reward_card_rects(popup)
 	var before_confirmation := run.revision
 	await click.call(popup.rewards.get_child(2).get_child(0))
 	if not await wait_for_reward_result(popup):
 		return
+	await tree.process_frame
+	check.call(card_bounds == reward_card_rects(popup) and reward_description_fits(popup, card_bounds[0].position.y),
+		"Після бою довгий опис Стриманого Кроку вміщується над нерухомим рядом")
 	check.call(run.revision == before_confirmation and run.cards == deck and revealed_rewards(popup, 2)
 		and popup.reward_description.text.begins_with("Стриманий Крок"), "Карта ще не додана до натискання ОК")
 	await click.call(popup.reward_ok)
@@ -772,6 +791,18 @@ func face_down_rewards(panel: Control) -> bool:
 			or not card.accessibility_description.is_empty() or card.accessibility_name != label:
 			return false
 	return true
+
+func reward_card_rects(popup: Control) -> Array[Rect2]:
+	var bounds: Array[Rect2] = []
+	for column: Control in popup.rewards.get_children():
+		bounds.append(column.get_child(0).get_global_rect())
+	return bounds
+
+func reward_description_fits(popup: Control, row_top: float) -> bool:
+	var description: Label = popup.reward_description
+	var bounds := description.get_global_rect()
+	return description.get_line_count() > 1 and description.get_visible_line_count() == description.get_line_count() \
+		and popup.reward_header.get_global_rect().encloses(bounds) and bounds.end.y < row_top
 
 func wait_for_reward_result(popup: Control) -> bool:
 	var deadline := tree.create_timer(2.0)

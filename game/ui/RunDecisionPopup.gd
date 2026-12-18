@@ -17,12 +17,14 @@ const Phase := DungeonRun.Phase
 @onready var forced_event_summary: Label = %ForcedEventSummary
 @onready var forced_event_ok: Button = %ForcedEventOk
 @onready var reward_hint: Label = %RewardHint
-@onready var reward_body: HBoxContainer = %RewardBody
+@onready var reward_body: VBoxContainer = %RewardBody
+@onready var reward_header: ScrollContainer = %RewardHeader
 @onready var diary_art: TextureRect = %DiaryArt
 @onready var rewards := %RewardCards
 @onready var reward_result: VBoxContainer = %RewardResult
 @onready var reward_description: Label = %RewardDescription
 @onready var reward_ok: Button = %RewardOk
+@onready var diary_target_notice: Label = %DiaryTargetNotice
 @onready var target_hint: Label = %TargetHint
 @onready var target_scroll: ScrollContainer = %TargetScroll
 @onready var target_grid: GridContainer = %TargetGrid
@@ -58,24 +60,27 @@ func render(run: DungeonRun) -> void:
 	if focused != null:
 		focused.release_focus()
 	var diary_step := run.reward_source == "diary" and run.phase in [Phase.REWARD, Phase.TARGET]
+	var diary_event: bool = run.phase == Phase.EVENT and run.current_room().id == "forgotten_diary"
 	event_body.visible = run.phase == Phase.EVENT
+	event_art.visible = not diary_event
 	reward_body.visible = run.phase == Phase.REWARD
-	diary_art.visible = reward_body.visible and diary_step
-	reward_hint.visible = reward_body.visible or diary_step
+	diary_art.visible = diary_event or diary_step
+	reward_hint.visible = reward_body.visible
 	target_hint.visible = run.phase == Phase.TARGET
+	diary_target_notice.visible = target_hint.visible and diary_step
 	footer.visible = target_hint.visible
 	target_scroll.hide()
-	if reward_hint.visible:
-		if diary_step:
-			BattleText.bind(reward_hint, &"text", diary_notice_source(run))
-		else:
-			BattleText.message(reward_hint, "decision.battle_reward")
+	if diary_step:
+		var notice := reward_hint if reward_body.visible else diary_target_notice
+		BattleText.bind(notice, &"text", diary_notice_source(run))
+	elif reward_body.visible:
+		BattleText.message(reward_hint, "decision.battle_reward")
 	var first: Button
 	match run.phase:
 		Phase.EVENT: first = render_event(run)
 		Phase.REWARD:
 			if diary_step:
-				render_event_context(run, diary_art)
+				render_event_context(run)
 			else:
 				BattleText.message(heading, "phase.reward")
 			rewards.render()
@@ -119,14 +124,15 @@ func diary_notice(key: String, amount: int, choosing_reward: bool) -> String:
 		notice += " " + Localization.text("decision.choose_reward")
 	return notice
 
-func render_event_context(run: DungeonRun, illustration: TextureRect) -> Dictionary:
+func render_event_context(run: DungeonRun) -> Dictionary:
 	var event := Registry.get_event(run.current_room().id)
 	BattleText.bind(heading, &"text", ContentText.title.bind("event", event.id))
+	var illustration := diary_art if diary_art.visible else event_art
 	illustration.texture = CatacombArt.texture(event.get("art_id", event.id))
 	return event
 
 func render_event(run: DungeonRun) -> Button:
-	var event := render_event_context(run, event_art)
+	var event := render_event_context(run)
 	BattleText.bind(event_description, &"text", ContentText.field.bind("event", event.id, "description"))
 	forced_event.visible = run.needs_forced_event_confirmation()
 	event_choices.visible = not forced_event.visible
@@ -170,10 +176,12 @@ func render_targets(run: DungeonRun, diary_step: bool) -> Button:
 	var selection_title := ContentText.title.bind("reward", run.selection_id)
 	if run.selection_origin == Phase.EVENT:
 		selection_title = ContentText.choice.bind(run.current_room().id, run.selection_id)
-	var heading_source := selection_title
-	if run.selection_origin == Phase.EVENT or diary_step:
-		heading_source = ContentText.title.bind("event", run.current_room().id)
-	BattleText.bind(heading, &"text", heading_source)
+	if diary_step:
+		render_event_context(run)
+	elif run.selection_origin == Phase.EVENT:
+		BattleText.bind(heading, &"text", ContentText.title.bind("event", run.current_room().id))
+	else:
+		BattleText.bind(heading, &"text", selection_title)
 	var detail := effect_summary_source(run.selection_effects, run)
 	if diary_step:
 		detail = BattleText.join.bind(selection_title, detail, " · ")
@@ -265,6 +273,7 @@ func render_reward_result() -> void:
 	BattleText.bind(reward_description, &"text", rewards.revealed_description())
 	BattleText.message(reward_ok, "decision.ok")
 	reward_description.show()
+	reward_header.scroll_vertical = 0
 	reward_result.show()
 
 func finish_reward_reveal() -> void:

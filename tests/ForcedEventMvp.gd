@@ -58,7 +58,7 @@ func verify_event(id: String, locale: String) -> void:
 		await get_tree().process_frame
 	var button: Button = popup.forced_event_ok
 	var summary: Label = popup.forced_event_summary
-	var art: TextureRect = popup.event_art
+	var art: TextureRect = popup.diary_art if id == "forgotten_diary" else popup.event_art
 	var bounds := Rect2(Vector2.ZERO, Vector2(viewport.size))
 	var choice: String = Registry.get_event(id).forced
 	check(run.phase == P.EVENT and run.room == 1 and popup.visible and art.is_visible_in_tree()
