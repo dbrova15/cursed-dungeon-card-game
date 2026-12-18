@@ -46,6 +46,7 @@ func verify() -> void:
 	await verify_periodic_marker()
 	await verify_enemy_block_card()
 	await verify_defense_forecast()
+	await verify_enemy_effect_tooltip()
 	finish()
 
 func verify_defense_forecast() -> void:
@@ -411,6 +412,50 @@ func verify_enemy_block_card() -> void:
 	check(planned.get_node("Content/Metric/Value").text == "3" and marker(planned) == "◷",
 		"Індикатор біля портрета ворога теж показує 3 майбутнього блоку")
 	await capture("broken-stance-intent")
+
+func verify_enemy_effect_tooltip() -> void:
+	run.encounter("enemy_catacomb_whisper")
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	run.battle.block = 3
+	screen.refresh()
+	await frames()
+	var statuses: Control = hud.enemy_statuses
+	var metrics: Control = statuses.get_node("Content/Row/Metrics")
+	var tooltip: PanelContainer = statuses.get_node("EffectTooltip")
+	var label: Label = tooltip.get_node("Description")
+	var action_hint: Control = hud.turn_hint_stone
+	if not check(metrics.get_child_count() >= 2 and action_hint.is_visible_in_tree(),
+		"У бою з Шепотом одночасно видно індикатори ворога й підказку ходу"):
+		return
+	for locale in ["uk", "en"]:
+		Localization.apply_locale(locale)
+		hud.relocalize_battle()
+		move_pointer(metrics.get_child(-1).get_global_rect().get_center())
+		await frames()
+		var bounds := tooltip.get_global_rect()
+		check(tooltip.is_visible_in_tree() and label.text == Localization.text("status.whisper")
+			and statuses.get_tooltip(Vector2.ZERO).is_empty()
+			and label.get_line_count() > 1 and label.get_visible_line_count() == label.get_line_count(),
+			"Довгий опис Шепоту переноситься без обрізання і дублювання (%s)" % locale)
+		check(is_equal_approx(bounds.size.x, 213.0) and hud.get_rect().encloses(bounds)
+			and bounds.position.y > statuses.get_global_rect().end.y and not bounds.intersects(action_hint.get_global_rect()),
+			"Компактна панель під ефектами вміщується поруч із підказкою ходу (%s)" % locale)
+		await capture("enemy-effect-tooltip-" + locale)
+		var long_height := tooltip.size.y
+		move_pointer(metrics.get_child(0).get_global_rect().get_center())
+		await frames()
+		check(tooltip.visible and tooltip.size.y < long_height and label.text == Localization.text("status.enemy_block", {"value": "3"}),
+			"Після наведення на блок панель підлаштовує висоту під коротший опис (%s)" % locale)
+		move_pointer(action_hint.get_global_rect().get_center())
+		await frames()
+		check(not tooltip.visible, "Панель зникає після виходу курсора з ефектів (%s)" % locale)
+
+func move_pointer(position: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	get_viewport().push_input(motion, true)
 
 func marker(cell: Control) -> String:
 	return cell.get_node("Content/Metric/Icon/Marker").text

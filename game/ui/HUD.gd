@@ -105,8 +105,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	battle_actions.render(run)
 	BattleText.message(title, PHASE_LABELS[run.phase])
 	show_dungeon_stack(run)
-	notice_stone.visible = not run.notices.is_empty() and not decision_popup.visible
-	BattleText.bind(notice, &"text", RunText.notices.bind(run.notices.duplicate(true)))
+	render_notices(run)
 	BattleText.message($Draw, "hud.draw")
 	if run.battle == null:
 		show_draw_stack(3)
@@ -164,6 +163,14 @@ func render_decisions(run: DungeonRun) -> void:
 	set_battle_modal_open(decision_popup.covers(run))
 	choice_panel.render(run)
 	decision_popup.render(run)
+
+func render_notices(run: DungeonRun) -> void:
+	var records := run.notices
+	if run.phase == Phase.MULLIGAN:
+		records = records.filter(func(record: Dictionary) -> bool:
+			return record.get("event_id") != "oath_hall")
+	notice_stone.visible = not records.is_empty() and not decision_popup.visible
+	BattleText.bind(notice, &"text", RunText.notices.bind(records.duplicate(true)))
 
 func set_battle_modal_open(modal_open: bool) -> void:
 	if modal_open:
