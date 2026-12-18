@@ -42,6 +42,19 @@ bg_color = Color(0.10,0.05,0.05,1)
 [sub_resource type="StyleBoxLine" id="bar_separator"]
 color = Color(0.318, 0.286, 0.196, 1)
 vertical = true
+
+[sub_resource type="StyleBoxFlat" id="enemy_effect_tooltip"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.079, 0.075, 0.084, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43, 0.37, 0.26, 1)
+
 [node name="HUD" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -633,11 +646,12 @@ grow_vertical = 2
 info_label = NodePath("../Info")
 button = NodePath("../TopStrip/Content/JournalToggle")
 
-[node name="EnemyStatuses" parent="." instance=ExtResource("battle_status")]
+[node name="EnemyStatuses" parent="." node_paths=PackedStringArray("effect_tooltip") instance=ExtResource("battle_status")]
 offset_left = 1021.0
 offset_top = 77.0
 offset_right = 1077.0
 offset_bottom = 115.0
+effect_tooltip = NodePath("EffectTooltip")
 
 [node name="Content" parent="EnemyStatuses" index="0"]
 theme_override_constants/margin_left = 5
@@ -648,6 +662,25 @@ theme_override_constants/separation = 3
 alignment = 0
 vertical = true
 metric_minimum_height = 32
+
+[node name="EffectTooltip" type="PanelContainer" parent="EnemyStatuses"]
+visible = false
+z_index = 1
+custom_minimum_size = Vector2(213, 0)
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = 8.0
+offset_right = 213.0
+offset_bottom = 8.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("enemy_effect_tooltip")
+
+[node name="Description" type="Label" parent="EnemyStatuses/EffectTooltip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
 
 [node name="CardSummary" parent="." instance=ExtResource("battle_status")]
 offset_left = 350.0
@@ -831,6 +864,7 @@ autowrap_mode = 3
 [connection signal="visibility_changed" from="Info" to="." method="position_message"]
 [connection signal="resized" from="NoticeStone" to="." method="position_message"]
 [connection signal="visibility_changed" from="NoticeStone" to="." method="position_message"]
+[connection signal="minimum_size_changed" from="EnemyStatuses/EffectTooltip" to="EnemyStatuses/EffectTooltip" method="reset_size"]
 
 [editable path="RightHearth"]
 [editable path="TopStrip/Content/HeroStatuses"]

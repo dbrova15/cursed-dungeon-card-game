@@ -58,7 +58,7 @@ func verify_event(id: String, locale: String) -> void:
 		await get_tree().process_frame
 	var button: Button = popup.forced_event_ok
 	var summary: Label = popup.forced_event_summary
-	var art: TextureRect = popup.event_art
+	var art: TextureRect = popup.diary_art if id == "forgotten_diary" else popup.event_art
 	var bounds := Rect2(Vector2.ZERO, Vector2(viewport.size))
 	var choice: String = Registry.get_event(id).forced
 	check(run.phase == P.EVENT and run.room == 1 and popup.visible and art.is_visible_in_tree()
@@ -79,6 +79,8 @@ func verify_event(id: String, locale: String) -> void:
 	press_enter()
 	check(run.phase == AFTER_CONFIRM[id] and run.revision == revision + 1 and not popup.forced_event.is_visible_in_tree()
 		and not run.command("confirm_event", null, revision), "ОК продовжує подію рівно один раз · " + scope)
+	if id == "oath_hall":
+		await verify_oath_hall_mulligan(screen, scope)
 	if id == "bone_altar":
 		check(run.selection_forced and popup.target_scroll.visible and not popup.back.visible and popup.confirm.disabled
 			and run.hero.hp == 27 and run.cards.count("corruption") == 1, "Спершу обирається карта для жертви · " + scope)
@@ -92,6 +94,29 @@ func verify_event(id: String, locale: String) -> void:
 		check(run.room == 1 and run.battle.enemy.id == run.reserve_enemy and screen.enemy_intro.visible,
 			"ОК у Коридорі відкриває попап резервного ворога · " + scope)
 	screen.free()
+
+func verify_oath_hall_mulligan(screen: RunScreen, scope: String) -> void:
+	var run := screen.run
+	var hud := screen.hud
+	check(hud.notice_stone.is_visible_in_tree() and ContentText.title("event", "oath_hall") in hud.notice.text,
+		"До вибору стартової руки HUD ще показує результат Залу Присяг · " + scope)
+	screen.enemy_intro.continue_button.pressed.emit()
+	await screen._on_landed(run.roll_id)
+	await get_tree().process_frame
+	check(run.phase == P.MULLIGAN and not hud.notice_stone.is_visible_in_tree() and hud.notice.text.is_empty()
+		and hud.mulligan_confirm.is_visible_in_tree() and is_equal_approx(hud.message_stone.position.y, hud.message_top),
+		"Зал Присяг не займає місця на екрані стартової руки · " + scope)
+	check(run.notices.size() == 1 and run.cards.count("corruption") == 2 and run.hero.energy == run.hero.energy_max + 1,
+		"Зал Присяг додає Скверну та дає +1 енергію на першому ході · " + scope)
+	run.notices.append({"kind": "no_rewards"})
+	screen.refresh()
+	check(hud.notice_stone.is_visible_in_tree() and hud.notice.text == Localization.text("notice.no_rewards"),
+		"Інше сповіщення залишається видимим на стартовій руці · " + scope)
+	check(run.command("keep", [], run.revision) and run.command("end", null, run.revision),
+		"Після підтвердження руки завершується перший хід · " + scope)
+	run.finish_roll(run.roll_id)
+	check(run.battle.round_number == 2 and run.hero.energy == run.hero.energy_max + 1
+		and run.battle.event_energy(3) == 0, "Бонус енергії діє на другому ході й вичерпується · " + scope)
 
 func verify_altar_fallback() -> void:
 	Localization.apply_locale("uk")

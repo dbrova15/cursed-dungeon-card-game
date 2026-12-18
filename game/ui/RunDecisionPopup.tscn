@@ -53,139 +53,175 @@ theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="EventBody" type="HBoxContainer" parent="Panel/Margin/Content"]
+[node name="Body" type="HBoxContainer" parent="Panel/Margin/Content"]
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="DiaryArt" type="TextureRect" parent="Panel/Margin/Content/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(352, 440)
+size_flags_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stage" type="VBoxContainer" parent="Panel/Margin/Content/Body"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="EventBody" type="HBoxContainer" parent="Panel/Margin/Content/Body/Stage"]
 unique_name_in_owner = true
 size_flags_vertical = 3
 theme_override_constants/separation = 24
 
-[node name="EventArt" type="TextureRect" parent="Panel/Margin/Content/EventBody"]
+[node name="EventArt" type="TextureRect" parent="Panel/Margin/Content/Body/Stage/EventBody"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(386, 240)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Details" type="VBoxContainer" parent="Panel/Margin/Content/EventBody"]
+[node name="Details" type="VBoxContainer" parent="Panel/Margin/Content/Body/Stage/EventBody"]
 size_flags_horizontal = 3
 alignment = 1
 theme_override_constants/separation = 18
 
-[node name="Description" type="Label" parent="Panel/Margin/Content/EventBody/Details"]
+[node name="Description" type="Label" parent="Panel/Margin/Content/Body/Stage/EventBody/Details"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
 
-[node name="Choices" type="VBoxContainer" parent="Panel/Margin/Content/EventBody/Details"]
+[node name="Choices" type="VBoxContainer" parent="Panel/Margin/Content/Body/Stage/EventBody/Details"]
 unique_name_in_owner = true
 theme_override_constants/separation = 8
 
-[node name="ForcedEvent" type="VBoxContainer" parent="Panel/Margin/Content/EventBody/Details"]
+[node name="ForcedEvent" type="VBoxContainer" parent="Panel/Margin/Content/Body/Stage/EventBody/Details"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="ForcedEventSummary" type="Label" parent="Panel/Margin/Content/EventBody/Details/ForcedEvent"]
+[node name="ForcedEventSummary" type="Label" parent="Panel/Margin/Content/Body/Stage/EventBody/Details/ForcedEvent"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="ForcedEventOk" type="Button" parent="Panel/Margin/Content/EventBody/Details/ForcedEvent"]
+[node name="ForcedEventOk" type="Button" parent="Panel/Margin/Content/Body/Stage/EventBody/Details/ForcedEvent"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(165, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 
-[node name="RewardHint" type="Label" parent="Panel/Margin/Content"]
-unique_name_in_owner = true
-visible = false
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="RewardDescription" type="Label" parent="Panel/Margin/Content"]
-unique_name_in_owner = true
-visible = false
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="RewardBody" type="HBoxContainer" parent="Panel/Margin/Content"]
+[node name="RewardBody" type="VBoxContainer" parent="Panel/Margin/Content/Body/Stage"]
 unique_name_in_owner = true
 visible = false
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_override_constants/separation = 10
 
-[node name="DiaryArt" type="TextureRect" parent="Panel/Margin/Content/RewardBody"]
+[node name="RewardHeader" type="ScrollContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 188)
+horizontal_scroll_mode = 0
+
+[node name="RewardText" type="MarginContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="RewardHint" type="Label" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader/RewardText"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(320, 0)
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="RewardCards" type="HBoxContainer" parent="Panel/Margin/Content/RewardBody"]
+[node name="RewardDescription" type="Label" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader/RewardText"]
+unique_name_in_owner = true
+visible = false
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RewardRow" type="HBoxContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody"]
+size_flags_vertical = 3
+
+[node name="RewardCards" type="HBoxContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardRow"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_constants/separation = 18
 script = ExtResource("reward_cards")
 
-[node name="RewardResult" type="VBoxContainer" parent="Panel/Margin/Content"]
-unique_name_in_owner = true
-visible = false
+[node name="RewardFooter" type="Control" parent="Panel/Margin/Content/Body/Stage/RewardBody"]
+custom_minimum_size = Vector2(0, 38)
 mouse_filter = 2
 
-[node name="RewardOk" type="Button" parent="Panel/Margin/Content/RewardResult"]
+[node name="RewardResult" type="VBoxContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardFooter"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="RewardOk" type="Button" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardFooter/RewardResult"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(165, 38)
 size_flags_horizontal = 4
 
-[node name="TargetHint" type="Label" parent="Panel/Margin/Content"]
+[node name="DiaryTargetNotice" type="Label" parent="Panel/Margin/Content/Body/Stage"]
+unique_name_in_owner = true
+visible = false
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TargetHint" type="Label" parent="Panel/Margin/Content/Body/Stage"]
 unique_name_in_owner = true
 horizontal_alignment = 1
 autowrap_mode = 3
 visible = false
 
-[node name="TargetScroll" type="ScrollContainer" parent="Panel/Margin/Content"]
+[node name="TargetScroll" type="ScrollContainer" parent="Panel/Margin/Content/Body/Stage"]
 unique_name_in_owner = true
 visible = false
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 3
 
-[node name="TargetAlignment" type="HBoxContainer" parent="Panel/Margin/Content/TargetScroll"]
+[node name="TargetAlignment" type="HBoxContainer" parent="Panel/Margin/Content/Body/Stage/TargetScroll"]
 size_flags_horizontal = 3
 mouse_filter = 2
 alignment = 1
 
-[node name="TargetGrid" type="GridContainer" parent="Panel/Margin/Content/TargetScroll/TargetAlignment"]
+[node name="TargetGrid" type="GridContainer" parent="Panel/Margin/Content/Body/Stage/TargetScroll/TargetAlignment"]
 unique_name_in_owner = true
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 12
 columns = 7
 
-[node name="Footer" type="HBoxContainer" parent="Panel/Margin/Content"]
+[node name="Footer" type="HBoxContainer" parent="Panel/Margin/Content/Body/Stage"]
 unique_name_in_owner = true
 visible = false
 alignment = 1
 theme_override_constants/separation = 16
 
-[node name="Back" type="Button" parent="Panel/Margin/Content/Footer"]
+[node name="Back" type="Button" parent="Panel/Margin/Content/Body/Stage/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(165, 38)
 text = "Назад"
 
-[node name="Confirm" type="Button" parent="Panel/Margin/Content/Footer"]
+[node name="Confirm" type="Button" parent="Panel/Margin/Content/Body/Stage/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 38)
 text = "Видалити обране"
 
-[connection signal="pressed" from="Panel/Margin/Content/EventBody/Details/ForcedEvent/ForcedEventOk" to="." method="confirm_forced_event"]
-[connection signal="pressed" from="Panel/Margin/Content/Footer/Back" to="." method="go_back"]
-[connection signal="pressed" from="Panel/Margin/Content/Footer/Confirm" to="." method="confirm_targets"]
-[connection signal="action" from="Panel/Margin/Content/RewardBody/RewardCards" to="." method="forward_reward"]
-[connection signal="faces_shown" from="Panel/Margin/Content/RewardBody/RewardCards" to="." method="play_reward_claim"]
-[connection signal="reveal_finished" from="Panel/Margin/Content/RewardBody/RewardCards" to="." method="finish_reward_reveal"]
-[connection signal="pressed" from="Panel/Margin/Content/RewardResult/RewardOk" to="." method="confirm_reward"]
-[connection signal="resized" from="Panel/Margin/Content/TargetScroll" to="." method="fit_target_columns"]
+[connection signal="pressed" from="Panel/Margin/Content/Body/Stage/EventBody/Details/ForcedEvent/ForcedEventOk" to="." method="confirm_forced_event"]
+[connection signal="pressed" from="Panel/Margin/Content/Body/Stage/Footer/Back" to="." method="go_back"]
+[connection signal="pressed" from="Panel/Margin/Content/Body/Stage/Footer/Confirm" to="." method="confirm_targets"]
+[connection signal="action" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardRow/RewardCards" to="." method="forward_reward"]
+[connection signal="faces_shown" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardRow/RewardCards" to="." method="play_reward_claim"]
+[connection signal="reveal_finished" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardRow/RewardCards" to="." method="finish_reward_reveal"]
+[connection signal="pressed" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardFooter/RewardResult/RewardOk" to="." method="confirm_reward"]
+[connection signal="resized" from="Panel/Margin/Content/Body/Stage/TargetScroll" to="." method="fit_target_columns"]
