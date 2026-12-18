@@ -666,6 +666,7 @@ mouse_filter = 1
 script = ExtResource("arena_play")
 arrival_seconds = 1.0
 prepared_card_scale = 0.69913
+sword_swing_lead = 0.14
 discard_target = NodePath("../DiscardIcon")
 card_play = NodePath("../CardAudio/CardPlay")
 sword_swing = NodePath("../CardAudio/SwordSwing")
@@ -702,13 +703,13 @@ bus = &"SFX"
 
 [node name="CardDraw" type="AudioStreamPlayer" parent="CardAudio"]
 stream = ExtResource("card_draw")
-max_polyphony = 2
+max_polyphony = 4
 bus = &"SFX"
 
 [node name="CardFlip" type="AudioStreamPlayer" parent="CardAudio"]
 stream = ExtResource("card_flip")
 volume_db = 3.0
-max_polyphony = 2
+max_polyphony = 4
 bus = &"SFX"
 
 [node name="DeckShuffle" type="AudioStreamPlayer" parent="CardAudio"]

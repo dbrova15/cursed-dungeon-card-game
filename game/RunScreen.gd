@@ -91,8 +91,11 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 	else:
 		var applies_reward := key == "reward" or (key == "target" and run.selection_origin == DungeonRun.Phase.REWARD)
 		var reward_without_reveal: bool = applies_reward and not hud.decision_popup.rewards.has_revealed_reward()
+		var reads_diary: bool = run_audio.reads_diary(run, key, value)
 		if not run.command(key, value, version):
 			return
+		if reads_diary:
+			run_audio.play_diary_read()
 		if key == "card":
 			hud.hand_card_played(value)
 		if reward_without_reveal and run.phase != DungeonRun.Phase.TARGET:
@@ -141,7 +144,7 @@ func finish_exchange(version: int) -> void:
 	var finished_battle := run.battle
 	var intent_art: String = hud.intent_art_id(finished_battle)
 	hud.show_exchange(run, run_audio.has_sword_swing(finished_battle, intent_art),
-		run_audio.approach_cue(finished_battle))
+		run_audio.approach_cues(finished_battle))
 	await hud.arena.contact
 	if run.command("end", null, version):
 		run_audio.play_exchange(finished_battle.turn_history.back(), intent_art, finished_battle.enemy.id)

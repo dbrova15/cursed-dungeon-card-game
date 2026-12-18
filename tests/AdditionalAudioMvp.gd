@@ -33,18 +33,21 @@ func verify() -> void:
 		AudioServer.add_bus_effect(0, capture)
 	shell = Shell.instantiate()
 	add_child(shell)
-	await verify_appearances()
-	await verify_attacks()
-	await verify_priest(false)
-	await verify_priest(true)
-	await verify_choices()
-	await verify_endings()
+	await verify_scenarios()
 	shell.queue_free()
 	await get_tree().create_timer(0.20).timeout
 	if capture != null:
 		save_recording(args[0])
 	print("Нові звуки · перевірок %d · помилок %d" % [checks, failures])
 	get_tree().quit(int(failures > 0))
+
+func verify_scenarios() -> void:
+	await verify_appearances()
+	await verify_attacks()
+	await verify_priest(false)
+	await verify_priest(true)
+	await verify_choices()
+	await verify_endings()
 
 func open_encounter(enemy_id: String, slot: int) -> RunScreen:
 	var screen: RunScreen = shell.prepare_battle(CharacterCatalog.DEFAULT_ID)
@@ -191,7 +194,8 @@ func verify_endings() -> void:
 		screen._on_action("end", null, screen.run.revision)
 		var ending: AudioStreamPlayer = audio.victory if won else audio.defeat
 		check(await wait_until(func() -> bool: return ending.playing)
-			and screen.run.phase == (Phase.WON if won else Phase.LOST), "Початок фіналу")
+			and screen.run.phase == (Phase.WON if won else Phase.LOST)
+			and not audio.battle_victory.playing, "Початок фіналу без сигналу звичайної перемоги")
 		if won:
 			check(audio.ambience.volume_db < audio.ambience_volume_db, "При перемозі фон приглушено")
 		else:

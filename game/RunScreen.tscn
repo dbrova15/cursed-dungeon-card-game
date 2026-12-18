@@ -17,6 +17,14 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/heal_apply.wav" id="heal"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/corruption_cleanse.wav" id="cleanse"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/defeat_stinger.wav" id="defeat"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/hero_hurt.wav" id="hero_hurt"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/shield_bash_hit.wav" id="shield_bash"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/enemy_preparation_interrupt.wav" id="interrupt"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/bone_hound_double_bite.wav" id="double_bite"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/vow_empower.wav" id="vow"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/battle_victory_short.wav" id="battle_victory"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/forgotten_diary_appear.wav" id="diary_appear"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/forgotten_diary_page_turn.wav" id="diary_read"]
 
 [node name="RunScreen" type="Node2D"]
 process_mode = 1
@@ -63,6 +71,7 @@ bus = &"SFX"
 
 [node name="ChainLunge" type="AudioStreamPlayer" parent="Audio"]
 stream = ExtResource("chain")
+volume_db = -3.0
 bus = &"SFX"
 
 [node name="AcolyteCurse" type="AudioStreamPlayer" parent="Audio"]
@@ -91,7 +100,46 @@ bus = &"SFX"
 
 [node name="Cleanse" type="AudioStreamPlayer" parent="Audio"]
 stream = ExtResource("cleanse")
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="HeroHurt" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("hero_hurt")
+volume_db = -5.0
+bus = &"SFX"
+
+[node name="ShieldBash" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("shield_bash")
+volume_db = -5.0
+bus = &"SFX"
+
+[node name="PreparationInterrupt" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("interrupt")
+volume_db = -7.0
+bus = &"SFX"
+
+[node name="DoubleBite" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("double_bite")
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="Vow" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("vow")
+volume_db = -7.0
+bus = &"SFX"
+
+[node name="BattleVictory" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("battle_victory")
 volume_db = -2.0
+bus = &"SFX"
+
+[node name="DiaryAppear" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("diary_appear")
+volume_db = -4.0
+bus = &"SFX"
+
+[node name="DiaryRead" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("diary_read")
 bus = &"SFX"
 
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
