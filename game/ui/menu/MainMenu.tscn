@@ -81,7 +81,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Довідка"
+text = "Правила"
 
 [node name="QuitGame" type="Button" parent="Home/Frame/Padding/Stack"]
 unique_name_in_owner = true

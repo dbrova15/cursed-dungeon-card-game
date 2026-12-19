@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/menu/HelpCardCatalog.gd" id="catalog"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/enemy_seal_warden.webp" id="priest"]
+
+[node name="CardCatalog" type="VBoxContainer"]
+theme_override_constants/separation = 12
+script = ExtResource("catalog")
+enemy_portrait_overrides = Dictionary[String, Texture2D]({
+"enemy_bone_priest": ExtResource("priest")
+})
+
+[node name="Category" type="OptionButton" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_neighbor_left = NodePath("../../..")
+
+[node name="Unavailable" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Entries" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[connection signal="item_selected" from="Category" to="." method="select_category"]

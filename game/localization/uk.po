@@ -487,7 +487,7 @@ msgid "help.combat.title"
 msgstr "Карти, енергія і блок"
 
 msgid "help.goal.body"
-msgstr "Дослідіть вісім кімнат Забутих Катакомб і переможіть Кістяного Жерця в останній кімнаті. Ви починаєте з 32 HP і Клятвою Стійкості. Якщо HP падає до нуля, забіг завершується поразкою, навіть коли ворог також загинув."
+msgstr "Проведіть Вартового через вісім кімнат Забутих Катакомб. На маршруті чекають чотири звичайні бої, три події та фінальний бій із Кістяним Жерцем. На початку забігу у вас 32 HP, 14 карт без Скверни й Клятва Стійкості. Якщо HP падає до нуля, забіг завершується поразкою, навіть коли ворог також загинув."
 
 msgid "help.goal.title"
 msgstr "Мета забігу"
@@ -499,7 +499,7 @@ msgid "help.hud.title"
 msgstr "Складність і позначки HUD"
 
 msgid "help.opening.body"
-msgstr "Перед вашими діями d6 відкриває намір ворога. Грані 1–5 відповідають діям A–E. Шістка перекидається. Той самий намір може з’явитися щонайбільше двічі поспіль. На початку ходу ви зазвичай маєте 3 енергії й добираєте 5 карт. Порожня колода добору поповнюється перемішаним скидом.\n\nНа початку бою можна замінити до п’яти карт. Перші дві звичайні карти замінюються безкоштовно. Заміна кожної наступної звичайної карти й кожної Скверни коштує 3 HP. Перед підтвердженням видно повну ціну."
+msgstr "Перед вашими діями d6 відкриває намір ворога. Грані 1–5 відповідають діям A–E. Шістка перекидається. Той самий намір може з’явитися щонайбільше двічі поспіль. На початку ходу ви зазвичай маєте 3 енергії й добираєте 5 карт. Усі джерела бонусного добору ділять ліміт у 2 додаткові карти за хід. Порожня колода добору поповнюється перемішаним скидом.\n\nНа початку бою можна замінити до п’яти карт. Перші дві звичайні карти замінюються безкоштовно. Заміна кожної наступної звичайної карти й кожної Скверни коштує 3 HP. Перед підтвердженням видно повну ціну."
 
 msgid "help.opening.title"
 msgstr "Початок ходу й намір ворога"
@@ -725,7 +725,7 @@ msgid "menu.back"
 msgstr "Назад"
 
 msgid "menu.help"
-msgstr "Довідка"
+msgstr "Правила"
 
 msgid "menu.load"
 msgstr "Завантаження"
@@ -1616,3 +1616,273 @@ msgstr "Під землею він читатиме ті самі молитви
 
 msgid "selection.hero.confessor.style"
 msgstr "Очищення · Лікування · Сакральна магія · Атака й захист"
+
+msgid "help.catalog.title"
+msgstr "Каталог карт"
+
+msgid "help.catalog.rules"
+msgstr "Повернутися до правил"
+
+msgid "help.catalog.category"
+msgstr "Категорія карток"
+
+msgid "help.catalog.category.card"
+msgstr "Карти героя й Скверна"
+
+msgid "help.catalog.category.oath"
+msgstr "Клятви"
+
+msgid "help.catalog.category.enemy"
+msgstr "Вороги"
+
+msgid "help.catalog.category.intent"
+msgstr "Ворожі дії"
+
+msgid "help.catalog.category.event"
+msgstr "Події"
+
+msgid "help.catalog.category.reward"
+msgstr "Нагороди"
+
+msgid "help.catalog.effect"
+msgstr "Ігровий ефект"
+
+msgid "help.catalog.unavailable"
+msgstr "Не вдалося завантажити дані карт."
+
+msgid "help.catalog.card_cost"
+msgstr "Вартість: {cost} ЕН.\n{effect}"
+
+msgid "help.catalog.oath_effect"
+msgstr "Якщо наприкінці обміну лишилася щонайменше 1 ЕН, переносьте до {carry} вцілілого блоку на наступний хід."
+
+msgid "help.catalog.enemy_hp"
+msgstr "Здоров’я: {hp} HP."
+
+msgid "help.catalog.enemy_bone_hound"
+msgstr "Має подвійний укус. Відскок готує наступну атаку, а Наскок може спричинити Виснаження."
+
+msgid "help.catalog.enemy_bone_priest"
+msgstr "Фінальний бос. Втеча недоступна. Перша смертельна дія руйнує печать. Жрець переходить у фазу II з {phase_hp} HP і невразливістю до початку наступного ходу. Герой отримує 1 Скверну й одноразово +{energy} ЕН на початку свого першого повного ходу фази II."
+
+msgid "help.catalog.enemy_catacomb_whisper"
+msgstr "Перша карта Скверни, яку мав би додати намір Шепоту в цьому бою, пропускається."
+
+msgid "help.catalog.enemy_fallen_acolyte"
+msgstr "Перші три дії Послушника посилюються, якщо герой не атакував у попередньому ході."
+
+msgid "help.catalog.enemy_forgotten_slave"
+msgstr "Перед другим ударом Шаленого нападу вцілілий блок героя ділиться навпіл із округленням униз. Втеча додає ще {escape_extra} Скверну понад базову ціну."
+
+msgid "help.catalog.enemy_rotting_guard"
+msgstr "Бойова стійка готує посилення першого удару наступної атаки. Сторож також може завдати двох ударів поспіль."
+
+msgid "help.catalog.intent_title"
+msgstr "{enemy} · {action}"
+
+msgid "help.catalog.phase_two"
+msgstr "Фаза II: {effect}"
+
+msgid "help.catalog.rot"
+msgstr "Гниття плоті забирає {damage} HP наприкінці кожного з наступних обмінів. Кількість тиків: {ticks}."
+
+msgid "help.catalog.exhaustion"
+msgstr "Виснаження забирає 1 ЕН на початку наступного ходу."
+
+msgid "help.catalog.bone_weakness"
+msgstr "Кісткова неміч зменшує новий блок героя на {percent}%. Тривалість в обмінах: {duration}."
+
+msgid "help.catalog.muscle_decay"
+msgstr "Тління м’язів зменшує шкоду атак героя на {percent}%. Тривалість в обмінах: {duration}."
+
+msgid "help.catalog.event_choice"
+msgstr "{choice}: {effect}"
+
+msgid "help.catalog.event_forced"
+msgstr "У ризиковій кімнаті обов’язковий варіант «{choice}»."
+
+msgid "help.catalog.event_fallback"
+msgstr "Якщо обов’язкову дію виконати неможливо, спрацьовує «{choice}»."
+
+msgid "help.catalog.reward_card"
+msgstr "Додає до колоди карту «{card}».\n{effect}"
+
+msgid "help.catalog.heal"
+msgstr "Відновлює до {hp} HP."
+
+msgid "help.catalog.remove_corruption"
+msgstr "Автоматично вилучає до {count} карт Скверни. У колоді має лишитися щонайменше одна карта."
+
+msgid "help.catalog.card.strike"
+msgstr "Прямий удар мечем, з якого починається бойовий набір Вартового."
+
+msgid "help.catalog.card.defend"
+msgstr "Вартовий приймає удар на круглий щит."
+
+msgid "help.catalog.card.vow"
+msgstr "Воїн стискає підвіску зі знаком Ардека перед наступним ударом."
+
+msgid "help.catalog.card.guarded_step"
+msgstr "Обережний крок у захисній стійці, що дозволяє зберегти сили для наступного обміну."
+
+msgid "help.catalog.card.lunge"
+msgstr "Спрямований уперед випад мечем. Основний акцент ілюстрації — вістря й витягнута рука."
+
+msgid "help.catalog.card.empowered_strike"
+msgstr "Посилений удар мечем, який на ілюстрації вирізняється червонуватим відблиском на сталі."
+
+msgid "help.catalog.card.empowered_defend"
+msgstr "Посилений захист представлено видовженим щитом із металевим окуттям."
+
+msgid "help.catalog.card.oath_strike"
+msgstr "Удар із широкого замаху, який розкриває силу активної клятви, поки герой тримає захист."
+
+msgid "help.catalog.card.restrained_step"
+msgstr "Боєць робить крок під прикриттям щита й зберігає можливість відповісти одним ударом."
+
+msgid "help.catalog.card.step_back"
+msgstr "Крок назад розриває дистанцію й дає час підготувати наступну дію."
+
+msgid "help.catalog.card.dark_resolve"
+msgstr "Мить рішучості, коли герой погоджується прийняти Скверну заради переваги в наступному ході."
+
+msgid "help.catalog.card.forbidden_technique"
+msgstr "Потужний удар, ціною якого стає зараження колоди героя."
+
+msgid "help.catalog.card.lab_break_stance"
+msgstr "Натиск, який збиває стійку супротивника й заважає йому знову прикритися."
+
+msgid "help.catalog.card.lab_counterstrike"
+msgstr "Поєднання відповіді мечем і захисту щитом. Найсильніше діє проти оголошеної атаки."
+
+msgid "help.catalog.card.lab_decisive_charge"
+msgstr "Рішучий наступ із мечем, після якого герой встигає прикритися щитом."
+
+msgid "help.catalog.card.lab_deep_cut"
+msgstr "Поріз, небезпечний тривалою втратою здоров’я після самого удару."
+
+msgid "help.catalog.card.lab_injuring_strike"
+msgstr "Удар, який після поранення послаблює наступні дії супротивника."
+
+msgid "help.catalog.card.lab_interrupting_strike"
+msgstr "Випереджальна атака, що зриває вже підготовлене посилення ворога."
+
+msgid "help.catalog.card.lab_piercing_strike"
+msgstr "Спроба пробити оборону одним ударом і відкрити ворога для наступних атак."
+
+msgid "help.catalog.card.corruption"
+msgstr "Загроза, яка накопичується в колоді й займає місце, потрібне для бойових карт."
+
+msgid "help.catalog.oath.oath_fortitude"
+msgstr "Клятва, яку Вартовий склав перед спуском у катакомби. На кам’яній плиті вирізьблено Залізний вузол Ардека."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.a"
+msgstr "Сторож простягає клинок і завдає короткого прямого удару."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.b"
+msgstr "Сторож атакує, зберігаючи щит між собою та героєм."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.c"
+msgstr "Сторож підводить меч для одного сильного удару."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.d"
+msgstr "Сторож приймає бойову стійку й готує сильнішу відповідь."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.e"
+msgstr "Послідовність із двох коротких ударів мечем."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.a"
+msgstr "Пес двічі поспіль намагається схопити героя зубами."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.b"
+msgstr "Пес долає відстань одним довгим стрибком і атакує з розгону."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.c"
+msgstr "Пес кидається фронтально, змушуючи героя витратити сили на захист."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.d"
+msgstr "Звір віддаляється, збираючись кинутися вперед, коли відкриється нагода."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.e"
+msgstr "Пес змінює напрям руху й атакує з низької позиції."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.a"
+msgstr "Бранець різко скорочує дистанцію й б’є кулаком у кайданах."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.b"
+msgstr "Раб замахується вільним кінцем обірваного ланцюга."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.c"
+msgstr "Раб кидається на героя з двома ударами. Перший розхитує його захист перед другим."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.d"
+msgstr "Раб натягує ланцюг між руками, щоб зустріти атаку героя."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.e"
+msgstr "Спрямований удар ланцюгом, здатний послабити подальший захист героя."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.a"
+msgstr "Зі згустку мли долинає шепіт, що залишає Скверну навіть за вдалого захисту."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.b"
+msgstr "Силует у млі витягується вперед і вражає героя одним ударом."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.c"
+msgstr "Скверна накочується широкою хвилею біля самої підлоги."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.d"
+msgstr "Дим обгортає Шепіт і приховує його обличчя за власним серпанком."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.e"
+msgstr "Частина мли тягнеться до героя, тоді як основний силует зберігає захисну завісу."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.a"
+msgstr "Послушник викидає руку вперед і спрямовує млу в супротивника."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.b"
+msgstr "Послушник одночасно прикривається завісою та відповідає ударом."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.c"
+msgstr "Послушник збирає силу між долонями перед своїм найсильнішим ударом."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.d"
+msgstr "Послушник зосереджується на обіті й утримує захист навколо себе."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.e"
+msgstr "Послушник спрямовує прокляття, яке послаблює подальші атаки героя."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.a"
+msgstr "Жрець простягає руку, оточену зеленавою млою, і завдає одного сильного удару."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.b"
+msgstr "Жрець створює кістяне прикриття й атакує з-за нього."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.c"
+msgstr "Жрець здіймає навколо себе Скверну й спрямовує її в героя."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.d"
+msgstr "Жрець прикривається та збирає силу для відкладеного прокляття."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.e"
+msgstr "Жрець завдає двох послідовних ударів прокляттям."
+
+msgid "help.catalog.reward.bitter_potion"
+msgstr "Гірке зілля у низькому флаконі. Лікування супроводжується зараженням."
+
+msgid "help.catalog.reward.endurance_mark"
+msgstr "Амулет, що прикриває героя від першого ворожого удару в бою."
+
+msgid "help.catalog.reward.forbidden_ritual"
+msgstr "Ритуальна чаша, пов’язана з очищенням ціною здоров’я."
+
+msgid "help.catalog.reward.hollow_gaze"
+msgstr "Примарний погляд із туману, який залишає на героєві слід Скверни."
+
+msgid "help.catalog.reward.purification_scroll"
+msgstr "Сувій із «Променем очищення» в центрі пергаменту."
+
+msgid "help.catalog.reward.purified_vow"
+msgstr "Обряд біля кам’яної плити, для якого герой жертвує здоров’ям."
+
+msgid "help.catalog.reward.rest"
+msgstr "Лікувальне зілля у круглому флаконі з винно-червоною рідиною."

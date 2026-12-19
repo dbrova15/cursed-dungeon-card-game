@@ -486,7 +486,7 @@ msgid "help.combat.title"
 msgstr "Cards, Energy, and Block"
 
 msgid "help.goal.body"
-msgstr "Explore eight rooms in the Forgotten Catacombs and defeat the Bone Priest in the last one. You start with 32 HP and the Oath of Resolve. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
+msgstr "Lead the Guardian through eight rooms of the Forgotten Catacombs. The route includes four regular fights, three events, and a final battle against the Bone Priest. Start with 32 HP, a 14-card deck with no Blight, and the Oath of Resolve. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
 
 msgid "help.goal.title"
 msgstr "Goal of a Run"
@@ -498,7 +498,7 @@ msgid "help.hud.title"
 msgstr "Difficulty and HUD Symbols"
 
 msgid "help.opening.body"
-msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Replacing each additional regular card and each Blight card costs 3 HP. The full cost appears before you confirm."
+msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. All bonus draws share a limit of 2 extra cards per turn. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Replacing each additional regular card and each Blight card costs 3 HP. The full cost appears before you confirm."
 
 msgid "help.opening.title"
 msgstr "Starting a Turn and Reading Intent"
@@ -722,7 +722,7 @@ msgid "menu.back"
 msgstr "Back"
 
 msgid "menu.help"
-msgstr "Help"
+msgstr "Rules"
 
 msgid "menu.load"
 msgstr "Load Game"
@@ -1612,3 +1612,273 @@ msgstr "Below ground, he will recite the same prayers they heard at the altar. W
 
 msgid "selection.hero.confessor.style"
 msgstr "Purification · Healing · Sacred magic · Attack and defense"
+
+msgid "help.catalog.title"
+msgstr "Card Catalog"
+
+msgid "help.catalog.rules"
+msgstr "Back to Rules"
+
+msgid "help.catalog.category"
+msgstr "Card category"
+
+msgid "help.catalog.category.card"
+msgstr "Hero Cards and Blight"
+
+msgid "help.catalog.category.oath"
+msgstr "Oaths"
+
+msgid "help.catalog.category.enemy"
+msgstr "Enemies"
+
+msgid "help.catalog.category.intent"
+msgstr "Enemy Actions"
+
+msgid "help.catalog.category.event"
+msgstr "Events"
+
+msgid "help.catalog.category.reward"
+msgstr "Rewards"
+
+msgid "help.catalog.effect"
+msgstr "Game Effect"
+
+msgid "help.catalog.unavailable"
+msgstr "Could not load the card data."
+
+msgid "help.catalog.card_cost"
+msgstr "Cost: {cost} energy.\n{effect}"
+
+msgid "help.catalog.oath_effect"
+msgstr "If you end the exchange with at least 1 energy, carry up to {carry} remaining block into the next turn."
+
+msgid "help.catalog.enemy_hp"
+msgstr "Health: {hp} HP."
+
+msgid "help.catalog.enemy_bone_hound"
+msgstr "Uses a double bite. Retreat prepares the next attack, and Pounce can inflict Exhaustion."
+
+msgid "help.catalog.enemy_bone_priest"
+msgstr "Final boss. You cannot flee. The first lethal blow or tick breaks the seal. The Priest enters phase II with {phase_hp} HP and immunity until the start of the next turn. The hero gains 1 Blight and a one-time +{energy} energy at the start of their first full turn in phase II."
+
+msgid "help.catalog.enemy_catacomb_whisper"
+msgstr "The first Blight card that one of the Whisper’s intents would add in this battle is skipped."
+
+msgid "help.catalog.enemy_fallen_acolyte"
+msgstr "The Acolyte’s first three actions grow stronger if the hero played no attacks last turn."
+
+msgid "help.catalog.enemy_forgotten_slave"
+msgstr "Before the second hit of the Frenzied Assault, the hero’s remaining block is halved and rounded down. Fleeing adds {escape_extra} Blight on top of the base cost."
+
+msgid "help.catalog.enemy_rotting_guard"
+msgstr "Battle Stance prepares a bonus for the first hit of the next attack. The Guard can also strike twice in succession."
+
+msgid "help.catalog.intent_title"
+msgstr "{enemy} · {action}"
+
+msgid "help.catalog.phase_two"
+msgstr "Phase II: {effect}"
+
+msgid "help.catalog.rot"
+msgstr "Flesh Rot deals {damage} HP per tick over the next {ticks} exchanges."
+
+msgid "help.catalog.exhaustion"
+msgstr "Exhaustion removes 1 energy at the start of the next turn."
+
+msgid "help.catalog.bone_weakness"
+msgstr "Bone Weakness reduces new block gained by the hero by {percent}% for {duration} exchanges."
+
+msgid "help.catalog.muscle_decay"
+msgstr "Muscle Decay reduces the hero’s attack damage by {percent}% for {duration} exchanges."
+
+msgid "help.catalog.event_choice"
+msgstr "{choice}: {effect}"
+
+msgid "help.catalog.event_forced"
+msgstr "In a risky room, “{choice}” is mandatory."
+
+msgid "help.catalog.event_fallback"
+msgstr "If the mandatory action is unavailable, “{choice}” takes effect."
+
+msgid "help.catalog.reward_card"
+msgstr "Adds “{card}” to your deck.\n{effect}"
+
+msgid "help.catalog.heal"
+msgstr "Restores up to {hp} HP."
+
+msgid "help.catalog.remove_corruption"
+msgstr "Automatically removes up to {count} Blight cards, leaving at least one card in the deck."
+
+msgid "help.catalog.card.strike"
+msgstr "A straight sword strike, the foundation of the Guardian’s fighting technique."
+
+msgid "help.catalog.card.defend"
+msgstr "The Guardian catches the attack on a round shield."
+
+msgid "help.catalog.card.vow"
+msgstr "The warrior grips a pendant bearing Ardek’s sign before the next blow."
+
+msgid "help.catalog.card.guarded_step"
+msgstr "A careful step in a defensive stance leaves the Guardian with strength for the next exchange."
+
+msgid "help.catalog.card.lunge"
+msgstr "The Guardian thrusts forward with an outstretched sword arm."
+
+msgid "help.catalog.card.empowered_strike"
+msgstr "A heavy sword strike, with a red gleam on the blade."
+
+msgid "help.catalog.card.empowered_defend"
+msgstr "A reinforced guard with a tall, metal-rimmed shield."
+
+msgid "help.catalog.card.oath_strike"
+msgstr "A sweeping blow that draws strength from an active oath while the Guardian keeps their guard."
+
+msgid "help.catalog.card.restrained_step"
+msgstr "The fighter steps behind their shield, leaving room for a single strike in response."
+
+msgid "help.catalog.card.step_back"
+msgstr "A step backward opens distance and gives the fighter time to prepare."
+
+msgid "help.catalog.card.dark_resolve"
+msgstr "The Guardian accepts Blight to gain an advantage on the next turn."
+
+msgid "help.catalog.card.forbidden_technique"
+msgstr "A powerful attack that taints the Guardian’s deck."
+
+msgid "help.catalog.card.lab_break_stance"
+msgstr "A charge that knocks the opponent off balance and makes it harder to raise their guard."
+
+msgid "help.catalog.card.lab_counterstrike"
+msgstr "A sword strike and a shield guard, timed to answer an incoming attack."
+
+msgid "help.catalog.card.lab_decisive_charge"
+msgstr "A committed sword charge that ends with the shield raised."
+
+msgid "help.catalog.card.lab_deep_cut"
+msgstr "A cut that keeps bleeding after the blow lands."
+
+msgid "help.catalog.card.lab_injuring_strike"
+msgstr "A blow that weakens a wounded enemy’s reply."
+
+msgid "help.catalog.card.lab_interrupting_strike"
+msgstr "A preemptive strike that disrupts the enemy’s preparation."
+
+msgid "help.catalog.card.lab_piercing_strike"
+msgstr "A strike aimed through the guard to leave the enemy open to further blows."
+
+msgid "help.catalog.card.corruption"
+msgstr "Blight builds up in the deck and takes up space in the hand."
+
+msgid "help.catalog.oath.oath_fortitude"
+msgstr "The oath the Guardian swore before descending into the catacombs. Ardek’s Iron Knot is carved into the stone."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.a"
+msgstr "The Guard extends its blade in a short, straight thrust."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.b"
+msgstr "The Guard attacks from behind its shield."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.c"
+msgstr "The Guard raises its sword for a single heavy blow."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.d"
+msgstr "The Guard takes a fighting stance and prepares a stronger response."
+
+msgid "help.catalog.intent.enemy_rotting_guard.intent.e"
+msgstr "Two quick sword blows in succession."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.a"
+msgstr "The Hound snaps its jaws at the Guardian twice in quick succession."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.b"
+msgstr "The Hound closes the distance in one long leap and strikes with its momentum."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.c"
+msgstr "The Hound rushes head-on and forces the Guardian to spend their strength defending."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.d"
+msgstr "The beast springs backward, ready to lunge when it sees an opening."
+
+msgid "help.catalog.intent.enemy_bone_hound.intent.e"
+msgstr "The Hound changes direction and attacks from a low stance."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.a"
+msgstr "The captive rushes forward and strikes with a shackled fist."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.b"
+msgstr "The Slave swings the loose end of a broken chain."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.c"
+msgstr "The Slave lands two blows. The first shakes the Guardian’s guard before the second."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.d"
+msgstr "The Slave pulls the chain taut between both hands to meet the Guardian’s attack."
+
+msgid "help.catalog.intent.enemy_forgotten_slave.intent.e"
+msgstr "A focused chain strike that can weaken the Guardian’s defenses."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.a"
+msgstr "A whisper from the mist leaves a trace of Blight even when the blow is blocked."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.b"
+msgstr "A figure within the mist stretches forward for a single strike."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.c"
+msgstr "Blight rolls across the floor in a broad wave."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.d"
+msgstr "Smoke wraps around the Whisper and hides its faces."
+
+msgid "help.catalog.intent.enemy_catacomb_whisper.intent.e"
+msgstr "A tendril of mist reaches for the Guardian while the main figure keeps its veil."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.a"
+msgstr "The Acolyte thrusts out a hand and sends mist toward the Guardian."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.b"
+msgstr "The Acolyte raises a veil and strikes from behind it."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.c"
+msgstr "The Acolyte gathers power between its palms for its strongest strike."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.d"
+msgstr "The Acolyte concentrates on its vow and holds its protection in place."
+
+msgid "help.catalog.intent.enemy_fallen_acolyte.intent.e"
+msgstr "The Acolyte casts a curse that weakens the Guardian’s following attacks."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.a"
+msgstr "The Priest reaches through green mist to deliver one heavy blow."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.b"
+msgstr "The Priest raises a ward of bone and attacks from behind it."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.c"
+msgstr "The Priest gathers the Blight around him and directs it at the Guardian."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.d"
+msgstr "The Priest shields himself and gathers power for a delayed curse."
+
+msgid "help.catalog.intent.enemy_bone_priest.intent.e"
+msgstr "The Priest strikes twice in succession with a curse."
+
+msgid "help.catalog.reward.bitter_potion"
+msgstr "A bitter potion in a low flask. Its healing comes with a dose of Blight."
+
+msgid "help.catalog.reward.endurance_mark"
+msgstr "An amulet that protects the Guardian from the first enemy blow in battle."
+
+msgid "help.catalog.reward.forbidden_ritual"
+msgstr "A ritual bowl used to purge Blight at the cost of health."
+
+msgid "help.catalog.reward.hollow_gaze"
+msgstr "A ghostly gaze from the mist that leaves a trace of Blight on the Guardian."
+
+msgid "help.catalog.reward.purification_scroll"
+msgstr "A parchment bearing the Ray of Purification."
+
+msgid "help.catalog.reward.purified_vow"
+msgstr "A rite performed at a stone slab in exchange for some of the Guardian’s health."
+
+msgid "help.catalog.reward.rest"
+msgstr "A healing potion in a round flask filled with wine-red liquid."

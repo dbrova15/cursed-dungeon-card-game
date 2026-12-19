@@ -1,9 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/menu/HelpPage.gd" id="help"]
+[ext_resource type="PackedScene" path="res://game/ui/menu/HelpCardCatalog.tscn" id="catalog"]
 
 [node name="HelpPage" type="ScrollContainer"]
+focus_neighbor_right = NodePath("Sections/CatalogButton")
 focus_mode = 2
+follow_focus = true
 horizontal_scroll_mode = 0
 script = ExtResource("help")
 
@@ -11,6 +14,15 @@ script = ExtResource("help")
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 17
+
+[node name="CatalogButton" type="Button" parent="Sections"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_neighbor_left = NodePath("../..")
+focus_neighbor_bottom = NodePath("../CardCatalog/Category")
+text = "Каталог карт"
 
 [node name="Goal" type="VBoxContainer" parent="Sections"]
 layout_mode = 2
@@ -96,3 +108,11 @@ layout_mode = 2
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
+
+[node name="CardCatalog" parent="Sections" instance=ExtResource("catalog")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[connection signal="pressed" from="Sections/CatalogButton" to="." method="toggle_catalog"]
+[connection signal="category_changed" from="Sections/CardCatalog" to="." method="reset_catalog_scroll"]

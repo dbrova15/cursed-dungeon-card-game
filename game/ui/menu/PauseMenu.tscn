@@ -85,7 +85,7 @@ text = "Налаштування"
 [node name="OpenHelp" type="Button" parent="Frame/Padding/Stack/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
-text = "Довідка"
+text = "Правила"
 
 [node name="ReturnToMenu" type="Button" parent="Frame/Padding/Stack/Actions"]
 unique_name_in_owner = true
