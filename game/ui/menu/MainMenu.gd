@@ -30,7 +30,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		show_home()
 
 func localize() -> void:
-	%Title.text = Localization.text("menu.title")
 	new_game.text = Localization.text("menu.new_game")
 	%LoadGame.text = Localization.text("menu.load")
 	%OpenSettings.text = Localization.text("menu.settings")

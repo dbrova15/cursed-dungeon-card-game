@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/menu/HelpPage.tscn" id="help"]
 
 [ext_resource type="PackedScene" path="res://game/ui/menu/LoadPage.tscn" id="load"]
+[ext_resource type="Texture2D" path="res://game/assets/art/branding/ardum_logo.png" id="brand_logo"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -45,21 +46,14 @@ theme_override_constants/margin_bottom = 27
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Brand" type="Label" parent="Home/Frame/Padding/Stack"]
+[node name="Brand" type="TextureRect" parent="Home/Frame/Padding/Stack"]
+accessibility_name = "Ardum: Curse of Astenard"
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
-theme_type_variation = &"Heading"
-theme_override_colors/font_color = Color(0.76, 0.66, 0.44, 1)
-text = "Cursed Dungeon"
-horizontal_alignment = 1
-
-[node name="Title" type="Label" parent="Home/Frame/Padding/Stack"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"Heading"
-theme_override_font_sizes/font_size = 36
-text = "Забуті Катакомби"
-horizontal_alignment = 1
-autowrap_mode = 3
+mouse_filter = 2
+texture = ExtResource("brand_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="NewGame" type="Button" parent="Home/Frame/Padding/Stack"]
 unique_name_in_owner = true
