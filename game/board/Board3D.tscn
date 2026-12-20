@@ -60,6 +60,7 @@ stretch_mode = 6
 fov = 19.66
 position = Vector3(0,24.044,50.779)
 rotation = Vector3(-0.486858,0,0)
+v_offset = -0.53
 current = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

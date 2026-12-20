@@ -527,11 +527,14 @@ msgstr "Block"
 msgid "hud.block_value"
 msgstr "Block · {count}"
 
-msgid "hud.discard"
-msgstr "Discard"
+msgid "hud.discard_count"
+msgstr "Discard · {count}"
 
 msgid "hud.draw"
-msgstr "Player Deck"
+msgstr "Deck"
+
+msgid "hud.draw_count"
+msgstr "Cards to draw · {count}"
 
 msgid "hud.drop"
 msgstr "Release to prepare the card"
@@ -608,7 +611,7 @@ msgid "hud.rolling"
 msgstr "Rolling the enemy’s intent…"
 
 msgid "hud.room"
-msgstr "Room {room}/{total}\n{difficulty}"
+msgstr "Room {room}/{total}"
 
 msgid "hud.enemy_phase_one"
 msgstr "I · Servant of the Rotting God"
@@ -621,9 +624,6 @@ msgstr "{name} · available"
 
 msgid "hud.passive_spent"
 msgstr "{name} · spent"
-
-msgid "hud.stack_count"
-msgstr "{title}\n{count}"
 
 msgid "hud.status"
 msgstr "Status"
@@ -1386,6 +1386,21 @@ msgstr "Remaining block expires because no oath is active."
 
 msgid "effect_f.forecast_owners"
 msgstr "hero / enemy"
+
+msgid "planning.current_turn"
+msgstr "This Turn"
+
+msgid "planning.current_hp"
+msgstr "Enemy {enemy} HP · You {hero} HP"
+
+msgid "planning.next_turn"
+msgstr "Next Turn"
+
+msgid "planning.next_turn_values"
+msgstr "Energy {energy} · Draw {draw} · Carried Block {block}"
+
+msgid "planning.card_order"
+msgstr "Play order: {order}."
 
 msgid "planning.summary"
 msgstr "Card Summary"

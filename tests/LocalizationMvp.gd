@@ -227,8 +227,8 @@ func verify_menu() -> void:
 	battle.refresh()
 	await get_tree().process_frame
 	var hud: Control = battle.hud
-	check(hud.title.text == "Opening Hand" and hud.get_node("Dungeon").text.ends_with("Hardcore"),
-		"Перша рука й складність англійською")
+	check(hud.title.text == "Opening Hand" and hud.get_node("Dungeon").text == "Room 1/%d" % run.route.size(),
+		"Перша рука й номер кімнати англійською без підпису складності")
 	check(hud.intent_card.get_node("Name").text == ContentText.intent(run.battle.enemy.id, run.battle.intent_slot)
 		and "damage" in hud.intent_card.tooltip_text, "Ім’я та розрахований опис наміру перекладено")
 	run.route[run.room] = {"kind": "event", "id": "bone_altar", "risky": false}

@@ -127,11 +127,12 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(inspect_hint.is_visible_in_tree() and inspect_hint.text == Localization.text("hud.inspect_hint")
 		and inspect_hint.get_focus_mode_with_override() == Control.FOCUS_NONE, "Вибрана карта показує підказку X без додаткового фокуса")
 	var hint_bounds := inspect_hint.get_global_rect()
-	var screen_center := screen.get_viewport_rect().get_center()
-	check(is_equal_approx(hint_bounds.get_center().x, screen_center.x)
-		and hint_bounds.position.y >= hud.card_summary.get_global_rect().end.y
+	var next_preview: Control = hud.get_node("NextTurnPreview")
+	var next_bounds := next_preview.get_global_rect()
+	check(next_preview.visible and hint_bounds.position.x >= next_bounds.end.x
+		and not hint_bounds.intersects(next_bounds) and screen.get_viewport_rect().encloses(hint_bounds)
 		and hint_bounds.end.y <= hud.hand.get_global_rect().position.y,
-		"Підказка X розташована між підсумком і рукою")
+		"Підказка X лишається поруч із прогнозом і не перекриває його")
 	card.release_focus()
 	check(not inspect_hint.is_visible_in_tree(), "Підказка X зникає, коли фокуса немає")
 	card.grab_focus()
@@ -150,6 +151,7 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(inspect_hint.is_visible_in_tree() and hud.navigation.details.visible and hud.navigation.description.text == card.tooltip_text,
 		"X показує повний ефект карти")
 	var details: PanelContainer = hud.navigation.details
+	var screen_center := screen.get_viewport_rect().get_center()
 	check(details.get_global_rect().get_center().distance_to(screen_center) <= 1.0,
 		"Відкритий опис карти розташований по центру екрана")
 	await press(JOY_BUTTON_A)

@@ -230,7 +230,8 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	check.call(summary.visible and hud.arena.staged[0].get_node("Forecast").visible
 		and hud.arena.staged[0].get_node("Forecast/Metrics/Damage").text == "→ 1 HP",
 		"Прогноз добивання показує втрату останнього 1 HP")
-	check.call("Зал Присяг" not in hud.hero_effects.tooltip_text and "Темна Рішучість" not in summary.tooltip_text,
+	check.call("Зал Присяг" not in hud.hero_effects.tooltip_text and "Темна Рішучість" not in summary.tooltip_text
+		and not hud.get_node("NextTurnPreview").visible,
 		"Перед добиванням підсумок і ефекти не обіцяють наступний хід")
 	run.command("end", null, run.revision)
 	main.refresh()
@@ -304,6 +305,11 @@ func verify_bone_priest(main: Node, hud: Control) -> void:
 	battle.hp = 1
 	battle.prepared.assign(["strike", "strike"])
 	battle.player.block = 14
+	main.refresh()
+	var forecast_heading: Label = hud.card_summary.get_node("Content/Row/Heading")
+	check.call("Ворог 1 → %d HP" % int(battle.enemy.get("hp_after_seal", 1)) in forecast_heading.text
+		and hud.get_node("NextTurnPreview").visible,
+		"Прогноз зламу печаті показує здоров’я другої фази перед підтвердженням")
 	run.command("end", null, run.revision)
 	run.face = 5
 	run.finish_roll(run.roll_id)

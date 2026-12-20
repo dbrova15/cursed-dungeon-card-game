@@ -528,11 +528,14 @@ msgstr "Блок"
 msgid "hud.block_value"
 msgstr "Блок · {count}"
 
-msgid "hud.discard"
-msgstr "Скид"
+msgid "hud.discard_count"
+msgstr "Скид · {count}"
 
 msgid "hud.draw"
-msgstr "Колода гравця"
+msgstr "Колода"
+
+msgid "hud.draw_count"
+msgstr "Карт для добору · {count}"
 
 msgid "hud.drop"
 msgstr "Відпустіть карту, щоб підготувати"
@@ -610,7 +613,7 @@ msgid "hud.rolling"
 msgstr "Визначення наміру ворога…"
 
 msgid "hud.room"
-msgstr "Кімната {room}/{total}\n{difficulty}"
+msgstr "Кімната {room}/{total}"
 
 msgid "hud.enemy_phase_one"
 msgstr "I · Служитель Гнилого Бога"
@@ -623,9 +626,6 @@ msgstr "{name} · доступна"
 
 msgid "hud.passive_spent"
 msgstr "{name} · вичерпана"
-
-msgid "hud.stack_count"
-msgstr "{title}\n{count}"
 
 msgid "hud.status"
 msgstr "Стан"
@@ -1390,6 +1390,21 @@ msgstr "Залишок блоку зникає. Клятва для перено
 
 msgid "effect_f.forecast_owners"
 msgstr "герой / ворог"
+
+msgid "planning.current_turn"
+msgstr "Цей хід"
+
+msgid "planning.current_hp"
+msgstr "Ворог {enemy} HP · Ти {hero} HP"
+
+msgid "planning.next_turn"
+msgstr "Наступний хід"
+
+msgid "planning.next_turn_values"
+msgstr "Енергія {energy} · Добір {draw} · Перенесений блок {block}"
+
+msgid "planning.card_order"
+msgstr "Порядок розіграшу: {order}."
 
 msgid "planning.summary"
 msgstr "Підсумок карт"

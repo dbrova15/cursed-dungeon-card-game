@@ -43,6 +43,7 @@ const PHASE_LABELS := [
 @onready var hero_statuses := $TopStrip/Content/HeroStatuses
 @onready var enemy_statuses := $EnemyStatuses
 @onready var card_summary := $CardSummary
+@onready var next_turn_preview: Panel = $NextTurnPreview
 @onready var hero_effects := $TopStrip/Content/HeroEffects
 var selected: Array[int] = []
 var mulligan_confirm: Button
@@ -67,7 +68,7 @@ func localize_static_text() -> void:
 	journal.button.accessibility_name = Localization.text("hud.journal")
 	journal.button.tooltip_text = Localization.text("hud.journal_hint")
 	$ArenaPlay/DropHint.text = Localization.text("hud.drop")
-	$Hero.text = ContentText.title("hero", "oathbearer")
+	$Hero.text = ContentText.title("selection.hero", CharacterCatalog.DEFAULT_ID)
 	$Hero.tooltip_text = ContentText.field("hero", "oathbearer", "description")
 
 func set_pause_focus_blocked(blocked: bool) -> void:
@@ -109,6 +110,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	BattleText.message($Draw, "hud.draw")
 	if run.battle == null:
 		show_draw_stack(3)
+		BattleText.clear($DrawStone, &"tooltip_text")
 		show_discard_stack([])
 	$EnemyHP.value = 0
 	BattleText.clear($EnemyVital)
@@ -119,6 +121,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	intent_card.hide()
 	enemy_statuses.hide()
 	card_summary.hide()
+	next_turn_preview.hide()
 	hero_effects.hide()
 	var oath := run.oath
 	if oath.is_empty():
@@ -226,8 +229,9 @@ func display_battle(run: DungeonRun) -> void:
 	$EnemyHP.max_value = b.enemy.hp
 	$EnemyHP.value = b.hp
 	BattleText.message($EnemyVital, "hud.enemy_vital", {"hp": b.hp, "max": int(b.enemy.hp), "block": b.block})
-	BattleText.bind($Draw, &"text", stack_caption.bind("hud.draw", b.deck.draw_pile.size()))
-	show_draw_stack(b.deck.draw_pile.size())
+	var draw_count := b.deck.draw_pile.size()
+	BattleText.message($DrawStone, "hud.draw_count", {"count": draw_count}, &"tooltip_text")
+	show_draw_stack(draw_count)
 	intent_card.visible = not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY]
 	if intent_card.visible:
 		var response := b.announced_response().duplicate(true)
@@ -243,6 +247,7 @@ func display_battle(run: DungeonRun) -> void:
 		update_hero(run)
 		enemy_statuses.hide()
 		card_summary.hide()
+		next_turn_preview.hide()
 		hero_effects.hide()
 
 func show_battle_information(run: DungeonRun, active_turn: bool, forecast: Dictionary) -> void:
@@ -253,9 +258,19 @@ func show_battle_information(run: DungeonRun, active_turn: bool, forecast: Dicti
 	hero_effects.show()
 	hero_effects.render(HeroEffects.rows(battle, forecast))
 	enemy_statuses.render(BattleStatusData.enemy(battle, active_turn))
+	render_planning_preview(battle, forecast)
+
+func render_planning_preview(battle: DungeonBattle, forecast: Dictionary) -> void:
 	card_summary.render(PreparedCards.rows(battle, forecast))
-	if not forecast.is_empty():
-		arena.show_forecast(forecast.result.card_effects)
+	var next: Dictionary = forecast.get("next_turn", {})
+	next_turn_preview.visible = not next.is_empty()
+	if forecast.is_empty():
+		return
+	BattleText.bind($CardSummary/Content/Row/Heading, &"text", PreparedCards.current_turn_text.bind(battle, forecast))
+	arena.show_forecast(forecast.result.card_effects)
+	if next_turn_preview.visible:
+		BattleText.message($NextTurnPreview/Content/Heading, "planning.next_turn")
+		BattleText.bind($NextTurnPreview/Content/Values, &"text", PreparedCards.next_turn_text.bind(next))
 
 func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bool) -> String:
 	return BattleEffectText.intent_detail(face, intent, intent, has_seal, seal_ready, {})
@@ -365,11 +380,8 @@ func show_discard_stack(ids: Array[String]) -> void:
 	top_first.reverse()
 	for i in discard_cards.size():
 		discard_cards[i].visible = i < top_first.size()
-	BattleText.bind($Discard, &"text", stack_caption.bind("hud.discard", ids.size()))
+	BattleText.message($Discard, "hud.discard_count", {"count": ids.size()})
 	BattleText.bind($Discard, &"tooltip_text", discard_names.bind(top_first))
-
-func stack_caption(key: String, count: int) -> String:
-	return Localization.text("hud.stack_count", {"title": Localization.text(key), "count": count})
 
 func discard_names(ids: Array[String]) -> String:
 	var names := PackedStringArray()
@@ -389,14 +401,11 @@ func show_dungeon_stack(run: DungeonRun) -> void:
 	BattleText.message($Dungeon, "hud.dungeon_stack")
 	if not entry.is_empty():
 		var name := ContentText.title.bind("event" if entry.kind == "event" else "enemy", entry.id)
-		var room := room_caption.bind(run.room + 1, run.route.size(), run.difficulty)
+		var room := Localization.text.bind("hud.room", {"room": run.room + 1, "total": run.route.size()})
 		BattleText.bind($Dungeon, &"text", room)
 		BattleText.bind($Dungeon, &"tooltip_text", BattleText.join.bind(name, room))
 	else:
 		BattleText.message($Dungeon, "hud.dungeon_hint", {}, &"tooltip_text")
-
-func room_caption(room: int, total: int, difficulty: String) -> String:
-	return Localization.text("hud.room", {"room": room, "total": total, "difficulty": ContentText.difficulty(difficulty)})
 
 func deal_hand(first: int, available: int) -> void:
 	await deck_motion.deal(hand.get_children().slice(first), available)

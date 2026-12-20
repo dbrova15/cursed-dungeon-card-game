@@ -19,6 +19,7 @@ const V13_HERO_CARD_IDS := [
 var drag_payload: Dictionary = {}
 var base_inspection: Callable
 var gives_block := false
+var prepared_order := 0
 @onready var title_right_with_badge: float = $Name.offset_right
 @onready var title_font_size: int = $Name.get_theme_font_size("font_size")
 @onready var picture_bottom: float = $Picture.offset_bottom
@@ -40,6 +41,8 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	gives_block = int(card_effects.get("block", 0)) > 0
 	display_effects(id, card_effects, unplayable)
 	$Badge.visible = (cost >= 0 and not unplayable) or returnable
+	prepared_order = 0
+	$PreparedOrder.hide()
 	$Badge/Return.visible = returnable
 	$Badge/Diamond.visible = not returnable
 	$Badge/Cost.visible = not returnable
@@ -105,12 +108,23 @@ func show_mulligan_price(cost: int, limited: bool = false) -> void:
 	BattleText.bind($MulliganPrice/Caption, &"text", caption)
 	BattleText.bind(self, &"tooltip_text", BattleText.join.bind(base_inspection, caption))
 
+func show_prepared_order(order: int) -> void:
+	prepared_order = order
+	$Badge.hide()
+	$PreparedOrder.visible = order > 0
+	$PreparedOrder/Value.text = str(order) if order > 0 else ""
+	var heading := $Name as Label
+	heading.offset_right = $Badge.offset_right
+	BattleText.fit_card_title(heading, heading.text)
+
 func show_forecast(report: Dictionary) -> void:
 	var attack: Dictionary = report.get("attack", {})
 	forecast_damage.visible = not attack.is_empty()
 	forecast_block.visible = gives_block and report.has("block")
 	$Forecast.visible = forecast_damage.visible or forecast_block.visible
 	var inspection := base_inspection
+	if prepared_order > 0:
+		inspection = BattleText.join.bind(inspection, Localization.text.bind("planning.card_order", {"order": prepared_order}))
 	if forecast_damage.visible:
 		forecast_damage.text = "→ %d HP" % attack.hp_lost
 		inspection = BattleText.join.bind(inspection, RunText.attack_preview.bind(attack))

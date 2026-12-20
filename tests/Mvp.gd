@@ -169,8 +169,10 @@ func check_dungeon_stack_phases(hud: Control, current_run: DungeonRun) -> void:
 			var card: Texture2D = hud.dungeon_backs[i].texture
 			matches = matches and hud.dungeon_backs[i].visible == (i < entry[2]) and card == DUNGEON_BACK
 		check(matches, "Висота стосу підземелля · " + String(P.find_key(sample.phase)))
-		var hint: String = hud.get_node("Dungeon").tooltip_text
-		check(hint.get_slice("\n", 1).contains("%d/8" % (sample.room + 1)) and hint.get_slice_count("\n") == 3,
+		var caption: Label = hud.get_node("Dungeon")
+		var room_text := "Кімната %d/8" % (sample.room + 1)
+		check(caption.text == room_text and caption.tooltip_text.get_slice("\n", 1) == room_text
+			and caption.tooltip_text.get_slice_count("\n") == 2,
 			"Підказка відкриває лише поточну кімнату · " + String(P.find_key(sample.phase)))
 	hud.show_dungeon_stack(current_run)
 
@@ -183,7 +185,7 @@ func check_discard_stack_sizes(hud: Control) -> void:
 			var layer: TextureRect = hud.discard_cards[index]
 			layers_match = layers_match and layer.visible == (index < count) and layer.texture == PLAYER_BACK
 		var label: Label = hud.get_node("Discard")
-		check(layers_match and label.text == "Скид\n%d" % count
+		check(layers_match and label.text == "Скид · %d" % count
 			and label.tooltip_text.is_empty() == (count == 0),
 			"Золоті шари, лічильник і підказка скиду · %d карт" % count)
 

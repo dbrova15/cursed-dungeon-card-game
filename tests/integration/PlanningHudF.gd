@@ -50,6 +50,7 @@ func verify() -> void:
 	await verify_periodic_marker()
 	await verify_enemy_block_card()
 	await verify_defense_forecast()
+	await verify_seal_forecast()
 	await verify_enemy_effect_tooltip()
 	await finish(shell)
 
@@ -73,6 +74,10 @@ func verify_defense_forecast() -> void:
 	var row: Array[Button] = hud.arena.staged
 	if not check(row.size() == 3, "Ряд містить захист, комбіновану карту й атаку"):
 		return
+	check(row[0].get_node("PreparedOrder/Value").text == "1" and row[1].get_node("PreparedOrder/Value").text == "2"
+		and row[2].get_node("PreparedOrder/Value").text == "3" and "Порядок розіграшу: 2." in row[1].tooltip_text
+		and not row[1].get_node("PreparedOrder").get_global_rect().intersects(row[1].get_node("Name").get_global_rect()),
+		"Карти на арені показують порядок розіграшу")
 	var defense: Control = row[0].get_node("Forecast/Metrics")
 	check(not defense.get_node("Damage").is_visible_in_tree()
 		and defense.get_node("Block/Value").text == "+4" and "4 нового блоку" in row[0].tooltip_text,
@@ -86,9 +91,32 @@ func verify_defense_forecast() -> void:
 	var attack: Control = row[2].get_node("Forecast/Metrics")
 	check(attack.get_node("Damage").text == "→ 6 HP" and not attack.get_node("Block").is_visible_in_tree()
 		and values()[1] == "6", "Чиста атака показує лише втрату HP, підсумок блоку збігається з картами")
+	var current: Label = hud.card_summary.get_node("Content/Row/Heading")
+	var next_preview: Control = hud.get_node("NextTurnPreview")
+	var next_values: Label = next_preview.get_node("Content/Values")
+	var next: Dictionary = BattlePreview.calculate(fight, [], true).next_turn
+	check("Ворог −8 HP" in current.text and current.text.begins_with("Цей хід")
+		and current.get_visible_line_count() == current.get_line_count(),
+		"Поточний хід показує фактичну втрату HP після блоку")
+	check(next_preview.visible and next_values.text == "Енергія %d · Добір %d · Перенесений блок %d" % [next.energy, next.draw, next.hero_block]
+		and next_preview.get_global_rect().end.y < hud.hand.get_global_rect().position.y
+		and hud.card_summary.get_global_rect().end.y < next_preview.get_global_rect().position.y
+		and next_values.text in hud.card_summary.tooltip_text,
+		"Наступний хід показує прогноз ресурсів без перекриття руки")
+	verify_forecast_insets()
+	verify_hero_portrait("Вартовий")
+	verify_deck_tooltip("Колода", "Карт для добору · %d")
 	await capture("defense-forecast-uk")
 	Localization.apply_locale("en")
 	hud.relocalize_battle()
+	check(current.text.begins_with("This Turn") and "Enemy −8 HP" in current.text
+		and next_values.text.begins_with("Energy ") and "Play order: 2." in row[1].tooltip_text,
+		"Порядок і обидва прогнози оновлюються після зміни мови")
+	await frames()
+	verify_forecast_insets()
+	verify_hero_portrait("The Guardian")
+	verify_deck_tooltip("Deck", "Cards to draw · %d")
+	await capture("defense-forecast-en")
 	check("2 new block" in row[1].tooltip_text and "2 HP lost" in row[1].tooltip_text,
 		"Переклад комбінованої підказки зберігає прогноз атаки й блоку")
 	run.command("undo", 0, run.revision)
@@ -96,6 +124,71 @@ func verify_defense_forecast() -> void:
 	await frames()
 	check(hud.arena.staged[0].get_node("Forecast/Metrics/Block/Value").text == "+2" and values()[1] == "2",
 		"Повернення карти захисту знімає її блок і зберігає прогноз комбінованої карти")
+	check(hud.arena.staged[0].get_node("PreparedOrder/Value").text == "1"
+		and hud.arena.staged[1].get_node("PreparedOrder/Value").text == "2",
+		"Повернення карти перераховує порядок тих, що лишилися")
+
+func verify_forecast_insets() -> void:
+	var current: Control = hud.card_summary
+	var next: Control = hud.get_node("NextTurnPreview")
+	var current_label: Label = current.get_node("Content/Row/Heading")
+	var next_heading: Label = next.get_node("Content/Heading")
+	var next_values: Label = next.get_node("Content/Values")
+	check(current.get_global_rect().grow(-8).encloses(current_label.get_global_rect())
+		and next.get_global_rect().grow(-7).encloses(next_heading.get_global_rect())
+		and next.get_global_rect().grow(-7).encloses(next_values.get_global_rect()),
+		"Прогноз має відступи від рамок (%s)" % TranslationServer.get_locale())
+
+func verify_hero_portrait(expected_name: String) -> void:
+	var hero: Label = hud.get_node("Hero")
+	var portrait: TextureRect = hud.get_node("HeroArt")
+	var niche: Panel = hud.get_node("HeroNiche")
+	var border := niche.get_theme_stylebox("panel") as StyleBoxTexture
+	var name_bounds := hero.get_global_rect()
+	var portrait_bounds := portrait.get_global_rect()
+	var niche_bounds := niche.get_global_rect()
+	var name_area_center := Vector2(niche_bounds.get_center().x,
+		lerpf(portrait_bounds.end.y, niche_bounds.end.y - border.get_texture_margin(SIDE_BOTTOM), 0.5))
+	check(hero.text == expected_name and hero.get_visible_line_count() == 1
+		and name_bounds.get_center().is_equal_approx(name_area_center),
+		"Ім’я по центру між портретом і нижньою рамкою (%s)" % expected_name)
+	var arch: Control = hud.get_node("HeroArchivolt")
+	check(is_equal_approx(portrait_bounds.get_center().x, niche_bounds.get_center().x)
+		and is_equal_approx(name_bounds.size.y, 28.0)
+		and is_equal_approx(portrait_bounds.end.y, name_bounds.position.y)
+		and portrait.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		and arch.get_global_rect().is_equal_approx(portrait_bounds),
+		"Портрет і маска заповнюють місце над полем імені (%s)" % expected_name)
+
+func verify_deck_tooltip(caption: String, hint_format: String) -> void:
+	var stone: Control = hud.get_node("DrawStone")
+	var label: Label = hud.get_node("Draw")
+	var count := run.battle.deck.draw_pile.size()
+	var back: Control = hud.get_node("DrawIcon")
+	move_pointer(back.get_global_rect().get_center())
+	check(label.text == caption and label.tooltip_text.is_empty()
+		and stone.tooltip_text == hint_format % count and get_viewport().gui_get_hovered_control() == stone,
+		"Кількість карт видно при наведенні на сорочку колоди (%s)" % TranslationServer.get_locale())
+	move_pointer(Vector2.ZERO)
+
+func verify_seal_forecast() -> void:
+	Localization.apply_locale("uk")
+	run.hero.hp = run.hero.hp_max
+	run.encounter("enemy_bone_priest")
+	run.face = 5
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	var fight := run.battle
+	fight.hp = 1
+	fight.deck.hand.assign(["strike"])
+	run.command("card", 0, run.revision)
+	screen.refresh()
+	await frames()
+	var current: Label = hud.card_summary.get_node("Content/Row/Heading")
+	check("Ворог 1 → 11 HP" in current.text and hud.get_node("NextTurnPreview").visible
+		and fight.seal and fight.hp == 1,
+		"Прогноз печаті показує 11 HP фази II без зміни стану бою")
+	await capture("seal-forecast-uk")
 
 func verify_counterstrike_hand() -> void:
 	var hand_cards := run.battle.deck.hand
