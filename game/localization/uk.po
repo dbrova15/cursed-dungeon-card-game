@@ -188,10 +188,16 @@ msgid "choice.remove_one_any"
 msgstr "Видалити 1 · будь-яку карту"
 
 msgid "choice.remove_one_ordinary"
-msgstr "Видалити 1 · звичайну карту"
+msgstr "Видалити 1 звичайну карту"
 
 msgid "choice.reward"
 msgstr "Обрати одну нагороду"
+
+msgid "decision.altar_target"
+msgstr "Оберіть 1 звичайну карту для видалення. Скверну видалити не можна."
+
+msgid "decision.back_without_cost"
+msgstr "Назад · Без витрат"
 
 msgid "decision.battle_reward"
 msgstr "Бій виграно. Оберіть одну нагороду."
@@ -216,6 +222,9 @@ msgstr "Прочитати обов’язково. Скверна +{count}."
 
 msgid "decision.remove_selected"
 msgstr "Видалити обране"
+
+msgid "decision.safe_detour"
+msgstr "Без витрат · Без додаткового бою"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.against_block"

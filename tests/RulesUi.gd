@@ -42,6 +42,8 @@ func verify(main: Node, hud: Control) -> void:
 	await verify_bone_priest(main, hud)
 	await verify_status_forecast(main, hud, bounds)
 	await verify_intent_markers(main, hud)
+	await verify_paid_removal(main, hud)
+	await verify_corridor(main, hud)
 
 func verify_battle_hud(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -441,8 +443,14 @@ func verify_decisions(main: Node, hud: Control, bounds: Rect2) -> void:
 	check.call(popup.visible and bounds.encloses(event_rect) and absf(ratio - 0.70) < 0.02
 		and popup.heading.text == "Кістяний Вівтар" and not popup.event_description.text.is_empty()
 		and popup.event_art.texture.resource_path.ends_with("/bone_altar.webp"), "Модальна подія має назву, опис і власне зображення")
-	check.call(sacrifice.disabled and "Потрібно щонайменше 4 HP" in sacrifice.text and bounds.encloses(sacrifice.get_global_rect()),
-		"UI Вівтаря показує справжню відмову з повним текстом")
+	var sacrifice_outcome: Label = sacrifice.get_node("%Outcome")
+	var pass_outcome: Label = popup.event_choices.get_child(1).get_node("%Outcome")
+	check.call(sacrifice.disabled and "−3 HP · Видалити 1 звичайну карту" in sacrifice_outcome.text
+		and "Потрібно щонайменше 4 HP" in sacrifice_outcome.text
+		and sacrifice_outcome.get_visible_line_count() == sacrifice_outcome.get_line_count()
+		and sacrifice.get_global_rect().encloses(sacrifice_outcome.get_global_rect())
+		and pass_outcome.text == "Скверна +1",
+		"Ціна, наслідок і причина відмови Вівтаря лишаються поруч з діями")
 	run.hero.hp = 32
 	run.add_corruption(1)
 	main.refresh()
@@ -452,9 +460,57 @@ func verify_decisions(main: Node, hud: Control, bounds: Rect2) -> void:
 	var ineligible: Button = popup.target_grid.get_child(-1)
 	check.call(run.phase == P.TARGET and popup.target_grid.get_child_count() == run.cards.size()
 		and ineligible.disabled and ineligible.get_node("Name").text == "Скверна", "Звичайне видалення показує всю колоду і блокує Скверну")
+	check.call(popup.confirm.disabled and popup.confirm.text == "Видалити обране · −3 HP"
+		and popup.back.text == "Назад · Без витрат" and "Оберіть 1 звичайну карту" in popup.target_hint.text,
+		"У виборі карти видно ціну підтвердження та безкоштовне повернення")
 	await verify_target_grid_layout(popup)
+	var deck := run.cards.duplicate()
+	await click.call(popup.target_grid.get_child(0))
+	check.call(not popup.confirm.disabled and run.cards == deck and run.hero.hp == 32,
+		"Вибір підсвічує карту без негайної оплати")
 	await click.call(popup.back)
-	check.call(run.phase == P.EVENT and run.hero.hp == 32, "Назад повертає попап події без оплати")
+	check.call(run.phase == P.EVENT and run.hero.hp == 32 and run.cards == deck, "Назад повертає попап події без оплати")
+
+func verify_paid_removal(main: Node, hud: Control) -> void:
+	var run: DungeonRun = main.run
+	run.start(19)
+	run.route[1] = {"kind": "event", "id": "bone_altar", "risky": false}
+	run.route[2] = {"kind": "event", "id": "corridor", "risky": false}
+	run.next_room()
+	main.refresh()
+	await tree.process_frame
+	var popup: Control = hud.decision_popup
+	var deck := run.cards.duplicate()
+	await click.call(popup.event_choices.get_child(0))
+	await click.call(popup.target_grid.get_child(0))
+	await click.call(popup.confirm)
+	deck.remove_at(0)
+	check.call(run.hero.hp == 29 and run.cards == deck, "Підтвердження видаляє вибрану карту та стягує показану ціну")
+
+func verify_corridor(main: Node, hud: Control) -> void:
+	var run: DungeonRun = main.run
+	run.start(19, "easy")
+	run.route[1] = {"kind": "event", "id": "corridor", "risky": false}
+	run.next_room()
+	main.refresh()
+	await tree.process_frame
+	var popup: Control = hud.decision_popup
+	var shortcut: Button = popup.event_choices.get_child(0)
+	var shortcut_outcome: Label = shortcut.get_node("%Outcome")
+	var detour: Button = popup.event_choices.get_child(1)
+	var detour_outcome: Label = detour.get_node("%Outcome")
+	check.call(popup.heading.text == "Темний Коридор" and shortcut_outcome.text.contains("Скверна +1")
+		and shortcut_outcome.text.contains("Негайний бій") and shortcut_outcome.text.contains("+1 енергія")
+		and shortcut.accessibility_description == shortcut_outcome.text
+		and shortcut_outcome.get_visible_line_count() == shortcut_outcome.get_line_count()
+		and shortcut.get_global_rect().encloses(shortcut_outcome.get_global_rect())
+		and detour_outcome.text == "Без витрат · Без додаткового бою",
+		"Короткий шлях показує Скверну, бій і енергію, а обхід показує відсутність витрат")
+	var blight := run.cards.count("corruption")
+	await click.call(shortcut)
+	check.call(run.battle.enemy.id == run.reserve_enemy and run.cards.count("corruption") == blight + 1
+		and run.battle.event_energy(1) == 1, "Короткий шлях застосовує всі заявлені наслідки")
+	main.stop_audio()
 
 func verify_target_grid_layout(popup: Control) -> void:
 	var panel: PanelContainer = popup.panel

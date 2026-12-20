@@ -313,7 +313,7 @@ func verify_decisions() -> void:
 	change_language("English")
 	escape()
 	check(popup.visible and popup.selected == [0] and popup.target_grid.get_child(0) == target
-		and target.has_focus() and popup.confirm.text == "Remove Selected" and snapshot() == before,
+		and target.has_focus() and popup.confirm.text == "Remove Selected · −3 HP" and snapshot() == before,
 		"Вибір видалення карти, фокус і стан збережені після перекладу")
 
 func verify_transitions() -> void:

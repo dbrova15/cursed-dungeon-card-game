@@ -192,6 +192,12 @@ msgstr "Remove 1 regular card"
 msgid "choice.reward"
 msgstr "Choose one reward"
 
+msgid "decision.altar_target"
+msgstr "Choose 1 regular card to remove. Blight cannot be removed."
+
+msgid "decision.back_without_cost"
+msgstr "Back · No cost"
+
 msgid "decision.battle_reward"
 msgstr "Battle won. Choose one reward."
 
@@ -215,6 +221,9 @@ msgstr "You must read the diary. Blight +{count}."
 
 msgid "decision.remove_selected"
 msgstr "Remove Selected"
+
+msgid "decision.safe_detour"
+msgstr "No cost · No extra fight"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.against_block"

@@ -3,6 +3,8 @@ extends Control
 signal action(key: String, value: Variant, version: int)
 
 const Card := preload("res://game/ui/CardView.tscn")
+const EventOption := preload("res://game/ui/RunEventOption.tscn")
+const EventOptionView := preload("res://game/ui/RunEventOption.gd")
 const Phase := DungeonRun.Phase
 
 @export_range(28.0, 96.0) var choice_minimum_height := 54.0
@@ -149,12 +151,21 @@ func render_event(run: DungeonRun) -> Button:
 		var choice: Dictionary = event.choices[id]
 		var detail := effect_summary_source(choice.effects, run)
 		var reason := RunChoices.unavailable(choice.effects, run.hero, run.cards, run.profile)
-		if not reason.is_empty():
-			detail = BattleText.join.bind(detail, RunText.reason.bind(reason))
-		var button := Button.new()
-		BattleText.bind(button, &"text", BattleText.join.bind(ContentText.choice.bind(event.id, id), detail))
-		button.custom_minimum_size.y = choice_minimum_height
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var title := ContentText.choice.bind(event.id, id)
+		var button: Button
+		if event.id in ["bone_altar", "corridor"]:
+			if event.id == "corridor" and id == "detour":
+				detail = Localization.text.bind("decision.safe_detour")
+			var option := EventOption.instantiate() as EventOptionView
+			option.show_choice(title, detail, reason)
+			button = option
+		else:
+			button = Button.new()
+			if not reason.is_empty():
+				detail = BattleText.join.bind(detail, RunText.reason.bind(reason))
+			BattleText.bind(button, &"text", BattleText.join.bind(title, detail))
+			button.custom_minimum_size.y = choice_minimum_height
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.disabled = not reason.is_empty()
 		if button.disabled:
 			button.focus_mode = Control.FOCUS_NONE
@@ -191,8 +202,16 @@ func render_targets(run: DungeonRun, diary_step: bool) -> Button:
 		detail = BattleText.join.bind(selection_title, detail, " · ")
 	BattleText.bind(target_hint, &"text", detail)
 	back.visible = not run.selection_forced
+	if run.selection_origin == Phase.EVENT and run.current_room().id == "bone_altar":
+		BattleText.message(target_hint, "decision.altar_target")
+		BattleText.message(back, "decision.back_without_cost")
 	set_confirmation_available(false)
-	BattleText.message(confirm, "decision.remove_selected")
+	var confirmation := Localization.text.bind("decision.remove_selected")
+	var price := RunChoices.cost(run.selection_effects, run.profile)
+	if price > 0:
+		var cost := Localization.text.bind("choice.hp_cost", {"hp": price})
+		confirmation = BattleText.join.bind(confirmation, cost, " · ")
+	BattleText.bind(confirm, &"text", confirmation)
 	var first := render_card_grid(run)
 	return back if back.visible else first
 
