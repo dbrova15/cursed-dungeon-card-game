@@ -185,9 +185,9 @@ func check_discard_stack_sizes(hud: Control) -> void:
 			var layer: TextureRect = hud.discard_cards[index]
 			layers_match = layers_match and layer.visible == (index < count) and layer.texture == PLAYER_BACK
 		var label: Label = hud.get_node("Discard")
-		check(layers_match and label.text == "Скид · %d" % count
+		check(layers_match and label.text == "Скид"
 			and label.tooltip_text.is_empty() == (count == 0),
-			"Золоті шари, лічильник і підказка скиду · %d карт" % count)
+			"Золоті шари й підказка скиду без лічильника · %d карт" % count)
 
 func check_return(main: Node, hud: Control, card: Button, original_slot: Vector2) -> void:
 	var from := card.get_global_rect()
@@ -305,7 +305,7 @@ func check_deal_and_mulligan(main: Node, hud: Control) -> void:
 	await click(selected)
 	await click(hud.hand.get_child(3))
 	var before: int = main.run.battle.deck.draw_pile.size()
-	await click(hud.actions.get_child(0))
+	await click(hud.mulligan_confirm)
 	check(main.resolving and motion.get_child_count() == 2 and selected.modulate.a == 0.0, "Обрані карти летять у скид")
 	await get_tree().create_timer(motion.discard_seconds + motion.interval * 0.55 + 0.12).timeout
 	check(main.resolving and motion.get_child_count() == 2 and hud.hand.get_child(4).modulate.a == 0.0, "Колода роздає дві карти заміни")

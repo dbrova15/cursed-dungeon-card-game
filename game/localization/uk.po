@@ -528,8 +528,8 @@ msgstr "Блок"
 msgid "hud.block_value"
 msgstr "Блок · {count}"
 
-msgid "hud.discard_count"
-msgstr "Скид · {count}"
+msgid "hud.discard"
+msgstr "Скид"
 
 msgid "hud.draw"
 msgstr "Колода"
@@ -559,7 +559,7 @@ msgid "hud.energy_value"
 msgstr "Енергія    {marks}    {energy}"
 
 msgid "hud.escape_cost"
-msgstr "Втеча додасть Скверну (+{count}) і завершить бій без нагороди."
+msgstr "Скверна +{count} · Без нагороди"
 
 msgid "hud.exchange"
 msgstr "Зіткнення карт"
@@ -590,24 +590,24 @@ msgstr "Заміна · −{cost} HP"
 
 msgid "hud.mulligan_hint"
 msgid_plural "hud.mulligan_hint.plural"
-msgstr[0] "До {count} звичайної карти можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
-msgstr[1] "До {count} звичайних карт можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
-msgstr[2] "До {count} звичайних карт можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
+msgstr[0] "До {count} звичайної карти — безкоштовно.\nДодаткові звичайні карти й карти Скверни — по {hp} HP."
+msgstr[1] "До {count} звичайних карт — безкоштовно.\nДодаткові звичайні карти й карти Скверни — по {hp} HP."
+msgstr[2] "До {count} звичайних карт — безкоштовно.\nДодаткові звичайні карти й карти Скверни — по {hp} HP."
 
 msgid "hud.mulligan_hp"
-msgstr "Здоров’я після заміни · {before} → {after} HP"
+msgstr "Після заміни · {before} → {after} HP"
 
 msgid "hud.mulligan_remaining"
-msgstr "Безкоштовних замін залишилось {remaining} із {total}"
+msgstr "Безкоштовних замін · {remaining} із {total}"
 
 msgid "hud.oath_detail"
 msgstr "За 1 збережену енергію перенесіть до {block} одиниць блоку."
 
 msgid "hud.replace"
-msgstr "Замінити · −{cost} HP"
+msgstr "Замінити {count}\n−{cost} HP"
 
 msgid "hud.replace_free"
-msgstr "Замінити безкоштовно"
+msgstr "Замінити {count}\n0 HP"
 
 msgid "hud.rolling"
 msgstr "Визначення наміру ворога…"

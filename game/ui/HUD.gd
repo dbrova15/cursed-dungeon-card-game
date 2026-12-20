@@ -11,12 +11,16 @@ const PHASE_LABELS := [
 ]
 
 @export var enemy_portrait_overrides: Dictionary[String, Texture2D]
+@export var mulligan_replace_icon: Texture2D
 
 @onready var enemy_phase_stone: PanelContainer = $EnemyPhaseStone
 @onready var enemy_phase: Label = $EnemyPhaseStone/EnemyPhase
 @onready var demo_ending: PanelContainer = $DemoEnding
 @onready var actions := $Actions
 @onready var battle_actions := $BattleActions
+@onready var mulligan_action: Control = $MulliganAction
+@onready var mulligan_caption: Label = $MulliganAction/Caption
+@onready var mulligan_confirm: Button = $MulliganAction/Confirm
 @onready var choice_panel := $ChoicesStone
 @onready var decision_popup := $RunDecisionPopup
 @onready var scene_mouse_behavior := mouse_behavior_recursive
@@ -46,7 +50,7 @@ const PHASE_LABELS := [
 @onready var next_turn_preview: Panel = $NextTurnPreview
 @onready var hero_effects := $TopStrip/Content/HeroEffects
 var selected: Array[int] = []
-var mulligan_confirm: Button
+var mulligan_revision := 0
 var focus_before_pause: int
 var popup_focus_before_pause: int
 
@@ -104,6 +108,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	arena.visible = run.phase == Phase.PLAY
 	render_decisions(run)
 	battle_actions.render(run)
+	mulligan_action.visible = run.phase == Phase.MULLIGAN
 	BattleText.message(title, PHASE_LABELS[run.phase])
 	show_dungeon_stack(run)
 	render_notices(run)
@@ -147,9 +152,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		Phase.MULLIGAN, Phase.PLAY:
 			display_hand(run)
 			deck_motion.bind_return_targets(hand)
-		Phase.ESCAPE:
-			BattleText.message(info, "hud.escape_cost", {"count": run.escape_price()})
-		Phase.REWARD: BattleText.clear(info)
+		Phase.ESCAPE, Phase.REWARD: BattleText.clear(info)
 		Phase.EVENT:
 			BattleText.bind(info, &"text", ContentText.title.bind("event", run.current_room().id))
 		Phase.TARGET:
@@ -193,7 +196,7 @@ func position_message() -> void:
 	info.position.y += shift
 	journal.summary.position.y += shift
 	turn_hint_stone.visible = arena.visible and info.visible
-	message_stone.visible = not turn_hint_stone.visible
+	message_stone.visible = not turn_hint_stone.visible and not choice_panel.visible
 
 func update_hero(run: DungeonRun) -> void:
 	var metrics: Array[Dictionary] = []
@@ -307,8 +310,12 @@ func display_hand(run: DungeonRun) -> void:
 			button.drag_payload = {"source":arena, "index":i, "revision":run.revision, "scale":button.scale}
 			button.pressed.connect(prepare_from_hand.bind(i, run.revision, button))
 	if changing:
-		mulligan_confirm = option("hud.keep", "keep", selected, run)
+		mulligan_revision = run.revision
 		update_mulligan(run)
+
+func confirm_mulligan() -> void:
+	if mulligan_confirm.is_visible_in_tree() and not mulligan_confirm.disabled:
+		action.emit("keep", selected, mulligan_revision)
 
 func prepare_from_hand(index: int, version: int, button: Button) -> void:
 	var origin := button.global_position
@@ -339,10 +346,7 @@ func update_mulligan(run: DungeonRun, hint := "") -> void:
 	var cost := int(preview.cost)
 	display_mulligan_prices(battle, cost)
 	mulligan_confirm.disabled = not preview.reason.is_empty()
-	if selected.is_empty():
-		BattleText.message(mulligan_confirm, "hud.keep")
-	else:
-		BattleText.message(mulligan_confirm, "hud.replace" if cost > 0 else "hud.replace_free", {"cost": cost})
+	update_mulligan_action(cost)
 	if not preview.reason.is_empty():
 		hint = preview.reason
 	if not hint.is_empty():
@@ -355,6 +359,17 @@ func update_mulligan(run: DungeonRun, hint := "") -> void:
 	var quota := Localization.text.bind("hud.mulligan_remaining", {"remaining": remaining, "total": battle.mulligan_free})
 	var health := Localization.text.bind("hud.mulligan_hp", {"before": run.hero.hp, "after": run.hero.hp - cost})
 	BattleText.bind(info, &"text", BattleText.join.bind(quota, health))
+
+func update_mulligan_action(cost: int) -> void:
+	var keep := selected.is_empty()
+	mulligan_confirm.icon = battle_actions.end_turn_button.icon if keep else mulligan_replace_icon
+	var key := "hud.keep"
+	if not keep:
+		key = "hud.replace" if cost > 0 else "hud.replace_free"
+	var arguments := {"count": selected.size(), "cost": cost}
+	BattleText.message(mulligan_caption, key, arguments)
+	BattleText.bind(mulligan_confirm, &"accessibility_name",
+		func() -> String: return Localization.text(key, arguments).replace("\n", " "))
 
 func display_mulligan_prices(battle: DungeonBattle, total_cost: int) -> void:
 	var prefix: Array[int] = []
@@ -380,7 +395,7 @@ func show_discard_stack(ids: Array[String]) -> void:
 	top_first.reverse()
 	for i in discard_cards.size():
 		discard_cards[i].visible = i < top_first.size()
-	BattleText.message($Discard, "hud.discard_count", {"count": ids.size()})
+	BattleText.message($Discard, "hud.discard")
 	BattleText.bind($Discard, &"tooltip_text", discard_names.bind(top_first))
 
 func discard_names(ids: Array[String]) -> String:

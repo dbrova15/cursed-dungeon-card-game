@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hero.webp" id="hero"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/journal.svg" id="journal_icon"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/replace_cards.svg" id="replace_cards_icon"]
 [ext_resource type="PackedScene" path="res://game/ui/HeroVitals.tscn" id="hero_vitals"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone_art"]
 [ext_resource type="Shader" path="res://game/ui/PortraitArch.gdshader" id="arch_shader"]
@@ -63,6 +64,7 @@ script = ExtResource("script")
 enemy_portrait_overrides = Dictionary[String, Texture2D]({
 "enemy_bone_priest": ExtResource("bone_priest_portrait")
 })
+mulligan_replace_icon = ExtResource("replace_cards_icon")
 
 [node name="TopStrip" type="Panel" parent="."]
 layout_mode = 1
@@ -331,7 +333,7 @@ offset_left = 54.0
 offset_top = 353.72
 offset_right = 150.0
 offset_bottom = 380.0
-text = "Скид · 0"
+text = "Скид"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_constants/line_spacing = 0
@@ -453,9 +455,9 @@ theme_override_font_sizes/font_size = 14
 
 [node name="Intent" parent="." instance=ExtResource("intent_card")]
 visible = false
-offset_left = 1115.0
+offset_left = 1144.5
 offset_top = 322.0
-offset_right = 1230.0
+offset_right = 1259.5
 offset_bottom = 491.0
 focus_neighbor_top = NodePath("../TopStrip/Content/JournalToggle")
 focus_mode = 2
@@ -572,9 +574,9 @@ places = [NodePath("../Slot1"), NodePath("../Slot2"), NodePath("../Slot3"), Node
 
 [node name="HeroVitals" parent="." instance=ExtResource("hero_vitals")]
 visible = false
-offset_left = 1110.0
+offset_left = 1128.0
 offset_top = 494.0
-offset_right = 1259.0
+offset_right = 1277.0
 offset_bottom = 614.0
 
 [node name="Actions" type="VBoxContainer" parent="."]
@@ -587,35 +589,92 @@ theme_override_constants/separation = 4
 
 [node name="BattleActions" parent="." instance=ExtResource("battle_actions")]
 layout_mode = 0
-offset_left = 1076.0
+offset_left = 1069.5
 offset_top = 617.0
-offset_right = 1259.0
+offset_right = 1252.5
 offset_bottom = 718.0
 
+[node name="MulliganAction" type="Control" parent="."]
+visible = false
+offset_left = 1060.5
+offset_top = 617.0
+offset_right = 1252.5
+offset_bottom = 718.0
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="MulliganAction"]
+anchor_bottom = 1.0
+offset_right = 82.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+theme_type_variation = &"Heading"
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.05, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Confirm" type="Button" parent="MulliganAction"]
+custom_minimum_size = Vector2(101, 101)
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -101.0
+theme_type_variation = &"BattleAction"
+theme_override_constants/icon_max_width = 72
+icon_alignment = 1
+expand_icon = true
+
 [node name="ChoicesStone" type="PanelContainer" parent="."]
-offset_left = 288.0
-offset_top = 222.0
-offset_right = 993.0
-offset_bottom = 443.0
+visible = false
+offset_left = 424.0
+offset_top = 283.0
+offset_right = 856.0
+offset_bottom = 437.0
 theme_type_variation = &"ChoiceFrame"
 mouse_filter = 2
 script = ExtResource("run_choices")
 
 [node name="Insets" type="MarginContainer" parent="ChoicesStone"]
 mouse_filter = 2
-theme_override_constants/margin_left = 5
-theme_override_constants/margin_top = 1
-theme_override_constants/margin_right = 5
-theme_override_constants/margin_bottom = 1
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
 
-[node name="Row" type="HBoxContainer" parent="ChoicesStone/Insets"]
+[node name="Row" type="VBoxContainer" parent="ChoicesStone/Insets"]
 mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Choices" type="VBoxContainer" parent="ChoicesStone/Insets/Row"]
-size_flags_horizontal = 3
 alignment = 1
-theme_override_constants/separation = 3
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="ChoicesStone/Insets/Row"]
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 22
+text = "Втеча"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="ChoicesStone/Insets/Row"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.83, 0.68, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Choices" type="HBoxContainer" parent="ChoicesStone/Insets/Row"]
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Stay" type="Button" parent="ChoicesStone/Insets/Row/Choices"]
+custom_minimum_size = Vector2(168, 42)
+focus_neighbor_right = NodePath("../Flee")
+text = "Залишитися"
+
+[node name="Flee" type="Button" parent="ChoicesStone/Insets/Row/Choices"]
+custom_minimum_size = Vector2(168, 42)
+focus_neighbor_left = NodePath("../Stay")
+theme_override_colors/font_color = Color(0.95, 0.8, 0.71, 1)
+text = "Підтвердити втечу"
 
 [node name="EnemyArchivolt" type="TextureRect" parent="."]
 offset_left = 1092.0
@@ -903,6 +962,9 @@ layout_mode = 2
 autowrap_mode = 3
 
 [connection signal="pressed" from="TopStrip/Content/JournalToggle" to="BattleJournal" method="toggle_history"]
+[connection signal="pressed" from="MulliganAction/Confirm" to="." method="confirm_mulligan"]
+[connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Stay" to="ChoicesStone" method="choose" binds=["cancel"]]
+[connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Flee" to="ChoicesStone" method="choose" binds=["flee"]]
 [connection signal="visibility_changed" from="Info" to="." method="position_message"]
 [connection signal="resized" from="NoticeStone" to="." method="position_message"]
 [connection signal="visibility_changed" from="NoticeStone" to="." method="position_message"]

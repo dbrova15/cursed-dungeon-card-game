@@ -24,8 +24,8 @@ func verify(main: Node, hud: Control) -> void:
 	await tree.process_frame
 	var version := run.revision
 	await click.call(hud.hand.get_child(0))
-	var confirm: Button = hud.actions.get_child(0)
-	check.call(confirm.disabled and confirm.text == "Замінити · −2 HP" and "щонайменше 1 HP" in hud.info.text
+	var confirm: Button = hud.mulligan_confirm
+	check.call(confirm.disabled and hud.mulligan_caption.text == "Замінити 1\n−2 HP" and "щонайменше 1 HP" in hud.info.text
 		and hud.info.get_visible_line_count() == hud.info.get_line_count(), "UI показує смертельну ціну, причину й повний статус")
 	await click.call(confirm)
 	check.call(run.revision == version and run.hero.hp == 2 and run.phase == P.MULLIGAN, "Недоступна кнопка заміни не виконує команду")
@@ -86,10 +86,18 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	var finish_rect := finish.get_global_rect()
 	var escape_rect := escape.get_global_rect()
 	var viewport := hud.get_viewport_rect()
+	var orb_rect := orb.get_global_rect()
+	var axis_x := orb_rect.get_center().x
+	var intent_rect := intent.get_global_rect()
 	check.call(finish_rect.size == Vector2(101, 101) and escape_rect.size == Vector2(56, 56)
 		and viewport.encloses(finish_rect) and viewport.encloses(escape_rect)
-		and not finish_rect.intersects(hud.hero_statuses.get_global_rect()) and not finish_rect.intersects(escape_rect),
-		"Кінець ходу має розмір 101×101 і відділений від інших елементів")
+		and viewport.encloses(orb_rect) and viewport.encloses(intent_rect)
+		and is_equal_approx(orb_rect.end.x, portrait.end.x)
+		and is_equal_approx(intent_rect.get_center().x, axis_x)
+		and is_equal_approx(finish_rect.get_center().x, axis_x)
+		and escape_rect.end.x < finish_rect.position.x
+		and is_equal_approx(escape_rect.end.y, finish_rect.end.y),
+		"Карта наміру, куля HP і кінець ходу на осі біля правого краю портрета, втеча ліворуч")
 	await move_pointer(hud.get_viewport(), escape.get_global_rect().get_center())
 	await tree.process_frame
 	var hint: PanelContainer = battle_actions.hint
@@ -112,9 +120,20 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 		"Число HP й заливка кулі оновлюються разом")
 	await click.call(escape)
 	check.call(run.phase == P.ESCAPE, "Кнопка з піктограмою відкриває штатне підтвердження втечі")
-	check.call(hud.get_node("MessageStone").get_global_rect().end.y < hud.choice_panel.get_global_rect().position.y,
-		"Підказка про ціну втечі вміщується над кнопками підтвердження")
-	await click.call(hud.choice_panel.choices.get_child(0))
+	var escape_panel: Control = hud.choice_panel
+	var description: Label = hud.choice_panel.description
+	var stay: Button = hud.choice_panel.choices.get_child(0)
+	var flee: Button = hud.choice_panel.choices.get_child(1)
+	var panel_bounds := escape_panel.get_global_rect()
+	check.call(escape_panel.visible and panel_bounds.size.x <= 432.0
+		and panel_bounds.get_center().is_equal_approx(viewport.get_center())
+		and panel_bounds.encloses(description.get_global_rect()) and panel_bounds.encloses(flee.get_global_rect())
+		and stay.get_global_rect().end.x < flee.get_global_rect().position.x
+		and description.text == Localization.text("hud.escape_cost", {"count": run.escape_price()})
+		and description.get_visible_line_count() == description.get_line_count()
+		and not hud.get_node("MessageStone").visible and hud.info.text.is_empty(),
+		"Ціна втечі й дві кнопки вміщуються в одній компактній панелі")
+	await click.call(stay)
 	check.call(run.phase == P.PLAY and escape.is_visible_in_tree() and finish.is_visible_in_tree(),
 		"Після скасування втечі доступні обидві бойові кнопки")
 	run.encounter("enemy_bone_priest")
@@ -123,8 +142,9 @@ func verify_battle_hud(main: Node, hud: Control) -> void:
 	run.command("keep", [], run.revision)
 	main.refresh()
 	await tree.process_frame
-	check.call(not escape.is_visible_in_tree() and finish.is_visible_in_tree(),
-		"У бою з Кістяним Жерцем доступна лише кнопка кінця ходу")
+	check.call(not escape.is_visible_in_tree() and finish.is_visible_in_tree()
+		and is_equal_approx(finish.get_global_rect().get_center().x, axis_x),
+		"Кінець ходу залишається під кулею HP у бою без можливості втечі")
 
 func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	var run: DungeonRun = main.run

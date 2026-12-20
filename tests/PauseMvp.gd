@@ -177,7 +177,7 @@ func verify_mulligan_and_settings() -> void:
 		and card.tooltip_text.begins_with(card.get_node("Name").text)
 		and card.tooltip_text.contains("Free swap")
 		and card.get_node("MulliganPrice/Caption").text == "Free swap"
-		and hud.mulligan_confirm.text == "Replace for free",
+		and hud.mulligan_caption.text == "Replace 1\n0 HP" and hud.mulligan_confirm.accessibility_name == "Replace 1 0 HP",
 		"Стартова рука, підказки і ціна заміни перекладені на місці")
 	card.button_pressed = false
 	hud.mulligan_confirm.pressed.emit()

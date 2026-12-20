@@ -144,19 +144,40 @@ func mulligan_prices(run: DungeonRun) -> void:
 	await settle()
 	var price_label: Label = hud.hand.get_child(2).get_node("MulliganPrice/Caption")
 	var extra_label: Label = hud.hand.get_child(3).get_node("MulliganPrice/Caption")
+	var caption: Label = hud.mulligan_caption
+	var confirm: Button = hud.mulligan_confirm
+	var replace_icon: Texture2D = hud.mulligan_replace_icon
 	check(price_label.is_visible_in_tree() and price_label.text == "Заміна · −2 HP"
-		and extra_label.text == "Безкоштовно", "Ціна Скверни видима до вибору")
+		and extra_label.text == "Безкоштовно" and caption.text == "Залишити руку"
+		and confirm.icon != null and confirm.icon == hud.battle_actions.end_turn_button.icon,
+		"Ціна Скверни й дія для порожнього вибору видимі до заміни")
+	var button_bounds := confirm.get_global_rect()
+	var caption_bounds := caption.get_global_rect()
+	var orb_bounds: Rect2 = hud.hero_vitals.get_node("Orb").get_global_rect()
+	var intent_bounds: Rect2 = hud.intent_card.get_global_rect()
+	var axis_x := orb_bounds.get_center().x
+	check(confirm.text.is_empty() and button_bounds.size.is_equal_approx(hud.battle_actions.end_turn_button.custom_minimum_size)
+		and caption_bounds.end.x < button_bounds.position.x and caption_bounds.position.y >= orb_bounds.end.y
+		and button_bounds.position.y >= orb_bounds.end.y and screen.get_viewport_rect().encloses(button_bounds),
+		"Під кулею HP кнопка розміру «Кінець ходу» й окремий підпис")
+	check(is_equal_approx(button_bounds.get_center().x, axis_x)
+		and is_equal_approx(intent_bounds.get_center().x, axis_x),
+		"Карта наміру, куля HP і кнопка стартової руки мають спільну вісь")
+	await capture("02a-mulligan-initial-uk")
 	click(hud.hand.get_child(0))
 	click(hud.hand.get_child(1))
-	check(hud.mulligan_confirm.text == "Замінити безкоштовно" and extra_label.text == "Заміна · −2 HP",
-		"Вичерпання ліміту змінює ціну наступної звичайної карти")
+	check(caption.text == "Замінити 2\n0 HP" and extra_label.text == "Заміна · −2 HP"
+		and replace_icon != null and confirm.icon == replace_icon,
+		"Безкоштовна заміна має іконку, наступна звичайна карта має ціну")
 	click(hud.hand.get_child(2))
 	click(hud.hand.get_child(3))
-	check(hud.mulligan_confirm.text == "Замінити · −4 HP" and hud.info.text.contains("%d → %d HP" % [initial_hp, initial_hp - 4])
-		and run.hero.hp == initial_hp, "Сумарна ціна й прогноз HP до оплати")
+	check(caption.text == "Замінити 4\n−4 HP" and confirm.accessibility_name == "Замінити 4 −4 HP"
+		and hud.info.text.contains("%d → %d HP" % [initial_hp, initial_hp - 4])
+		and run.hero.hp == initial_hp and confirm.icon == replace_icon,
+		"Платна заміна має іконку, сумарну ціну й прогноз HP")
 	await capture("02b-mulligan-price-uk")
 	click(hud.hand.get_child(0))
-	check(extra_label.text == "Безкоштовно" and hud.mulligan_confirm.text == "Замінити · −2 HP",
+	check(extra_label.text == "Безкоштовно" and caption.text == "Замінити 3\n−2 HP",
 		"Зняття вибору звільняє безкоштовну заміну")
 	run.hero.hp = 2
 	hud.update_mulligan(run)
@@ -166,8 +187,14 @@ func mulligan_prices(run: DungeonRun) -> void:
 	Localization.apply_locale("en")
 	hud.relocalize_battle()
 	check(price_label.text == "Swap · −2 HP" and extra_label.text == "Free swap"
-		and hud.info.text.contains("HP after swaps"), "Ціна карти й прогноз локалізуються")
+		and caption.text == "Replace 3\n−2 HP" and confirm.accessibility_name == "Replace 3 −2 HP"
+		and confirm.icon == replace_icon
+		and hud.info.text.contains("HP after swaps"), "Ціна карти, кількість і прогноз локалізуються")
 	await capture("02c-mulligan-price-en")
+	for index in [1, 2, 3]:
+		click(hud.hand.get_child(index))
+	check(caption.text == "Keep Hand" and confirm.icon == hud.battle_actions.end_turn_button.icon,
+		"Пісочний годинник повертається після зняття вибору з усіх карт")
 	Localization.apply_locale("uk")
 	run.battle.deck.hand.assign(initial_hand)
 	screen.refresh()
