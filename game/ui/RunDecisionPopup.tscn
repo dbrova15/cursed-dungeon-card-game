@@ -30,6 +30,18 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.008, 0.007, 0.006, 0.66)
 
+[node name="BattleRewardBounds" type="Control" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -308.0
+offset_top = -238.0
+offset_right = 308.0
+offset_bottom = 238.0
+mouse_filter = 2
+
 [node name="Panel" type="PanelContainer" parent="."]
 anchor_left = 0.06
 anchor_top = 0.1
@@ -118,11 +130,12 @@ size_flags_horizontal = 0
 unique_name_in_owner = true
 visible = false
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+alignment = 1
+theme_override_constants/separation = 12
 
 [node name="RewardHeader" type="ScrollContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 188)
+custom_minimum_size = Vector2(0, 144)
 horizontal_scroll_mode = 0
 
 [node name="RewardText" type="MarginContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader"]
@@ -137,26 +150,39 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="RewardDescription" type="Label" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader/RewardText"]
+[node name="RewardDetails" type="VBoxContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader/RewardText"]
 unique_name_in_owner = true
 visible = false
-theme_override_font_sizes/font_size = 24
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="RewardName" type="Label" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader/RewardText/RewardDetails"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.96, 0.84, 0.61, 1)
 horizontal_alignment = 1
-vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RewardDescription" type="Label" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader/RewardText/RewardDetails"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="RewardRow" type="HBoxContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody"]
-size_flags_vertical = 3
 
 [node name="RewardCards" type="HBoxContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardRow"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_constants/separation = 18
+alignment = 1
+theme_override_constants/separation = 20
 script = ExtResource("reward_cards")
 
 [node name="RewardFooter" type="Control" parent="Panel/Margin/Content/Body/Stage/RewardBody"]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 44)
 mouse_filter = 2
 
 [node name="RewardResult" type="VBoxContainer" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardFooter"]
@@ -168,8 +194,9 @@ mouse_filter = 2
 
 [node name="RewardOk" type="Button" parent="Panel/Margin/Content/Body/Stage/RewardBody/RewardFooter/RewardResult"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(165, 38)
+custom_minimum_size = Vector2(240, 44)
 size_flags_horizontal = 4
+theme_type_variation = &"BattleAction"
 
 [node name="DiaryTargetNotice" type="Label" parent="Panel/Margin/Content/Body/Stage"]
 unique_name_in_owner = true

@@ -196,7 +196,8 @@ func position_message() -> void:
 	info.position.y += shift
 	journal.summary.position.y += shift
 	turn_hint_stone.visible = arena.visible and info.visible
-	message_stone.visible = not turn_hint_stone.visible and not choice_panel.visible
+	message_stone.visible = not turn_hint_stone.visible and not choice_panel.visible \
+		and not decision_popup.reward_body.is_visible_in_tree()
 
 func update_hero(run: DungeonRun) -> void:
 	var metrics: Array[Dictionary] = []

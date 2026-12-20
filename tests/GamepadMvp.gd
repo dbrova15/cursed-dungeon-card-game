@@ -230,8 +230,8 @@ func verify_choices(screen: RunScreen) -> void:
 	if not await wait_until(func(): return popup.reward_result.is_visible_in_tree()):
 		check(false, "A відкриває три нагороди й опис вибраної")
 		return
-	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and "Очищений Обіт" in popup.reward_description.text,
-		"A на закритій карті показує нагороду й фокусує ОК")
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and popup.reward_name.text == "Очищений Обіт",
+		"A на закритій карті показує нагороду й фокусує підтвердження")
 	await press(JOY_BUTTON_B)
 	check(run.phase == P.REWARD and popup.reward_ok.has_focus(), "B залишає вікно відкритим")
 	await press(JOY_BUTTON_A)
@@ -239,7 +239,7 @@ func verify_choices(screen: RunScreen) -> void:
 	if run.phase != P.TARGET:
 		return
 	await press(JOY_BUTTON_B)
-	check(run.phase == P.REWARD and popup.reward_ok.has_focus(), "B у виборі карти повертає до відкритих нагород і того самого ОК")
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus(), "B у виборі карти повертає до відкритих нагород і кнопки підтвердження")
 	await press(JOY_BUTTON_A)
 	var target: Button = popup.target_grid.get_child(-1)
 	check(await navigate_to(target), "Остання карта у вікні очищення доступна хрестовиною")
@@ -273,7 +273,7 @@ func verify_ritual(screen: RunScreen) -> void:
 		return
 	check(popup.reward_ok.has_focus() and "−4 HP" in popup.reward_description.text
 		and "Видалити 1 карту Скверни" in popup.reward_description.text and run.hero.hp == 5,
-		"Геймпад фокусує ОК після показу точної ціни й кількості")
+		"Геймпад фокусує підтвердження після показу ціни й кількості")
 	await press(JOY_BUTTON_A)
 	check(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards
 		and not popup.visible and screen.enemy_intro.visible,

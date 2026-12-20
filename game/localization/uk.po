@@ -199,17 +199,26 @@ msgstr "Оберіть 1 звичайну карту для видалення. 
 msgid "decision.back_without_cost"
 msgstr "Назад · Без витрат"
 
+msgid "decision.battle_open_reward"
+msgstr "Бій виграно. Відкрийте одну карту."
+
 msgid "decision.battle_reward"
 msgstr "Бій виграно. Оберіть одну нагороду."
 
 msgid "decision.choose_reward"
 msgstr "Оберіть одну нагороду."
 
+msgid "decision.confirm_reward"
+msgstr "Підтвердити нагороду"
+
 msgid "decision.face_down_reward"
 msgstr "Закрита нагорода №{position}"
 
 msgid "decision.forced_event"
 msgstr "Обов’язкова дія — {choice}\n{detail}"
+
+msgid "decision.open_reward"
+msgstr "Відкрийте одну карту."
 
 msgid "decision.ok"
 msgstr "ОК"

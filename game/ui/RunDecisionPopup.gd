@@ -10,6 +10,8 @@ const Phase := DungeonRun.Phase
 @export_range(28.0, 96.0) var choice_minimum_height := 54.0
 
 @onready var panel: PanelContainer = $Panel
+@onready var standard_panel_layout := panel_layout(panel)
+@onready var battle_reward_layout := panel_layout($BattleRewardBounds)
 @onready var heading: Label = %Heading
 @onready var event_body: HBoxContainer = %EventBody
 @onready var event_art: TextureRect = %EventArt
@@ -24,6 +26,8 @@ const Phase := DungeonRun.Phase
 @onready var diary_art: TextureRect = %DiaryArt
 @onready var rewards := %RewardCards
 @onready var reward_result: VBoxContainer = %RewardResult
+@onready var reward_details: VBoxContainer = %RewardDetails
+@onready var reward_name: Label = %RewardName
 @onready var reward_description: Label = %RewardDescription
 @onready var reward_ok: Button = %RewardOk
 @onready var diary_target_notice: Label = %DiaryTargetNotice
@@ -58,13 +62,15 @@ func render(run: DungeonRun) -> void:
 			child.queue_free()
 	rewards.prepare(run)
 	reward_result.hide()
-	reward_description.hide()
+	reward_details.hide()
 	if not visible:
 		return
 	BattleText.message(back, "menu.back")
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null:
 		focused.release_focus()
+	var compact_reward := run.phase == Phase.REWARD and run.reward_source == "battle"
+	apply_panel_layout(battle_reward_layout if compact_reward else standard_panel_layout)
 	var diary_step := run.reward_source == "diary" and run.phase in [Phase.REWARD, Phase.TARGET]
 	var diary_event: bool = run.phase == Phase.EVENT and run.current_room().id == "forgotten_diary"
 	event_body.visible = run.phase == Phase.EVENT
@@ -80,7 +86,8 @@ func render(run: DungeonRun) -> void:
 		var notice := reward_hint if reward_body.visible else diary_target_notice
 		BattleText.bind(notice, &"text", diary_notice_source(run))
 	elif reward_body.visible:
-		BattleText.message(reward_hint, "decision.battle_reward")
+		var prompt := "decision.battle_open_reward" if rewards.blind_offer() else "decision.battle_reward"
+		BattleText.message(reward_hint, prompt)
 	var first: Button
 	match run.phase:
 		Phase.EVENT: first = render_event(run)
@@ -97,6 +104,16 @@ func render(run: DungeonRun) -> void:
 	focus_mode = Control.FOCUS_CLICK if first == null else Control.FOCUS_NONE
 	default_focus = self if first == null else first
 	restore_default_focus()
+
+func panel_layout(control: Control) -> Array[Vector2]:
+	var layout: Array[Vector2] = []
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		layout.append(Vector2(control.get_anchor(side), control.get_offset(side)))
+	return layout
+
+func apply_panel_layout(layout: Array[Vector2]) -> void:
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		panel.set_anchor_and_offset(side, layout[side].x, layout[side].y, true)
 
 func restore_default_focus() -> void:
 	if is_instance_valid(default_focus):
@@ -127,7 +144,8 @@ func diary_notice_source(run: DungeonRun) -> Callable:
 func diary_notice(key: String, amount: int, choosing_reward: bool) -> String:
 	var notice := Localization.text(key, {"count": amount})
 	if choosing_reward:
-		notice += " " + Localization.text("decision.choose_reward")
+		var prompt := "decision.open_reward" if rewards.blind_offer() else "decision.choose_reward"
+		notice += " " + Localization.text(prompt)
 	return notice
 
 func render_event_context(run: DungeonRun) -> Dictionary:
@@ -293,9 +311,10 @@ func forward_reward(key: String, value: Variant, revision: int) -> void:
 
 func render_reward_result() -> void:
 	reward_hint.hide()
+	BattleText.bind(reward_name, &"text", rewards.revealed_title())
 	BattleText.bind(reward_description, &"text", rewards.revealed_description())
-	BattleText.message(reward_ok, "decision.ok")
-	reward_description.show()
+	BattleText.message(reward_ok, "decision.confirm_reward")
+	reward_details.show()
 	reward_header.scroll_vertical = 0
 	reward_result.show()
 

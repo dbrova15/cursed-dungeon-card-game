@@ -299,8 +299,8 @@ func verify_decisions() -> void:
 	before = snapshot()
 	escape()
 	escape()
-	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and "Очищений Обіт" in popup.reward_description.text
-		and snapshot() == before, "Після паузи обрана нагорода й кнопка ОК залишаються доступними")
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and popup.reward_name.text == "Очищений Обіт"
+		and snapshot() == before, "Після паузи обрана нагорода й кнопка підтвердження залишаються доступними")
 	popup.reward_ok.pressed.emit()
 	if run.phase != P.TARGET:
 		check(false, "Відкрився вибір карти")

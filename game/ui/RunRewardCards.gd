@@ -49,8 +49,11 @@ func blind_offer() -> bool:
 func has_revealed_reward() -> bool:
 	return not revealed_reward.is_empty()
 
+func revealed_title() -> Callable:
+	return ContentText.title.bind("reward", revealed_reward)
+
 func revealed_description() -> Callable:
-	return BattleText.join.bind(ContentText.title.bind("reward", revealed_reward), reward_description(revealed_reward))
+	return reward_description(revealed_reward)
 
 func confirm_revealed_reward(version: int) -> void:
 	if has_revealed_reward() and active_run.phase == DungeonRun.Phase.REWARD and version == active_run.revision:
@@ -65,7 +68,8 @@ func focus_first_available() -> void:
 
 func add_reward(id: String, offer_number: int, face_down: bool) -> void:
 	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not blind_offer():
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(column)
 	var card := (CardBack if face_down else Card).instantiate() as Button
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

@@ -198,17 +198,26 @@ msgstr "Choose 1 regular card to remove. Blight cannot be removed."
 msgid "decision.back_without_cost"
 msgstr "Back · No cost"
 
+msgid "decision.battle_open_reward"
+msgstr "Battle won. Reveal one card."
+
 msgid "decision.battle_reward"
 msgstr "Battle won. Choose one reward."
 
 msgid "decision.choose_reward"
 msgstr "Choose one reward."
 
+msgid "decision.confirm_reward"
+msgstr "Confirm Reward"
+
 msgid "decision.face_down_reward"
 msgstr "Face-down reward {position}"
 
 msgid "decision.forced_event"
 msgstr "Required action — {choice}\n{detail}"
+
+msgid "decision.open_reward"
+msgstr "Reveal one card."
 
 msgid "decision.ok"
 msgstr "OK"

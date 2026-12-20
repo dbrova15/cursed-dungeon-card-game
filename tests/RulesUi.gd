@@ -586,9 +586,9 @@ func verify_diary(main: Node, hud: Control, bounds: Rect2) -> void:
 		and not art_bounds.intersects(popup.reward_description.get_global_rect()),
 		"Після відкриття нагород ілюстрація зберігає місце й розмір поруч з описом")
 	check.call(card_bounds == reward_card_rects(popup) and reward_description_fits(popup, card_bounds[0].position.y),
-		"У Щоденнику багаторядковий опис і кнопка ОК не зсувають карти")
+		"У Щоденнику опис і кнопка підтвердження не зсувають карти")
 	check.call(run.phase == P.REWARD and revealed_rewards(popup, 0) and run.cards == deck
-		and "Очищений Обіт" in popup.reward_description.text and popup.reward_ok.text == "ОК",
+		and popup.reward_name.text == "Очищений Обіт" and popup.reward_ok.text == "Підтвердити нагороду",
 		"Щоденник відкриває всі три карти й показує опис вибраної до підтвердження")
 	await click.call(popup.reward_ok)
 	check.call(await modal_blocks_input(hud, run), "Вибір карти після нагороди Щоденника лишається модальним")
@@ -670,9 +670,11 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	check.call(diary_art == null or not diary_art.is_visible_in_tree(), "Післябойові нагороди не показують ілюстрацію Щоденника")
 	check.call(run.phase == P.REWARD and run.reward_source == "battle" and popup.visible
 		and popup.heading.text == "Нагорода" and "Бій виграно" in popup.reward_hint.text
-		and bounds.encloses(panel) and absf(panel.get_area() / bounds.get_area() - 0.70) < 0.02
-		and not hud.choice_panel.visible and not hud.battle_actions.visible and not hud.journal.panel.visible,
-		"Перемога відкриває великий попап нагород із заблокованим бойовим HUD")
+		and bounds.encloses(panel) and panel.size.is_equal_approx(Vector2(616, 476))
+		and panel.get_center().is_equal_approx(bounds.get_center())
+		and not hud.choice_panel.visible and not hud.battle_actions.visible and not hud.journal.panel.visible
+		and not hud.message_stone.visible,
+		"Перемога відкриває компактний попап нагород по центру й блокує бойовий HUD")
 	if run.phase != P.REWARD or not popup.visible:
 		return
 	var revision := run.revision
@@ -691,7 +693,9 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	var offers := run.reward_ids.duplicate()
 	var deck := run.cards.duplicate()
 	var hp := run.hero.hp
-	check.call(face_down_rewards(popup), "Три післябойові нагороди мають однакові сорочки без назв і описів")
+	check.call(face_down_rewards(popup) and popup.reward_hint.text == "Бій виграно. Відкрийте одну карту."
+		and not popup.reward_details.is_visible_in_tree() and not popup.reward_ok.is_visible_in_tree(),
+		"До відкриття видно інструкцію та однакові сорочки без опису й підтвердження")
 	await press_key(viewport, KEY_TAB)
 	check.call(viewport.gui_get_focus_owner() == popup.rewards.get_child(0).get_child(0),
 		"Tab переводить фокус із рамки попапа на першу нагороду")
@@ -699,23 +703,31 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	if not await wait_for_reward_result(popup):
 		return
 	check.call(run.phase == P.REWARD and revealed_rewards(popup, 0) and popup.reward_ok.has_focus()
+		and popup.reward_name.text == "Очищений Обіт" and popup.reward_ok.text == "Підтвердити нагороду"
+		and "−3 HP" in popup.reward_description.text and not popup.reward_hint.is_visible_in_tree()
 		and run.cards == deck and run.hero.hp == hp and bounds.encloses(popup.reward_ok.get_global_rect()),
-		"Відкриті нагороди очікують ОК після вибору клавіатурою")
+		"Відкрита нагорода показує назву, ефект і підтвердження без негайного списання HP")
 	await press_key(viewport, KEY_ENTER)
-	check.call(run.phase == P.TARGET and popup.visible and "Очищений Обіт" == popup.heading.text,
-		"ОК відкриває вибір карти для післябойової нагороди в тому самому попапі")
+	var target_panel: Rect2 = popup.panel.get_global_rect()
+	check.call(run.phase == P.TARGET and popup.visible and "Очищений Обіт" == popup.heading.text
+		and target_panel.size.x > panel.size.x and bounds.encloses(target_panel),
+		"Вибір карти відновлює простору рамку після підтвердження нагороди")
 	await click.call(popup.back)
 	check.call(run.phase == P.REWARD and popup.visible and popup.heading.text == "Нагорода"
 		and run.reward_ids == offers and run.cards == deck and run.hero.hp == hp and revealed_rewards(popup, 0),
 		"Назад повертає ті самі відкриті післябойові нагороди зі збереженим вибором")
 	await click.call(popup.rewards.get_child(2).get_child(0))
 	check.call(run.phase == P.REWARD and revealed_rewards(popup, 0)
-		and popup.reward_description.text.begins_with("Очищений Обіт"), "Відкриті карти зберігають перший вибір")
+		and popup.reward_name.text == "Очищений Обіт", "Відкриті карти зберігають перший вибір")
 	run.reward_ids.assign(["blade", "endurance_mark", "restrained_step"])
 	main.refresh()
 	await tree.process_frame
 	check.call(face_down_rewards(popup), "Нова пропозиція починається із закритих карт")
 	var card_bounds := reward_card_rects(popup)
+	var gap: float = popup.rewards.get_theme_constant("separation")
+	var row_center: float = (card_bounds.front().position.x + card_bounds.back().end.x) * 0.5
+	check.call(is_equal_approx(card_bounds[1].position.x - card_bounds[0].end.x, gap)
+		and absf(row_center - panel.get_center().x) <= 1.0, "Ряд сорочок має задані проміжки й стоїть по центру")
 	var before_confirmation := run.revision
 	await click.call(popup.rewards.get_child(2).get_child(0))
 	if not await wait_for_reward_result(popup):
@@ -724,7 +736,7 @@ func verify_battle_rewards(main: Node, hud: Control, bounds: Rect2) -> void:
 	check.call(card_bounds == reward_card_rects(popup) and reward_description_fits(popup, card_bounds[0].position.y),
 		"Після бою довгий опис Стриманого Кроку вміщується над нерухомим рядом")
 	check.call(run.revision == before_confirmation and run.cards == deck and revealed_rewards(popup, 2)
-		and popup.reward_description.text.begins_with("Стриманий Крок"), "Карта ще не додана до натискання ОК")
+		and popup.reward_name.text == "Стриманий Крок", "Карта ще не додана до підтвердження")
 	await click.call(popup.reward_ok)
 	check.call(run.room == 1 and run.phase == P.ROLL_INTENT and not popup.visible and "restrained_step" in run.cards,
 		"Вибрана післябойова нагорода додається до колоди й відкриває наступну кімнату")
@@ -881,10 +893,16 @@ func reward_card_rects(popup: Control) -> Array[Rect2]:
 	return bounds
 
 func reward_description_fits(popup: Control, row_top: float) -> bool:
+	var title: Label = popup.reward_name
 	var description: Label = popup.reward_description
-	var bounds := description.get_global_rect()
-	return description.get_line_count() > 1 and description.get_visible_line_count() == description.get_line_count() \
-		and popup.reward_header.get_global_rect().encloses(bounds) and bounds.end.y < row_top
+	var header: Rect2 = popup.reward_header.get_global_rect()
+	var title_bounds := title.get_global_rect()
+	var detail_bounds := description.get_global_rect()
+	return title.is_visible_in_tree() and not title.text.is_empty() and not description.text.is_empty() \
+		and title.get_visible_line_count() == title.get_line_count() \
+		and description.get_visible_line_count() == description.get_line_count() \
+		and header.encloses(title_bounds) and header.encloses(detail_bounds) \
+		and title_bounds.end.y < detail_bounds.position.y and detail_bounds.end.y < row_top
 
 func wait_for_reward_result(popup: Control) -> bool:
 	var deadline := tree.create_timer(2.0)
@@ -892,7 +910,7 @@ func wait_for_reward_result(popup: Control) -> bool:
 		await tree.process_frame
 	var ready: bool = popup.reward_result.is_visible_in_tree()
 	if not ready:
-		check.call(false, "Після перевертання видно опис нагороди та кнопку ОК")
+		check.call(false, "Після перевертання видно опис і кнопку підтвердження")
 	return ready
 
 func revealed_rewards(panel: Control, chosen: int) -> bool:
