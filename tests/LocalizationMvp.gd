@@ -28,8 +28,10 @@ func verify() -> void:
 	verify_catalogs()
 	verify_rules()
 	verify_preferences(path)
-	var saved_preferences := GamePreferences.new(path)
-	check(saved_preferences.set_difficulty("easy") == OK, "Записано налаштування зі старим значенням складності")
+	var legacy := ConfigFile.new()
+	legacy.set_value(GamePreferences.SECTION, "locale", "uk")
+	legacy.set_value(GamePreferences.SECTION, "difficulty_id", "easy")
+	check(legacy.save(path) == OK, "Підготовлено старий файл налаштувань")
 	GameRoot.preferences = GamePreferences.new(path)
 	GameRoot.preferences.load_values()
 	Localization.apply_locale("uk")
@@ -100,16 +102,15 @@ func require_keys(keys: Array, prefix: String, suffixes: Array) -> void:
 func verify_preferences(path: String) -> void:
 	var preferences := GamePreferences.new(path)
 	preferences.load_values()
-	check(preferences.locale == "uk" and preferences.difficulty_id == "normal"
-		and not FileAccess.file_exists(path), "Перший запуск не записує файл")
+	check(preferences.locale == "uk" and not FileAccess.file_exists(path), "Перший запуск не записує файл")
 	check(GamePreferences.AUDIO_BUSES.all(func(bus: StringName): return preferences.audio_volume(bus) == 100),
 		"Усі регулятори починають зі штатної гучності")
-	check(preferences.set_language("en") == OK and preferences.set_difficulty("hardcore") == OK, "Записано обидва параметри")
+	check(preferences.set_language("en") == OK, "Записано мову")
 	check(preferences.set_audio_volume(&"Music", 42) == OK and preferences.set_audio_volume(&"UI", 0) == OK,
 		"Збережено часткову гучність музики й вимкнення інтерфейсу")
 	var restarted := GamePreferences.new(path)
 	restarted.load_values()
-	check(restarted.locale == "en" and restarted.difficulty_id == "hardcore", "Параметри завантажено повторно")
+	check(restarted.locale == "en", "Мову завантажено повторно")
 	check(restarted.audio_volume(&"Music") == 42 and restarted.audio_volume(&"UI") == 0,
 		"Гучність і вимкнення збереглися після повторного завантаження")
 	var broken := ConfigFile.new()
@@ -117,7 +118,7 @@ func verify_preferences(path: String) -> void:
 	broken.set_value("preferences", "difficulty_id", "easy")
 	check(broken.save(path) == OK, "Створено приклад частково некоректних налаштувань")
 	restarted.load_values()
-	check(restarted.locale == "uk" and restarted.difficulty_id == "easy", "Невалідне поле не скидає коректне")
+	check(restarted.locale == "uk", "Невалідна мова відновлює штатну локаль")
 	check(restarted.audio_volume(&"Music") == 100, "Старий файл без секції аудіо відновлює штатну гучність")
 	broken.set_value("audio", "Music", 58)
 	broken.set_value("audio", "UI", 101)
@@ -130,7 +131,15 @@ func verify_preferences(path: String) -> void:
 		and restarted.set_audio_volume(&"Missing", 50) == ERR_INVALID_PARAMETER
 		and restarted.audio_volume(&"Music") == 58, "Невалідна шина чи гучність не змінюють налаштування")
 	check(restarted.set_language("pl") == ERR_INVALID_PARAMETER and restarted.locale == "uk", "Відхилення непідтримуваної мови")
-	check(restarted.set_difficulty("absent") == ERR_INVALID_PARAMETER and restarted.difficulty_id == "easy", "Відхилення невідомої складності")
+	var stored_legacy := ConfigFile.new()
+	check(stored_legacy.load(path) == OK and stored_legacy.has_section_key(GamePreferences.SECTION, "difficulty_id"),
+		"Завантаження старого файла не переписує його")
+	var saved := ConfigFile.new()
+	check(restarted.set_language("en") == OK and saved.load(path) == OK
+		and not saved.has_section_key(GamePreferences.SECTION, "difficulty_id")
+		and saved.get_value(GamePreferences.SECTION, "locale", "") == "en"
+		and saved.get_value(GamePreferences.AUDIO_SECTION, "Music", 0) == 58,
+		"Наступний запис зберігає мову й гучність без застарілого поля складності")
 	var denied := GamePreferences.new(path + "/settings.cfg")
 	check(denied.set_language("en") != OK and denied.locale == "en", "При відмові запису налаштування сеансу діє")
 	check(denied.set_audio_volume(&"SFX", 38) != OK and denied.audio_volume(&"SFX") == 38,
@@ -139,7 +148,8 @@ func verify_preferences(path: String) -> void:
 	invalid.store_string("[preferences\nlocale=\"en\"")
 	invalid.close()
 	restarted.load_values()
-	check(restarted.locale == "uk" and restarted.difficulty_id == "normal", "Непридатний для розбору файл відновлює обидва дефолти")
+	check(restarted.locale == "uk" and restarted.audio_volume(&"Music") == 100,
+		"Непридатний для розбору файл відновлює штатну мову й гучність")
 
 func verify_rules() -> void:
 	var simulator := Simulation.new()
@@ -212,8 +222,8 @@ func verify_menu() -> void:
 	await confirm_character_and_intro(shell)
 	var battle: Node = shell.battle
 	check(battle != null and shell.battle == battle and battle.run.difficulty == "hardcore"
-		and battle.run.current_room().kind == "battle" and GameRoot.preferences.difficulty_id == "easy",
-		"Новий забіг запускає Hardcore зі збереженим старим значенням Easy")
+		and battle.run.current_room().kind == "battle",
+		"Новий забіг із головного меню запускає Hardcore")
 	check(not background.is_visible_in_tree() and not background_stage.is_processing()
 		and background_view.render_target_update_mode == SubViewport.UPDATE_DISABLED,
 		"Під час забігу фон меню зупиняє анімацію й рендер")
@@ -259,8 +269,8 @@ func verify_menu() -> void:
 	var return_button: Button = hud.actions.get_child(0)
 	check(return_button.text == "Main Menu", "Дія повернення з підсумку перекладена")
 	return_button.pressed.emit()
-	check(menu.visible and shell.battle == null and GameRoot.preferences.locale == "en"
-		and GameRoot.preferences.difficulty_id == "easy", "Меню після завершення зберігає налаштування")
+	check(menu.visible and shell.battle == null and GameRoot.preferences.locale == "en",
+		"Меню після завершення зберігає вибрану мову")
 	check(background.is_visible_in_tree() and background_stage.is_processing()
 		and background_view.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE,
 		"Повернення до меню відновлює анімований фон")

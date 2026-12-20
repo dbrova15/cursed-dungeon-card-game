@@ -350,8 +350,8 @@ func verify_transitions() -> void:
 	var replacement: Node = shell.battle
 	pause_menu.confirm.pressed.emit()
 	check(replacement != null and replacement != old_battle and shell.battle == replacement and not get_tree().paused
-		and replacement.run.difficulty == "hardcore" and GameRoot.preferences.difficulty_id == "normal",
-		"Перезапуск створює один забіг Hardcore зі старим значенням Normal")
+		and replacement.run.difficulty == "hardcore",
+		"Перезапуск з паузи створює один забіг Hardcore")
 	if replacement == null:
 		return
 	shell.open_pause()

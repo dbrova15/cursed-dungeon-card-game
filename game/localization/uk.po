@@ -1027,15 +1027,6 @@ msgstr "Стриманий Крок"
 msgid "reward.step_back.name"
 msgstr "Крок Назад"
 
-msgid "settings.difficulty.easy"
-msgstr "Легкий"
-
-msgid "settings.difficulty.hardcore"
-msgstr "Хардкорний"
-
-msgid "settings.difficulty.normal"
-msgstr "Стандартний"
-
 msgid "settings.language"
 msgstr "Мова"
 

@@ -1023,15 +1023,6 @@ msgstr "Measured Step"
 msgid "reward.step_back.name"
 msgstr "Step Back"
 
-msgid "settings.difficulty.easy"
-msgstr "Easy"
-
-msgid "settings.difficulty.hardcore"
-msgstr "Hardcore"
-
-msgid "settings.difficulty.normal"
-msgstr "Standard"
-
 msgid "settings.language"
 msgstr "Language"
 

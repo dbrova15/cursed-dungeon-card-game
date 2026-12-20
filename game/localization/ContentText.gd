@@ -14,6 +14,3 @@ static func intent(enemy_id: String, slot: int) -> String:
 
 static func choice(event_id: String, choice_id: String) -> String:
 	return field("event", event_id + ".choice." + choice_id, "name")
-
-static func difficulty(id: String) -> String:
-	return Localization.text("settings.difficulty." + id)
