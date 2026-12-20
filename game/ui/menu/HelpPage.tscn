@@ -2,117 +2,337 @@
 
 [ext_resource type="Script" path="res://game/ui/menu/HelpPage.gd" id="help"]
 [ext_resource type="PackedScene" path="res://game/ui/menu/HelpCardCatalog.tscn" id="catalog"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/insignia.svg" id="insignia"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_effects.svg" id="effects"]
 
-[node name="HelpPage" type="ScrollContainer"]
-focus_neighbor_right = NodePath("Sections/CatalogButton")
+[sub_resource type="ButtonGroup" id="tabs"]
+resource_local_to_scene = true
+
+[sub_resource type="AtlasTexture" id="end_turn"]
+atlas = ExtResource("insignia")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="damage"]
+atlas = ExtResource("effects")
+region = Rect2(0, 0, 20, 20)
+
+[sub_resource type="AtlasTexture" id="block"]
+atlas = ExtResource("effects")
+region = Rect2(20, 0, 20, 20)
+
+[node name="HelpPage" type="VBoxContainer"]
+theme_override_constants/separation = 12
+script = ExtResource("help")
+
+[node name="Tabs" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RulesButton" type="Button" parent="Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("tabs")
+text = "Правила"
+
+[node name="CatalogButton" type="Button" parent="Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+toggle_mode = true
+button_group = SubResource("tabs")
+text = "Каталог карт"
+
+[node name="RulesScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
 focus_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
-script = ExtResource("help")
 
-[node name="Sections" type="VBoxContainer" parent="."]
+[node name="Sections" type="VBoxContainer" parent="RulesScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 17
+theme_override_constants/separation = 15
 
-[node name="CatalogButton" type="Button" parent="Sections"]
+[node name="TurnTitle" type="Label" parent="RulesScroll/Sections"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 0
-focus_neighbor_left = NodePath("../..")
-focus_neighbor_bottom = NodePath("../CardCatalog/Category")
-text = "Каталог карт"
-
-[node name="Goal" type="VBoxContainer" parent="Sections"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Heading" type="Label" parent="Sections/Goal"]
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
-text = "Мета забігу"
+text = "Як проходить хід"
+
+[node name="TurnSteps" type="VBoxContainer" parent="RulesScroll/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Intent" type="HBoxContainer" parent="RulesScroll/Sections/TurnSteps"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Text" type="Label" parent="RulesScroll/Sections/TurnSteps/Intent"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
-[node name="Body" type="Label" parent="Sections/Goal"]
+[node name="Prepare" type="HBoxContainer" parent="RulesScroll/Sections/TurnSteps"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Text" type="Label" parent="RulesScroll/Sections/TurnSteps/Prepare"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="EndTurn" type="HBoxContainer" parent="RulesScroll/Sections/TurnSteps"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="RulesScroll/Sections/TurnSteps/EndTurn"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+texture = SubResource("end_turn")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="RulesScroll/Sections/TurnSteps/EndTurn"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="Examples" type="HBoxContainer" parent="RulesScroll/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Strike" type="PanelContainer" parent="RulesScroll/Sections/Examples"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Row" type="HBoxContainer" parent="RulesScroll/Sections/Examples/Strike"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Picture" type="TextureRect" parent="RulesScroll/Sections/Examples/Strike/Row"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="RulesScroll/Sections/Examples/Strike/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="RulesScroll/Sections/Examples/Strike/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+
+[node name="Effect" type="HBoxContainer" parent="RulesScroll/Sections/Examples/Strike/Row/Text"]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="RulesScroll/Sections/Examples/Strike/Row/Text/Effect"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+texture = SubResource("damage")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Summary" type="Label" parent="RulesScroll/Sections/Examples/Strike/Row/Text/Effect"]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Defend" type="PanelContainer" parent="RulesScroll/Sections/Examples"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Row" type="HBoxContainer" parent="RulesScroll/Sections/Examples/Defend"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Picture" type="TextureRect" parent="RulesScroll/Sections/Examples/Defend/Row"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="RulesScroll/Sections/Examples/Defend/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="RulesScroll/Sections/Examples/Defend/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+
+[node name="Effect" type="HBoxContainer" parent="RulesScroll/Sections/Examples/Defend/Row/Text"]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="RulesScroll/Sections/Examples/Defend/Row/Text/Effect"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+texture = SubResource("block")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Summary" type="Label" parent="RulesScroll/Sections/Examples/Defend/Row/Text/Effect"]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Topics" type="HFlowContainer" parent="RulesScroll/Sections"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 5
+
+[node name="Goal" type="Button" parent="RulesScroll/Sections/Topics"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"BattleAction"
+
+[node name="Hand" type="Button" parent="RulesScroll/Sections/Topics"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"BattleAction"
+
+[node name="Opening" type="Button" parent="RulesScroll/Sections/Topics"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"BattleAction"
+
+[node name="Combat" type="Button" parent="RulesScroll/Sections/Topics"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"BattleAction"
+
+[node name="Choices" type="Button" parent="RulesScroll/Sections/Topics"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"BattleAction"
+
+[node name="Hud" type="Button" parent="RulesScroll/Sections/Topics"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"BattleAction"
+
+[node name="Goal" type="VBoxContainer" parent="RulesScroll/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="RulesScroll/Sections/Goal"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+text = "Забіг"
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="RulesScroll/Sections/Goal"]
 layout_mode = 2
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
-[node name="Opening" type="VBoxContainer" parent="Sections"]
+[node name="Hand" type="VBoxContainer" parent="RulesScroll/Sections"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Heading" type="Label" parent="Sections/Opening"]
+[node name="Heading" type="Label" parent="RulesScroll/Sections/Hand"]
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
-text = "Початок ходу й намір ворога"
+text = "Стартова рука"
 autowrap_mode = 3
 
-[node name="Body" type="Label" parent="Sections/Opening"]
+[node name="Body" type="Label" parent="RulesScroll/Sections/Hand"]
 layout_mode = 2
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
-[node name="Combat" type="VBoxContainer" parent="Sections"]
+[node name="Opening" type="VBoxContainer" parent="RulesScroll/Sections"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Heading" type="Label" parent="Sections/Combat"]
+[node name="Heading" type="Label" parent="RulesScroll/Sections/Opening"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+text = "Намір ворога"
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="RulesScroll/Sections/Opening"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="Combat" type="VBoxContainer" parent="RulesScroll/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="RulesScroll/Sections/Combat"]
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
 text = "Карти, енергія і блок"
 autowrap_mode = 3
 
-[node name="Body" type="Label" parent="Sections/Combat"]
+[node name="Body" type="Label" parent="RulesScroll/Sections/Combat"]
 layout_mode = 2
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
-[node name="Choices" type="VBoxContainer" parent="Sections"]
+[node name="Choices" type="VBoxContainer" parent="RulesScroll/Sections"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Heading" type="Label" parent="Sections/Choices"]
+[node name="Heading" type="Label" parent="RulesScroll/Sections/Choices"]
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
 text = "Події, нагороди і Скверна"
 autowrap_mode = 3
 
-[node name="Body" type="Label" parent="Sections/Choices"]
+[node name="Body" type="Label" parent="RulesScroll/Sections/Choices"]
 layout_mode = 2
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
-[node name="Hud" type="VBoxContainer" parent="Sections"]
+[node name="Hud" type="VBoxContainer" parent="RulesScroll/Sections"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Heading" type="Label" parent="Sections/Hud"]
+[node name="Heading" type="Label" parent="RulesScroll/Sections/Hud"]
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
-text = "Складність і позначки HUD"
+text = "Позначки та керування"
 autowrap_mode = 3
 
-[node name="Body" type="Label" parent="Sections/Hud"]
+[node name="Body" type="Label" parent="RulesScroll/Sections/Hud"]
 layout_mode = 2
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
-[node name="CardCatalog" parent="Sections" instance=ExtResource("catalog")]
+[node name="CardCatalog" parent="." instance=ExtResource("catalog")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+size_flags_vertical = 3
 
-[connection signal="pressed" from="Sections/CatalogButton" to="." method="toggle_catalog"]
-[connection signal="category_changed" from="Sections/CardCatalog" to="." method="reset_catalog_scroll"]
+[connection signal="pressed" from="Tabs/RulesButton" to="." method="show_rules"]
+[connection signal="pressed" from="Tabs/CatalogButton" to="." method="show_catalog"]
+[connection signal="gui_input" from="RulesScroll" to="." method="scroll_input" binds=[NodePath("RulesScroll")]]

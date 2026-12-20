@@ -7,7 +7,7 @@ enum Page { HOME, LOAD, SETTINGS, HELP, CONFIRM }
 
 @onready var home: VBoxContainer = %Actions
 @onready var settings := %Settings
-@onready var help: ScrollContainer = %Help
+@onready var help := %Help
 @onready var load_note: Label = %LoadNote
 @onready var confirmation: VBoxContainer = %Confirmation
 @onready var cancel: Button = %Cancel
@@ -52,15 +52,16 @@ func show_page(next: Page) -> void:
 			var focus: Button = opener if opener != null else %Close
 			focus.grab_focus()
 		Page.SETTINGS: settings.focus_first()
-		Page.HELP:
-			help.set_deferred("scroll_vertical", 0)
-			help.grab_focus()
+		Page.HELP: help.open()
 		Page.LOAD: %Back.grab_focus()
 		Page.CONFIRM: cancel.grab_focus()
 
 func localize() -> void:
 	var headings := ["pause.title", "menu.load", "menu.settings", "menu.help"]
-	%Title.text = Localization.text(action_key(pending) if page == Page.CONFIRM else headings[page])
+	var heading: String = action_key(pending) if page == Page.CONFIRM else headings[page]
+	if page == Page.HELP and help.catalog.visible:
+		heading = "help.catalog.title"
+	%Title.text = Localization.text(heading)
 	%Close.accessibility_name = Localization.text("pause.resume")
 	%Close.tooltip_text = %Close.accessibility_name
 	%NewGame.text = Localization.text("menu.new_game")
@@ -108,6 +109,8 @@ func show_start_error() -> void:
 
 func go_back() -> void:
 	if transitioning:
+		return
+	if page == Page.HELP and help.go_back():
 		return
 	if page == Page.HOME:
 		resume_requested.emit()

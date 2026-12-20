@@ -1,5 +1,7 @@
 extends ScrollContainer
 
+@export_range(1, 10, 1, "suffix:%") var controller_volume_step := 5
+
 @onready var language_buttons: Array[Button] = [%Ukrainian, %English]
 @onready var audio_mixer: GridContainer = %AudioMixer
 
@@ -11,6 +13,7 @@ func _ready() -> void:
 	for bus in GamePreferences.AUDIO_BUSES:
 		var slider := volume_slider(bus)
 		slider.value_changed.connect(change_volume.bind(bus))
+		slider.gui_input.connect(adjust_controller_volume.bind(slider))
 		slider.drag_started.connect(begin_volume_drag)
 		slider.drag_ended.connect(finish_volume_drag)
 	localize()
@@ -27,7 +30,13 @@ func localize() -> void:
 		label.text = Localization.text("settings.volume." + bus.to_lower())
 		volume_slider(bus).accessibility_name = label.text
 	for index in language_buttons.size():
-		language_buttons[index].set_pressed_no_signal(Localization.LOCALES[index] == GameRoot.preferences.locale)
+		var button := language_buttons[index]
+		var current: bool = Localization.LOCALES[index] == GameRoot.preferences.locale
+		button.set_pressed_no_signal(current)
+		var name_key: String = "settings.language_name." + Localization.LOCALES[index]
+		var language_name := Localization.text(name_key)
+		button.text = Localization.text("settings.language_current", {"language": language_name}) if current else language_name
+		button.accessibility_name = button.text
 	refresh_volumes()
 	refresh_status()
 
@@ -53,6 +62,15 @@ func refresh_volumes() -> void:
 func show_volume(bus: StringName, percent: int) -> void:
 	var label := audio_mixer.get_node("%sValue" % bus) as Label
 	label.text = "%d%%" % percent
+
+func adjust_controller_volume(event: InputEvent, slider: HSlider) -> void:
+	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion) or not slider.has_focus():
+		return
+	var direction := int(event.is_action_pressed("ui_right", true)) - int(event.is_action_pressed("ui_left", true))
+	if direction == 0:
+		return
+	slider.value = clampf(slider.value + direction * controller_volume_step, slider.min_value, slider.max_value)
+	slider.accept_event()
 
 func change_volume(value: float, bus: StringName) -> void:
 	var percent := roundi(value)

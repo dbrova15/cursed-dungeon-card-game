@@ -10,8 +10,6 @@ signal confirm_requested(character_id: String)
 @onready var roster: HBoxContainer = %Roster
 @onready var hero_art: TextureRect = %HeroArt
 @onready var available_portrait_material: Material = hero_art.material
-@onready var portrait_lock: PanelContainer = %PortraitLock
-@onready var portrait_lock_text: Label = %PortraitLockText
 @onready var profile_lock: Control = %ProfileLock
 @onready var description_panel: PanelContainer = %DescriptionPanel
 @onready var details_scroll: ScrollContainer = %DetailsScroll
@@ -97,40 +95,33 @@ func present_preview(animated: bool) -> void:
 
 func localize() -> void:
 	%Title.text = Localization.text("selection.title")
-	%Subtitle.text = Localization.text("selection.subtitle")
-	%FooterNote.text = Localization.text("selection.footer")
 	back_button.text = Localization.text("menu.back")
 	for index in hero_cards.size():
 		var data := Registry.character_options[index]
 		var playable := Registry.is_character_available_in_demo(data.id)
-		var availability := "selection.card_available" if playable else "selection.card_unavailable"
+		var availability := "selection.available" if playable else "selection.unavailable"
 		hero_cards[index].update_card(Localization.text(data.display_name), Localization.text(availability), playable)
 	var entry := Registry.character_options[selected_index]
 	var available := Registry.is_character_available_in_demo(selected_id)
 	hero_art.material = available_portrait_material if available else locked_portrait_material
-	portrait_lock.visible = not available
-	portrait_lock_text.text = Localization.text("selection.card_unavailable")
 	profile_lock.visible = not available
 	%HeroName.text = Localization.text(entry.display_name)
-	%Summary.text = section_text("selection.role", entry.role) + "\n" + Localization.text(entry.description)
+	%Role.text = Localization.text(entry.role)
+	%PlayStyle.text = Localization.text(entry.play_style)
+	%Summary.text = Localization.text(entry.description)
 	%Biography.text = Localization.text(entry.biography)
-	%PlayStyle.text = section_text("selection.style", entry.play_style)
 	%Availability.text = Localization.text("selection.available" if available else "selection.unavailable")
 	%Availability.modulate = Color(0.84, 0.89, 0.63) if available else Color(0.95, 0.69, 0.56)
-	%DemoNote.text = Localization.text("selection.planned")
-	%DemoNote.visible = not available
 	%StartError.text = Localization.text("menu.start_unavailable")
 	%StartError.visible = start_error
 	back_button.disabled = confirming
+	start_button.visible = available
 	start_button.disabled = not available or confirming
-	start_button.text = Localization.text("selection.start" if available else "selection.start_locked")
+	start_button.text = Localization.text("selection.start")
 	for card: HeroPortraitCard in hero_cards:
 		card.focus_neighbor_bottom = card.get_path_to(back_button if start_button.disabled else start_button)
 	back_button.focus_neighbor_top = back_button.get_path_to(hero_cards[selected_index])
 	start_button.focus_neighbor_top = start_button.get_path_to(hero_cards[selected_index])
-
-func section_text(label_key: String, value_key: String) -> String:
-	return "%s · %s" % [Localization.text(label_key), Localization.text(value_key)]
 
 func request_back() -> void:
 	if visible and not confirming:

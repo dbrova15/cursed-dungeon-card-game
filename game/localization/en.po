@@ -480,28 +480,28 @@ msgid "help.choices.title"
 msgstr "Events, Rewards, and Blight"
 
 msgid "help.combat.body"
-msgstr "Click or drag a card onto the arena to prepare it and reserve its energy cost. Click a prepared card to return it to your hand and recover its cost. End Turn resolves the row in preparation order, then the enemy performs its revealed intent. Block absorbs damage before HP. If at least 1 energy remains, the Oath of Resolve carries up to 3 block into the next turn."
+msgstr "You usually start a turn with 3 energy and draw 5 cards. All bonus draws share a limit of 2 extra cards per turn. When the draw pile is empty, shuffle the discard pile into it.\n\nClick or drag a card onto the arena to prepare it. Click a prepared card to return it to your hand and recover its energy. Block absorbs damage before HP. If at least 1 energy remains, the Oath of Resolve carries up to 3 block into the next turn."
 
 msgid "help.combat.title"
 msgstr "Cards, Energy, and Block"
 
 msgid "help.goal.body"
-msgstr "Lead the Guardian through eight rooms of the Forgotten Catacombs. The route includes four regular fights, three events, and a final battle against the Bone Priest. Start with 32 HP, a 14-card deck with no Blight, and the Oath of Resolve. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
+msgstr "Cross 8 rooms and defeat the Bone Priest. The route contains four regular fights, three events, and a final battle.\n\nYou start with 32 HP, a 14-card deck with no Blight, and the Oath of Resolve. The demo uses Hardcore rules: two risky events per run, and a base cost of 3 Blight to flee. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
 
 msgid "help.goal.title"
-msgstr "Goal of a Run"
+msgstr "The Run"
 
 msgid "help.hud.body"
-msgstr "The demo uses Hardcore rules. Each run has two risky events. The base cost of fleeing is 3 Blight. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
+msgstr "A sword marks damage, a shield marks block, and a diamond marks the energy cost. Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
 
 msgid "help.hud.title"
-msgstr "Difficulty and HUD Symbols"
+msgstr "Symbols and Controls"
 
 msgid "help.opening.body"
-msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. All bonus draws share a limit of 2 extra cards per turn. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Replacing each additional regular card and each Blight card costs 3 HP. The full cost appears before you confirm."
+msgstr "The die reveals the enemy’s intent before you act. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row."
 
 msgid "help.opening.title"
-msgstr "Starting a Turn and Reading Intent"
+msgstr "Enemy Intent"
 
 msgid "hero.oathbearer.description"
 msgstr "A warrior bound by an ancient oath, whose strength comes from restraint and discipline."
@@ -1039,7 +1039,7 @@ msgid "settings.save_failed"
 msgstr "The change applies for this session. Settings could not be saved."
 
 msgid "settings.sound"
-msgstr "Sound and Music"
+msgstr "Volume"
 
 msgid "settings.volume.master"
 msgstr "Master Volume"
@@ -1054,7 +1054,7 @@ msgid "settings.volume.sfx"
 msgstr "Sound Effects"
 
 msgid "settings.volume.ui"
-msgstr "Interface"
+msgstr "Interface Sounds"
 
 msgid "menu.quit"
 msgstr "Quit Game"
@@ -1472,11 +1472,10 @@ msgid "intro.catacombs.body"
 msgstr ""
 "You leave the world of the living behind and descend into the ancient catacombs beneath the mountains.\n\n"
 "The air reeks of rot, and the torchlight barely pushes back the darkness.\n\n"
-"But before you can venture deeper into the dungeon, something in the dark notices your presence.\n\n"
-"Your first trial begins."
+"But before you can venture deeper into the dungeon, something in the dark notices your presence."
 
 msgid "intro.catacombs.continue"
-msgstr "Prepare for Battle"
+msgstr "To Battle"
 
 msgid "intro.catacombs.subtitle"
 msgstr "Level I"
@@ -1485,40 +1484,16 @@ msgid "intro.catacombs.title"
 msgstr "Forgotten Catacombs"
 
 msgid "selection.title"
-msgstr "CHOOSE YOUR OATHBEARER"
-
-msgid "selection.subtitle"
-msgstr "Six paths. One darkness."
-
-msgid "selection.role"
-msgstr "Role"
-
-msgid "selection.style"
-msgstr "Playstyle"
+msgstr "Choose Your Oathbearer"
 
 msgid "selection.available"
 msgstr "Playable in the demo"
 
 msgid "selection.unavailable"
-msgstr "In development"
-
-msgid "selection.card_available"
-msgstr "Playable in demo"
-
-msgid "selection.card_unavailable"
-msgstr "Unavailable in demo"
+msgstr "In the full game"
 
 msgid "selection.start"
-msgstr "BEGIN RUN"
-
-msgid "selection.start_locked"
-msgstr "UNAVAILABLE IN DEMO"
-
-msgid "selection.planned"
-msgstr "Planned for the full version of the game"
-
-msgid "selection.footer"
-msgstr "More Oathbearers will appear in the full game"
+msgstr "Enter the Dungeon"
 
 msgid "selection.card_accessibility"
 msgstr "{name} · {status}"
@@ -1616,9 +1591,6 @@ msgstr "Purification · Healing · Sacred magic · Attack and defense"
 msgid "help.catalog.title"
 msgstr "Card Catalog"
 
-msgid "help.catalog.rules"
-msgstr "Back to Rules"
-
 msgid "help.catalog.category"
 msgstr "Card category"
 
@@ -1632,7 +1604,7 @@ msgid "help.catalog.category.enemy"
 msgstr "Enemies"
 
 msgid "help.catalog.category.intent"
-msgstr "Enemy Actions"
+msgstr "Enemy Intents"
 
 msgid "help.catalog.category.event"
 msgstr "Events"
@@ -1645,9 +1617,6 @@ msgstr "Game Effect"
 
 msgid "help.catalog.unavailable"
 msgstr "Could not load the card data."
-
-msgid "help.catalog.card_cost"
-msgstr "Cost: {cost} energy.\n{effect}"
 
 msgid "help.catalog.oath_effect"
 msgstr "If you end the exchange with at least 1 energy, carry up to {carry} remaining block into the next turn."
@@ -1672,9 +1641,6 @@ msgstr "Before the second hit of the Frenzied Assault, the hero’s remaining bl
 
 msgid "help.catalog.enemy_rotting_guard"
 msgstr "Battle Stance prepares a bonus for the first hit of the next attack. The Guard can also strike twice in succession."
-
-msgid "help.catalog.intent_title"
-msgstr "{enemy} · {action}"
 
 msgid "help.catalog.phase_two"
 msgstr "Phase II: {effect}"
@@ -1882,3 +1848,78 @@ msgstr "A rite performed at a stone slab in exchange for some of the Guardian’
 
 msgid "help.catalog.reward.rest"
 msgstr "A healing potion in a round flask filled with wine-red liquid."
+
+msgid "help.turn.title"
+msgstr "How a Turn Works"
+
+msgid "help.turn.intent"
+msgstr "1. Read the enemy’s intent. It shows the action the enemy is preparing."
+
+msgid "help.turn.prepare"
+msgstr "2. Prepare cards. They reserve energy. Return a card to your hand to recover its cost."
+
+msgid "help.turn.end_turn"
+msgstr "3. End your turn. Cards resolve in order. If the fight continues, the enemy carries out its intent."
+
+msgid "help.goal.link"
+msgstr "The Run"
+
+msgid "help.hand.title"
+msgstr "Opening Hand"
+
+msgid "help.hand.link"
+msgstr "Opening Hand"
+
+msgid "help.hand.body"
+msgstr "At the start of battle, you can replace up to 5 cards. The first 2 regular cards are free to replace. Replacing each additional regular card and each Blight card costs 3 HP. The full cost appears before you confirm."
+
+msgid "help.opening.link"
+msgstr "Intents"
+
+msgid "help.combat.link"
+msgstr "Combat"
+
+msgid "help.choices.link"
+msgstr "Events and Blight"
+
+msgid "help.hud.link"
+msgstr "Controls"
+
+msgid "help.catalog.tab.card"
+msgstr "Cards and Blight"
+
+msgid "help.catalog.tab.oath"
+msgstr "Oaths"
+
+msgid "help.catalog.tab.enemy"
+msgstr "Enemies"
+
+msgid "help.catalog.tab.intent"
+msgstr "Intents"
+
+msgid "help.catalog.tab.event"
+msgstr "Events"
+
+msgid "help.catalog.tab.reward"
+msgstr "Rewards"
+
+msgid "help.catalog.energy"
+msgstr "{value} energy"
+
+msgid "help.catalog.damage"
+msgstr "{value} damage"
+
+msgid "help.catalog.block"
+msgstr "{value} block"
+
+msgid "help.catalog.outcomes"
+msgstr "Choices and Outcomes"
+
+msgid "settings.language_name.uk"
+msgstr "Українська"
+
+msgid "settings.language_name.en"
+msgstr "English"
+
+msgid "settings.language_current"
+msgstr "✓ {language}"

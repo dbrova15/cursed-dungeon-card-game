@@ -8,7 +8,6 @@ class_name HeroPortraitCard
 
 @onready var portrait: TextureRect = %Portrait
 @onready var title: Label = %NameLabel
-@onready var status: Label = %StatusLabel
 @onready var lock_badge: Panel = %LockBadge
 @onready var idle_style: StyleBox = get_theme_stylebox("normal")
 @onready var selected_style: StyleBox = get_theme_stylebox("pressed")
@@ -17,7 +16,6 @@ class_name HeroPortraitCard
 
 func update_card(hero_name: String, availability: String, playable: bool) -> void:
 	title.text = hero_name
-	status.text = availability
 	portrait.self_modulate = Color.WHITE if playable else locked_portrait_tint
 	lock_badge.visible = not playable
 	add_theme_stylebox_override("normal", playable_idle_style if playable else idle_style)

@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" path="res://game/ui/menu/SettingsPage.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://game/ui/menu/HelpPage.tscn" id="help"]
 
-[ext_resource type="PackedScene" path="res://game/ui/menu/LoadPage.tscn" id="load"]
 [ext_resource type="Texture2D" path="res://game/assets/art/branding/ardum_logo.png" id="brand_logo"]
 
 [node name="MainMenu" type="Control"]
@@ -59,41 +58,43 @@ stretch_mode = 5
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
+theme_type_variation = &"BattleAction"
+theme_override_colors/font_color = Color(1, 0.9, 0.69, 1)
+theme_override_font_sizes/font_size = 25
 text = "Нова гра"
-
-[node name="LoadGame" type="Button" parent="Home/Frame/Padding/Stack"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Завантаження"
-
-[node name="OpenSettings" type="Button" parent="Home/Frame/Padding/Stack"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Налаштування"
 
 [node name="OpenHelp" type="Button" parent="Home/Frame/Padding/Stack"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 text = "Правила"
+
+[node name="OpenSettings" type="Button" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Налаштування"
+
+[node name="ExitDivider" type="HSeparator" parent="Home/Frame/Padding/Stack"]
+layout_mode = 2
+mouse_filter = 2
 
 [node name="QuitGame" type="Button" parent="Home/Frame/Padding/Stack"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.83, 0.77, 0.65, 1)
+theme_override_font_sizes/font_size = 22
 text = "Вийти з гри"
 
 [node name="StartError" type="Label" parent="Home/Frame/Padding/Stack"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.98, 0.72, 0.57, 1)
 autowrap_mode = 3
 
@@ -129,11 +130,6 @@ theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="LoadNote" parent="Submenu/Frame/Padding/Stack" instance=ExtResource("load")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
 [node name="Settings" parent="Submenu/Frame/Padding/Stack" instance=ExtResource("settings")]
 unique_name_in_owner = true
 visible = false
@@ -151,12 +147,13 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(144, 43)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 text = "Назад"
 
 [connection signal="pressed" from="Home/Frame/Padding/Stack/NewGame" to="." method="request_start"]
-[connection signal="pressed" from="Home/Frame/Padding/Stack/LoadGame" to="." method="open_load"]
 [connection signal="pressed" from="Home/Frame/Padding/Stack/OpenSettings" to="." method="open_settings"]
 [connection signal="pressed" from="Home/Frame/Padding/Stack/OpenHelp" to="." method="open_help"]
-[connection signal="pressed" from="Submenu/Frame/Padding/Stack/Back" to="." method="show_home"]
+[connection signal="pressed" from="Submenu/Frame/Padding/Stack/Back" to="." method="go_back"]
 [connection signal="pressed" from="Home/Frame/Padding/Stack/QuitGame" to="." method="request_quit"]
+
+[connection signal="tab_changed" from="Submenu/Frame/Padding/Stack/Help" to="." method="localize"]

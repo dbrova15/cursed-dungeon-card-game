@@ -4,8 +4,8 @@ const INTRO := preload("res://game/ui/screens/IntroScreen.tscn")
 const ART_PATH := "res://game/assets/art/intro/forgotten_catacombs_intro.png"
 const STANDARD_SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const COPY := {
-	"uk": ["Забуті катакомби", "Рівень I", "Приготуватися до бою", "Твоє перше випробування починається."],
-	"en": ["Forgotten Catacombs", "Level I", "Prepare for Battle", "Your first trial begins."],
+	"uk": ["Забуті катакомби", "Рівень I", "До бою", "щось у мороці помічає твою присутність."],
+	"en": ["Forgotten Catacombs", "Level I", "To Battle", "something in the dark notices your presence."],
 }
 
 var checks := 0
@@ -83,7 +83,8 @@ func verify_layout_and_copy(viewport: SubViewport, intro: Control, button: Butto
 		await get_tree().process_frame
 		var expected: Array = COPY[locale]
 		check(title.text == expected[0] and subtitle.text == expected[1] and button.text == expected[2]
-			and body.text.split("\n\n").size() == 4 and body.text.ends_with(expected[3]), "INTRO-02 · текст і зміна мови · " + locale)
+			and subtitle.get_index() < title.get_index()
+			and body.text.split("\n\n").size() == 3 and body.text.ends_with(expected[3]), "INTRO-02 · текст і зміна мови · " + locale)
 		for target_size: Vector2i in STANDARD_SIZES:
 			viewport.size = target_size
 			await settle_layout()

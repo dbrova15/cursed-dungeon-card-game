@@ -54,11 +54,11 @@ func verify_menu(shell: Node) -> void:
 	Input.parse_input_event(stick)
 	Input.flush_buffered_events()
 	await get_tree().process_frame
-	check(menu.get_node("%LoadGame").has_focus(), "Лівий стік переміщує фокус у меню")
+	check(menu.get_node("%OpenHelp").has_focus(), "Лівий стік переводить фокус із Нової гри на Правила")
 	await press(JOY_BUTTON_A)
-	check(menu.get_node("%LoadNote").is_visible_in_tree(), "A відкриває вибрану сторінку")
+	check(menu.help.is_visible_in_tree(), "A відкриває вибрану сторінку")
 	await press(JOY_BUTTON_B)
-	check(menu.get_node("%LoadGame").has_focus(), "B повертає зі сторінки й відновлює фокус")
+	check(menu.get_node("%OpenHelp").has_focus(), "B повертає зі сторінки й відновлює фокус")
 	check(await navigate_to(menu.get_node("%OpenSettings")), "Налаштування доступні хрестовиною")
 	await press(JOY_BUTTON_A)
 	check(menu.settings.visible and menu.settings.is_ancestor_of(focused()), "Фокус входить у налаштування")
@@ -66,7 +66,7 @@ func verify_menu(shell: Node) -> void:
 	check(await navigate_to(menu.get_node("%OpenHelp")), "Довідка доступна хрестовиною")
 	await press(JOY_BUTTON_A)
 	await press(JOY_BUTTON_DPAD_DOWN)
-	check(menu.help.visible and menu.help.scroll_vertical > 0, "Хрестовина прокручує довідку")
+	check(menu.help.visible and menu.help.get_node("%RulesScroll").scroll_vertical > 0, "Хрестовина прокручує довідку")
 	await press(JOY_BUTTON_B)
 	check(await navigate_to(menu.get_node("%NewGame")), "Нова гра доступна хрестовиною")
 	await press(JOY_BUTTON_A)
@@ -77,7 +77,8 @@ func verify_menu(shell: Node) -> void:
 		return
 	await press(JOY_BUTTON_DPAD_RIGHT)
 	await press(JOY_BUTTON_A)
-	check(selection.selected_id == "punisher" and selection.start_button.disabled, "Карателя можна переглянути геймпадом")
+	check(selection.selected_id == "punisher" and selection.start_button.disabled
+		and not selection.start_button.visible, "Карателя можна переглянути геймпадом, запуск відсутній")
 	await press(JOY_BUTTON_DPAD_LEFT)
 	await press(JOY_BUTTON_A)
 	check(await navigate_to(selection.start_button), "Підтвердження Вартового доступне хрестовиною")

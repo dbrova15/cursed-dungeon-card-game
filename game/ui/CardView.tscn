@@ -33,18 +33,6 @@ corner_radius_top_right = 3
 corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
-[sub_resource type="SystemFont" id="sans"]
-font_names = PackedStringArray("DejaVu Sans", "Liberation Sans")
-oversampling = 3.0
-
-[sub_resource type="SystemFont" id="attack_caption"]
-font_names = PackedStringArray("Liberation Sans", "Arial")
-oversampling = 3.0
-
-[sub_resource type="SystemFont" id="serif"]
-font_names = PackedStringArray("Liberation Serif", "Georgia", "DejaVu Serif")
-oversampling = 3.0
-
 [sub_resource type="StyleBoxFlat" id="mulligan_free"]
 bg_color = Color(0.102, 0.103, 0.078, 1)
 border_width_left = 1
@@ -91,7 +79,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.91, 0.82, 1)
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -115,7 +102,6 @@ autowrap_mode = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(0.945, 0.91, 0.816, 1)
 theme_override_constants/line_spacing = -2
-theme_override_fonts/font = SubResource("serif")
 theme_override_font_sizes/font_size = 16
 
 [node name="Badge" type="Panel" parent="."]
@@ -138,7 +124,6 @@ offset_right = 20.0
 offset_bottom = 20.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.914, 0.796, 0.494, 1)
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -149,7 +134,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.914, 0.796, 0.494, 1)
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 15
 text = "↶"
 horizontal_alignment = 1
@@ -214,7 +198,6 @@ alignment = 1
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.894118, 0.854902, 0.764706, 1)
-theme_override_fonts/font = SubResource("attack_caption")
 theme_override_font_sizes/font_size = 12
 vertical_alignment = 1
 
@@ -237,7 +220,6 @@ stretch_mode = 5
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.913725, 0.796078, 0.494118, 1)
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 14
 vertical_alignment = 1
 
@@ -275,7 +257,6 @@ alignment = 1
 [node name="Damage" type="Label" parent="Forecast/Metrics"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 
@@ -297,6 +278,5 @@ stretch_mode = 5
 [node name="Value" type="Label" parent="Forecast/Metrics/Block"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1

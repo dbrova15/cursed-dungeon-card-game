@@ -135,8 +135,18 @@ func verify_mulligan_and_settings() -> void:
 	escape()
 	check(pause_menu.get_node("%LoadGame").has_focus(), "Esc повертає фокус з підекрана")
 	pause_menu.get_node("%OpenHelp").pressed.emit()
-	check(pause_menu.help.visible and pause_menu.help.has_focus(), "Довідка в паузі приймає фокус")
+	var help: Control = pause_menu.help
+	check(help.visible and help.get_node("%RulesScroll").has_focus(), "Довідка в паузі приймає фокус")
+	help.get_node("%CatalogButton").pressed.emit()
+	await frames()
+	var catalog: Control = help.get_node("%CardCatalog")
+	check(catalog.visible and catalog.get_node("%Category").visible and not catalog.get_node("%CategoryTabs").visible
+		and pause_menu.get_node("%Title").text == "Каталог карт", "Каталог у вузькій паузі показує закріплений список")
 	escape()
+	check(get_tree().paused and help.visible and not catalog.visible and help.get_node("%RulesScroll").has_focus(),
+		"Esc із каталогу в паузі повертає до правил")
+	escape()
+	check(get_tree().paused and pause_menu.get_node("%OpenHelp").has_focus(), "Esc із правил повертає у меню паузи")
 	pause_menu.get_node("%OpenSettings").pressed.emit()
 	var settings: Control = pause_menu.settings
 	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),

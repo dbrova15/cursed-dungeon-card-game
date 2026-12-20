@@ -157,12 +157,12 @@ func verify_menu() -> void:
 	await get_tree().process_frame
 	var menu: Control = shell.get_node("MainMenu")
 	var new_game: Button = menu.get_node("%NewGame")
-	var load_game: Button = menu.get_node("%LoadGame")
 	var open_settings: Button = menu.get_node("%OpenSettings")
 	var open_help: Button = menu.get_node("%OpenHelp")
 	var back: Button = menu.get_node("%Back")
 	var settings: Control = menu.get_node("%Settings")
-	var help: ScrollContainer = menu.get_node("%Help")
+	var help: Control = menu.get_node("%Help")
+	var rules: ScrollContainer = help.get_node("%RulesScroll")
 	var background: Control = menu.get_node("TheLastPrayer")
 	var background_view: SubViewport = background.get_node("RenderViewport")
 	var background_stage := background_view.get_node("Stage")
@@ -170,10 +170,11 @@ func verify_menu() -> void:
 	check(background.is_visible_in_tree() and background.mouse_filter == Control.MOUSE_FILTER_IGNORE
 		and background_view.gui_disable_input and background_stage.is_processing()
 		and not background_stage.get_node("GateBats").visible, "Анімований фон меню працює без кажанів і не приймає ввід")
-	load_game.pressed.emit()
-	check(menu.get_node("%LoadNote").is_visible_in_tree() and shell.battle == null, "Завантаження відкриває заглушку")
+	check(menu.get_node_or_null("%LoadGame") == null and menu.get_node_or_null("%LoadNote") == null,
+		"Головне меню демо не має заглушки завантаження")
+	open_help.pressed.emit()
 	await press_escape()
-	check(menu.get_node("%Home").is_visible_in_tree() and load_game.has_focus(), "Esc повертає фокус на Завантаження")
+	check(menu.get_node("%Home").is_visible_in_tree() and open_help.has_focus(), "Esc повертає фокус на Правила")
 	open_settings.pressed.emit()
 	check(settings.is_visible_in_tree() and settings.get_node("%AudioMixer/MusicLabel").text == "Музика",
 		"Регулятори гучності доступні українською")
@@ -183,6 +184,7 @@ func verify_menu() -> void:
 	language.pressed.emit()
 	await get_tree().process_frame
 	check(language.button_pressed and not settings.get_node("%Ukrainian").button_pressed
+		and language.text == "✓ English" and settings.get_node("%Ukrainian").text == "Українська"
 		and settings.is_visible_in_tree() and menu.get_node("%PageTitle").text == "Settings"
 		and settings.get_node("%AudioMixer/AmbienceLabel").text == "Dungeon Ambience",
 		"Екран налаштувань негайно переходить на англійську")
@@ -190,16 +192,16 @@ func verify_menu() -> void:
 	back.pressed.emit()
 	open_help.pressed.emit()
 	await get_tree().process_frame
-	check(help.is_visible_in_tree() and help.has_focus()
-		and help.get_node("Sections/Opening/Body").text.contains("twice in a row")
-		and help.get_node("Sections/Opening/Body").text.contains("costs 3 HP"),
+	check(help.is_visible_in_tree() and rules.has_focus()
+		and rules.get_node("Sections/Opening/Body").text.contains("twice in a row")
+		and rules.get_node("Sections/Hand/Body").text.contains("costs 3 HP"),
 		"Англійська довідка з правилами та фокусом")
 	var scroll := InputEventKey.new()
 	scroll.keycode = KEY_PAGEDOWN
 	scroll.pressed = true
 	get_viewport().push_input(scroll)
 	await get_tree().process_frame
-	check(help.scroll_vertical > 0, "Довідка прокручується клавіатурою")
+	check(rules.scroll_vertical > 0, "Довідка прокручується клавіатурою")
 	back.pressed.emit()
 	if new_game.disabled:
 		check(false, "Нова гра доступна з коректними даними")
@@ -278,7 +280,7 @@ func verify_menu() -> void:
 	GameRoot.ready_to_play = false
 	menu.show_home()
 	new_game.pressed.emit()
-	check(new_game.disabled and shell.battle == null and menu.get_node("%StartError").is_visible_in_tree(),
+	check(new_game.disabled and open_help.has_focus() and shell.battle == null and menu.get_node("%StartError").is_visible_in_tree(),
 		"Помилка даних залишає меню доступним і блокує створення забігу")
 	open_help.pressed.emit()
 	check(help.is_visible_in_tree(), "При помилці даних доступна довідка")
@@ -293,7 +295,7 @@ func confirm_character_and_intro(shell: Node) -> void:
 	var intro: Control = shell.intro
 	check(intro != null and shell.battle == null, "Вибір відкриває один вступ до бою")
 	if intro != null:
-		check(intro.continue_button.text == "Prepare for Battle" and intro.continue_button.has_focus(),
+		check(intro.continue_button.text == "To Battle" and intro.continue_button.has_focus(),
 			"Вступ успадкував мову меню й отримав фокус")
 		intro.fade_out_seconds = 0.0
 		intro.continue_button.pressed.emit()
@@ -346,7 +348,7 @@ func verify_audio_settings(settings: Control) -> void:
 		Input.parse_input_event(right)
 		Input.flush_buffered_events()
 		await get_tree().process_frame
-	check(music.value == 64 and music.has_focus(), "Геймпад змінює гучність зі збереженням фокуса")
+	check(music.value == 68 and music.has_focus(), "Геймпад змінює гучність на 5 відсоткових пунктів зі збереженням фокуса")
 	music.value = 100
 
 func press_escape() -> void:

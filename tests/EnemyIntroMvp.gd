@@ -33,6 +33,7 @@ func verify_presentation() -> void:
 		Localization.apply_locale(locale)
 		for target_size: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 			viewport.size = target_size
+			var button_position := Vector2.INF
 			for id: String in Registry.enemies_by_id:
 				popup.present(id, screen.hud.enemy_portrait(id))
 				for frame in 3:
@@ -44,7 +45,10 @@ func verify_presentation() -> void:
 					and viewport.gui_get_focus_owner() == button,
 					"Портрет, текст і фокус · %s · %s · %s" % [id, locale, target_size])
 				var bounds := Rect2(Vector2.ZERO, Vector2(target_size))
+				if button_position == Vector2.INF:
+					button_position = button.get_global_rect().position
 				check(bounds.encloses(portrait.get_global_rect()) and bounds.encloses(button.get_global_rect())
+					and button.get_global_rect().position.is_equal_approx(button_position)
 					and title.get_visible_line_count() == title.get_line_count()
 					and body.get_visible_line_count() == body.get_line_count()
 					and body.get_global_rect().position.y >= title.get_global_rect().end.y

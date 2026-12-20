@@ -160,3 +160,5 @@ text = "Назад"
 [connection signal="pressed" from="Frame/Padding/Stack/Confirmation/Buttons/Cancel" to="." method="go_back"]
 [connection signal="pressed" from="Frame/Padding/Stack/Confirmation/Buttons/Confirm" to="." method="confirm_transition"]
 [connection signal="pressed" from="Frame/Padding/Stack/Back" to="." method="go_back"]
+
+[connection signal="tab_changed" from="Frame/Padding/Stack/Help" to="." method="localize"]
