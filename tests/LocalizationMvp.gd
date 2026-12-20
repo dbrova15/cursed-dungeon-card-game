@@ -266,8 +266,9 @@ func verify_menu() -> void:
 	run.phase = P.LOST
 	battle.refresh()
 	await get_tree().process_frame
-	var return_button: Button = hud.actions.get_child(0)
-	check(return_button.text == "Main Menu", "Дія повернення з підсумку перекладена")
+	var return_button: Button = hud.ending_menu
+	check(return_button.text == "Main Menu" and return_button.has_focus() and hud.ending_result.text == "Defeat",
+		"Написи підсумку перекладено, повернення до меню має початковий фокус")
 	return_button.pressed.emit()
 	check(menu.visible and shell.battle == null and GameRoot.preferences.locale == "en",
 		"Меню після завершення зберігає вибрану мову")
@@ -285,7 +286,7 @@ func verify_menu() -> void:
 	battle.run.phase = P.WON
 	battle.refresh()
 	await get_tree().create_timer(0.05).timeout
-	battle.hud.actions.get_child(0).pressed.emit()
+	battle.hud.ending_menu.pressed.emit()
 	check(menu.visible and shell.battle == null, "Перемога також повертає до меню")
 	GameRoot.ready_to_play = false
 	menu.show_home()

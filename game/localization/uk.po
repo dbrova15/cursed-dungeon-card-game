@@ -594,9 +594,6 @@ msgstr "Історія поточного бою"
 msgid "hud.keep"
 msgstr "Залишити руку"
 
-msgid "hud.lost"
-msgstr "Поразка · Носій Клятви поліг."
-
 msgid "hud.mulligan_card_free"
 msgstr "Безкоштовно"
 
@@ -1114,6 +1111,12 @@ msgstr ""
 
 msgid "passive.will_of_the_rotten_god.hero_energy"
 msgstr "На початку першого повного ходу фази II герой отримує +{energy} ЕН."
+
+msgid "ending.loss_progress"
+msgstr "Ви дійшли до кімнати {room} з {total}."
+
+msgid "ending.main_menu"
+msgstr "До головного меню"
 
 msgid "ending.title"
 msgstr "Тиша перед мороком"

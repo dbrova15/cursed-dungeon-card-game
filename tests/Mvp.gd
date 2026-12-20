@@ -377,9 +377,15 @@ func check_journal(main: Node, hud: Control) -> Node:
 	check(hud.hero_vitals.health_label.text == "HP\n0/32"
 		and is_zero_approx(hud.hero_vitals.vitality_material.get_shader_parameter("fill_ratio")),
 		"Під час поразки куля показує нуль HP")
+	check(hud.demo_ending.visible and hud.ending_result.text == Localization.text("phase.lost")
+		and hud.ending_story.text == Localization.text("ending.loss_progress", {
+			"room": main.run.room + 1, "total": main.run.route.size(),
+		})
+		and not hud.ending_heading.visible and hud.demo_ending.get_global_rect().encloses(hud.ending_menu.get_global_rect()),
+		"Поразка показує досягнуту кімнату й повернення до меню в одному вікні")
 	var menu_requests: Array[bool] = []
 	main.main_menu_requested.connect(func(): menu_requests.append(true))
-	await click(hud.actions.get_child(0))
+	await click(hud.ending_menu)
 	remove_child(main)
 	main.queue_free()
 	main = preload("res://game/RunScreen.tscn").instantiate()
@@ -423,7 +429,7 @@ func check_journal(main: Node, hud: Control) -> Node:
 	check("Дотик гниття" in journal.history.text and "Темний ритуал перервано." in journal.history.text,
 		"Журнал фінального бою називає виконану дію й перерваний ритуал")
 	check(hud.demo_ending.visible and not hud.decision_popup.visible
-		and hud.actions.get_child(0).text == Localization.text("menu.main"),
+		and hud.ending_menu.text == Localization.text("ending.main_menu"),
 		"Фінал після бою оминає нагороди й зберігає кнопку головного меню")
 	return main
 

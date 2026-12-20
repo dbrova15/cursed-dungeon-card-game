@@ -593,9 +593,6 @@ msgstr "Current battle history"
 msgid "hud.keep"
 msgstr "Keep Hand"
 
-msgid "hud.lost"
-msgstr "Defeat · The Oathbearer has fallen."
-
 msgid "hud.mulligan_card_free"
 msgstr "Free swap"
 
@@ -1110,6 +1107,12 @@ msgstr ""
 
 msgid "passive.will_of_the_rotten_god.hero_energy"
 msgstr "The hero gains +{energy} energy at the start of the first full turn of Phase II."
+
+msgid "ending.loss_progress"
+msgstr "You reached room {room} of {total}."
+
+msgid "ending.main_menu"
+msgstr "Main Menu"
 
 msgid "ending.title"
 msgstr "Silence Before the Dark"

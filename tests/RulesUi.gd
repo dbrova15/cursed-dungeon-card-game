@@ -348,16 +348,20 @@ func verify_bone_priest(main: Node, hud: Control) -> void:
 	await verify_bone_priest_ending(main, hud)
 
 func verify_bone_priest_ending(main: Node, hud: Control) -> void:
-	var heading: Label = hud.get_node("DemoEnding/Insets/Text/Heading")
-	var story: Label = hud.get_node("DemoEnding/Insets/Text/Story")
+	var heading: Label = hud.ending_heading
+	var story: Label = hud.ending_story
 	for locale in ["uk", "en"]:
 		Localization.apply_locale(locale)
 		main.refresh()
 		await tree.process_frame
 		await tree.process_frame
-		check.call(hud.demo_ending.visible and heading.text == Localization.text("ending.title")
+		var bounds: Rect2 = hud.demo_ending.get_global_rect()
+		var center := hud.get_viewport().get_visible_rect().get_center()
+		check.call(hud.demo_ending.visible and hud.ending_result.text == Localization.text("phase.won")
+			and heading.text == Localization.text("ending.title") and not hud.message_stone.visible
 			and story.text == Localization.text("ending.story") and story.get_line_count() == story.get_visible_line_count()
-			and hud.demo_ending.get_global_rect().encloses(story.get_global_rect()) and not hud.decision_popup.visible,
+			and bounds.get_center().distance_to(center) <= 1.0 and bounds.encloses(story.get_global_rect())
+			and bounds.encloses(hud.ending_menu.get_global_rect()) and not hud.decision_popup.visible,
 			"Текст фіналу повністю доступний без нагород · " + locale)
 	Localization.apply_locale("uk")
 	main.refresh()

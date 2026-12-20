@@ -15,7 +15,11 @@ const PHASE_LABELS := [
 
 @onready var enemy_phase_stone: PanelContainer = $EnemyPhaseStone
 @onready var enemy_phase: Label = $EnemyPhaseStone/EnemyPhase
-@onready var demo_ending: PanelContainer = $DemoEnding
+@onready var demo_ending: PanelContainer = $EndingCenter/DemoEnding
+@onready var ending_result: Label = $EndingCenter/DemoEnding/Insets/Text/Result
+@onready var ending_heading: Label = $EndingCenter/DemoEnding/Insets/Text/Heading
+@onready var ending_story: Label = $EndingCenter/DemoEnding/Insets/Text/Story
+@onready var ending_menu: Button = $EndingCenter/DemoEnding/Insets/Text/MainMenu
 @onready var actions := $Actions
 @onready var battle_actions := $BattleActions
 @onready var mulligan_action: Control = $MulliganAction
@@ -51,6 +55,7 @@ const PHASE_LABELS := [
 @onready var hero_effects := $TopStrip/Content/HeroEffects
 var selected: Array[int] = []
 var mulligan_revision := 0
+var ending_revision := 0
 var focus_before_pause: int
 var popup_focus_before_pause: int
 
@@ -122,7 +127,10 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	BattleText.message($Foe, "hud.enemy")
 	BattleText.clear($Foe, &"tooltip_text")
 	enemy_phase_stone.hide()
-	demo_ending.hide()
+	var ending := run.phase in [Phase.WON, Phase.LOST]
+	var entering_ending := ending and not demo_ending.visible
+	demo_ending.visible = ending
+	$EndingShade.visible = ending
 	intent_card.hide()
 	enemy_statuses.hide()
 	card_summary.hide()
@@ -158,12 +166,10 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		Phase.TARGET:
 			BattleText.message(info, "hud.target_hint")
 		Phase.WON, Phase.LOST:
-			BattleText.message(info, "hud.won" if run.phase == Phase.WON else "hud.lost")
-			if run.phase == Phase.WON:
-				BattleText.message($DemoEnding/Insets/Text/Heading, "ending.title")
-				BattleText.message($DemoEnding/Insets/Text/Story, "ending.story")
-				demo_ending.show()
-			option("menu.main", "main_menu", null, run)
+			BattleText.clear(info)
+			render_ending(run)
+			if entering_ending:
+				ending_menu.grab_focus()
 
 func render_decisions(run: DungeonRun) -> void:
 	set_battle_modal_open(decision_popup.covers(run))
@@ -197,7 +203,7 @@ func position_message() -> void:
 	journal.summary.position.y += shift
 	turn_hint_stone.visible = arena.visible and info.visible
 	message_stone.visible = not turn_hint_stone.visible and not choice_panel.visible \
-		and not decision_popup.reward_body.is_visible_in_tree()
+		and not decision_popup.reward_body.is_visible_in_tree() and not demo_ending.visible
 
 func update_hero(run: DungeonRun) -> void:
 	var metrics: Array[Dictionary] = []
@@ -446,12 +452,21 @@ func discard_hand(indices: Variant = null) -> Tween:
 		selected_cards.append(cards[index])
 	return deck_motion.discard(selected_cards)
 
-func option(title_key: String, key: String, value: Variant, run: DungeonRun) -> Button:
-	var button := Button.new()
-	BattleText.message(button, title_key)
-	actions.add_child(button)
-	button.pressed.connect(action.emit.bind(key, value, run.revision))
-	return button
+func render_ending(run: DungeonRun) -> void:
+	ending_revision = run.revision
+	var won := run.phase == Phase.WON
+	BattleText.message(ending_result, "phase.won" if won else "phase.lost")
+	ending_heading.visible = won
+	if won:
+		BattleText.message(ending_heading, "ending.title")
+		BattleText.message(ending_story, "ending.story")
+	else:
+		BattleText.message(ending_story, "ending.loss_progress", {"room": run.room + 1, "total": run.route.size()})
+	BattleText.message(ending_menu, "ending.main_menu")
+
+func return_from_ending() -> void:
+	if demo_ending.is_visible_in_tree():
+		action.emit("main_menu", null, ending_revision)
 
 func show_exchange(run: DungeonRun, sword_swing := false, approach_cues: Dictionary[Callable, float] = {}) -> void:
 	journal.clear_summary()

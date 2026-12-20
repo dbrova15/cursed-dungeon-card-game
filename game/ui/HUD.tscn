@@ -862,30 +862,48 @@ card_draw = NodePath("../CardAudio/CardDraw")
 card_flip = NodePath("../CardAudio/CardFlip")
 deck_shuffle = NodePath("../CardAudio/DeckShuffle")
 
-[node name="DemoEnding" type="PanelContainer" parent="."]
+[node name="EndingShade" type="ColorRect" parent="."]
 visible = false
-offset_left = 310.0
-offset_top = 222.0
-offset_right = 970.0
-offset_bottom = 451.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.008, 0.007, 0.006, 0.66)
+
+[node name="EndingCenter" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="DemoEnding" type="PanelContainer" parent="EndingCenter"]
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"ChoiceFrame"
 
-[node name="Insets" type="MarginContainer" parent="DemoEnding"]
+[node name="Insets" type="MarginContainer" parent="EndingCenter/DemoEnding"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 14
+theme_override_constants/margin_top = 23
 theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_bottom = 23
 
-[node name="Text" type="VBoxContainer" parent="DemoEnding/Insets"]
+[node name="Text" type="VBoxContainer" parent="EndingCenter/DemoEnding/Insets"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_constants/separation = 14
 
-[node name="Heading" type="Label" parent="DemoEnding/Insets/Text"]
+[node name="Result" type="Label" parent="EndingCenter/DemoEnding/Insets/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.96, 0.84, 0.61, 1)
+horizontal_alignment = 1
+
+[node name="Heading" type="Label" parent="EndingCenter/DemoEnding/Insets/Text"]
+custom_minimum_size = Vector2(538, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"Heading"
@@ -893,12 +911,18 @@ theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Story" type="Label" parent="DemoEnding/Insets/Text"]
+[node name="Story" type="Label" parent="EndingCenter/DemoEnding/Insets/Text"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="MainMenu" type="Button" parent="EndingCenter/DemoEnding/Insets/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 44)
+size_flags_horizontal = 4
+theme_type_variation = &"BattleAction"
 
 [node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
 layout_mode = 1
@@ -963,6 +987,7 @@ autowrap_mode = 3
 
 [connection signal="pressed" from="TopStrip/Content/JournalToggle" to="BattleJournal" method="toggle_history"]
 [connection signal="pressed" from="MulliganAction/Confirm" to="." method="confirm_mulligan"]
+[connection signal="pressed" from="EndingCenter/DemoEnding/Insets/Text/MainMenu" to="." method="return_from_ending"]
 [connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Stay" to="ChoicesStone" method="choose" binds=["cancel"]]
 [connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Flee" to="ChoicesStone" method="choose" binds=["flee"]]
 [connection signal="visibility_changed" from="Info" to="." method="position_message"]
