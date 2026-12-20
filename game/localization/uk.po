@@ -1079,22 +1079,28 @@ msgid "pause.tooltip"
 msgstr "Меню · Esc"
 
 msgid "pause.resume"
-msgstr "Продовжити забіг"
+msgstr "Продовжити"
 
 msgid "pause.return"
-msgstr "Вийти в головне меню"
+msgstr "До головного меню"
+
+msgid "pause.restart"
+msgstr "Почати заново"
 
 msgid "pause.cancel"
 msgstr "Скасувати"
 
-msgid "pause.warning.restart"
-msgstr "Прогрес поточного забігу буде втрачено. Почати нову гру?"
+msgid "pause.confirm_title.restart"
+msgstr "Почати заново?"
 
-msgid "pause.warning.return"
-msgstr "Прогрес поточного забігу буде втрачено. Вийти в головне меню?"
+msgid "pause.confirm_title.return"
+msgstr "Повернутися до головного меню?"
 
-msgid "pause.warning.quit"
-msgstr "Прогрес поточного забігу буде втрачено. Закрити гру?"
+msgid "pause.confirm_title.quit"
+msgstr "Вийти з гри?"
+
+msgid "pause.warning"
+msgstr "Прогрес буде втрачено."
 
 msgid "passive.will_of_the_rotten_god.name"
 msgstr "Воля Гнилого Бога"

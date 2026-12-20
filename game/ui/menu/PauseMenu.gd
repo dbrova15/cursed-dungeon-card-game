@@ -9,7 +9,7 @@ enum Page { HOME, LOAD, SETTINGS, HELP, CONFIRM }
 @onready var settings := %Settings
 @onready var help := %Help
 @onready var load_note: Label = %LoadNote
-@onready var confirmation: VBoxContainer = %Confirmation
+@onready var confirmation: PanelContainer = %Confirmation
 @onready var cancel: Button = %Cancel
 @onready var confirm: Button = %Confirm
 
@@ -42,6 +42,7 @@ func show_page(next: Page) -> void:
 	help.visible = page == Page.HELP
 	load_note.visible = page == Page.LOAD
 	confirmation.visible = page == Page.CONFIRM
+	$Frame.visible = not confirmation.visible
 	%Close.visible = page == Page.HOME
 	%TitleInset.visible = %Close.visible
 	%Back.visible = page in [Page.LOAD, Page.SETTINGS, Page.HELP]
@@ -49,7 +50,7 @@ func show_page(next: Page) -> void:
 	localize()
 	match page:
 		Page.HOME:
-			var focus: Button = opener if opener != null else %Close
+			var focus: Button = opener if opener != null else %Resume
 			focus.grab_focus()
 		Page.SETTINGS: settings.focus_first()
 		Page.HELP: help.open()
@@ -58,13 +59,14 @@ func show_page(next: Page) -> void:
 
 func localize() -> void:
 	var headings := ["pause.title", "menu.load", "menu.settings", "menu.help"]
-	var heading: String = action_key(pending) if page == Page.CONFIRM else headings[page]
+	var heading: String = "pause.title" if page == Page.CONFIRM else headings[page]
 	if page == Page.HELP and help.catalog.visible:
 		heading = "help.catalog.title"
 	%Title.text = Localization.text(heading)
 	%Close.accessibility_name = Localization.text("pause.resume")
 	%Close.tooltip_text = %Close.accessibility_name
-	%NewGame.text = Localization.text("menu.new_game")
+	%Resume.text = Localization.text("pause.resume")
+	%NewGame.text = Localization.text("pause.restart")
 	%LoadGame.text = Localization.text("menu.load")
 	%OpenSettings.text = Localization.text("menu.settings")
 	%OpenHelp.text = Localization.text("menu.help")
@@ -74,13 +76,14 @@ func localize() -> void:
 	%StartError.text = Localization.text("menu.start_unavailable") if start_error else ""
 	load_note.text = Localization.text("menu.load_placeholder")
 	if page == Page.CONFIRM:
-		%Warning.text = Localization.text("pause.warning." + String(pending))
-		confirm.text = Localization.text(action_key(pending))
+		%ConfirmTitle.text = Localization.text("pause.confirm_title." + String(pending))
+		%Warning.text = Localization.text("pause.warning")
+		confirm.text = Localization.text(confirm_action_key(pending))
 		cancel.text = Localization.text("pause.cancel")
 
-func action_key(action: StringName) -> String:
+func confirm_action_key(action: StringName) -> String:
 	match action:
-		&"restart": return "menu.new_game"
+		&"restart": return "pause.restart"
 		&"return": return "pause.return"
 		_: return "menu.quit"
 

@@ -1075,22 +1075,28 @@ msgid "pause.tooltip"
 msgstr "Menu · Esc"
 
 msgid "pause.resume"
-msgstr "Resume Run"
+msgstr "Continue"
 
 msgid "pause.return"
-msgstr "Return to Main Menu"
+msgstr "Main Menu"
+
+msgid "pause.restart"
+msgstr "Restart"
 
 msgid "pause.cancel"
 msgstr "Cancel"
 
-msgid "pause.warning.restart"
-msgstr "Progress in this run will be lost. Start a new game?"
+msgid "pause.confirm_title.restart"
+msgstr "Restart?"
 
-msgid "pause.warning.return"
-msgstr "Progress in this run will be lost. Return to the main menu?"
+msgid "pause.confirm_title.return"
+msgstr "Return to the main menu?"
 
-msgid "pause.warning.quit"
-msgstr "Progress in this run will be lost. Quit the game?"
+msgid "pause.confirm_title.quit"
+msgstr "Quit the game?"
+
+msgid "pause.warning"
+msgstr "Progress will be lost."
 
 msgid "passive.will_of_the_rotten_god.name"
 msgstr "Will of the Rotting God"

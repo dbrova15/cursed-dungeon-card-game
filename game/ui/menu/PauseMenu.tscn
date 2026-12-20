@@ -67,10 +67,18 @@ size_flags_vertical = 3
 theme_override_constants/separation = 8
 alignment = 1
 
+[node name="Resume" type="Button" parent="Frame/Padding/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"BattleAction"
+theme_override_colors/font_color = Color(1, 0.9, 0.69, 1)
+theme_override_font_sizes/font_size = 24
+text = "Продовжити"
+
 [node name="NewGame" type="Button" parent="Frame/Padding/Stack/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
-text = "Нова гра"
+text = "Почати заново"
 
 [node name="LoadGame" type="Button" parent="Frame/Padding/Stack/Actions"]
 unique_name_in_owner = true
@@ -90,7 +98,7 @@ text = "Правила"
 [node name="ReturnToMenu" type="Button" parent="Frame/Padding/Stack/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
-text = "Вийти в головне меню"
+text = "До головного меню"
 
 [node name="QuitGame" type="Button" parent="Frame/Padding/Stack/Actions"]
 unique_name_in_owner = true
@@ -117,32 +125,6 @@ unique_name_in_owner = true
 visible = false
 size_flags_vertical = 3
 
-[node name="Confirmation" type="VBoxContainer" parent="Frame/Padding/Stack"]
-unique_name_in_owner = true
-visible = false
-size_flags_vertical = 3
-theme_override_constants/separation = 23
-alignment = 1
-
-[node name="Warning" type="Label" parent="Frame/Padding/Stack/Confirmation"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 19
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Buttons" type="HBoxContainer" parent="Frame/Padding/Stack/Confirmation"]
-theme_override_constants/separation = 8
-
-[node name="Cancel" type="Button" parent="Frame/Padding/Stack/Confirmation/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
-size_flags_horizontal = 3
-
-[node name="Confirm" type="Button" parent="Frame/Padding/Stack/Confirmation/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
-size_flags_horizontal = 3
-
 [node name="Back" type="Button" parent="Frame/Padding/Stack"]
 unique_name_in_owner = true
 visible = false
@@ -150,15 +132,72 @@ custom_minimum_size = Vector2(144, 43)
 size_flags_horizontal = 4
 text = "Назад"
 
+[node name="Confirmation" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -234.0
+offset_top = -90.0
+offset_right = 234.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Padding" type="MarginContainer" parent="Confirmation"]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Content" type="VBoxContainer" parent="Confirmation/Padding"]
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="ConfirmTitle" type="Label" parent="Confirmation/Padding/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Warning" type="Label" parent="Confirmation/Padding/Content"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.91, 0.83, 0.68, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Confirmation/Padding/Content"]
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Cancel" type="Button" parent="Confirmation/Padding/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 44)
+focus_neighbor_right = NodePath("../Confirm")
+theme_type_variation = &"BattleAction"
+
+[node name="Confirm" type="Button" parent="Confirmation/Padding/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 44)
+focus_neighbor_left = NodePath("../Cancel")
+theme_type_variation = &"BattleAction"
+theme_override_colors/font_color = Color(0.95, 0.8, 0.71, 1)
+
 [connection signal="pressed" from="Frame/Padding/Stack/Header/Close" to="." method="go_back"]
+[connection signal="pressed" from="Frame/Padding/Stack/Actions/Resume" to="." method="go_back"]
 [connection signal="pressed" from="Frame/Padding/Stack/Actions/NewGame" to="." method="restart"]
 [connection signal="pressed" from="Frame/Padding/Stack/Actions/LoadGame" to="." method="open_load"]
 [connection signal="pressed" from="Frame/Padding/Stack/Actions/OpenSettings" to="." method="open_settings"]
 [connection signal="pressed" from="Frame/Padding/Stack/Actions/OpenHelp" to="." method="open_help"]
 [connection signal="pressed" from="Frame/Padding/Stack/Actions/ReturnToMenu" to="." method="return_to_menu"]
 [connection signal="pressed" from="Frame/Padding/Stack/Actions/QuitGame" to="." method="quit_game"]
-[connection signal="pressed" from="Frame/Padding/Stack/Confirmation/Buttons/Cancel" to="." method="go_back"]
-[connection signal="pressed" from="Frame/Padding/Stack/Confirmation/Buttons/Confirm" to="." method="confirm_transition"]
+[connection signal="pressed" from="Confirmation/Padding/Content/Buttons/Cancel" to="." method="go_back"]
+[connection signal="pressed" from="Confirmation/Padding/Content/Buttons/Confirm" to="." method="confirm_transition"]
 [connection signal="pressed" from="Frame/Padding/Stack/Back" to="." method="go_back"]
 
 [connection signal="tab_changed" from="Frame/Padding/Stack/Help" to="." method="localize"]

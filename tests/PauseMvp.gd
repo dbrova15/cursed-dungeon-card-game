@@ -61,10 +61,15 @@ func verify_enemy_intro() -> void:
 	var remaining: float = intro.timer.time_left
 	intro.continue_button.pressed.emit()
 	await get_tree().create_timer(0.15).timeout
+	var resume: Button = pause_menu.get_node("%Resume")
+	check(resume.has_focus() and resume.text == "Продовжити"
+		and pause_menu.get_node("%NewGame").text == "Почати заново"
+		and resume.size.y > pause_menu.get_node("%NewGame").size.y,
+		"Продовження має перший фокус і більшу кнопку")
 	check(get_tree().paused and intro.visible and intro.timer.time_left == remaining and snapshot() == before,
 		"Пауза зупиняє таймер попапу ворога та блокує підтвердження")
-	escape()
-	check(not get_tree().paused and intro.continue_button.has_focus(), "Після паузи фокус повертається на «До бою»")
+	click(resume)
+	check(not get_tree().paused and intro.continue_button.has_focus(), "Продовження повертає фокус на «До бою»")
 	intro.continue_button.pressed.emit()
 
 func verify_roll_and_deal() -> void:
@@ -320,15 +325,34 @@ func verify_transitions() -> void:
 	shell.open_pause()
 	var old_battle := battle
 	var before := snapshot()
-	for name in ["%NewGame", "%ReturnToMenu", "%QuitGame"]:
+	var expected := {
+		"%NewGame": ["Restart?", "Restart"],
+		"%ReturnToMenu": ["Return to the main menu?", "Main Menu"],
+		"%QuitGame": ["Quit the game?", "Quit Game"],
+	}
+	var viewport := get_viewport().get_visible_rect()
+	var frame: Control = pause_menu.get_node("Frame")
+	for name: String in expected:
 		var opener: Button = pause_menu.get_node(name)
 		opener.pressed.emit()
-		check(pause_menu.confirmation.visible and pause_menu.cancel.has_focus()
-			and "progress" in pause_menu.get_node("%Warning").text.to_lower() and shell.battle == old_battle,
-			"Підтвердження попереджає про прогрес і фокусує скасування · " + name)
+		await frames()
+		var box: Rect2 = pause_menu.confirmation.get_global_rect()
+		var warning: Label = pause_menu.get_node("%Warning")
+		var title: Label = pause_menu.get_node("%ConfirmTitle")
+		var cancel: Button = pause_menu.cancel
+		var confirm: Button = pause_menu.confirm
+		check(pause_menu.confirmation.visible and not frame.visible and cancel.has_focus()
+			and title.text == expected[name][0] and confirm.text == expected[name][1]
+			and warning.text == "Progress will be lost." and shell.battle == old_battle,
+			"Підтвердження називає дію, попереджає про прогрес і фокусує скасування · " + name)
+		check(box.size.is_equal_approx(Vector2(468, 180)) and box.get_center().is_equal_approx(viewport.get_center())
+			and box.encloses(title.get_global_rect()) and box.encloses(warning.get_global_rect())
+			and box.encloses(cancel.get_global_rect()) and box.encloses(confirm.get_global_rect())
+			and cancel.get_node_or_null(cancel.focus_neighbor_right) == confirm,
+			"Компактна рамка вміщує попередження та обидві кнопки · " + name)
 		escape()
-		check(opener.has_focus() and snapshot() == before and get_tree().paused,
-			"Скасування зберігає забіг · " + name)
+		check(frame.visible and opener.has_focus() and snapshot() == before and get_tree().paused,
+			"Скасування зберігає забіг і повертає фокус · " + name)
 	pause_menu.get_node("%NewGame").pressed.emit()
 	pause_menu.confirm.pressed.emit()
 	check(shell.intro != null and shell.battle == old_battle and snapshot() == before
