@@ -58,19 +58,20 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 func display_effects(id: String, effects: Dictionary, unplayable: bool) -> void:
 	var bonus := int(effects.get("vs_attack", 0)) if id == COUNTERSTRIKE_ID else 0
 	var show_total := bonus > 0
-	var extension := attack_total_extension if show_total else 0
+	if show_total:
+		BattleText.message($Footer/AttackTotal/Condition, "effect.damage_against_attack")
+		$Footer/AttackTotal/Damage/Value.text = str(int(effects.get("damage", 0)) + bonus)
+		effects = effects.duplicate()
+		effects.erase("vs_attack")
+	var required_height: float = $Footer/Effects.show_effects(effects, unplayable)
+	var normal_height: float = $Footer.offset_bottom - footer_top + effects_bottom - $Footer/Effects.offset_top
+	var extension := float(attack_total_extension) if show_total else maxf(0.0, required_height - normal_height)
 	var rule: ColorRect = $Footer/AttackTotalRule
 	$Footer.offset_top = footer_top - extension
 	$Picture.offset_bottom = picture_bottom - extension
 	$Footer/Effects.offset_bottom = rule.offset_top if show_total else effects_bottom
 	rule.visible = show_total
 	$Footer/AttackTotal.visible = show_total
-	if show_total:
-		BattleText.message($Footer/AttackTotal/Condition, "effect.damage_against_attack")
-		$Footer/AttackTotal/Damage/Value.text = str(int(effects.get("damage", 0)) + bonus)
-		effects = effects.duplicate()
-		effects.erase("vs_attack")
-	$Footer/Effects.show_effects(effects, unplayable)
 
 static func card_art(id: String) -> Texture2D:
 	var approved := APPROVED_ART.get(id) as Texture2D

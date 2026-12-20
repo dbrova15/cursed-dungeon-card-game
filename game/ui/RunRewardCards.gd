@@ -86,18 +86,16 @@ func add_reward(id: String, offer_number: int, face_down: bool) -> void:
 		return
 
 	var reward := Registry.get_reward(id)
-	var detail := reward_description(id)
+	var detail: Callable
 	var title := ContentText.title.bind("reward", id)
 	if reward.type == "active":
 		var model := Registry.get_card(reward.effects.card)
+		detail = reward_description(id)
 		card.show_localized_card(model.id, title, detail, int(model.cost))
 	else:
-		var metrics: Dictionary = reward.effects.duplicate()
-		if metrics.has("heal"):
-			metrics.heal = mini(int(metrics.heal), active_run.hero.hp_max - active_run.hero.hp)
-		if metrics.has("hp_cost"):
-			metrics.hp = -int(metrics.hp_cost)
-		card.show_localized_card(id, title, detail, -1, metrics)
+		var values := reward_values(reward.effects)
+		detail = RunText.effect_summary.bind(values)
+		card.show_localized_card(id, title, detail, -1, values)
 	if has_revealed_reward():
 		BattleText.clear(card, &"tooltip_text")
 		if id == revealed_reward:
@@ -116,8 +114,10 @@ func reward_description(id: String) -> Callable:
 	var reward := Registry.get_reward(id)
 	if reward.type == "active":
 		return ContentText.field.bind("card", reward.effects.card, "description")
-	return RunText.effect_summary.bind(RunChoices.effect_values(
-		reward.effects, active_run.hero, active_run.profile, active_run.difficulty, active_run.cards))
+	return RunText.effect_summary.bind(reward_values(reward.effects))
+
+func reward_values(effects: Dictionary) -> Dictionary:
+	return RunChoices.effect_values(effects, active_run.hero, active_run.profile, active_run.difficulty, active_run.cards)
 
 func choose_reward(id: String, version: int) -> void:
 	if has_revealed_reward() or active_run.phase != DungeonRun.Phase.REWARD \

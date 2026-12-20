@@ -50,8 +50,9 @@ const PHASE_LABELS := [
 @onready var navigation := $RunFocus
 @onready var hero_statuses := $TopStrip/Content/HeroStatuses
 @onready var enemy_statuses := $EnemyStatuses
-@onready var card_summary := $CardSummary
-@onready var next_turn_preview: Panel = $NextTurnPreview
+@onready var turn_forecast: PanelContainer = $TurnForecast
+@onready var card_summary := %CardSummary
+@onready var next_turn_preview: Control = %NextTurnPreview
 @onready var hero_effects := $TopStrip/Content/HeroEffects
 var selected: Array[int] = []
 var mulligan_revision := 0
@@ -97,7 +98,7 @@ func relocalize_battle() -> void:
 
 func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	navigation.before_render()
-	journal.sync_battle(run.battle, run.phase != Phase.ESCAPE, run.notices)
+	journal.sync_battle(run.battle, run.phase in [Phase.ROLL_INTENT, Phase.PLAY], run.notices)
 	for container in [hand, actions]:
 		for child in container.get_children():
 			container.remove_child(child)
@@ -133,6 +134,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	$EndingShade.visible = ending
 	intent_card.hide()
 	enemy_statuses.hide()
+	turn_forecast.hide()
 	card_summary.hide()
 	next_turn_preview.hide()
 	hero_effects.hide()
@@ -178,6 +180,9 @@ func render_decisions(run: DungeonRun) -> void:
 
 func render_notices(run: DungeonRun) -> void:
 	var records := run.notices
+	if run.phase in [Phase.ROLL_INTENT, Phase.MULLIGAN]:
+		records = records.filter(func(record: Dictionary) -> bool:
+			return record.kind != "cleansing" or record.get("source") != "reward")
 	if run.phase == Phase.MULLIGAN:
 		records = records.filter(func(record: Dictionary) -> bool:
 			return record.get("event_id") != "oath_hall")
@@ -193,16 +198,19 @@ func set_battle_modal_open(modal_open: bool) -> void:
 func position_message() -> void:
 	if not is_node_ready():
 		return
-	var target_y := message_top
+	var minimum_y := 0.0
 	if notice_stone.visible:
-		target_y = maxf(target_y, notice_stone.position.y + notice_stone.size.y + 8.0)
+		minimum_y = notice_stone.position.y + notice_stone.size.y + 8.0
+	var target_y := maxf(message_top, minimum_y)
 	var shift := target_y - message_stone.position.y
 	message_stone.position.y = target_y
 	turn_hint_stone.position.y = turn_hint_top + target_y - message_top
 	info.position.y += shift
-	journal.summary.position.y += shift
+	if enemy_phase_stone.visible:
+		minimum_y = maxf(minimum_y, enemy_phase_stone.position.y + enemy_phase_stone.size.y + 8.0)
+	journal.position_summary(minimum_y)
 	turn_hint_stone.visible = arena.visible and info.visible
-	message_stone.visible = not turn_hint_stone.visible and not choice_panel.visible \
+	message_stone.visible = info.visible and not turn_hint_stone.visible and not choice_panel.visible \
 		and not decision_popup.reward_body.is_visible_in_tree() and not demo_ending.visible
 
 func update_hero(run: DungeonRun) -> void:
@@ -256,6 +264,7 @@ func display_battle(run: DungeonRun) -> void:
 	else:
 		update_hero(run)
 		enemy_statuses.hide()
+		turn_forecast.hide()
 		card_summary.hide()
 		next_turn_preview.hide()
 		hero_effects.hide()
@@ -272,15 +281,16 @@ func show_battle_information(run: DungeonRun, active_turn: bool, forecast: Dicti
 
 func render_planning_preview(battle: DungeonBattle, forecast: Dictionary) -> void:
 	card_summary.render(PreparedCards.rows(battle, forecast))
+	turn_forecast.visible = card_summary.visible
 	var next: Dictionary = forecast.get("next_turn", {})
 	next_turn_preview.visible = not next.is_empty()
 	if forecast.is_empty():
 		return
-	BattleText.bind($CardSummary/Content/Row/Heading, &"text", PreparedCards.current_turn_text.bind(battle, forecast))
+	BattleText.bind(%CardSummary/Content/Row/Heading, &"text", PreparedCards.current_turn_text.bind(battle, forecast))
 	arena.show_forecast(forecast.result.card_effects)
 	if next_turn_preview.visible:
-		BattleText.message($NextTurnPreview/Content/Heading, "planning.next_turn")
-		BattleText.bind($NextTurnPreview/Content/Values, &"text", PreparedCards.next_turn_text.bind(next))
+		BattleText.message(%NextTurnPreview/Content/Heading, "planning.next_turn")
+		BattleText.bind(%NextTurnPreview/Content/Values, &"text", PreparedCards.next_turn_text.bind(next))
 
 func intent_detail(face: int, intent: Dictionary, has_seal: bool, seal_ready: bool) -> String:
 	return BattleEffectText.intent_detail(face, intent, intent, has_seal, seal_ready, {})

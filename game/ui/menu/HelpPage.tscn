@@ -220,6 +220,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 34)
 theme_type_variation = &"BattleAction"
 
+[node name="CardMarks" type="Button" parent="RulesScroll/Sections/Topics"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"BattleAction"
+
 [node name="Hud" type="Button" parent="RulesScroll/Sections/Topics"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 34)
@@ -310,6 +315,27 @@ theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
+[node name="CardMarks" type="VBoxContainer" parent="RulesScroll/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="RulesScroll/Sections/CardMarks"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+text = "Позначки карт"
+autowrap_mode = 3
+
+[node name="Body" type="RichTextLabel" parent="RulesScroll/Sections/CardMarks"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/line_separation = 2
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
 [node name="Hud" type="VBoxContainer" parent="RulesScroll/Sections"]
 layout_mode = 2
 theme_override_constants/separation = 4
@@ -318,7 +344,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
-text = "Позначки та керування"
+text = "Керування"
 autowrap_mode = 3
 
 [node name="Body" type="Label" parent="RulesScroll/Sections/Hud"]

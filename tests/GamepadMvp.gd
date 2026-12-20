@@ -127,10 +127,10 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(inspect_hint.is_visible_in_tree() and inspect_hint.text == Localization.text("hud.inspect_hint")
 		and inspect_hint.get_focus_mode_with_override() == Control.FOCUS_NONE, "Вибрана карта показує підказку X без додаткового фокуса")
 	var hint_bounds := inspect_hint.get_global_rect()
-	var next_preview: Control = hud.get_node("NextTurnPreview")
-	var next_bounds := next_preview.get_global_rect()
-	check(next_preview.visible and hint_bounds.position.x >= next_bounds.end.x
-		and not hint_bounds.intersects(next_bounds) and screen.get_viewport_rect().encloses(hint_bounds)
+	var next_preview: Control = hud.next_turn_preview
+	var forecast_bounds: Rect2 = hud.turn_forecast.get_global_rect()
+	check(next_preview.visible and hint_bounds.position.x >= forecast_bounds.end.x
+		and not hint_bounds.intersects(forecast_bounds) and screen.get_viewport_rect().encloses(hint_bounds)
 		and hint_bounds.end.y <= hud.hand.get_global_rect().position.y,
 		"Підказка X лишається поруч із прогнозом і не перекриває його")
 	card.release_focus()

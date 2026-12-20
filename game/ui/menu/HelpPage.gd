@@ -4,11 +4,12 @@ signal tab_changed
 
 const TOPICS := {
 	"Goal": "goal", "Hand": "hand", "Opening": "opening",
-	"Combat": "combat", "Choices": "choices", "Hud": "hud",
+	"Combat": "combat", "Choices": "choices", "CardMarks": "card_marks", "Hud": "hud",
 }
 const SCROLL_STEP := 40
 const BattleCardView := preload("res://game/ui/BattleCard.gd")
 const CatalogContent := preload("res://game/ui/menu/HelpCardContent.gd")
+const Effects := preload("res://game/ui/CardEffects.gd")
 
 @onready var rules: ScrollContainer = %RulesScroll
 @onready var rules_button: Button = %RulesButton
@@ -18,6 +19,7 @@ const CatalogContent := preload("res://game/ui/menu/HelpCardContent.gd")
 
 var rules_position := 0
 var rules_focus: Control
+var card_mark_symbols: Dictionary
 
 func _ready() -> void:
 	for topic: String in TOPICS:
@@ -25,6 +27,15 @@ func _ready() -> void:
 		shortcut.pressed.connect(go_to_topic.bind(topic))
 		shortcut.focus_entered.connect(remember_rules_focus.bind(shortcut))
 	rules.focus_entered.connect(remember_rules_focus.bind(rules))
+	var cell := Effects.CELL.instantiate()
+	card_mark_symbols = {
+		"hero": legend_badge(cell.get_node("Content/Metric/Icon/HeroTarget")),
+		"enemy": legend_badge(cell.get_node("Content/Metric/Icon/EnemyTarget")),
+		"clock": Effects.CLOCK,
+		"conditional": Effects.CONDITIONAL,
+		"protected": Effects.PROTECTED,
+	}
+	cell.free()
 	localize()
 
 func _notification(what: int) -> void:
@@ -41,10 +52,14 @@ func localize() -> void:
 		var section := sections.get_node(topic)
 		var key: String = "help." + TOPICS[topic]
 		section.get_node("Heading").text = Localization.text(key + ".title")
-		section.get_node("Body").text = Localization.text(key + ".body")
+		var arguments := card_mark_symbols if topic == "CardMarks" else {}
+		section.get_node("Body").text = Localization.text(key + ".body", arguments)
 		sections.get_node("Topics/" + topic).text = Localization.text(key + ".link")
 	apply_example("Strike", "strike")
 	apply_example("Defend", "defend")
+
+func legend_badge(badge: Label) -> String:
+	return "[color=#%s]%s[/color]" % [badge.get_theme_color("font_color").to_html(false), badge.text]
 
 func apply_example(node_name: String, card_id: String) -> void:
 	var row := sections.get_node("Examples/%s/Row" % node_name)

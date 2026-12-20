@@ -331,9 +331,13 @@ func check_deal_and_mulligan(main: Node, hud: Control) -> void:
 
 func check_journal(main: Node, hud: Control) -> Node:
 	var journal = hud.get_node("BattleJournal")
-	check(journal.summary.visible and "Хід 1" in journal.summary.text and not hud.info.visible
-		and hud.get_node("MessageStone").get_global_rect().encloses(journal.summary.get_global_rect()),
-		"Підсумок замінює підказку в інформаційній рамці")
+	var frame_bounds: Rect2 = journal.summary_frame.get_global_rect()
+	var message_bounds: Rect2 = hud.message_stone.get_global_rect()
+	check(journal.summary.is_visible_in_tree() and "Хід 1" in journal.summary.text and not hud.info.visible
+		and not hud.message_stone.visible and not hud.turn_hint_stone.visible
+		and frame_bounds.encloses(journal.summary.get_global_rect())
+		and frame_bounds.position.y < message_bounds.position.y and frame_bounds.size.y < message_bounds.size.y,
+		"Підсумок замінює підказку в окремій вищій і нижчій за висотою рамці")
 	var hero_block: Label = journal.get_node("Floats/HeroBlock")
 	var enemy_block: Label = journal.get_node("Floats/EnemyBlock")
 	check(hero_block.text == "3 заблоковано" and enemy_block.text == "2 заблоковано", "Спливають цифри блоку обох сторін")
@@ -341,11 +345,10 @@ func check_journal(main: Node, hud: Control) -> Node:
 	var midpoint := hud_bounds.get_center()
 	var hero_numbers := hero_block.get_global_rect().merge(journal.get_node("Floats/Hero").get_global_rect())
 	var enemy_numbers := enemy_block.get_global_rect().merge(journal.get_node("Floats/Enemy").get_global_rect())
-	var message_bounds: Rect2 = hud.get_node("MessageStone").get_global_rect()
 	check(hud_bounds.encloses(hero_numbers) and hud_bounds.encloses(enemy_numbers)
 		and hero_numbers.end.x <= midpoint.x and enemy_numbers.position.x >= midpoint.x
 		and hero_numbers.end.y <= midpoint.y and enemy_numbers.end.y <= midpoint.y
-		and not hero_numbers.intersects(message_bounds) and not enemy_numbers.intersects(message_bounds),
+		and not hero_numbers.intersects(frame_bounds) and not enemy_numbers.intersects(frame_bounds),
 		"Спливні числа з боків арени не перекривають підсумок обміну")
 	check("Ворог заблокував 2" in journal.summary.text
 		and journal.summary.get_visible_line_count() == journal.summary.get_line_count(), "Підсумок вміщує блок обох сторін")
@@ -355,13 +358,13 @@ func check_journal(main: Node, hud: Control) -> Node:
 	check(not journal.panel.visible, "Журнал закривається")
 	await get_tree().create_timer(journal.summary_timer.time_left + 0.1).timeout
 	var hint_key := "hud.rolling" if main.run.phase == P.ROLL_INTENT else "hud.turn"
-	check(not journal.summary.visible and hud.info.visible and hud.info.text == Localization.text(hint_key),
+	check(not journal.summary_frame.visible and hud.info.visible and hud.info.text == Localization.text(hint_key),
 		"Підсумок зникає, а підказка відповідає поточній фазі")
 	var roll_deadline := get_tree().create_timer(main.get_node("Board").max_roll_seconds + 0.20)
 	while main.run.phase == P.ROLL_INTENT and roll_deadline.time_left > 0.0:
 		await get_tree().physics_frame
 	var next_turn_hint := Localization.text("hud.turn")
-	check(not journal.summary.visible and hud.info.visible and hud.info.text == next_turn_hint
+	check(not journal.summary_frame.visible and hud.info.visible and hud.info.text == next_turn_hint
 		and hud.turn_hint_stone.visible and hud.turn_number.text == "Хід 2",
 		"Підказка наступного ходу повертається після підсумку")
 	await wait_for_hand(main)

@@ -7,17 +7,21 @@ static func status_name(id: String) -> String:
 	return Localization.text("effect_f." + id)
 
 static func state_amount(battle: DungeonBattle, id: String) -> String:
+	var tuning := battle.statuses.tuning if battle.statuses != null else battle.status_tuning
+	return configured_state_amount(tuning, id)
+
+static func configured_state_amount(tuning: Dictionary, id: String) -> String:
 	match id:
 		Status.MUSCLE_DECAY, Status.INJURY:
 			return "−%d%%" % (100 - Status.OUTGOING_PERCENT)
 		Status.BONE_WEAKNESS, Status.BROKEN_STANCE:
-			return "−%d%%" % (100 - battle.statuses.block_percent(id))
+			return "−%d%%" % (100 - Status.parameter(tuning, id, "block_percent", Status.BLOCK_PERCENT))
 		Status.BREACHED_DEFENSE:
 			return "+%d%%" % (Status.INCOMING_PERCENT - 100)
 		Status.EXHAUSTION:
 			return "−1"
 		Status.FLESH_ROT, Status.LACERATION:
-			return "−%d" % battle.statuses.tick_damage(id)
+			return "−%d" % Status.parameter(tuning, id, "tick_damage", Status.PERIODIC_DAMAGE)
 	return ""
 
 static func state_line(battle: DungeonBattle, id: String, stage: String, remaining: int) -> String:

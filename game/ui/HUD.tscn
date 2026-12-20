@@ -56,6 +56,8 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.43, 0.37, 0.26, 1)
 
+[sub_resource type="StyleBoxEmpty" id="forecast_row_surface"]
+
 [node name="HUD" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -742,51 +744,77 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
 
-[node name="CardSummary" parent="." instance=ExtResource("battle_status")]
+[node name="TurnForecast" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(650, 0)
 offset_left = 315.0
 offset_top = 443.0
 offset_right = 965.0
-offset_bottom = 501.0
+offset_bottom = 443.0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Rows" type="VBoxContainer" parent="TurnForecast"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="CardSummary" parent="TurnForecast/Rows" instance=ExtResource("battle_status")]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+theme_type_variation = &"BattleAction"
+theme_override_styles/normal = SubResource("forecast_row_surface")
+theme_override_styles/hover = SubResource("forecast_row_surface")
+theme_override_styles/pressed = SubResource("forecast_row_surface")
+theme_override_styles/disabled = SubResource("forecast_row_surface")
 heading_key = "planning.current_turn"
 value_font_size = 17
 
-[node name="Content" parent="CardSummary" index="0"]
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 8
+[node name="Content" parent="TurnForecast/Rows/CardSummary" index="0"]
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 2
 
-[node name="Heading" parent="CardSummary/Content/Row" index="0"]
+[node name="Heading" parent="TurnForecast/Rows/CardSummary/Content/Row" index="0"]
 size_flags_vertical = 4
 
-[node name="NextTurnPreview" type="Panel" parent="."]
+[node name="NextTurnPreview" type="Control" parent="TurnForecast/Rows"]
+unique_name_in_owner = true
 visible = false
-offset_left = 315.0
-offset_top = 504.0
-offset_right = 965.0
-offset_bottom = 538.0
+layout_mode = 2
+custom_minimum_size = Vector2(0, 29)
 mouse_filter = 2
 
-[node name="Content" type="HBoxContainer" parent="NextTurnPreview"]
+[node name="Divider" type="ColorRect" parent="TurnForecast/Rows/NextTurnPreview"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 6.0
+offset_right = -6.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0.69, 0.58, 0.39, 0.62)
+
+[node name="Content" type="HBoxContainer" parent="TurnForecast/Rows/NextTurnPreview"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = 7.0
-offset_right = -14.0
-offset_bottom = -7.0
+offset_left = 7.0
+offset_top = 1.0
+offset_right = -7.0
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="Heading" type="Label" parent="NextTurnPreview/Content"]
+[node name="Heading" type="Label" parent="TurnForecast/Rows/NextTurnPreview/Content"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
 theme_type_variation = &"Heading"
 
-[node name="Values" type="Label" parent="NextTurnPreview/Content"]
+[node name="Values" type="Label" parent="TurnForecast/Rows/NextTurnPreview/Content"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 15
@@ -993,9 +1021,12 @@ autowrap_mode = 3
 [connection signal="visibility_changed" from="Info" to="." method="position_message"]
 [connection signal="resized" from="NoticeStone" to="." method="position_message"]
 [connection signal="visibility_changed" from="NoticeStone" to="." method="position_message"]
+[connection signal="resized" from="EnemyPhaseStone" to="." method="position_message"]
+[connection signal="visibility_changed" from="EnemyPhaseStone" to="." method="position_message"]
 [connection signal="minimum_size_changed" from="EnemyStatuses/EffectTooltip" to="EnemyStatuses/EffectTooltip" method="reset_size"]
+[connection signal="minimum_size_changed" from="TurnForecast/Rows" to="TurnForecast" method="reset_size" flags=1]
 
 [editable path="RightHearth"]
 [editable path="TopStrip/Content/HeroStatuses"]
 [editable path="EnemyStatuses"]
-[editable path="CardSummary"]
+[editable path="TurnForecast/Rows/CardSummary"]

@@ -52,7 +52,102 @@ func verify() -> void:
 	await verify_defense_forecast()
 	await verify_seal_forecast()
 	await verify_enemy_effect_tooltip()
+	await verify_attack_card_marks()
+	verify_reward_cleansing_notice()
 	await finish(shell)
+
+func verify_attack_card_marks() -> void:
+	var ids: Array[String] = [
+		"lab_break_stance", "lab_piercing_strike", "lab_injuring_strike", "lab_deep_cut", "lab_interrupting_strike",
+	]
+	var amounts := ["−50%", "+25%", "−20%", "−3", "×"]
+	var captions := {
+		"uk": ["новий блок", "шкода далі\nпри пробитті", "Завдає\nпри пробитті", "HP ×2\nпри пробитті", "зрив підгот."],
+		"en": ["new block", "later attacks\non HP loss", "Deals\non HP loss", "HP ×2\non HP loss", "cancel prep"],
+	}
+	for locale: String in Localization.LOCALES:
+		Localization.apply_locale(locale)
+		run.start(19, "hardcore")
+		run.encounter("enemy_rotting_guard")
+		run.face = 1
+		run.finish_roll(run.roll_id)
+		run.command("keep", [], run.revision)
+		run.battle.deck.hand.assign(ids)
+		hud.render(run)
+		await frames()
+		for index in ids.size():
+			var hero_bonus := ids[index] == "lab_piercing_strike"
+			check(attack_mark_matches(hud.hand.get_child(index), amounts[index], captions[locale][index], hero_bonus),
+				"Другий ефект у руці · %s · %s" % [ids[index], locale])
+		run.phase = Phase.REWARD
+		run.reward_source = "battle"
+		var rewards: HBoxContainer = hud.decision_popup.rewards
+		for index in ids.size():
+			run.reward_ids.assign([ids[index], "rest", "blade"])
+			hud.render(run)
+			rewards.revealed_reward = ids[index]
+			hud.render(run)
+			await frames()
+			var card: Control = rewards.get_child(0).get_child(0)
+			var hero_bonus := ids[index] == "lab_piercing_strike"
+			check(attack_mark_matches(card, amounts[index], captions[locale][index], hero_bonus),
+				"Другий ефект у відкритій нагороді · %s · %s" % [ids[index], locale])
+	Localization.apply_locale("uk")
+
+func attack_mark_matches(card: Control, amount: String, text: String, hero_bonus := false) -> bool:
+	var effects := card.get_node_or_null("Footer/Effects")
+	if effects == null or effects.get_child_count() != 2:
+		return false
+	var cell: Control = effects.get_child(1)
+	var icon: TextureRect = cell.get_node("Content/Metric/Icon")
+	var value: Label = cell.get_node("Content/Metric/Value")
+	var caption: Label = cell.get_node("Content/Caption")
+	var bounds := icon.get_global_rect().merge(value.get_global_rect()).merge(caption.get_global_rect())
+	var target_matches := target_mark_matches(cell, "HeroTarget", "●", Color(0.651, 0.808, 1)) if hero_bonus \
+		else target_mark_matches(cell, "EnemyTarget", "◆", Color(0.949, 0.635, 0.545))
+	var compact_value := not amount.ends_with("%") or value.get_theme_font_size("font_size") == 14
+	var divider: VSeparator = cell.get_node("Divider")
+	var divider_bounds := divider.get_global_rect()
+	var first: Control = effects.get_child(0)
+	return icon.texture != null and value.text == amount and caption.text == text and target_matches \
+		and compact_value and caption.get_theme_constant("line_spacing") == -1 \
+		and caption.get_visible_line_count() == caption.get_line_count() \
+		and not icon.get_global_rect().intersects(value.get_global_rect()) \
+		and cell.get_global_rect().encloses(bounds) and (effects as Control).get_global_rect().encloses(bounds) \
+		and divider.visible and first.get_global_rect().end.x <= divider_bounds.position.x \
+		and divider_bounds.end.x <= cell.get_global_rect().position.x
+
+func target_mark_matches(cell: Control, target: String, glyph: String, expected_color: Color) -> bool:
+	var icon: TextureRect = cell.get_node("Content/Metric/Icon")
+	var badge := icon.get_node_or_null(target) as Label
+	var other_badge := icon.get_node_or_null("HeroTarget" if target == "EnemyTarget" else "EnemyTarget") as Label
+	var caption: Label = cell.get_node("Content/Caption")
+	return badge != null and badge.visible and badge.text == glyph \
+		and other_badge != null and not other_badge.visible \
+		and badge.get_theme_color("font_color").is_equal_approx(expected_color) \
+		and icon.self_modulate.is_equal_approx(expected_color) \
+		and caption.get_theme_color("font_color").is_equal_approx(expected_color)
+
+func verify_reward_cleansing_notice() -> void:
+	run.start(19, "hardcore")
+	run.route[1] = {"kind": "battle", "id": "enemy_bone_priest"}
+	run.open_rewards("battle")
+	run.add_corruption(1)
+	run.reward_ids.assign(["purification_scroll"])
+	if not check(run.command("reward", "purification_scroll", run.revision)
+			and run.phase == Phase.ROLL_INTENT and run.battle.enemy.id == "enemy_bone_priest",
+			"Сувій Очищення відкриває наступний бій"):
+		return
+	hud.render(run)
+	check(not hud.notice_stone.visible and run.notices.size() == 1
+		and hud.journal.entry_cleansing == run.notices,
+		"Під час кидка очищення від нагороди є в журналі без банера")
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	hud.render(run)
+	check(run.phase == Phase.MULLIGAN and not hud.notice_stone.visible
+		and hud.journal.entry_cleansing.size() == 1 and hud.journal.entry_cleansing[0].id == "purification_scroll",
+		"На стартовій руці банер нагороди схований, а Сувій Очищення є в журналі")
 
 func verify_defense_forecast() -> void:
 	Localization.apply_locale("uk")
@@ -92,15 +187,15 @@ func verify_defense_forecast() -> void:
 	check(attack.get_node("Damage").text == "→ 6 HP" and not attack.get_node("Block").is_visible_in_tree()
 		and values()[1] == "6", "Чиста атака показує лише втрату HP, підсумок блоку збігається з картами")
 	var current: Label = hud.card_summary.get_node("Content/Row/Heading")
-	var next_preview: Control = hud.get_node("NextTurnPreview")
+	var next_preview: Control = hud.next_turn_preview
 	var next_values: Label = next_preview.get_node("Content/Values")
 	var next: Dictionary = BattlePreview.calculate(fight, [], true).next_turn
 	check("Ворог −8 HP" in current.text and current.text.begins_with("Цей хід")
 		and current.get_visible_line_count() == current.get_line_count(),
 		"Поточний хід показує фактичну втрату HP після блоку")
 	check(next_preview.visible and next_values.text == "Енергія %d · Добір %d · Перенесений блок %d" % [next.energy, next.draw, next.hero_block]
-		and next_preview.get_global_rect().end.y < hud.hand.get_global_rect().position.y
-		and hud.card_summary.get_global_rect().end.y < next_preview.get_global_rect().position.y
+		and hud.turn_forecast.get_global_rect().end.y < hud.hand.get_global_rect().position.y
+		and is_equal_approx(hud.card_summary.get_global_rect().end.y, next_preview.global_position.y)
 		and next_values.text in hud.card_summary.tooltip_text,
 		"Наступний хід показує прогноз ресурсів без перекриття руки")
 	verify_forecast_insets()
@@ -130,14 +225,20 @@ func verify_defense_forecast() -> void:
 
 func verify_forecast_insets() -> void:
 	var current: Control = hud.card_summary
-	var next: Control = hud.get_node("NextTurnPreview")
+	var next: Control = hud.next_turn_preview
 	var current_label: Label = current.get_node("Content/Row/Heading")
 	var next_heading: Label = next.get_node("Content/Heading")
 	var next_values: Label = next.get_node("Content/Values")
-	check(current.get_global_rect().grow(-8).encloses(current_label.get_global_rect())
-		and next.get_global_rect().grow(-7).encloses(next_heading.get_global_rect())
-		and next.get_global_rect().grow(-7).encloses(next_values.get_global_rect()),
-		"Прогноз має відступи від рамок (%s)" % TranslationServer.get_locale())
+	var divider: Control = next.get_node("Divider")
+	var frame: Rect2 = hud.turn_forecast.get_global_rect()
+	var line := divider.get_global_rect()
+	check(frame.grow(-8).encloses(current_label.get_global_rect())
+		and frame.grow(-8).encloses(next_heading.get_global_rect())
+		and frame.grow(-8).encloses(next_values.get_global_rect())
+		and frame.encloses(line) and line.size.x >= frame.size.x - 28
+		and is_equal_approx(line.position.y, current.get_global_rect().end.y)
+		and next_heading.global_position.y > line.end.y,
+		"Обидва рядки в одній рамці з довгою рискою й відступами (%s)" % TranslationServer.get_locale())
 
 func verify_hero_portrait(expected_name: String) -> void:
 	var hero: Label = hud.get_node("Hero")
@@ -185,7 +286,7 @@ func verify_seal_forecast() -> void:
 	screen.refresh()
 	await frames()
 	var current: Label = hud.card_summary.get_node("Content/Row/Heading")
-	check("Ворог 1 → 11 HP" in current.text and hud.get_node("NextTurnPreview").visible
+	check("Ворог 1 → 11 HP" in current.text and hud.next_turn_preview.visible
 		and fight.seal and fight.hp == 1,
 		"Прогноз печаті показує 11 HP фази II без зміни стану бою")
 	await capture("seal-forecast-uk")
@@ -370,11 +471,11 @@ func verify_prepared_bonuses() -> void:
 		"Бонус ворога в поточній відповіді показується без годинника")
 	var interruption: Button = hud.hand.get_child(0)
 	check("5 шкоди" in interruption.tooltip_text and "підготовку ворога навіть крізь блок" in interruption.tooltip_text
-		and interruption.get_node("Footer/Effects").get_child_count() == 1, "Зрив замаху показує шкоду й умову українською")
+		and attack_mark_matches(interruption, "×", "зрив підгот."), "Зрив замаху показує шкоду й зрив українською")
 	Localization.apply_locale("en")
 	hud.relocalize_battle()
-	check("5 damage" in interruption.tooltip_text and "existing enemy preparation even through block" in interruption.tooltip_text,
-		"Зрив замаху показує шкоду й умову англійською")
+	check("5 damage" in interruption.tooltip_text and "existing enemy preparation even through block" in interruption.tooltip_text
+		and attack_mark_matches(interruption, "×", "cancel prep"), "Зрив замаху показує шкоду й зрив англійською")
 	Localization.apply_locale("uk")
 	hud.relocalize_battle()
 	await capture("bonus-next-turn")
@@ -448,6 +549,8 @@ func verify_vow_display() -> void:
 	check(not vow_effect.get_node("Content/Metric/Icon/Marker").visible
 		and vow_effect.get_node("Content/Caption").text == "цього ходу"
 		and "після Обітниці в цьому ж ході" in vow.tooltip_text, "Обітниця пояснює бонус цього ходу без годинника")
+	check(target_mark_matches(vow_effect, "HeroTarget", "●", Color(0.651, 0.808, 1)),
+		"Обітниця показує блакитну позначку ефекту на героя")
 	check(step_effect.get_node("Content/Metric/Icon/Marker").visible, "Відкладена енергія лишає позначку часу")
 	run.command("card", 0, run.revision)
 	screen.refresh()

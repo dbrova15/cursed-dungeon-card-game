@@ -61,11 +61,38 @@ func verify() -> void:
 	await frames()
 	var hand_y: float = rules.get_node("Sections/Hand").get_global_rect().position.y
 	check(absf(hand_y - rules.get_global_rect().position.y) <= 2.0, "Зміст прокручує до стартової руки")
+	await verify_card_marks(rules)
 	await press_joy(JOY_BUTTON_B)
 	check(not help.is_visible_in_tree() and help_button.has_focus(), "B із правил повертає до головного меню")
 	menu.free()
 	print("Правила й каталог · перевірок %d · помилок %d" % [checks, failures])
 	get_tree().quit(int(failures > 0))
+
+func verify_card_marks(rules: ScrollContainer) -> void:
+	var legend := rules.get_node_or_null("Sections/CardMarks") as VBoxContainer
+	check(legend != null, "У правилах є окремий розділ позначок карт")
+	if legend == null:
+		return
+	var shortcut: Button = rules.get_node("Sections/Topics/CardMarks")
+	var heading: Label = legend.get_node("Heading")
+	var body: RichTextLabel = legend.get_node("Body")
+	for locale: String in Localization.LOCALES:
+		Localization.apply_locale(locale)
+		await frames()
+		shortcut.pressed.emit()
+		await frames()
+		var ukrainian := locale == "uk"
+		var expected_title := "Позначки карт" if ukrainian else "Card Symbols"
+		var visible_text := body.get_parsed_text()
+		check(shortcut.text == expected_title and heading.text == expected_title and rules.has_focus()
+			and absf(legend.get_global_rect().position.y - rules.get_global_rect().position.y) <= 2.0,
+			"Зміст відкриває перекладений розділ позначок карт (%s)" % locale)
+		check(body.bbcode_enabled and body.text.count("[color=") == 2
+			and "●" in visible_text and "◆" in visible_text and "◷?" in visible_text and "▣" in visible_text,
+			"Довідка показує обидві мітки цілі й значки часу, умови та печатки (%s)" % locale)
+		check(("при пробитті" if ukrainian else "on hp loss") in visible_text.to_lower()
+			and "+25%" in visible_text and "−20%" in visible_text and "1 HP" in visible_text,
+			"Приклади пояснюють відсотки, ціль і умову втрати HP (%s)" % locale)
 
 func verify_wide_categories(catalog: Control) -> void:
 	var tabs: HBoxContainer = catalog.get_node("%CategoryTabs")

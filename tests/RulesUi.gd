@@ -247,13 +247,17 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 		"Зміна мови оновлює вже відкритий прогноз і підказку карти")
 	Localization.apply_locale("uk")
 	hud.relocalize_battle()
+	var two_row_height: float = hud.turn_forecast.size.y
 	battle.hp = 1
 	main.refresh()
+	await tree.process_frame
+	await tree.process_frame
 	check.call(summary.visible and hud.arena.staged[0].get_node("Forecast").visible
 		and hud.arena.staged[0].get_node("Forecast/Metrics/Damage").text == "→ 1 HP",
 		"Прогноз добивання показує втрату останнього 1 HP")
 	check.call("Зал Присяг" not in hud.hero_effects.tooltip_text and "Темна Рішучість" not in summary.tooltip_text
-		and not hud.get_node("NextTurnPreview").visible,
+		and not hud.next_turn_preview.visible and not hud.next_turn_preview.get_node("Divider").is_visible_in_tree()
+		and hud.turn_forecast.visible and hud.turn_forecast.size.y < two_row_height,
 		"Перед добиванням підсумок і ефекти не обіцяють наступний хід")
 	run.command("end", null, run.revision)
 	main.refresh()
@@ -330,7 +334,7 @@ func verify_bone_priest(main: Node, hud: Control) -> void:
 	main.refresh()
 	var forecast_heading: Label = hud.card_summary.get_node("Content/Row/Heading")
 	check.call("Ворог 1 → %d HP" % int(battle.enemy.get("hp_after_seal", 1)) in forecast_heading.text
-		and hud.get_node("NextTurnPreview").visible,
+		and hud.next_turn_preview.visible,
 		"Прогноз зламу печаті показує здоров’я другої фази перед підтвердженням")
 	run.command("end", null, run.revision)
 	run.face = 5
@@ -812,6 +816,10 @@ func verify_ritual_preview(main: Node, hud: Control, bounds: Rect2) -> void:
 				and "−4 HP" in popup.reward_description.text and expected in popup.reward_description.text
 				and bounds.encloses(popup.reward_description.get_global_rect()) and not popup.footer.visible,
 				"До ОК Ритуал показує точний ефект і ціну · %s · %d" % [locale, count])
+			var opened: Control = popup.rewards.get_child(0).get_child(0)
+			var caption := "з колоди" if locale == "uk" else "from deck"
+			check.call(reward_marks_match(opened, [["−4", ""], ["−%d" % count, caption]]),
+				"Відкритий Ритуал показує ціну й фактичну кількість карт Скверни · %s · %d" % [locale, count])
 			await click.call(popup.reward_ok)
 			check.call(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards
 				and not popup.visible, "Ритуал застосовується після ОК без додаткового вікна · %s · %d" % [locale, count])
@@ -930,6 +938,12 @@ func revealed_rewards(panel: Control, chosen: int) -> bool:
 
 func verify_reward_art(main: Node, panel: Control) -> void:
 	var run: DungeonRun = main.run
+	var expected_marks := {
+		"purified_vow": [["−3", ""], ["−1", "вибір карти"]],
+		"purification_scroll": [["−1", "з колоди"]],
+		"forbidden_ritual": [["−4", ""], ["−1", "з колоди"]],
+		"endurance_mark": [["−2", "перший удар"]],
+	}
 	var groups := [
 		["empowered_defend", "restrained_step"],
 		["step_back", "blade"],
@@ -959,6 +973,31 @@ func verify_reward_art(main: Node, panel: Control) -> void:
 				check.call("0 HP" in summary.text, "Нуль лікування при 32 HP · " + id)
 			elif id == "dark_resolve":
 				verify_draw_caption(column.get_child(0))
+			elif expected_marks.has(id):
+				check.call(reward_marks_match(column.get_child(0), expected_marks[id]),
+					"На лиці нагороди видно всі позначки · " + id)
+
+func reward_marks_match(card: Control, expected: Array) -> bool:
+	var footer: Control = card.get_node("Footer")
+	var cells := footer.get_node("Effects").get_children()
+	if cells.size() != expected.size():
+		return false
+	for index in cells.size():
+		var cell: Control = cells[index]
+		var icon: TextureRect = cell.get_node("Content/Metric/Icon")
+		var value: Label = cell.get_node("Content/Metric/Value")
+		var caption: Label = cell.get_node("Content/Caption")
+		var metric_bounds := icon.get_global_rect().merge(value.get_global_rect())
+		if icon.texture == null or not value.visible or value.text != expected[index][0] \
+				or not footer.get_global_rect().encloses(metric_bounds):
+			return false
+		var expected_caption: String = expected[index][1]
+		if caption.visible == expected_caption.is_empty():
+			return false
+		if caption.visible and (caption.text != expected_caption
+				or not cell.get_global_rect().encloses(caption.get_global_rect())):
+			return false
+	return true
 
 func verify_draw_caption(card: Control) -> void:
 	var footer: Control = card.get_node("Footer")

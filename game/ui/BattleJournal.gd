@@ -7,7 +7,9 @@ extends Control
 @onready var panel: PanelContainer = $HistoryPanel
 @onready var heading: Label = $HistoryPanel/Column/Header/Heading
 @onready var history: RichTextLabel = $HistoryPanel/Column/History
-@onready var summary: Label = $Summary
+@onready var summary_frame: Panel = $SummaryStone
+@onready var summary_top := summary_frame.position.y
+@onready var summary: Label = $SummaryStone/Summary
 @onready var summary_timer: Timer = $SummaryTimer
 @onready var floats: Control = $Floats
 @onready var float_home_y := floats.position.y
@@ -59,7 +61,7 @@ func announce(current: DungeonBattle, outcome: String, hero_hp: int) -> void:
 		update_history()
 	BattleText.bind(summary, &"text", turn_line.bind(result))
 	info_label.hide()
-	summary.show()
+	summary_frame.show()
 	summary_timer.start()
 	show_floats(result)
 
@@ -76,9 +78,12 @@ func turn_line(result: DungeonBattle.TurnResult) -> String:
 func hp_change(lost: int) -> String:
 	return "−%d" % lost if lost > 0 else "0"
 
+func position_summary(minimum_y: float) -> void:
+	summary_frame.position.y = maxf(summary_top, minimum_y)
+
 func clear_summary() -> void:
 	summary_timer.stop()
-	summary.hide()
+	summary_frame.hide()
 	info_label.show()
 
 func clear_floats() -> void:

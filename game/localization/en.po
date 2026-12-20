@@ -283,6 +283,38 @@ msgstr "oath + block"
 msgid "effect.on_hit"
 msgstr "on HP loss"
 
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.remove_from_deck"
+msgstr "from deck"
+
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.choose_for_removal"
+msgstr "pick a card"
+
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.first_hit"
+msgstr "first hit"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_broken_stance"
+msgstr "new block"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_injury"
+msgstr "Deals\non HP loss"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_breached_defense"
+msgstr "later attacks\non HP loss"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_laceration"
+msgstr "HP ×{ticks}\non HP loss"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_disrupt_preparation"
+msgstr "cancel prep"
+
 msgid "enemy_intro.continue"
 msgstr "To Battle"
 
@@ -509,11 +541,20 @@ msgstr "Cross 8 rooms and defeat the Bone Priest. The route contains four regula
 msgid "help.goal.title"
 msgstr "The Run"
 
+msgid "help.card_marks.title"
+msgstr "Card Symbols"
+
+msgid "help.card_marks.link"
+msgstr "Card Symbols"
+
+msgid "help.card_marks.body"
+msgstr "{hero} A blue circle marks an effect on the hero.\n{enemy} A copper diamond marks an effect on the enemy. + and − show changes. The line separates effects.\n\nSword — damage, shield — block, pale diamond — energy, arrow — carried block. Flame — Blight, heart — HP, cross — healing, card stack — draw or removal.\n{clock} — delay, recurring effect, or preparation. {conditional} — condition below the number. {clock}{conditional} — both. {protected} by the Priest — protection or temporary immunity.\n\n“On HP loss” means the hit takes at least 1 HP after block. On Piercing Strike, +25% boosts the hero’s later attacks. On Injuring Strike, −20% reduces the damage the enemy deals. HP ×2 means two separate HP losses. A sword with × and “cancel prep” cancels the enemy’s preparation.\nOn Forbidden Ritual, the heart shows the HP cost and the flame marked “from deck” shows how many Blight cards are removed. “Pick a card” prompts you to choose a card to remove."
+
 msgid "help.hud.body"
-msgstr "A sword marks damage, a shield marks block, and a diamond marks the energy cost. Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
+msgstr "Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
 
 msgid "help.hud.title"
-msgstr "Symbols and Controls"
+msgstr "Controls"
 
 msgid "help.opening.body"
 msgstr "The die reveals the enemy’s intent before you act. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row."
@@ -1199,10 +1240,10 @@ msgid "reward.lab_piercing_strike.name"
 msgstr "Piercing Strike"
 
 msgid "card.lab_piercing_strike.description"
-msgstr "Deal 4 damage. If this hit removes HP, subsequent hero attacks deal 25% more damage this exchange and the next."
+msgstr "Deal 4 damage. If the hit removes enemy HP, the hero deals 25% more damage with subsequent attacks this exchange and the next."
 
 msgid "card.lab_piercing_strike.tooltip"
-msgstr "Deal 4 damage. If this hit removes HP, subsequent hero attacks deal 25% more damage this exchange and the next."
+msgstr "Deal 4 damage. If the hit removes enemy HP, the hero deals 25% more damage with subsequent attacks this exchange and the next."
 
 msgid "enemy.enemy_bone_hound.intent.d.name"
 msgstr "Backstep"

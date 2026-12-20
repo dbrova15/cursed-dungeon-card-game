@@ -44,6 +44,34 @@ theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 10
 horizontal_alignment = 2
 
+[node name="HeroTarget" type="Label" parent="Content/Metric/Icon"]
+visible = false
+offset_top = -3.0
+offset_right = 9.0
+offset_bottom = 8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.651, 0.808, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.075, 0.055, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "●"
+
+[node name="EnemyTarget" type="Label" parent="Content/Metric/Icon"]
+visible = false
+offset_top = -3.0
+offset_right = 9.0
+offset_bottom = 8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.949, 0.635, 0.545, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.075, 0.055, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "◆"
+
 [node name="Value" type="Label" parent="Content/Metric"]
 layout_mode = 2
 mouse_filter = 2
