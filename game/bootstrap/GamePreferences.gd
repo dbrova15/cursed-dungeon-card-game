@@ -4,10 +4,12 @@ extends RefCounted
 const DEFAULT_PATH := "user://settings.cfg"
 const SECTION := "preferences"
 const AUDIO_SECTION := "audio"
+const DISPLAY_SECTION := "display"
 const DEFAULT_VOLUME := 100
 const AUDIO_BUSES: Array[StringName] = [&"Master", &"Music", &"Ambience", &"SFX", &"UI"]
 
 var locale := Localization.DEFAULT_LOCALE
+var fullscreen := false
 var settings_path: String
 var audio_volumes: Dictionary[StringName, int] = {}
 
@@ -16,6 +18,7 @@ func _init(path: String = DEFAULT_PATH) -> void:
 
 func load_values() -> void:
 	locale = Localization.DEFAULT_LOCALE
+	fullscreen = false
 	audio_volumes.clear()
 	var config := ConfigFile.new()
 	if config.load(settings_path) != OK:
@@ -23,6 +26,9 @@ func load_values() -> void:
 	var saved_locale: Variant = config.get_value(SECTION, "locale", locale)
 	if saved_locale is String and saved_locale in Localization.LOCALES:
 		locale = saved_locale
+	var saved_fullscreen: Variant = config.get_value(DISPLAY_SECTION, "fullscreen", false)
+	if saved_fullscreen is bool:
+		fullscreen = saved_fullscreen
 	for bus in AUDIO_BUSES:
 		var saved_volume: Variant = config.get_value(AUDIO_SECTION, bus, DEFAULT_VOLUME)
 		if saved_volume is int and saved_volume >= 0 and saved_volume <= DEFAULT_VOLUME:
@@ -34,6 +40,10 @@ func set_language(value: String) -> Error:
 	if locale == value:
 		return OK
 	locale = value
+	return save_values()
+
+func set_fullscreen(enabled: bool) -> Error:
+	fullscreen = enabled
 	return save_values()
 
 func audio_volume(bus: StringName) -> int:
@@ -48,6 +58,7 @@ func set_audio_volume(bus: StringName, value: int, save_now := true) -> Error:
 func save_values() -> Error:
 	var config := ConfigFile.new()
 	config.set_value(SECTION, "locale", locale)
+	config.set_value(DISPLAY_SECTION, "fullscreen", fullscreen)
 	for bus in AUDIO_BUSES:
 		config.set_value(AUDIO_SECTION, bus, audio_volume(bus))
 	var temporary_path := settings_path + ".tmp"

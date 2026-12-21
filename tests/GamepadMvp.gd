@@ -62,6 +62,8 @@ func verify_menu(shell: Node) -> void:
 	check(await navigate_to(menu.get_node("%OpenSettings")), "Налаштування доступні хрестовиною")
 	await press(JOY_BUTTON_A)
 	check(menu.settings.visible and menu.settings.is_ancestor_of(focused()), "Фокус входить у налаштування")
+	check(await navigate_to(menu.settings.get_node("%Windowed"))
+		and await navigate_to(menu.settings.get_node("%Fullscreen")), "Обидва режими екрана доступні хрестовиною")
 	await press(JOY_BUTTON_B)
 	check(await navigate_to(menu.get_node("%OpenHelp")), "Довідка доступна хрестовиною")
 	await press(JOY_BUTTON_A)

@@ -1104,6 +1104,15 @@ msgstr "Step Back"
 msgid "settings.language"
 msgstr "Language"
 
+msgid "settings.display"
+msgstr "Display Mode"
+
+msgid "settings.display.windowed"
+msgstr "Windowed"
+
+msgid "settings.display.fullscreen"
+msgstr "Fullscreen"
+
 msgid "settings.save_failed"
 msgstr "The change applies for this session. Settings could not be saved."
 

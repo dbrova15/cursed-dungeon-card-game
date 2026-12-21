@@ -103,14 +103,17 @@ func verify_preferences(path: String) -> void:
 	var preferences := GamePreferences.new(path)
 	preferences.load_values()
 	check(preferences.locale == "uk" and not FileAccess.file_exists(path), "Перший запуск не записує файл")
+	check(not preferences.fullscreen, "Перший запуск відкриває гру у вікні")
 	check(GamePreferences.AUDIO_BUSES.all(func(bus: StringName): return preferences.audio_volume(bus) == 100),
 		"Усі регулятори починають зі штатної гучності")
 	check(preferences.set_language("en") == OK, "Записано мову")
+	check(preferences.set_fullscreen(true) == OK, "Записано повноекранний режим")
 	check(preferences.set_audio_volume(&"Music", 42) == OK and preferences.set_audio_volume(&"UI", 0) == OK,
 		"Збережено часткову гучність музики й вимкнення інтерфейсу")
 	var restarted := GamePreferences.new(path)
 	restarted.load_values()
 	check(restarted.locale == "en", "Мову завантажено повторно")
+	check(restarted.fullscreen, "Повноекранний режим переживає зміну гучності й повторне завантаження")
 	check(restarted.audio_volume(&"Music") == 42 and restarted.audio_volume(&"UI") == 0,
 		"Гучність і вимкнення збереглися після повторного завантаження")
 	var broken := ConfigFile.new()
@@ -119,12 +122,15 @@ func verify_preferences(path: String) -> void:
 	check(broken.save(path) == OK, "Створено приклад частково некоректних налаштувань")
 	restarted.load_values()
 	check(restarted.locale == "uk", "Невалідна мова відновлює штатну локаль")
+	check(not restarted.fullscreen, "Файл без режиму екрана відкриває віконний режим")
 	check(restarted.audio_volume(&"Music") == 100, "Старий файл без секції аудіо відновлює штатну гучність")
 	broken.set_value("audio", "Music", 58)
 	broken.set_value("audio", "UI", 101)
 	broken.set_value("audio", "Ambience", "loud")
+	broken.set_value(GamePreferences.DISPLAY_SECTION, "fullscreen", "true")
 	check(broken.save(path) == OK, "Підготовлено файл із частково невалідною гучністю")
 	restarted.load_values()
+	check(not restarted.fullscreen, "Некоректний режим екрана відновлює віконний режим")
 	check(restarted.audio_volume(&"Music") == 58 and restarted.audio_volume(&"UI") == 100
 		and restarted.audio_volume(&"Ambience") == 100, "Кожен регулятор завантажується окремо")
 	check(restarted.set_audio_volume(&"Music", -1) == ERR_INVALID_PARAMETER
@@ -144,6 +150,7 @@ func verify_preferences(path: String) -> void:
 	check(denied.set_language("en") != OK and denied.locale == "en", "При відмові запису налаштування сеансу діє")
 	check(denied.set_audio_volume(&"SFX", 38) != OK and denied.audio_volume(&"SFX") == 38,
 		"При відмові запису гучність сеансу діє")
+	check(denied.set_fullscreen(true) != OK and denied.fullscreen, "При відмові запису режим екрана діє в сеансі")
 	var invalid := FileAccess.open(path, FileAccess.WRITE)
 	invalid.store_string("[preferences\nlocale=\"en\"")
 	invalid.close()
@@ -170,7 +177,7 @@ func verify_menu() -> void:
 	var open_settings: Button = menu.get_node("%OpenSettings")
 	var open_help: Button = menu.get_node("%OpenHelp")
 	var back: Button = menu.get_node("%Back")
-	var settings: Control = menu.get_node("%Settings")
+	var settings: ScrollContainer = menu.get_node("%Settings")
 	var help: Control = menu.get_node("%Help")
 	var rules: ScrollContainer = help.get_node("%RulesScroll")
 	var background: Control = menu.get_node("TheLastPrayer")
@@ -190,6 +197,13 @@ func verify_menu() -> void:
 		"Регулятори гучності доступні українською")
 	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),
 		"Налаштування меню фокусують активну мову")
+	var windowed: Button = settings.get_node("%Windowed")
+	var fullscreen: Button = settings.get_node("%Fullscreen")
+	check(windowed.is_visible_in_tree() and windowed.button_pressed and windowed.text == "Віконний"
+		and fullscreen.text == "Повноекранний", "Режим екрана доступний українською, віконний режим вибрано")
+	fullscreen.pressed.emit()
+	check(fullscreen.button_pressed and not windowed.button_pressed and GameRoot.preferences.fullscreen,
+		"Повноекранний режим одразу позначено як активний")
 	var language: Button = settings.get_node("%English")
 	language.pressed.emit()
 	await get_tree().process_frame
@@ -198,6 +212,17 @@ func verify_menu() -> void:
 		and settings.is_visible_in_tree() and menu.get_node("%PageTitle").text == "Settings"
 		and settings.get_node("%AudioMixer/AmbienceLabel").text == "Dungeon Ambience",
 		"Екран налаштувань негайно переходить на англійську")
+	check(fullscreen.button_pressed and fullscreen.text == "Fullscreen" and windowed.text == "Windowed",
+		"Переклад налаштувань зберігає вибраний режим екрана")
+	var fields: Control = settings.get_node("Fields")
+	check(not settings.get_v_scroll_bar().visible and settings.get_global_rect().encloses(fields.get_global_rect())
+		and menu.get_viewport_rect().encloses(menu.submenu.get_global_rect()),
+		"Усі налаштування головного меню вміщуються на екрані без прокручування")
+	windowed.pressed.emit()
+	var stored_display := GamePreferences.new(GameRoot.preferences.settings_path)
+	stored_display.load_values()
+	check(windowed.button_pressed and not fullscreen.button_pressed and not stored_display.fullscreen,
+		"Повернення у віконний режим зберігається")
 	await verify_audio_settings(settings)
 	back.pressed.emit()
 	open_help.pressed.emit()

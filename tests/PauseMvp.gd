@@ -152,10 +152,18 @@ func verify_mulligan_and_settings() -> void:
 		"Esc із каталогу в паузі повертає до правил")
 	escape()
 	check(get_tree().paused and pause_menu.get_node("%OpenHelp").has_focus(), "Esc із правил повертає у меню паузи")
+	var panel: Control = pause_menu.get_node("Frame")
+	var pause_bounds := panel.get_global_rect()
 	pause_menu.get_node("%OpenSettings").pressed.emit()
-	var settings: Control = pause_menu.settings
+	var settings: ScrollContainer = pause_menu.settings
 	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),
 		"Налаштування паузи фокусують активну мову")
+	var fullscreen: Button = settings.get_node("%Fullscreen")
+	fullscreen.pressed.emit()
+	check(fullscreen.is_visible_in_tree() and fullscreen.button_pressed
+		and GameRoot.preferences.fullscreen and get_tree().paused,
+		"Режим екрана можна змінити, поки бій на паузі")
+	settings.get_node("%Windowed").pressed.emit()
 	var effects: HSlider = settings.get_node("%AudioMixer/SFX")
 	var effects_bus := AudioServer.get_bus_index(&"SFX")
 	var base_db := AudioServer.get_bus_volume_db(effects_bus)
@@ -167,9 +175,14 @@ func verify_mulligan_and_settings() -> void:
 	check(pause_menu.get_node("%Title").text == "Settings"
 		and settings.get_node("%LanguageLabel").text == "Language" and settings.get_node("%English").button_pressed,
 		"Мова паузи оновлюється відразу")
+	var fields: Control = settings.get_node("Fields")
+	check(not settings.get_v_scroll_bar().visible and settings.get_global_rect().encloses(fields.get_global_rect())
+		and panel.get_global_rect().size.y > pause_bounds.size.y and pause_menu.get_viewport_rect().encloses(panel.get_global_rect()),
+		"Збільшені налаштування паузи вміщують усі поля й рамку без прокручування")
 	check(card.get_node("Name").text == name_before, "Тексти фону очікують на продовження")
 	escape()
-	check(pause_menu.get_node("%OpenSettings").has_focus(), "Повернення з налаштувань відновлює фокус")
+	check(pause_menu.get_node("%OpenSettings").has_focus() and panel.get_global_rect().is_equal_approx(pause_bounds),
+		"Повернення з налаштувань відновлює фокус і розмір меню паузи")
 	escape()
 	check(snapshot() == before and run.difficulty == "hardcore" and hud.selected == [0]
 		and hud.hand.get_child(0) == card and card.button_pressed and card.has_focus(),

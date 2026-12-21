@@ -1108,6 +1108,15 @@ msgstr "Крок Назад"
 msgid "settings.language"
 msgstr "Мова"
 
+msgid "settings.display"
+msgstr "Режим екрана"
+
+msgid "settings.display.windowed"
+msgstr "Віконний"
+
+msgid "settings.display.fullscreen"
+msgstr "Повноекранний"
+
 msgid "settings.save_failed"
 msgstr "Зміна діє в цьому сеансі. Зберегти налаштування не вдалося."
 

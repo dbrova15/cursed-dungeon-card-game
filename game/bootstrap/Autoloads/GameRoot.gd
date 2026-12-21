@@ -7,6 +7,7 @@ var audio_bus_base_db: Dictionary[StringName, float] = {}
 
 func _ready() -> void:
 	preferences.load_values()
+	apply_display_mode()
 	Localization.apply_locale(preferences.locale)
 	for bus in GamePreferences.AUDIO_BUSES:
 		var index := AudioServer.get_bus_index(bus)
@@ -16,6 +17,19 @@ func _ready() -> void:
 	ready_to_play = Registry.load_all()
 	if not ready_to_play:
 		push_warning(Registry.error)
+
+func set_fullscreen(enabled: bool) -> Error:
+	var error := preferences.set_fullscreen(enabled)
+	apply_display_mode()
+	return error
+
+func apply_display_mode() -> void:
+	if not OS.has_feature("pc") or DisplayServer.get_name() == "headless":
+		return
+	var window := get_tree().root
+	var is_fullscreen := window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+	if is_fullscreen != preferences.fullscreen:
+		window.mode = Window.MODE_FULLSCREEN if preferences.fullscreen else Window.MODE_WINDOWED
 
 func set_audio_volume(bus: StringName, percent: int, save_now := true) -> Error:
 	var error := preferences.set_audio_volume(bus, percent, save_now)

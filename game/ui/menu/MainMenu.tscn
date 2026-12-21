@@ -130,11 +130,12 @@ theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Settings" parent="Submenu/Frame/Padding/Stack" instance=ExtResource("settings")]
+[node name="Settings" parent="Submenu/Frame/Padding/Stack" node_paths=PackedStringArray("settings_panel") instance=ExtResource("settings")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
+settings_panel = NodePath("../../../..")
 
 [node name="Help" parent="Submenu/Frame/Padding/Stack" instance=ExtResource("help")]
 unique_name_in_owner = true
