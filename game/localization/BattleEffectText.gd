@@ -24,10 +24,68 @@ static func configured_state_amount(tuning: Dictionary, id: String) -> String:
 			return "−%d" % Status.parameter(tuning, id, "tick_damage", Status.PERIODIC_DAMAGE)
 	return ""
 
-static func state_line(battle: DungeonBattle, id: String, stage: String, remaining: int) -> String:
-	return Localization.text("effect_f." + stage, {
-		"status": status_name(id), "remaining": remaining, "amount": state_amount(battle, id),
-		"effect": Localization.text("effect_f." + id + ".unit"),
+static func state_details(battle: DungeonBattle, id: String, active: int, pending: int, compact := false) -> String:
+	var kind := state_timing(id)
+	var stage := "active" if active > 0 else "pending"
+	var start := Localization.text("effect_f.details_start_" + stage)
+	var trigger := Localization.text("effect_f.details_when_" + kind, {"start": start})
+	if kind == "energy" and active > 0:
+		trigger = Localization.text("effect_f.details_energy_applied")
+	var duration := state_duration(kind, active if active > 0 else pending)
+	if active > 0 and pending > 0:
+		duration = Localization.text("effect_f.details_renewal", {
+			"current": duration, "next": state_duration(kind, maxi(active - 1, pending)),
+		})
+	if compact:
+		var short_kind := "tick" if kind == "tick" else "state"
+		var short_trigger := Localization.text("effect_f.details_compact_" + short_kind + "_" + stage)
+		return Localization.text("effect_f.details_compact", {
+			"title": status_name(id), "effect": state_change(battle, id),
+			"timing": short_trigger, "duration": duration,
+		})
+	return detail_card(status_name(id), state_change(battle, id), trigger, duration)
+
+static func state_timing(id: String) -> String:
+	if id in Status.PERIODIC:
+		return "tick"
+	match id:
+		Status.EXHAUSTION:
+			return "energy"
+		Status.BONE_WEAKNESS, Status.BROKEN_STANCE:
+			return "block"
+	return "attack"
+
+static func state_change(battle: DungeonBattle, id: String) -> String:
+	return "%s %s" % [state_amount(battle, id), Localization.text("effect_f." + id + ".unit")]
+
+static func state_duration(kind: String, count: int) -> String:
+	var unit := "exchange"
+	if kind == "tick":
+		unit = "tick"
+	elif kind == "energy":
+		unit = "turn"
+	return Localization.quantity("effect_f.details_" + unit, count)
+
+static func preparation_details(battle: DungeonBattle, spec: Dictionary, timing: String) -> String:
+	var trigger: String
+	var effect: String
+	var duration: String
+	if spec.has("status"):
+		var id: String = spec.status
+		var tuning := battle.statuses.tuning if battle.statuses != null else battle.status_tuning
+		effect = "%s · %s" % [status_name(id), state_change(battle, id)]
+		trigger = Localization.text("effect_f.details_ritual_trigger")
+		duration = state_duration(state_timing(id), Status.parameter(tuning, id, "duration", int(Status.DURATION[id])))
+	else:
+		effect = Localization.text("effect_f.details_preparation_damage", {"damage": int(spec.damage)})
+		trigger = Localization.text("effect_f.details_preparation_trigger")
+		duration = Localization.text("effect_f.details_preparation_once")
+	return detail_card(Localization.text("effect_f.prep_label"), effect,
+		Localization.text(timing, {"effect": trigger}), duration)
+
+static func detail_card(title: String, effect: String, timing: String, duration: String) -> String:
+	return Localization.text("effect_f.details_card", {
+		"title": title, "effect": effect, "timing": timing, "duration": duration,
 	})
 
 static func preparation(spec: Dictionary) -> String:

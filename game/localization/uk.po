@@ -336,7 +336,7 @@ msgid "enemy.enemy_catacomb_whisper.intro"
 msgstr "З темряви долинає шепіт. За ним у коридор просочується Скверна."
 
 msgid "enemy.enemy_fallen_acolyte.intro"
-msgstr "Послушник шепоче проклятий обіт і здіймає зброю."
+msgstr "Послушник шепоче темне закляття, і навколо нього згущається магія Скверни."
 
 msgid "enemy.enemy_forgotten_slave.intro"
 msgstr "По каменю волочаться кайдани. Забутий Раб замахується ланцюгом."
@@ -747,6 +747,21 @@ msgstr "При втраті HP: −{energy} енергії наступного 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.first_hit"
 msgstr "Знак Витримки · −{damage} шкоди першого удару"
+
+msgid "journal.attack_immune"
+msgstr "{card} · удар поглинула невразливість"
+
+msgid "journal.attack_result"
+msgstr "{card} · {damage} шкоди · блок поглинув {block} · −{hp} HP ворога"
+
+msgid "journal.enemy_result"
+msgstr "Атака ворога · {damage} шкоди до блоку · −{hp} HP героя"
+
+msgid "journal.show_details"
+msgstr "Розгорнути подробиці ходу"
+
+msgid "journal.hide_details"
+msgstr "Згорнути подробиці ходу"
 
 msgid "journal.battle"
 msgstr "Журнал бою"
@@ -1343,11 +1358,77 @@ msgstr "шкоди від атак героя"
 msgid "effect_f.status_label"
 msgstr "Стани"
 
-msgid "effect_f.active"
-msgstr "{status} · {amount} {effect} · активно, залишок {remaining}"
+msgid "effect_f.details_card"
+msgstr "{title}\nДія: {effect}\nКоли: {timing}\nТривалість: {duration}"
 
-msgid "effect_f.pending"
-msgstr "{status} · {amount} {effect} · з наступного обміну, залишок {remaining}"
+msgid "effect_f.details_compact"
+msgstr "{title}\n{effect} · {timing} · {duration}"
+
+msgid "effect_f.details_compact_state_active"
+msgstr "зараз"
+
+msgid "effect_f.details_compact_state_pending"
+msgstr "з наступного обміну"
+
+msgid "effect_f.details_compact_tick_active"
+msgstr "наприкінці обміну"
+
+msgid "effect_f.details_compact_tick_pending"
+msgstr "з кінця наступного обміну"
+
+msgid "effect_f.details_start_active"
+msgstr "діє в поточному обміні"
+
+msgid "effect_f.details_start_pending"
+msgstr "з наступного обміну"
+
+msgid "effect_f.details_when_attack"
+msgstr "під час атак · {start}"
+
+msgid "effect_f.details_when_block"
+msgstr "під час отримання нового блоку · {start}"
+
+msgid "effect_f.details_when_tick"
+msgstr "наприкінці кожного обміну · {start}"
+
+msgid "effect_f.details_when_energy"
+msgstr "на початку наступного ходу"
+
+msgid "effect_f.details_energy_applied"
+msgstr "на початку цього ходу, вже враховано"
+
+msgid "effect_f.details_renewal"
+msgstr "зараз {current} · з наступного обміну {next}"
+
+msgid "effect_f.details_ritual_trigger"
+msgstr "Гниття накладається після наступної атаки ворога, якщо герой виживе. Перший тик — наприкінці наступного обміну."
+
+msgid "effect_f.details_preparation_damage"
+msgstr "+{damage} шкоди до блоку"
+
+msgid "effect_f.details_preparation_trigger"
+msgstr "Бонус отримує перший удар наступної атаки ворога."
+
+msgid "effect_f.details_preparation_once"
+msgstr "один удар"
+
+msgid "effect_f.details_exchange"
+msgid_plural "effect_f.details_exchange.plural"
+msgstr[0] "{count} обмін"
+msgstr[1] "{count} обміни"
+msgstr[2] "{count} обмінів"
+
+msgid "effect_f.details_tick"
+msgid_plural "effect_f.details_tick.plural"
+msgstr[0] "{count} тик"
+msgstr[1] "{count} тики"
+msgstr[2] "{count} тиків"
+
+msgid "effect_f.details_turn"
+msgid_plural "effect_f.details_turn.plural"
+msgstr[0] "{count} хід"
+msgstr[1] "{count} ходи"
+msgstr[2] "{count} ходів"
 
 msgid "effect_f.intent_hp"
 msgstr "{status} з наступного обміну, якщо герой втратить HP і виживе."

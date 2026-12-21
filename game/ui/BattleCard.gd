@@ -20,6 +20,12 @@ const V13_HERO_CARD_IDS := [
 @export var mulligan_paid_style: StyleBox
 @export var borderless_cost_style: StyleBox
 @export_range(0.0, 12.0, 1.0, "suffix:px") var lowered_cost_offset := 8.0
+@export_group("Full Card Artwork")
+@export var full_art_card_ids: PackedStringArray
+@export var full_art_title_offsets := Vector2.ZERO
+@export var full_art_picture_top := 0.0
+@export var full_art_badge_lift := 0.0
+@export var full_art_footer_tops: Dictionary[String, float]
 var drag_payload: Dictionary = {}
 var base_inspection: Callable
 var gives_block := false
@@ -33,6 +39,10 @@ var prepared_order := 0
 @onready var picture_bottom: float = $Picture.offset_bottom
 @onready var footer_top: float = $Footer.offset_top
 @onready var effects_bottom: float = $Footer/Effects.offset_bottom
+@onready var title_offsets := Vector2($Name.offset_top, $Name.offset_bottom)
+@onready var title_rule_top: float = $TitleRule.position.y
+@onready var picture_top: float = $Picture.offset_top
+@onready var picture_stretch: TextureRect.StretchMode = $Picture.stretch_mode
 @onready var forecast_damage: Label = $Forecast/Metrics/Damage
 @onready var forecast_empower: HBoxContainer = $Forecast/Metrics/Empower
 @onready var forecast_block: HBoxContainer = $Forecast/Metrics/Block
@@ -51,7 +61,9 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	var unplayable: bool = model.get("card_type") == "corruption"
 	var card_effects: Dictionary = model.get("effects", effects)
 	gives_block = int(card_effects.get("block", 0)) > 0
-	display_effects(id, card_effects, unplayable)
+	var show_full_art := id in full_art_card_ids
+	update_art_layout(show_full_art)
+	display_effects(id, card_effects, unplayable, show_full_art)
 	$Badge.visible = (cost >= 0 and not unplayable) or returnable
 	prepared_order = 0
 	$PreparedOrder.hide()
@@ -62,7 +74,7 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	$Badge/Cost.text = str(cost)
 	var shows_cost := badge.visible and not returnable
 	var lowered_cost := shows_cost and id in CARDS_WITH_LOWERED_COST
-	update_cost_badge(shows_cost, lowered_cost)
+	update_cost_badge(shows_cost, lowered_cost, show_full_art)
 	set_card_title(title, lowered_cost)
 	if model.has("tooltip") or V13_HERO_CARD_IDS.has(id):
 		detail = ContentText.field("card", id, "tooltip")
@@ -71,12 +83,23 @@ func show_card(id: String, title: String, detail: String, cost: int = -1, effect
 	if returnable:
 		tooltip_text += "\n" + Localization.text("card.return")
 
-func update_cost_badge(shows_cost: bool, lowered: bool) -> void:
-	badge.position.y = normal_badge_y + (lowered_cost_offset if lowered else 0.0)
+func update_art_layout(show_full_art: bool) -> void:
+	var offsets := full_art_title_offsets if show_full_art else title_offsets
+	$Name.offset_top = offsets.x
+	$Name.offset_bottom = offsets.y
+	$TitleRule.position.y = offsets.y + 1.0 if show_full_art else title_rule_top
+	$Picture.offset_top = full_art_picture_top if show_full_art else picture_top
+	$Picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if show_full_art else picture_stretch
+
+func update_cost_badge(shows_cost: bool, lowered: bool, show_full_art: bool) -> void:
+	var shift := lowered_cost_offset if lowered else 0.0
+	if show_full_art:
+		shift -= full_art_badge_lift
+	badge.position.y = normal_badge_y + shift
 	var style := borderless_cost_style if shows_cost else normal_badge_style
 	badge.add_theme_stylebox_override("panel", style)
 
-func display_effects(id: String, effects: Dictionary, unplayable: bool) -> void:
+func display_effects(id: String, effects: Dictionary, unplayable: bool, show_full_art: bool) -> void:
 	var bonus := int(effects.get("vs_attack", 0)) if id == COUNTERSTRIKE_ID else 0
 	var show_total := bonus > 0
 	if show_total:
@@ -87,11 +110,12 @@ func display_effects(id: String, effects: Dictionary, unplayable: bool) -> void:
 	var required_height: float = $Footer/Effects.show_effects(effects, unplayable, id)
 	var rule: ColorRect = $Footer/AttackTotalRule
 	var row_bottom := rule.offset_top if show_total else effects_bottom
-	var normal_height: float = $Footer.offset_bottom - footer_top + row_bottom - $Footer/Effects.offset_top
+	var target_top: float = full_art_footer_tops.get(id, footer_top) if show_full_art else footer_top
+	var normal_height: float = $Footer.offset_bottom - target_top + row_bottom - $Footer/Effects.offset_top
 	var minimum_extension := float(attack_total_extension) if show_total else 0.0
 	var extension := maxf(minimum_extension, required_height - normal_height)
-	$Footer.offset_top = footer_top - extension
-	$Picture.offset_bottom = picture_bottom - extension
+	$Footer.offset_top = target_top - extension
+	$Picture.offset_bottom = $Footer.offset_top - 1.0 if show_full_art else picture_bottom - extension
 	$Footer/Effects.offset_bottom = row_bottom
 	rule.visible = show_total
 	$Footer/AttackTotal.visible = show_total

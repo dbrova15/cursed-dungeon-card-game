@@ -233,8 +233,12 @@ func check_exchange(main: Node, hud: Control, intent: Button, intent_title: Stri
 	var turn_version: int = main.run.revision
 	var intent_position := intent.global_position
 	main.run.battle.deck.draw_pile.clear()
+	var message_bounds: Rect2 = hud.message_stone.get_global_rect()
 	await click(hud.battle_actions.end_turn_button)
 	check(main.resolving and main.run.revision == turn_version, "Початок зіткнення")
+	check(hud.message_stone.is_visible_in_tree() and hud.info.text == Localization.text("hud.exchange")
+		and hud.message_stone.get_global_rect().is_equal_approx(message_bounds),
+		"Зіткнення карт показано в рамці підказки ходу")
 	check(hud.arena.arrivals.size() == 1, "Остання карта завершує приземлення перед зіткненням")
 	var flying: Button = hud.arena.get_child(-1)
 	check(not intent.visible and flying.get_node("Name").text == intent_title, "На арену летить оголошена карта")
@@ -331,13 +335,11 @@ func check_deal_and_mulligan(main: Node, hud: Control) -> void:
 
 func check_journal(main: Node, hud: Control) -> Node:
 	var journal = hud.get_node("BattleJournal")
-	var frame_bounds: Rect2 = journal.summary_frame.get_global_rect()
-	var message_bounds: Rect2 = hud.message_stone.get_global_rect()
-	check(journal.summary.is_visible_in_tree() and "Хід 1" in journal.summary.text and not hud.info.visible
-		and not hud.message_stone.visible and not hud.turn_hint_stone.visible
-		and frame_bounds.encloses(journal.summary.get_global_rect())
-		and frame_bounds.position.y < message_bounds.position.y and frame_bounds.size.y < message_bounds.size.y,
-		"Підсумок замінює підказку в окремій вищій і нижчій за висотою рамці")
+	var frame_bounds: Rect2 = hud.message_stone.get_global_rect()
+	check(hud.info.is_visible_in_tree() and "Хід 1" in hud.info.text
+		and frame_bounds.encloses(hud.info.get_global_rect())
+		and frame_bounds.is_equal_approx(Rect2(310.0, 123.32, 660.0, 69.6)),
+		"Підсумок ходу видно в спільній рамці на погодженій висоті")
 	var hero_block: Label = journal.get_node("Floats/HeroBlock")
 	var enemy_block: Label = journal.get_node("Floats/EnemyBlock")
 	check(hero_block.text == "3 заблоковано" and enemy_block.text == "2 заблоковано", "Спливають цифри блоку обох сторін")
@@ -350,22 +352,32 @@ func check_journal(main: Node, hud: Control) -> Node:
 		and hero_numbers.end.y <= midpoint.y and enemy_numbers.end.y <= midpoint.y
 		and not hero_numbers.intersects(frame_bounds) and not enemy_numbers.intersects(frame_bounds),
 		"Спливні числа з боків арени не перекривають підсумок обміну")
-	check("Ворог заблокував 2" in journal.summary.text
-		and journal.summary.get_visible_line_count() == journal.summary.get_line_count(), "Підсумок вміщує блок обох сторін")
+	check("Ворог заблокував 2" in hud.info.text
+		and hud.info.get_visible_line_count() == hud.info.get_line_count(), "Підсумок вміщує блок обох сторін")
 	await click(journal.button)
-	check(journal.panel.visible and "Хід 1" in journal.history.text and "Ворог заблокував 2" in journal.history.text, "Журнал зберігає блок ворога")
+	var row: Control = journal.panel.rows.get_child(0)
+	var toggle: Button = row.get_node("Toggle")
+	var detail: Label = row.get_node("Detail/Body")
+	check(journal.panel.visible and "Хід 1" in toggle.text and "заблокував" not in toggle.text
+		and not detail.is_visible_in_tree(), "Журнал відкривається зі згорнутим коротким підсумком")
+	await click(toggle)
+	check(detail.is_visible_in_tree() and "Ворог заблокував 2" in detail.text
+		and "шкоди" in detail.text, "Клік відкриває фактичну шкоду й блок")
+	await click(toggle)
+	check(not detail.is_visible_in_tree(), "Повторний клік згортає подробиці")
 	await click(journal.get_node("HistoryPanel/Column/Header/Close"))
 	check(not journal.panel.visible, "Журнал закривається")
 	await get_tree().create_timer(journal.summary_timer.time_left + 0.1).timeout
 	var hint_key := "hud.rolling" if main.run.phase == P.ROLL_INTENT else "hud.turn"
-	check(not journal.summary_frame.visible and hud.info.visible and hud.info.text == Localization.text(hint_key),
+	check(journal.active_summary == null and hud.info.is_visible_in_tree() and hud.info.text == Localization.text(hint_key)
+		and hud.message_stone.get_global_rect().is_equal_approx(frame_bounds),
 		"Підсумок зникає, а підказка відповідає поточній фазі")
 	var roll_deadline := get_tree().create_timer(main.get_node("Board").max_roll_seconds + 0.20)
 	while main.run.phase == P.ROLL_INTENT and roll_deadline.time_left > 0.0:
 		await get_tree().physics_frame
 	var next_turn_hint := Localization.text("hud.turn")
-	check(not journal.summary_frame.visible and hud.info.visible and hud.info.text == next_turn_hint
-		and hud.turn_hint_stone.visible and hud.turn_number.text == "Хід 2",
+	check(journal.active_summary == null and hud.info.is_visible_in_tree() and hud.info.text == next_turn_hint
+		and hud.message_stone.get_global_rect().is_equal_approx(frame_bounds) and hud.turn_number.text == "Хід 2",
 		"Підказка наступного ходу повертається після підсумку")
 	await wait_for_hand(main)
 	check(main.run.battle.round_number == 2 and hud.hand.get_child_count() == 5
@@ -376,7 +388,7 @@ func check_journal(main: Node, hud: Control) -> Node:
 	await hud.arena.settled
 	await get_tree().process_frame
 	await click(journal.button)
-	check(main.run.phase == P.LOST and "Поразка · 2 ходи · HP героя 0" in journal.history.text, "Журнал зберігає підсумок поразки")
+	check(main.run.phase == P.LOST and "Поразка · 2 ходи · HP героя 0" in journal.panel.ending.text, "Журнал зберігає підсумок поразки")
 	check(hud.hero_vitals.health_label.text == "HP\n0/32"
 		and is_zero_approx(hud.hero_vitals.vitality_material.get_shader_parameter("fill_ratio")),
 		"Під час поразки куля показує нуль HP")
@@ -388,6 +400,7 @@ func check_journal(main: Node, hud: Control) -> Node:
 		"Поразка показує досягнуту кімнату й повернення до меню в одному вікні")
 	var menu_requests: Array[bool] = []
 	main.main_menu_requested.connect(func(): menu_requests.append(true))
+	await click(journal.panel.close)
 	await click(hud.ending_menu)
 	remove_child(main)
 	main.queue_free()
@@ -428,8 +441,9 @@ func check_journal(main: Node, hud: Control) -> Node:
 	await hud.arena.settled
 	await get_tree().process_frame
 	await click(journal.button)
-	check(main.run.phase == P.WON and "Перемога · 1 хід · HP героя 16" in journal.history.text, "Журнал зберігає підсумок перемоги")
-	check("Дотик гниття" in journal.history.text and "Темний ритуал перервано." in journal.history.text,
+	check(main.run.phase == P.WON and "Перемога · 1 хід · HP героя 16" in journal.panel.ending.text, "Журнал зберігає підсумок перемоги")
+	check("Дотик гниття" in journal.panel.rows.get_child(0).get_node("Detail/Body").text
+		and "Темний ритуал перервано." in journal.panel.ending.text,
 		"Журнал фінального бою називає виконану дію й перерваний ритуал")
 	check(hud.demo_ending.visible and not hud.decision_popup.visible
 		and hud.ending_menu.text == Localization.text("ending.main_menu"),

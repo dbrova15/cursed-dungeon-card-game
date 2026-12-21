@@ -62,7 +62,10 @@ func verify() -> void:
 	await verify_defense_forecast()
 	await verify_endurance_and_blight_labels()
 	await verify_potion_labels()
+	await verify_card_art_and_mulligan_banner()
 	await verify_seal_forecast()
+	await verify_status_detail_fields()
+	await verify_stacked_status_details()
 	await verify_enemy_effect_tooltip()
 	await verify_attack_card_marks()
 	await verify_card_price_layout()
@@ -320,13 +323,14 @@ func verify_reward_cleansing_notice() -> void:
 			"Сувій Очищення відкриває наступний бій"):
 		return
 	hud.render(run)
-	check(not hud.notice_stone.visible and run.notices.size() == 1
+	check(hud.info.text == Localization.text("hud.rolling") and run.notices.size() == 1
 		and hud.journal.entry_cleansing == run.notices,
 		"Під час кидка очищення від нагороди є в журналі без банера")
 	run.face = 1
 	run.finish_roll(run.roll_id)
 	hud.render(run)
-	check(run.phase == Phase.MULLIGAN and not hud.notice_stone.visible
+	var mulligan_hint := Localization.quantity("hud.mulligan_hint", run.battle.mulligan_free, {"hp": run.battle.mulligan_hp_cost})
+	check(run.phase == Phase.MULLIGAN and hud.info.text == mulligan_hint
 		and hud.journal.entry_cleansing.size() == 1 and hud.journal.entry_cleansing[0].id == "purification_scroll",
 		"На стартовій руці банер нагороди схований, а Сувій Очищення є в журналі")
 
@@ -810,7 +814,8 @@ func verify_ritual_warning() -> void:
 	run.finish_roll(run.roll_id)
 	screen.refresh()
 	await frames()
-	check("Гниття плоті" in hud.hero_effects.tooltip_text and "активно" in hud.hero_effects.tooltip_text
+	check("Гниття плоті" in hud.hero_effects.tooltip_text and "діє в поточному обміні" in hud.hero_effects.tooltip_text
+		and "Тривалість: 2 тики" in hud.hero_effects.tooltip_text
 		and first.get_children().all(func(cell: Control): return "Ритуал ворога" not in cell.get_node("Content/Metric/Value").text),
 		"Після реалізації ритуалу комірка показує накладене Гниття")
 
@@ -1377,6 +1382,135 @@ func verify_potion_face(id: String, locale: String, missing_hp: int) -> void:
 			and (not caption.visible or divider.get_global_rect().end.x <= caption.get_global_rect().position.x),
 			"Видно +1 Скверни та розділювач · " + context)
 
+func verify_card_art_and_mulligan_banner() -> void:
+	for locale: String in Localization.LOCALES:
+		Localization.apply_locale(locale)
+		run.start(19, "hardcore")
+		run.encounter("enemy_rotting_guard")
+		run.face = 1
+		run.finish_roll(run.roll_id)
+		screen.refresh()
+		await frames()
+		var banner: Control = hud.message_stone
+		var info: Control = hud.info
+		var message_bounds := banner.get_global_rect()
+		check(banner.is_visible_in_tree() and message_bounds.is_equal_approx(Rect2(310.0, 123.32, 660.0, 69.6))
+			and banner.get_global_rect().encloses(info.get_global_rect())
+			and is_equal_approx(info.get_global_rect().get_center().y, message_bounds.get_center().y)
+			and hud.info.get_visible_line_count() == hud.info.get_line_count(),
+			"Дворядкова підказка стартової руки повністю вміщується в погодженій рамці · " + locale)
+		run.command("keep", [], run.revision)
+		run.battle.deck.hand.assign(["vow", "defend"])
+		screen.refresh()
+		await frames()
+		check(banner.is_visible_in_tree() and banner.get_global_rect().is_equal_approx(message_bounds)
+			and hud.info.text == Localization.text("hud.turn"),
+			"Підказка ходу лишається в рамці стартової руки · " + locale)
+		var vow: Control = hud.hand.get_child(0)
+		var caption: Label = vow.get_node("Footer/Effects").get_child(1).get_node("Content/Caption")
+		var guard_art: TextureRect = hud.hand.get_child(1).get_node("Picture")
+		check(verify_full_art_card(vow, 86.0) and caption.get_visible_line_count() == 2
+			and vow.get_node("Footer").get_global_rect().encloses(caption.get_global_rect())
+			and guard_art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED,
+			"Повна ілюстрація Обітниці та її підпис поміщаються, макет Захисту збережено · " + locale)
+		run.phase = Phase.REWARD
+		run.reward_source = "battle"
+		run.reward_ids.assign(["rest", "blade", "endurance_mark"])
+		screen.refresh()
+		hud.decision_popup.rewards.revealed_reward = "rest"
+		for missing_hp in [4, 0]:
+			run.hero.hp = run.hero.hp_max - missing_hp
+			screen.refresh()
+			await frames()
+			var potion: Control = hud.decision_popup.rewards.get_child(0).get_child(0)
+			var footer: Control = potion.get_node("Footer")
+			var heal: Control = footer.get_node("Effects").get_child(0)
+			var heal_caption: Label = heal.get_node("Content/Caption")
+			var value: Label = heal.get_node("Content/Metric/Value")
+			check(verify_full_art_card(potion, 105.0 if missing_hp > 0 else 95.0)
+				and value.text == "+%d" % missing_hp and footer.get_global_rect().encloses(value.get_global_rect())
+				and heal_caption.visible == (missing_hp == 0)
+				and (not heal_caption.visible or footer.get_global_rect().encloses(heal_caption.get_global_rect())),
+				"Зілля цілком видно й підпис про лікування вміщується · %s · %d HP" % [locale, missing_hp])
+	Localization.apply_locale("uk")
+
+func verify_full_art_card(card: Control, minimum_art_height: float) -> bool:
+	var art: TextureRect = card.get_node("Picture")
+	var title: Label = card.get_node("Name")
+	return (art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and art.size.y >= minimum_art_height
+		and title.get_line_count() == title.get_visible_line_count()
+		and title.get_global_rect().end.y < art.get_global_rect().position.y
+		and art.get_global_rect().end.y < card.get_node("Footer").get_global_rect().position.y)
+
+func verify_status_detail_fields() -> void:
+	run.start(19, "hardcore")
+	run.encounter("enemy_rotting_guard")
+	run.face = 1
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	var battle := run.battle
+	battle.create_statuses()
+	battle.statuses.apply(Status.FLESH_ROT, "intent_0")
+	battle.statuses.begin_exchange()
+	battle.statuses.apply(Status.EXHAUSTION, "intent_0")
+	battle.statuses.apply(Status.LACERATION, "lab_deep_cut")
+	for locale: String in Localization.LOCALES:
+		var uk := locale == "uk"
+		Localization.apply_locale(locale)
+		screen.refresh()
+		await frames()
+		var hero := "Дія: −1 енергії\nКоли: на початку наступного ходу\nТривалість: 1 хід" if uk else "Effect: −1 energy\nWhen: at the start of the next turn\nDuration: 1 turn"
+		var enemy := "−3 HP ворога за тик" if uk else "−3 enemy HP per tick"
+		var ticks := "Тривалість: 2 тики" if uk else "Duration: 2 ticks"
+		var effect_start := "діє в поточному обміні" if uk else "active this exchange"
+		var tooltip: String = hud.hero_effects.tooltip_text
+		check(hero in tooltip and ticks in tooltip and effect_start in tooltip,
+			"Виснаження очікує наступного ходу, активне Гниття має два тики · " + locale)
+		check(enemy in hud.enemy_statuses.tooltip_text and ticks in hud.enemy_statuses.tooltip_text
+			and ("з наступного обміну" if uk else "next exchange") in hud.enemy_statuses.tooltip_text,
+			"Розсічення ворога має власну ціль, час першого тика й залишок · " + locale)
+		hud.hero_effects.pressed.emit()
+		await frames()
+		check(hud.navigation.details.visible and hud.navigation.description.text == tooltip
+			and get_viewport().get_visible_rect().encloses(hud.navigation.details.get_global_rect()),
+			"Деталі ефектів відкриваються у штатній панелі й лишаються у вікні · " + locale)
+		hud.navigation.details.hide()
+		if uk:
+			var renew := BattleEffectText.state_details(battle, Status.FLESH_ROT, 2, 2)
+			check("зараз 2 тики · з наступного обміну 2 тики" in renew,
+				"Поновлене Гниття показує залишок після оновлення без додавання тиків")
+	Localization.apply_locale("uk")
+
+func verify_stacked_status_details() -> void:
+	run.encounter("enemy_bone_priest")
+	run.face = 4
+	run.finish_roll(run.roll_id)
+	run.command("keep", [], run.revision)
+	var battle := run.battle
+	battle.block = 2
+	battle.create_preparation()
+	battle.preparation.create({"status": Status.FLESH_ROT}, battle.round_number)
+	battle.create_statuses()
+	for id: String in Status.ENEMY:
+		battle.statuses.apply(id, "intent_0")
+	battle.statuses.begin_exchange()
+	var enemy_panel: Control = hud.enemy_statuses
+	var tooltip: PanelContainer = enemy_panel.get_node("EffectTooltip")
+	var label: Label = tooltip.get_node("Description")
+	for locale: String in Localization.LOCALES:
+		Localization.apply_locale(locale)
+		screen.refresh()
+		await frames()
+		var metrics: Control = enemy_panel.get_node("Content/Row/Metrics")
+		move_pointer(metrics.get_child(-2).get_global_rect().get_center())
+		await frames()
+		check(tooltip.is_visible_in_tree() and get_viewport().get_visible_rect().encloses(tooltip.get_global_rect())
+			and label.get_visible_line_count() == label.get_line_count()
+			and Status.ENEMY.all(func(id: String) -> bool: return BattleEffectText.status_name(id) in label.text),
+			"Усі статуси Жреця вміщуються в бічну підказку · " + locale)
+		move_pointer(Vector2(640, 620))
+	Localization.apply_locale("uk")
+
 func verify_enemy_effect_tooltip() -> void:
 	run.encounter("enemy_catacomb_whisper")
 	run.face = 1
@@ -1389,7 +1523,7 @@ func verify_enemy_effect_tooltip() -> void:
 	var metrics: Control = statuses.get_node("Content/Row/Metrics")
 	var tooltip: PanelContainer = statuses.get_node("EffectTooltip")
 	var label: Label = tooltip.get_node("Description")
-	var action_hint: Control = hud.turn_hint_stone
+	var action_hint: Control = hud.message_stone
 	if not check(metrics.get_child_count() >= 2 and action_hint.is_visible_in_tree(),
 		"У бою з Шепотом одночасно видно індикатори ворога й підказку ходу"):
 		return

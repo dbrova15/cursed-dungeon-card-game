@@ -32,16 +32,12 @@ const PHASE_LABELS := [
 @onready var scene_mouse_behavior := mouse_behavior_recursive
 @onready var scene_focus_behavior := focus_behavior_recursive
 @onready var hand := $Hand
-@onready var info := $Info
 @onready var message_stone: Panel = $MessageStone
-@onready var message_top := message_stone.position.y
-@onready var turn_hint_stone: Panel = $TurnHintStone
-@onready var turn_hint_top := turn_hint_stone.position.y
+@onready var info: Label = $MessageStone/Info
+@onready var arena_notice_timer: Timer = $ArenaNoticeTimer
 @onready var pause_slot: Control = $TopStrip/Content/PauseSlot
 @onready var title: Label = $TopStrip/Content/PhaseStone/Title
 @onready var turn_number: Label = $TopStrip/Content/PhaseStone/Round
-@onready var notice_stone: PanelContainer = $NoticeStone
-@onready var notice: Label = $NoticeStone/Notice
 @onready var intent_card := $Intent
 @onready var journal := $BattleJournal
 @onready var deck_motion := $DeckMotion
@@ -56,6 +52,9 @@ const PHASE_LABELS := [
 @onready var card_summary := %CardSummary
 @onready var next_turn_preview: Control = %NextTurnPreview
 @onready var hero_effects := $TopStrip/Content/HeroEffects
+var phase_message: Callable
+var no_rewards_seen := false
+var arena_message_blocked := false
 var selected: Array[int] = []
 var mulligan_revision := 0
 var ending_revision := 0
@@ -99,6 +98,7 @@ func relocalize_battle() -> void:
 	journal.refresh_locale()
 
 func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
+	phase_message = Callable()
 	navigation.before_render()
 	journal.sync_battle(run.battle, run.phase in [Phase.ROLL_INTENT, Phase.PLAY], run.notices)
 	for container in [hand, actions]:
@@ -119,7 +119,6 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	mulligan_action.visible = run.phase == Phase.MULLIGAN
 	BattleText.message(title, PHASE_LABELS[run.phase])
 	show_dungeon_stack(run)
-	render_notices(run)
 	BattleText.message($Draw, "hud.draw")
 	if run.battle == null:
 		show_draw_stack(3)
@@ -149,71 +148,58 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			Localization.text.bind("hud.oath_detail", {"block": int(oath.carry)}),
 			-1, {"carry": oath.carry})
 	$Portrait.texture = null
-	position_message()
-	if run.phase == Phase.START:
-		update_hero(run)
-		BattleText.clear(info)
-		return
 	if run.battle != null:
 		display_battle(run)
 		show_discard_stack(run.battle.deck.discard_pile)
 	else:
 		update_hero(run)
 	match run.phase:
-		Phase.ROLL_INTENT: BattleText.message(info, "hud.rolling")
+		Phase.ROLL_INTENT: phase_message = Localization.text.bind("hud.rolling")
 		Phase.MULLIGAN, Phase.PLAY:
 			display_hand(run)
 			deck_motion.bind_return_targets(hand)
-		Phase.ESCAPE, Phase.REWARD: BattleText.clear(info)
-		Phase.EVENT:
-			BattleText.bind(info, &"text", ContentText.title.bind("event", run.current_room().id))
-		Phase.TARGET:
-			BattleText.message(info, "hud.target_hint")
 		Phase.WON, Phase.LOST:
-			BattleText.clear(info)
 			render_ending(run)
 			if entering_ending:
 				ending_menu.grab_focus()
+	sync_arena_notice(run)
+	refresh_arena_message()
 
 func render_decisions(run: DungeonRun) -> void:
 	set_battle_modal_open(decision_popup.covers(run))
 	choice_panel.render(run)
 	decision_popup.render(run)
 
-func render_notices(run: DungeonRun) -> void:
-	var records := run.notices
-	if run.phase in [Phase.ROLL_INTENT, Phase.MULLIGAN]:
-		records = records.filter(func(record: Dictionary) -> bool:
-			return record.kind != "cleansing" or record.get("source") != "reward")
-	if run.phase == Phase.MULLIGAN:
-		records = records.filter(func(record: Dictionary) -> bool:
-			return record.get("event_id") != "oath_hall")
-	notice_stone.visible = not records.is_empty() and not decision_popup.visible
-	BattleText.bind(notice, &"text", RunText.notices.bind(records.duplicate(true)))
+func sync_arena_notice(run: DungeonRun) -> void:
+	var no_rewards := run.notices.any(func(record: Dictionary) -> bool:
+		return record.kind == "no_rewards")
+	if no_rewards and not no_rewards_seen:
+		arena_notice_timer.start()
+	elif not no_rewards:
+		arena_notice_timer.stop()
+	no_rewards_seen = no_rewards
 
 func set_battle_modal_open(modal_open: bool) -> void:
-	if modal_open:
-		journal.panel.hide()
 	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if modal_open else scene_mouse_behavior
 	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if modal_open else scene_focus_behavior
+	arena_message_blocked = modal_open
+	arena_notice_timer.paused = modal_open
+	if modal_open:
+		journal.panel.hide()
+		refresh_arena_message()
 
-func position_message() -> void:
-	if not is_node_ready():
-		return
-	var minimum_y := 0.0
-	if notice_stone.visible:
-		minimum_y = notice_stone.position.y + notice_stone.size.y + 8.0
-	var target_y := maxf(message_top, minimum_y)
-	var shift := target_y - message_stone.position.y
-	message_stone.position.y = target_y
-	turn_hint_stone.position.y = turn_hint_top + target_y - message_top
-	info.position.y += shift
-	if enemy_phase_stone.visible:
-		minimum_y = maxf(minimum_y, enemy_phase_stone.position.y + enemy_phase_stone.size.y + 8.0)
-	journal.position_summary(minimum_y)
-	turn_hint_stone.visible = arena.visible and info.visible
-	message_stone.visible = info.visible and not turn_hint_stone.visible and not choice_panel.visible \
-		and not decision_popup.reward_body.is_visible_in_tree() and not demo_ending.visible
+func refresh_arena_message() -> void:
+	var source := phase_message
+	if journal.active_summary != null:
+		source = journal.turn_line.bind(journal.active_summary)
+	elif not arena_notice_timer.is_stopped():
+		source = Localization.text.bind("notice.no_rewards")
+	message_stone.visible = source.is_valid() and not arena_message_blocked \
+		and not choice_panel.visible and not decision_popup.visible and not demo_ending.visible
+	if message_stone.visible:
+		BattleText.bind(info, &"text", source)
+	else:
+		BattleText.clear(info)
 
 func update_hero(run: DungeonRun) -> void:
 	var metrics: Array[Dictionary] = []
@@ -318,7 +304,7 @@ func intent_art_id(battle: DungeonBattle) -> String:
 func display_hand(run: DungeonRun) -> void:
 	var deck := run.battle.deck
 	var changing := run.phase == Phase.MULLIGAN
-	BattleText.message(info, "hud.turn")
+	phase_message = Localization.text.bind("hud.turn")
 	for i in deck.hand.size():
 		var c := Registry.get_card(deck.hand[i])
 		var button := Card.instantiate() as Button
@@ -370,6 +356,7 @@ func select_card(on: bool, index: int, button: Button, run: DungeonRun) -> void:
 			button.set_pressed_no_signal(false)
 			rejected = "mulligan.limit"
 	button.set_selection_highlight(index in selected)
+	arena_notice_timer.stop()
 	update_mulligan(run, rejected)
 
 func update_mulligan(run: DungeonRun, hint := "") -> void:
@@ -382,15 +369,15 @@ func update_mulligan(run: DungeonRun, hint := "") -> void:
 	if not preview.reason.is_empty():
 		hint = preview.reason
 	if not hint.is_empty():
-		BattleText.message(info, hint)
-		return
-	if selected.is_empty():
-		BattleText.bind(info, &"text", Localization.quantity.bind("hud.mulligan_hint", battle.mulligan_free, {"hp": battle.mulligan_hp_cost}))
-		return
-	var remaining := battle.mulligan_free - int(preview.free)
-	var quota := Localization.text.bind("hud.mulligan_remaining", {"remaining": remaining, "total": battle.mulligan_free})
-	var health := Localization.text.bind("hud.mulligan_hp", {"before": run.hero.hp, "after": run.hero.hp - cost})
-	BattleText.bind(info, &"text", BattleText.join.bind(quota, health))
+		phase_message = Localization.text.bind(hint)
+	elif selected.is_empty():
+		phase_message = Localization.quantity.bind("hud.mulligan_hint", battle.mulligan_free, {"hp": battle.mulligan_hp_cost})
+	else:
+		var remaining := battle.mulligan_free - int(preview.free)
+		var quota := Localization.text.bind("hud.mulligan_remaining", {"remaining": remaining, "total": battle.mulligan_free})
+		var health := Localization.text.bind("hud.mulligan_hp", {"before": run.hero.hp, "after": run.hero.hp - cost})
+		phase_message = BattleText.join.bind(quota, health)
+	refresh_arena_message()
 
 func update_mulligan_action(cost: int) -> void:
 	var keep := selected.is_empty()
@@ -494,8 +481,9 @@ func return_from_ending() -> void:
 		action.emit("main_menu", null, ending_revision)
 
 func show_exchange(run: DungeonRun, sword_swing := false, approach_cues: Dictionary[Callable, float] = {}) -> void:
+	phase_message = Localization.text.bind("hud.exchange")
 	journal.clear_summary()
-	BattleText.message(info, "hud.exchange")
+	refresh_arena_message()
 	var origin: Vector2 = arena.get_global_transform().affine_inverse() * intent_card.global_position
 	intent_card.hide()
 	var battle := run.battle

@@ -64,7 +64,8 @@ func verify_event(id: String, locale: String) -> void:
 	check(run.phase == P.EVENT and run.room == 1 and popup.visible and art.is_visible_in_tree()
 		and art.texture == CatacombArt.texture(id) and popup.heading.text == ContentText.title("event", id)
 		and popup.event_description.text == ContentText.field("event", id, "description")
-		and not popup.event_choices.visible and not popup.target_scroll.visible and not popup.reward_body.visible,
+		and not popup.event_choices.visible and not popup.target_scroll.visible and not popup.reward_body.visible
+		and not screen.hud.message_stone.visible and screen.hud.info.text.is_empty(),
 		"Видно опис і власну ілюстрацію без списку дій · " + scope)
 	check(button.has_focus() and button.text == ("ОК" if locale == "uk" else "OK")
 		and summary.text.contains(ContentText.choice(id, choice)) and bounds.encloses(button.get_global_rect())
@@ -78,7 +79,8 @@ func verify_event(id: String, locale: String) -> void:
 		and run.cards.count("corruption") == 1 and run.notices.is_empty(), "Подія чекає чинного ОК без витрат · " + scope)
 	press_enter()
 	check(run.phase == AFTER_CONFIRM[id] and run.revision == revision + 1 and not popup.forced_event.is_visible_in_tree()
-		and not run.command("confirm_event", null, revision), "ОК продовжує подію рівно один раз · " + scope)
+		and not run.command("confirm_event", null, revision) and not screen.hud.message_stone.is_visible_in_tree(),
+		"ОК продовжує подію рівно один раз, її наслідки не повторюються в HUD · " + scope)
 	if id == "oath_hall":
 		await verify_oath_hall_mulligan(screen, scope)
 	if id == "bone_altar":
@@ -93,25 +95,44 @@ func verify_event(id: String, locale: String) -> void:
 	if id == "corridor":
 		check(run.room == 1 and run.battle.enemy.id == run.reserve_enemy and screen.enemy_intro.visible,
 			"ОК у Коридорі відкриває попап резервного ворога · " + scope)
+		await verify_opening_prompts(screen, scope)
 	screen.free()
+
+func verify_opening_prompts(screen: RunScreen, scope: String) -> void:
+	var run := screen.run
+	var hud := screen.hud
+	check(hud.info.text.is_empty() and not hud.message_stone.visible,
+		"За попапом ворога немає фонового повідомлення · " + scope)
+	screen.enemy_intro.continue_button.pressed.emit()
+	var expected_bounds := Rect2(310.0, 123.32, 660.0, 69.6)
+	check(run.phase == P.ROLL_INTENT and hud.info.is_visible_in_tree() and hud.info.text == Localization.text("hud.rolling")
+		and hud.message_stone.get_global_rect().is_equal_approx(expected_bounds),
+		"Підказка наміру починається на погодженій висоті · " + scope)
+	await screen._on_landed(run.roll_id)
+	await get_tree().process_frame
+	var mulligan_hint := Localization.quantity("hud.mulligan_hint", run.battle.mulligan_free, {"hp": run.battle.mulligan_hp_cost})
+	check(run.phase == P.MULLIGAN and hud.info.is_visible_in_tree() and hud.info.text == mulligan_hint
+		and hud.mulligan_confirm.is_visible_in_tree() and hud.message_stone.get_global_rect().is_equal_approx(expected_bounds),
+		"Стартова рука лишається на тій самій висоті без повтору події · " + scope)
 
 func verify_oath_hall_mulligan(screen: RunScreen, scope: String) -> void:
 	var run := screen.run
 	var hud := screen.hud
-	check(hud.notice_stone.is_visible_in_tree() and ContentText.title("event", "oath_hall") in hud.notice.text,
-		"До вибору стартової руки HUD ще показує результат Залу Присяг · " + scope)
-	screen.enemy_intro.continue_button.pressed.emit()
-	await screen._on_landed(run.roll_id)
-	await get_tree().process_frame
-	check(run.phase == P.MULLIGAN and not hud.notice_stone.is_visible_in_tree() and hud.notice.text.is_empty()
-		and hud.mulligan_confirm.is_visible_in_tree() and is_equal_approx(hud.message_stone.position.y, hud.message_top),
-		"Зал Присяг не займає місця на екрані стартової руки · " + scope)
+	await verify_opening_prompts(screen, scope)
 	check(run.notices.size() == 1 and run.cards.count("corruption") == 2 and run.hero.energy == run.hero.energy_max + 1,
 		"Зал Присяг додає Скверну та дає +1 енергію на першому ході · " + scope)
 	run.notices.append({"kind": "no_rewards"})
 	screen.refresh()
-	check(hud.notice_stone.is_visible_in_tree() and hud.notice.text == Localization.text("notice.no_rewards"),
+	check(hud.info.is_visible_in_tree() and hud.info.text == Localization.text("notice.no_rewards"),
 		"Інше сповіщення залишається видимим на стартовій руці · " + scope)
+	var message_bounds: Rect2 = hud.message_stone.get_global_rect()
+	await hud.arena_notice_timer.timeout
+	await get_tree().process_frame
+	screen.refresh()
+	var mulligan_hint := Localization.quantity("hud.mulligan_hint", run.battle.mulligan_free, {"hp": run.battle.mulligan_hp_cost})
+	check(hud.info.is_visible_in_tree() and hud.info.text == mulligan_hint
+		and hud.message_stone.get_global_rect().is_equal_approx(message_bounds),
+		"Сповіщення не повторюється після оновлення, у тій самій рамці видно стартову руку · " + scope)
 	check(run.command("keep", [], run.revision) and run.command("end", null, run.revision),
 		"Після підтвердження руки завершується перший хід · " + scope)
 	run.finish_roll(run.roll_id)

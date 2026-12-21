@@ -226,7 +226,7 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	var forecast_bounds := summary.get_global_rect()
 	var hero_status_bounds: Rect2 = hud.hero_statuses.get_global_rect()
 	var header: Rect2 = hud.get_node("TopStrip").get_global_rect()
-	var message_bounds: Rect2 = hud.turn_hint_stone.get_global_rect()
+	var message_bounds: Rect2 = hud.message_stone.get_global_rect()
 	var arena_bounds: Rect2 = hud.arena.get_global_rect()
 	var hand_bounds: Rect2 = hud.hand.get_global_rect()
 	check.call(summary.visible and bounds.encloses(forecast_bounds)
@@ -267,8 +267,9 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	check.call(hud.journal.get_node("Floats/EnemyBlockGained").visible and not hud.enemy_statuses.visible,
 		"Фактично отриманий блок видно в анімації, статуси завершеного бою приховані")
 	hud.journal.update_history()
-	check.call("Бонус енергії від події «Зал Присяг» завершився" in hud.journal.history.text
-		and "Випад — +4 шкоди" in hud.journal.history.text,
+	var final_details: Label = hud.journal.panel.rows.get_child(-1).get_node("Detail/Body")
+	check.call("Бонус енергії від події «Зал Присяг» завершився" in final_details.text
+		and "Випад — +4 шкоди" in final_details.text,
 		"Журнал записує завершення бонусу і фактичну умовну шкоду")
 
 func status_contents_fit(view: Control) -> bool:
@@ -332,7 +333,7 @@ func verify_bone_priest(main: Node, hud: Control) -> void:
 		and portrait.texture.resource_path == CatacombArt.ART_PATH % "enemy_seal_warden"
 		and hud.enemy_phase.is_visible_in_tree()
 		and hud.enemy_phase_stone.get_global_rect().encloses(hud.enemy_phase.get_global_rect())
-		and not hud.turn_hint_stone.get_global_rect().intersects(hud.enemy_phase.get_global_rect())
+		and not hud.message_stone.get_global_rect().intersects(hud.enemy_phase.get_global_rect())
 		and hud.enemy_phase.get_visible_line_count() == hud.enemy_phase.get_line_count()
 		and hud.enemy_phase.text == "I · Служитель Гнилого Бога"
 		and "Воля Гнилого Бога" in hud.enemy_phase.tooltip_text,
@@ -350,9 +351,10 @@ func verify_bone_priest(main: Node, hud: Control) -> void:
 	run.finish_roll(run.roll_id)
 	main.refresh()
 	hud.journal.toggle_history()
+	var seal_details: Label = hud.journal.panel.rows.get_child(-1).get_node("Detail/Body")
 	check.call(hud.enemy_phase.text == "II · Одержимий" and "18" in hud.intent_card.tooltip_text
-		and "вичерпана" in hud.enemy_phase.tooltip_text and "Гнів Гнилого Бога" in hud.journal.history.text
-		and "переходить у фазу Одержимого" in hud.journal.history.text
+		and "вичерпана" in hud.enemy_phase.tooltip_text and "Гнів Гнилого Бога" in seal_details.text
+		and "переходить у фазу Одержимого" in seal_details.text
 		and picture.texture.resource_path == CatacombArt.ART_PATH % art_ids[2],
 		"Перехід Жерця оновлює фазу, показує намір на 18 і зберігає попередню дію в журналі")
 	run.hero.hp = 32
@@ -392,8 +394,8 @@ func verify_top_strip(main: Node, hud: Control) -> void:
 	var strip: Control = hud.get_node("TopStrip")
 	var phase: Rect2 = hud.get_node("TopStrip/Content/PhaseStone").get_global_rect()
 	var journal: Rect2 = hud.journal.button.get_global_rect()
-	var notice: Rect2 = hud.notice_stone.get_global_rect()
-	var message: Control = hud.get_node("MessageStone")
+	var message: Control = hud.message_stone
+	var message_bounds := message.get_global_rect()
 	var menu: Rect2 = hud.pause_slot.get_global_rect()
 	var metrics: Control = hud.hero_statuses.get_node("Content/Row/Metrics")
 	var slot_width := phase.size.x
@@ -403,17 +405,25 @@ func verify_top_strip(main: Node, hud: Control) -> void:
 		and effects.size.x > 3 * slot_width
 		and absf(journal.size.x - slot_width) <= 1.0 and absf(menu.size.x - slot_width) <= 1.0
 		and metrics.get_children().all(func(cell: Control): return absf(cell.size.x - slot_width) <= 1.0)
-		and hud.journal.button.text.is_empty() and hud.journal.button.icon != null
-		and strip.get_global_rect().end.y < notice.position.y
-		and notice.end.y < message.get_global_rect().position.y
-		and hud.notice.get_visible_line_count() == hud.notice.get_line_count(),
-		"Верхня планка має широку секцію ефектів і рівні сусідні секції, а довге сповіщення вміщується між планкою й підказкою")
+		and hud.journal.button.text.is_empty() and hud.journal.button.icon != null,
+		"Верхня планка має широку секцію ефектів і рівні сусідні секції")
+	check.call(message.is_visible_in_tree() and strip.get_global_rect().end.y < message_bounds.position.y
+		and message_bounds.end.y < hud.arena.get_global_rect().position.y
+		and hud.info.get_visible_line_count() == hud.info.get_line_count()
+		and hud.info.text == Localization.text("notice.no_rewards"),
+		"Сповіщення про відсутність нагород вміщується у спільній рамці й не дублює подію")
 	run.notices.clear()
 	main.refresh()
 	await tree.process_frame
-	check.call(is_equal_approx(message.position.y, hud.message_top)
-		and message.get_global_rect().end.y < hud.arena.get_global_rect().position.y,
-		"Підказка залишається над ареною після закриття сповіщення")
+	var prompt := Localization.text("hud.turn")
+	match run.phase:
+		P.ROLL_INTENT:
+			prompt = Localization.text("hud.rolling")
+		P.MULLIGAN:
+			prompt = Localization.quantity("hud.mulligan_hint", run.battle.mulligan_free, {"hp": run.battle.mulligan_hp_cost})
+	check.call(message.is_visible_in_tree() and message.get_global_rect().is_equal_approx(message_bounds)
+		and hud.info.text == prompt,
+		"Після сповіщення повертається актуальна підказка без зсуву")
 
 func verify_expanded_hand(main: Node, hud: Control) -> void:
 	var run: DungeonRun = main.run
@@ -839,7 +849,7 @@ func verify_ritual_preview(main: Node, hud: Control, bounds: Rect2) -> void:
 			main.refresh()
 			await tree.process_frame
 			await click.call(hud.journal.button)
-			check.call(hud.journal.panel.visible and outcome in hud.journal.history.text
+			check.call(hud.journal.panel.visible and outcome in hud.journal.panel.notice.text
 				and "−4 HP" in outcome and str(count) in outcome,
 				"Журнал зберігає фактичне очищення й ціну · %s · %d" % [locale, count])
 	Localization.apply_locale("uk")

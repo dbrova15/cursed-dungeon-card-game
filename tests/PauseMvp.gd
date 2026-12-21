@@ -257,7 +257,10 @@ func verify_journal(finished: DungeonBattle) -> void:
 	var rect: Rect2 = journal.panel.get_global_rect()
 	check(rect.get_center().is_equal_approx(area.get_center())
 		and rect.size.is_equal_approx(area.size * Vector2(0.62, 0.5)), "Журнал центровано у 62% × 50% сцени")
-	var scroll: VScrollBar = journal.history.get_v_scroll_bar()
+	var first_row: Control = journal.panel.rows.get_child(0)
+	click(first_row.get_node("Toggle"))
+	await frames()
+	var scroll: VScrollBar = journal.panel.scroll.get_v_scroll_bar()
 	scroll.value = scroll.max_value * 0.25
 	var prior_scroll := scroll.value
 	var close: Button = journal.panel.get_node("Column/Header/Close")
@@ -265,7 +268,8 @@ func verify_journal(finished: DungeonBattle) -> void:
 	escape()
 	await frames()
 	escape()
-	check(journal.panel.visible and scroll.value == prior_scroll and prior_scroll > 0.0 and close.has_focus(),
+	check(journal.panel.visible and scroll.value == prior_scroll and prior_scroll > 0.0 and close.has_focus()
+		and first_row.get_node("Detail").visible,
 		"Пауза поверх журналу відновлює прокрутку й фокус")
 	close.pressed.emit()
 	check(not journal.panel.visible, "Кнопка закриття ховає журнал")

@@ -174,13 +174,25 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(hud.navigation.description.text == hud.intent_card.tooltip_text, "X показує опис наміру ворога")
 	check(details.get_global_rect().get_center().distance_to(screen_center) <= 1.0,
 		"Опис наміру лишається по центру після зміни тексту")
+	var turn := DungeonBattle.TurnResult.new()
+	turn.number = 1
+	turn.enemy_hp_lost = 2
+	run.battle.turn_history.append(turn)
 	check(await navigate_to(hud.journal.button), "Журнал доступний хрестовиною")
 	await press(JOY_BUTTON_A)
 	check(hud.journal.panel.visible, "A відкриває журнал")
 	check(focused() == hud.journal.panel.get_node("Column/Header/Close") and not inspect_hint.is_visible_in_tree(),
 		"Кнопка без опису отримує фокус без підказки X")
+	var turn_row: Control = hud.journal.panel.rows.get_child(0)
+	await press(JOY_BUTTON_DPAD_DOWN)
+	check(turn_row.get_node("Toggle").has_focus(), "Хрестовина переходить із закриття до ходу")
+	await press(JOY_BUTTON_A)
+	check(turn_row.get_node("Detail").is_visible_in_tree(), "A розгортає подробиці ходу")
+	await press(JOY_BUTTON_A)
+	check(not turn_row.get_node("Detail").is_visible_in_tree(), "A згортає подробиці ходу")
 	await press(JOY_BUTTON_B)
 	check(not hud.journal.panel.visible and hud.journal.button.has_focus(), "B закриває журнал і відновлює фокус")
+	run.battle.turn_history.pop_back()
 	check(await navigate_to(hud.battle_actions.escape_button), "Кнопка втечі доступна хрестовиною")
 	check(inspect_hint.is_visible_in_tree(), "Підказка X враховує доступний опис кнопки втечі")
 	await press(JOY_BUTTON_A)

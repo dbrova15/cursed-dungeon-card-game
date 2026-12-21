@@ -166,21 +166,6 @@ offset_right = 1.0
 mouse_filter = 2
 theme_override_styles/separator = SubResource("bar_separator")
 
-[node name="NoticeStone" type="PanelContainer" parent="."]
-visible = false
-offset_left = 170.0
-offset_top = 86.0
-offset_right = 771.0
-offset_bottom = 134.0
-mouse_filter = 2
-theme_type_variation = &"ChoiceFrame"
-
-[node name="Notice" type="Label" parent="NoticeStone"]
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 15
-
 [node name="EnemyPhaseStone" type="PanelContainer" parent="."]
 visible = false
 offset_left = 782.0
@@ -198,31 +183,31 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="TurnHintStone" type="Panel" parent="."]
-visible = false
-offset_left = 409.5
-offset_top = 157.5
-offset_right = 870.5
-offset_bottom = 200.5
-mouse_filter = 2
-
 [node name="MessageStone" type="Panel" parent="."]
+visible = false
 offset_left = 310.0
-offset_top = 144.2
+offset_top = 123.32
 offset_right = 970.0
-offset_bottom = 213.8
+offset_bottom = 192.92
 mouse_filter = 2
 
-[node name="Info" type="Label" parent="."]
-offset_left = 322.0
-offset_top = 147.2
-offset_right = 958.0
-offset_bottom = 210.8
-text = ""
+[node name="Info" type="Label" parent="MessageStone"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 3.0
+offset_right = -12.0
+offset_bottom = -3.0
+mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 17
+
+[node name="ArenaNoticeTimer" type="Timer" parent="."]
+wait_time = 2.6
+one_shot = true
 
 [node name="DungeonStone" type="Panel" parent="."]
 offset_left = 44.0
@@ -698,16 +683,6 @@ expand_mode = 1
 texture = ExtResource("stone_art")
 material = SubResource("arch")
 
-[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-info_label = NodePath("../Info")
-button = NodePath("../TopStrip/Content/JournalToggle")
-
 [node name="EnemyStatuses" parent="." node_paths=PackedStringArray("effect_tooltip") instance=ExtResource("battle_status")]
 offset_left = 1021.0
 offset_top = 77.0
@@ -952,6 +927,15 @@ custom_minimum_size = Vector2(230, 44)
 size_flags_horizontal = 4
 theme_type_variation = &"BattleAction"
 
+[node name="BattleJournal" parent="." node_paths=PackedStringArray("button") instance=ExtResource("battle_journal")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+button = NodePath("../TopStrip/Content/JournalToggle")
+
 [node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
 layout_mode = 1
 anchors_preset = 15
@@ -1018,11 +1002,8 @@ autowrap_mode = 3
 [connection signal="pressed" from="EndingCenter/DemoEnding/Insets/Text/MainMenu" to="." method="return_from_ending"]
 [connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Stay" to="ChoicesStone" method="choose" binds=["cancel"]]
 [connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Flee" to="ChoicesStone" method="choose" binds=["flee"]]
-[connection signal="visibility_changed" from="Info" to="." method="position_message"]
-[connection signal="resized" from="NoticeStone" to="." method="position_message"]
-[connection signal="visibility_changed" from="NoticeStone" to="." method="position_message"]
-[connection signal="resized" from="EnemyPhaseStone" to="." method="position_message"]
-[connection signal="visibility_changed" from="EnemyPhaseStone" to="." method="position_message"]
+[connection signal="timeout" from="ArenaNoticeTimer" to="." method="refresh_arena_message"]
+[connection signal="summary_changed" from="BattleJournal" to="." method="refresh_arena_message"]
 [connection signal="minimum_size_changed" from="EnemyStatuses/EffectTooltip" to="EnemyStatuses/EffectTooltip" method="reset_size"]
 [connection signal="minimum_size_changed" from="TurnForecast/Rows" to="TurnForecast" method="reset_size" flags=1]
 

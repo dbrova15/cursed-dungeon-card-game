@@ -69,6 +69,11 @@ attack_total_extension = 9
 mulligan_free_style = SubResource("mulligan_free")
 mulligan_paid_style = SubResource("mulligan_paid")
 borderless_cost_style = SubResource("borderless_cost")
+full_art_card_ids = PackedStringArray("rest", "vow")
+full_art_title_offsets = Vector2(6, 28)
+full_art_picture_top = 31.0
+full_art_badge_lift = 5.0
+full_art_footer_tops = Dictionary[String, float]({"rest": 138.0})
 
 [node name="MulliganPrice" type="Panel" parent="."]
 visible = false

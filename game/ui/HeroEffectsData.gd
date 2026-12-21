@@ -45,11 +45,8 @@ static func ritual_warning(battle: DungeonBattle, forecast: Dictionary, result: 
 	if not spec.has("status"):
 		return {}
 	var metric := Metrics.metric("health", "", timing, {}, Effects.CLOCK, "planning.enemy_ritual")
-	metric.localized_detail = ritual_detail.bind(timing, spec)
+	metric.localized_detail = BattleEffectText.preparation_details.bind(battle, spec, timing)
 	return metric
-
-static func ritual_detail(timing: String, spec: Dictionary) -> String:
-	return Localization.text(timing, {"effect": BattleEffectText.preparation(spec)})
 
 static func battle_conditions(battle: DungeonBattle, result: DungeonBattle.TurnResult) -> Array[Dictionary]:
 	var effects: Array[Dictionary] = []
@@ -61,12 +58,7 @@ static func battle_conditions(battle: DungeonBattle, result: DungeonBattle.TurnR
 			continue
 		var entry := Metrics.metric(STATUS_ICONS[id], BattleEffectText.state_amount(battle, id),
 			"effect_f." + id, {}, "" if active > 0 else "◷", "planning.short." + id)
-		var details: Array[Callable] = []
-		if active > 0:
-			details.append(BattleEffectText.state_line.bind(battle, id, "active", active))
-		if pending > 0:
-			details.append(BattleEffectText.state_line.bind(battle, id, "pending", pending))
-		entry.localized_detail = Metrics.detail_lines.bind(details)
+		entry.localized_detail = BattleEffectText.state_details.bind(battle, id, active, pending)
 		effects.append(entry)
 	if battle.first_hit_reduction > 0:
 		effects.append(Metrics.metric("block", "−%d" % battle.first_hit_reduction, "status.endurance",
