@@ -7,7 +7,7 @@ uniform sharpness, uniform texture density, excessive micro-detail, excessive vi
 extra or missing fingers, duplicated fingers, fused hands, malformed grip, fingers through objects, twisted wrists, duplicated limbs, extra limbs, two left hands, two right hands, two left feet, two right feet, reversed knees, twisted ankles, dislocated joints, impossible pose, floating feet, incorrect weight distribution, broken anatomy, incorrect limb connections
 
 [ARMOR, WEAPONS AND CLOTH]
-nonfunctional armor, fused armor plates, impossible articulation, excessive armor segmentation, oversized joints, decorative metal fragments, broken crossguard, malformed sword grip, floating equipment, weapon intersecting body, cape intersecting armor, implausible fabric attachments, excessive tiny folds, excessive embroidery, weightless cloth
+nonfunctional armor, fused armor plates, impossible articulation, excessive armor segmentation, oversized joints, decorative metal fragments, broken crossguard, malformed sword grip, floating equipment, weapon intersecting body, cape intersecting armor, implausible fabric attachments, excessive tiny folds, excessive embroidery, weightless cloth, unintended all-over fraying, loose threads or tears on intact hems, mechanically repeated sawtooth edges, unintended uniform fringe unrelated to the specified wear or damage
 
 [ENVIRONMENT]
 contradictory vanishing points, floating stones, impossible arches, inconsistent gate geometry, excessive distant architectural detail, equally sharp foreground and background, artificial symmetric root growth, spiral roots, tangled wire-like vines, repeated cracks, excessive surface damage, uniform haze flattening the scene

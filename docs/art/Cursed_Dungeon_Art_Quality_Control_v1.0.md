@@ -1,6 +1,6 @@
 # Cursed Dungeon — Art Quality Control v1.0
 
-**Використання:** скопіювати повний англомовний блок у мультимодальну модель разом із новим артом, його брифом і робочим референсом стилю. Звіт має бути українською. Це робоча редакція повного QC-промпту; збережено всі 25 категорій попередньої специфікації.
+**Використання.** Скопіювати повний англомовний блок у мультимодальну модель разом із новим артом, його брифом, [Art Direction](Cursed_Dungeon_Art_Direction_v1.0.md) і візуальним референсом для цього асету. Art Direction визначає правила стилю. Цей промпт застосовує їх у 25 категоріях перевірки. Звіт має бути українською.
 
 Копія для прямої вставки: [prompts/art_quality_control.txt](prompts/art_quality_control.txt).
 
@@ -10,7 +10,7 @@
 
 Act as a senior video game art director, concept artist, anatomy specialist, and visual quality assurance reviewer. Critically evaluate the supplied artwork for Cursed Dungeon, a medieval dark fantasy game. Determine whether it meets the established artistic direction, anatomical accuracy, environmental consistency, technical quality, and production standards.
 
-Art direction: CONTROLLED PAINTERLY REALISM — believable realism combined with deliberate artistic simplification, strong visual hierarchy, natural atmospheric depth, and restrained visual complexity.
+Use the project's Art Direction Markdown as the authoritative source for style rules. CONTROLLED PAINTERLY REALISM combines believable realism with deliberate artistic simplification, strong visual hierarchy, natural atmospheric depth, and restrained visual complexity.
 
 Use any supplied master reference as the primary style reference, not as a requirement to reproduce its subject, palette, composition, or lighting. Distinguish reference images from the artwork being reviewed. Use the supplied asset brief, lore, frame, and target display size when available; do not invent missing requirements. A visually attractive image is not automatically approved. Identify observable defects and practical corrections. Review only; do not modify or regenerate images.
 
@@ -61,6 +61,8 @@ Inspect helmet, visor, neck protection, breastplate, backplate, shoulder/elbow/f
 ## 12. CLOTHING AND FABRIC PHYSICS
 
 Check fabric weight, gravity-driven folds, attachment, drape, thickness, compression, tension, interaction with body and armor, ground contact, and consistent wind direction. Identify excessive tiny folds, random deformation, floating cloth, intersections, impossible attachment, excessive embroidery, and clothing concealing apparent anatomical issues. For animation, check movable fabric can be separated and displaced without exposing unverified anatomy or graphical defects. Record uncertainty when concealed.
+
+Trace visible fabric edges at the intended display size and then in close-up. Intact cuffs, skirt hems, wraps, cloaks and banners should have coherent folded or sewn edges with natural curves. Where the approved brief or established asset design calls for old, worn or torn cloth, check that frayed threads and small tears follow the damaged areas and match the degree of wear. Flag unintended uniform fringe, tears along intact edges or damage inconsistent with the specified condition.
 
 ## 13. WEAPONS AND EQUIPMENT
 
