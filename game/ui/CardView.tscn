@@ -2,6 +2,7 @@
 [ext_resource type="Script" path="res://game/ui/BattleCard.gd" id="card"]
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="Script" path="res://game/ui/CardEffects.gd" id="effects"]
+[ext_resource type="Script" path="res://game/ui/IntentCardSymbols.gd" id="intent_symbols"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_effects.svg" id="effect_icons"]
 
 [sub_resource type="AtlasTexture" id="forecast_shield"]
@@ -32,6 +33,8 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxEmpty" id="borderless_cost"]
 
 [sub_resource type="StyleBoxFlat" id="mulligan_free"]
 bg_color = Color(0.102, 0.103, 0.078, 1)
@@ -65,6 +68,7 @@ script = ExtResource("card")
 attack_total_extension = 9
 mulligan_free_style = SubResource("mulligan_free")
 mulligan_paid_style = SubResource("mulligan_paid")
+borderless_cost_style = SubResource("borderless_cost")
 
 [node name="MulliganPrice" type="Panel" parent="."]
 visible = false
@@ -161,7 +165,7 @@ offset_bottom = 1.0
 mouse_filter = 2
 color = Color(0.396, 0.357, 0.255, 1)
 
-[node name="Effects" type="HBoxContainer" parent="Footer"]
+[node name="Effects" type="HBoxContainer" parent="Footer" node_paths=PackedStringArray("intent_symbols")]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 1.0
@@ -169,6 +173,17 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 alignment = 1
 script = ExtResource("effects")
+intent_symbols = NodePath("../IntentSymbols")
+
+[node name="IntentSymbols" type="Control" parent="Footer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+mouse_filter = 2
+script = ExtResource("intent_symbols")
 
 [node name="AttackTotalRule" type="ColorRect" parent="Footer"]
 visible = false
@@ -223,6 +238,14 @@ theme_override_colors/font_color = Color(0.913725, 0.796078, 0.494118, 1)
 theme_override_font_sizes/font_size = 14
 vertical_alignment = 1
 
+[node name="RewardHighlight" type="Panel" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"RewardSelection"
+
 [node name="LandingGlint" type="Panel" parent="."]
 visible = false
 show_behind_parent = true
@@ -270,7 +293,7 @@ theme_override_styles/panel = SubResource("badge")
 [node name="Metrics" type="HBoxContainer" parent="Forecast"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="Damage" type="Label" parent="Forecast/Metrics"]
@@ -278,6 +301,27 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
+
+[node name="Empower" type="HBoxContainer" parent="Forecast/Metrics"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Divider" type="ColorRect" parent="Forecast/Metrics/Empower"]
+custom_minimum_size = Vector2(1, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.318, 0.286, 0.196, 1)
+
+[node name="Value" type="Label" parent="Forecast/Metrics/Empower"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.913725, 0.796078, 0.494118, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Block" type="HBoxContainer" parent="Forecast/Metrics"]
 visible = false

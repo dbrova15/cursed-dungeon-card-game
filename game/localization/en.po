@@ -53,7 +53,7 @@ msgid "card.defend.tooltip"
 msgstr "Gain 5 block. It absorbs damage from the enemy’s action in this exchange."
 
 msgid "card.discard_only"
-msgstr "Discard only"
+msgstr "Cannot be played"
 
 msgid "card.empowered_defend.description"
 msgstr "Gain 8 block."
@@ -248,30 +248,40 @@ msgstr "Vs. attack"
 msgid "effect.carry"
 msgstr "carry block"
 
+msgid "effect.carry_limit"
+msgstr "up to {amount}"
+
 #. Короткий підпис у нижній частині карти.
 msgid "effect.discard_only"
-msgstr "discard only"
+msgstr "cannot be played"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_attack"
-msgstr "this turn"
+msgstr "next\nattack"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_turn"
 msgstr "next turn"
+
+#. Timing label on Dark Ritual.
+msgid "effect.after_attack"
+msgstr "after attack"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.no_attacks"
 msgstr "no attacks"
 
 msgid "effect.one_attack"
-msgstr "1 attack only"
+msgstr "1 attack card"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.on_survival"
 msgstr "if alive"
 
 #. Короткий підпис у нижній частині карти.
+msgid "effect.full_hp"
+msgstr "Full HP"
+
 msgid "effect.now"
 msgstr "now"
 
@@ -293,7 +303,7 @@ msgstr "pick a card"
 
 #. Короткий підпис у нижній частині карти нагороди.
 msgid "effect.first_hit"
-msgstr "first hit"
+msgstr "enemy’s first hit\neach battle"
 
 #. Короткий підпис другого ефекту карти атаки.
 msgid "effect.attack_broken_stance"
@@ -312,9 +322,6 @@ msgid "effect.attack_laceration"
 msgstr "HP ×{ticks}\non HP loss"
 
 #. Короткий підпис другого ефекту карти атаки.
-msgid "effect.attack_disrupt_preparation"
-msgstr "cancel prep"
-
 msgid "enemy_intro.continue"
 msgstr "To Battle"
 
@@ -548,7 +555,7 @@ msgid "help.card_marks.link"
 msgstr "Card Symbols"
 
 msgid "help.card_marks.body"
-msgstr "{hero} A blue circle marks an effect on the hero.\n{enemy} A copper diamond marks an effect on the enemy. + and − show changes. The line separates effects.\n\nSword — damage, shield — block, pale diamond — energy, arrow — carried block. Flame — Blight, heart — HP, cross — healing, card stack — draw or removal.\n{clock} — delay, recurring effect, or preparation. {conditional} — condition below the number. {clock}{conditional} — both. {protected} by the Priest — protection or temporary immunity.\n\n“On HP loss” means the hit takes at least 1 HP after block. On Piercing Strike, +25% boosts the hero’s later attacks. On Injuring Strike, −20% reduces the damage the enemy deals. HP ×2 means two separate HP losses. A sword with × and “cancel prep” cancels the enemy’s preparation.\nOn Forbidden Ritual, the heart shows the HP cost and the flame marked “from deck” shows how many Blight cards are removed. “Pick a card” prompts you to choose a card to remove."
+msgstr "A [color=#{hero_color}]blue icon[/color] marks an effect on the hero.\nA [color=#{enemy_color}]copper icon[/color] marks an effect on the enemy. + and − show changes. The line separates effects.\n\nSword — damage, shield — block, pale diamond — energy, arrow — carried block. Flame — Blight, heart — HP, cross — healing, card stack — draw or removal. A curved arrow by card draw means the start of the next turn.\n{clock} — delay, recurring effect, or preparation. {conditional} — a conditional effect. The card tooltip explains the condition. {clock}{conditional} — both. {protected} by the Priest — protection or temporary immunity.\n\n“On HP loss” means the hit takes at least 1 HP after block. On Piercing Strike, +25% boosts the hero’s later attacks. On Injuring Strike, −20% reduces the damage the enemy deals. HP ×2 means two separate HP losses. × with “Preparation” cancels the enemy’s preparation. The base intent still resolves.\nOn Forbidden Ritual, the heart shows the HP cost and the flame marked “from deck” shows how many Blight cards are removed. “Pick a card” prompts you to choose a card to remove.\n\nOn enemy intents, a gold ↑ next to damage means the number already includes the increase. The intent tooltip explains why. A gold + value in a prepared attack’s forecast shows its total active bonuses from Vow, Lunge, and Oath Strike. The attack tooltip lists each bonus separately. The curved arrow marks the next turn. An arrow with a sword means the enemy’s next attack, and an arrow with 1 means its first hit. A cracked shield means “on HP loss.” Two swords show separate hits in order. For other double attacks, 2× indicates two hits that deal the same damage. The shield with ½ beneath the second sword means the hero’s remaining block is halved and rounded down before that hit. A clock with a number gives the duration in exchanges. ×2 by HP loss means two ticks. On Dark Ritual, rot triggers after the enemy’s next attack. On Touch of Darkness, it starts with the next exchange."
 
 msgid "help.hud.body"
 msgstr "Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."

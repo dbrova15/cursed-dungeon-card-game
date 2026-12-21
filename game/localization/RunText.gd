@@ -32,7 +32,7 @@ static func effect_summary(values: Dictionary) -> String:
 	if values.has("reward"):
 		lines.append(Localization.text("choice.reward"))
 	if values.has("first_hit_reduction"):
-		lines.append(Localization.text("choice.first_hit", {"damage": values.first_hit_reduction}))
+		lines.append(Localization.text("choice.first_hit", {"damage": int(values.first_hit_reduction)}))
 	return "\n".join(lines) if not lines.is_empty() else Localization.text("choice.none")
 
 static func notices(records: Array[Dictionary]) -> String:

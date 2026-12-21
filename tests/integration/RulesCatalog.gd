@@ -87,12 +87,24 @@ func verify_card_marks(rules: ScrollContainer) -> void:
 		check(shortcut.text == expected_title and heading.text == expected_title and rules.has_focus()
 			and absf(legend.get_global_rect().position.y - rules.get_global_rect().position.y) <= 2.0,
 			"Зміст відкриває перекладений розділ позначок карт (%s)" % locale)
-		check(body.bbcode_enabled and body.text.count("[color=") == 2
-			and "●" in visible_text and "◆" in visible_text and "◷?" in visible_text and "▣" in visible_text,
-			"Довідка показує обидві мітки цілі й значки часу, умови та печатки (%s)" % locale)
+		var hero_icon := "Блакитна піктограма" if ukrainian else "blue icon"
+		var enemy_icon := "Мідна піктограма" if ukrainian else "copper icon"
+		check(body.bbcode_enabled and "[color=#a6ceff]" + hero_icon in body.text
+			and "[color=#f2a28b]" + enemy_icon in body.text
+			and "●" not in visible_text and "◆" not in visible_text and "◷?" in visible_text and "▣" in visible_text,
+			"Довідка пояснює кольори піктограм і значки часу, умови та печатки (%s)" % locale)
 		check(("при пробитті" if ukrainian else "on hp loss") in visible_text.to_lower()
 			and "+25%" in visible_text and "−20%" in visible_text and "1 HP" in visible_text,
 			"Приклади пояснюють відсотки, ціль і умову втрати HP (%s)" % locale)
+		check(("× «Підготовка»" if ukrainian else "× with “Preparation”") in visible_text
+			and ("Базовий намір виконується" if ukrainian else "The base intent still resolves") in visible_text,
+			"Правила пояснюють скасування підготовки й виконання базового наміру (%s)" % locale)
+		check(("↑ біля шкоди" if ukrainian else "↑ next to damage") in visible_text
+			and ("посилення вже враховано" if ukrainian else "already includes the increase") in visible_text,
+			"Правила пояснюють, що золота стрілка позначає вже враховане посилення (%s)" % locale)
+		check(("Щит ½ під другим мечем" if ukrainian else "The shield with ½ beneath the second sword") in visible_text
+			and ("округленням униз" if ukrainian else "halved and rounded down") in visible_text,
+			"Правила пояснюють позначку пролому між двома ударами (%s)" % locale)
 
 func verify_wide_categories(catalog: Control) -> void:
 	var tabs: HBoxContainer = catalog.get_node("%CategoryTabs")

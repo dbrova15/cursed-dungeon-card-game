@@ -4,6 +4,8 @@ signal action(key: String, value: Variant, version: int)
 const PreparedCards := preload("res://game/ui/PreparedCardsData.gd")
 const HeroEffects := preload("res://game/ui/HeroEffectsData.gd")
 const Card := preload("res://game/ui/CardView.tscn")
+const INFECTED_WHISPER_ID := "enemy_catacomb_whisper_infected_whisper"
+const ROT_WAVE_ID := "enemy_catacomb_whisper_rot_wave"
 const Phase := DungeonRun.Phase
 const PHASE_LABELS := [
 	"menu.title", "phase.intent", "phase.mulligan", "phase.play", "phase.escape",
@@ -252,10 +254,23 @@ func display_battle(run: DungeonRun) -> void:
 	show_draw_stack(draw_count)
 	intent_card.visible = not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY]
 	if intent_card.visible:
+		var art_id := intent_art_id(b)
+		var base := b.intent.duplicate(true)
 		var response := b.announced_response().duplicate(true)
-		var detail := BattleEffectText.intent_detail.bind(run.face, b.intent.duplicate(true), response,
-			b.enemy.seal, b.seal, b.prepared_bonus())
-		intent_card.show_localized_card(intent_art_id(b), ContentText.intent.bind(b.enemy.id, b.intent_slot), detail, -1, response)
+		var whisper_blight := art_id in [INFECTED_WHISPER_ID, ROT_WAVE_ID]
+		var displayed_blight := 0
+		if whisper_blight:
+			var blight_key := "corruption_on_hit" if art_id == ROT_WAVE_ID else "corruption_on_survival"
+			displayed_blight = maxi(0, int(response[blight_key]) - int(b.ignore_corruption))
+			if art_id == ROT_WAVE_ID:
+				base.corruption_on_hit = displayed_blight
+				response.corruption_on_hit = displayed_blight
+		var detail := BattleEffectText.intent_detail.bind(run.face, base, response, b.enemy.seal, b.seal, b.prepared_bonus())
+		if whisper_blight:
+			if b.ignore_corruption:
+				detail = BattleText.join.bind(detail, Localization.text.bind("status.whisper"))
+			response = response.merged({"displayed_blight": displayed_blight})
+		intent_card.show_localized_card(art_id, ContentText.intent.bind(b.enemy.id, b.intent_slot), detail, -1, response)
 	var active_turn := not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY, Phase.ESCAPE]
 	var planning: bool = run.phase == Phase.PLAY and arena.enabled
 	var forecast := BattlePreview.calculate(b, [], true) if planning else {}

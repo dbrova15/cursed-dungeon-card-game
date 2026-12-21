@@ -101,7 +101,7 @@ func add_reward(id: String, offer_number: int, face_down: bool) -> void:
 		if id == revealed_reward:
 			card.toggle_mode = true
 			card.set_pressed_no_signal(true)
-			card.set_selection_highlight(true)
+			card.show_reward_highlight()
 		return
 	var summary := Label.new()
 	BattleText.bind(summary, &"text", detail)

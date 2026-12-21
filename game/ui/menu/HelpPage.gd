@@ -27,15 +27,13 @@ func _ready() -> void:
 		shortcut.pressed.connect(go_to_topic.bind(topic))
 		shortcut.focus_entered.connect(remember_rules_focus.bind(shortcut))
 	rules.focus_entered.connect(remember_rules_focus.bind(rules))
-	var cell := Effects.CELL.instantiate()
 	card_mark_symbols = {
-		"hero": legend_badge(cell.get_node("Content/Metric/Icon/HeroTarget")),
-		"enemy": legend_badge(cell.get_node("Content/Metric/Icon/EnemyTarget")),
+		"hero_color": Effects.HERO_COLOR.to_html(false),
+		"enemy_color": Effects.ENEMY_COLOR.to_html(false),
 		"clock": Effects.CLOCK,
 		"conditional": Effects.CONDITIONAL,
 		"protected": Effects.PROTECTED,
 	}
-	cell.free()
 	localize()
 
 func _notification(what: int) -> void:
@@ -57,9 +55,6 @@ func localize() -> void:
 		sections.get_node("Topics/" + topic).text = Localization.text(key + ".link")
 	apply_example("Strike", "strike")
 	apply_example("Defend", "defend")
-
-func legend_badge(badge: Label) -> String:
-	return "[color=#%s]%s[/color]" % [badge.get_theme_color("font_color").to_html(false), badge.text]
 
 func apply_example(node_name: String, card_id: String) -> void:
 	var row := sections.get_node("Examples/%s/Row" % node_name)

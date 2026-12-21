@@ -164,8 +164,10 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	battle.deck.hand.assign(["strike", "lunge", "dark_resolve", "vow"])
 	main.refresh()
 	await tree.process_frame
-	var intent_block: Control = hud.intent_card.get_node("Footer/Effects").get_child(1)
-	check.call(battle.block == 0 and intent_block.get_node("Content/Metric/Icon/Marker").text == "◷"
+	var symbols: Control = hud.intent_card.get_node("Footer/IntentSymbols")
+	check.call(battle.block == 0 and symbols.visible and symbols.metrics.size() == 2
+		and symbols.metrics[1].icon == "block" and symbols.metrics[1].value == str(int(battle.intent.block))
+		and symbols.metrics[1].tags == ["arrow"] and symbols.markers_beside_values()
 		and "після виконання" in hud.enemy_statuses.tooltip_text and "Активний" not in hud.enemy_statuses.tooltip_text,
 		"Прикритий удар відділяє запланований блок піктограмою та підказкою")
 	var one_status_height: float = hud.enemy_statuses.size.y
@@ -287,13 +289,20 @@ func verify_intent_markers(main: Node, hud: Control) -> void:
 		run.face = face
 		run.finish_roll(run.roll_id)
 		main.refresh()
-		var metrics: Control = hud.intent_card.get_node("Footer/Effects")
-		var effect: Control = metrics.get_child(1)
-		var texture: AtlasTexture = effect.get_node("Content/Metric/Icon").texture
-		check.call(metrics.get_child_count() == 2 and texture.region.position.x == 80
-			and effect.get_node("Content/Metric/Icon/Marker").text == "?"
-			and "Перша карта Скверни" in hud.enemy_statuses.tooltip_text,
-			"Намір Шепоту %d показує умовну Скверну й готовність захисту" % face)
+		var symbols: Control = hud.intent_card.get_node("Footer/IntentSymbols")
+		var protection := Localization.text("status.whisper")
+		if run.battle.intent_slot == 0:
+			check.call(symbols.visible and symbols.metrics == [
+				{"icon": "damage", "value": "6", "target": "", "tags": []},
+			] and protection in hud.intent_card.tooltip_text and protection in hud.enemy_statuses.tooltip_text,
+				"Заражений шепіт показує лише шкоду, а підказки пояснюють активний захист")
+			continue
+		var wave_damage := EnemyIntent.damage_text(run.battle.announced_response())
+		check.call(symbols.visible and symbols.metrics == [
+			{"icon": "damage", "value": wave_damage, "target": "", "tags": []},
+			{"icon": "corruption", "value": "+1", "target": "hero", "tags": ["crack"]},
+		] and protection in hud.intent_card.tooltip_text and protection in hud.enemy_statuses.tooltip_text,
+			"Хвиля гниття показує +1 при пробитті, коли захист готовий")
 	run.encounter("enemy_fallen_acolyte")
 	run.face = 5
 	run.finish_roll(run.roll_id)
@@ -931,7 +940,10 @@ func revealed_rewards(panel: Control, chosen: int) -> bool:
 	for column: VBoxContainer in panel.rewards.get_children():
 		var card := column.get_child(0) as Button
 		var picture := card.get_node_or_null("Picture") as TextureRect
-		if picture == null or picture.texture == null or card.button_pressed != (column.get_index() == chosen) \
+		var highlight: Panel = card.get_node("RewardHighlight")
+		var is_chosen := column.get_index() == chosen
+		if picture == null or picture.texture == null or card.button_pressed != is_chosen \
+				or highlight.visible != is_chosen or card.modulate != Color.WHITE \
 				or card.focus_mode != Control.FOCUS_NONE:
 			return false
 	return true
@@ -942,7 +954,7 @@ func verify_reward_art(main: Node, panel: Control) -> void:
 		"purified_vow": [["−3", ""], ["−1", "вибір карти"]],
 		"purification_scroll": [["−1", "з колоди"]],
 		"forbidden_ritual": [["−4", ""], ["−1", "з колоди"]],
-		"endurance_mark": [["−2", "перший удар"]],
+		"endurance_mark": [["−2", "перший удар ворога\nу кожному бою"]],
 	}
 	var groups := [
 		["empowered_defend", "restrained_step"],
@@ -971,8 +983,8 @@ func verify_reward_art(main: Node, panel: Control) -> void:
 			if id in ["rest", "bitter_potion"]:
 				var summary: Label = column.get_child(1)
 				check.call("0 HP" in summary.text, "Нуль лікування при 32 HP · " + id)
-			elif id == "dark_resolve":
-				verify_draw_caption(column.get_child(0))
+			elif id in ["dark_resolve", "step_back", "restrained_step"]:
+				verify_reward_draw_symbols(column.get_child(0), id)
 			elif expected_marks.has(id):
 				check.call(reward_marks_match(column.get_child(0), expected_marks[id]),
 					"На лиці нагороди видно всі позначки · " + id)
@@ -999,15 +1011,18 @@ func reward_marks_match(card: Control, expected: Array) -> bool:
 			return false
 	return true
 
-func verify_draw_caption(card: Control) -> void:
+func verify_reward_draw_symbols(card: Control, id: String) -> void:
 	var footer: Control = card.get_node("Footer")
-	var effects: Control = footer.get_node("Effects")
-	var draw_cell: Control = effects.get_child(0)
-	var draw_label: Label = draw_cell.get_node("Content/Caption")
-	var blight_label: Label = effects.get_child(1).get_node("Content/Caption")
-	var draw_icon: TextureRect = draw_cell.get_node("Content/Metric/Icon")
-	var draw_bounds := draw_label.get_global_rect()
-	var blight_bounds := blight_label.get_global_rect()
-	check.call(draw_icon.visible and draw_icon.texture != null and draw_label.text == "наст. хід"
-		and blight_label.text == "зараз" and footer.get_global_rect().encloses(draw_bounds.merge(blight_bounds))
-		and not draw_bounds.intersects(blight_bounds), "Підписи добору карт і Скверни не накладаються")
+	var symbols: Control = footer.get_node("IntentSymbols")
+	var picture: Control = card.get_node("Picture")
+	var draw_index := 1 if id == "restrained_step" else 0
+	var expected_count := 1 if id == "step_back" else 2
+	var expected_amount := "+1" if id == "restrained_step" else "+2"
+	var expected_condition := "без атак" if id == "restrained_step" else ""
+	check.call(symbols.visible and symbols.metrics.size() == expected_count
+		and symbols.metrics[draw_index].icon == "draw" and symbols.metrics[draw_index].value == expected_amount
+		and symbols.metrics[draw_index].tags == ["arrow"] and symbols.markers_beside_values()
+		and symbols.condition_caption(symbols.metrics[draw_index]) == expected_condition
+		and symbols.contents_fit() and is_equal_approx(picture.size.y, 83.0)
+		and footer.get_global_rect().encloses(symbols.get_global_rect()),
+		"Позначка наступного добору й повна ілюстрація на лиці нагороди · " + id)
