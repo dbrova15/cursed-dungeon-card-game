@@ -15,6 +15,7 @@ const Phase := DungeonRun.Phase
 @onready var heading: Label = %Heading
 @onready var event_body: HBoxContainer = %EventBody
 @onready var event_art: TextureRect = %EventArt
+@onready var event_tutorial_hint: Label = %EventTutorialHint
 @onready var event_description: Label = %Description
 @onready var event_choices: VBoxContainer = %Choices
 @onready var forced_event: VBoxContainer = %ForcedEvent
@@ -157,6 +158,9 @@ func render_event_context(run: DungeonRun) -> Dictionary:
 
 func render_event(run: DungeonRun) -> Button:
 	var event := render_event_context(run)
+	event_tutorial_hint.visible = run is TutorialRun and event.id == "dim_stream"
+	if event_tutorial_hint.visible:
+		BattleText.message(event_tutorial_hint, "tutorial.stream_choice")
 	BattleText.bind(event_description, &"text", ContentText.field.bind("event", event.id, "description"))
 	forced_event.visible = run.needs_forced_event_confirmation()
 	event_choices.visible = not forced_event.visible

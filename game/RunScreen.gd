@@ -39,7 +39,8 @@ func get_pause_slot() -> Control:
 	return hud.pause_slot
 
 func has_unfinished_run() -> bool:
-	return run.phase not in [DungeonRun.Phase.WON, DungeonRun.Phase.LOST]
+	return run.phase not in [DungeonRun.Phase.WON, DungeonRun.Phase.LOST] \
+		and not (run is TutorialRun and run.is_complete())
 
 func prepare_for_pause() -> void:
 	$Board.set_sound_paused(true)
@@ -79,7 +80,9 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 		resolving = true
 		await hud.deck_motion.returns_finished
 		resolving = false
-	if key == "main_menu" and run.phase in [DungeonRun.Phase.WON, DungeonRun.Phase.LOST]:
+	var can_return_to_menu: bool = run.phase in [DungeonRun.Phase.WON, DungeonRun.Phase.LOST] \
+		or (run is TutorialRun and run.is_complete())
+	if key == "main_menu" and can_return_to_menu:
 		main_menu_requested.emit()
 		return
 	if key == "end" and run.phase == DungeonRun.Phase.PLAY:
@@ -178,10 +181,10 @@ func refresh() -> void:
 	run_audio.present(run)
 	var pending_roll := run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id
 	if pending_roll and run.battle.round_number == 0 and introduced_roll != run.roll_id:
-		var auto_dismiss := introduced_roll >= 0
+		var auto_dismiss := introduced_roll >= 0 or run is TutorialRun
 		introduced_roll = run.roll_id
 		var enemy_id: String = run.battle.enemy.id
-		enemy_intro.present(enemy_id, hud.enemy_portrait(enemy_id), auto_dismiss)
+		enemy_intro.present(enemy_id, hud.enemy_portrait(enemy_id), auto_dismiss, run is TutorialRun)
 	if enemy_intro.visible:
 		hud.set_battle_modal_open(true)
 		return

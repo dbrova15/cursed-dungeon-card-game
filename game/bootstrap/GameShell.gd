@@ -139,17 +139,32 @@ func show_run_start_error() -> void:
 		pause_menu.show()
 		pause_menu.show_start_error()
 
-func prepare_battle(character_id: String) -> RunScreen:
+func prepare_battle(character_id: String, tutorial := false) -> RunScreen:
 	if not GameRoot.ready_to_play or not Registry.is_character_available_in_demo(character_id):
 		return null
 	var next := RunScene.instantiate() as RunScreen
 	next.hide()
+	if tutorial:
+		next.run = TutorialRun.new()
 	add_child(next)
-	if not next.start_new_run(DEMO_DIFFICULTY, randi(), character_id):
+	var seed_value := 0 if tutorial else randi()
+	if not next.start_new_run(DEMO_DIFFICULTY, seed_value, character_id):
 		remove_child(next)
 		next.queue_free()
 		return null
 	return next
+
+func open_tutorial() -> void:
+	if battle == null and intro == null and startup_layer == null and menu.visible and not quitting:
+		if not launch_tutorial():
+			menu.show_start_error()
+
+func launch_tutorial() -> bool:
+	var next := prepare_battle(CharacterCatalog.DEFAULT_ID, true)
+	if next == null:
+		return false
+	install_battle(next)
+	return true
 
 func install_battle(next: RunScreen) -> void:
 	remove_battle()
@@ -237,7 +252,12 @@ func do_pause_transition(action: StringName) -> void:
 	if not pause_menu.visible or battle == null or intro != null or quitting:
 		return
 	match action:
-		&"restart": show_intro(battle.run.archetype_id)
+		&"restart":
+			if battle.run is TutorialRun:
+				if not launch_tutorial():
+					pause_menu.show_start_error()
+			else:
+				show_intro(battle.run.archetype_id)
 		&"return": return_to_menu()
 		&"quit": quit_application()
 

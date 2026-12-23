@@ -77,6 +77,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Налаштування"
 
+[node name="Tutorial" type="Button" parent="Home/Frame/Padding/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Навчання"
+
 [node name="ExitDivider" type="HSeparator" parent="Home/Frame/Padding/Stack"]
 layout_mode = 2
 mouse_filter = 2
@@ -153,6 +160,7 @@ text = "Назад"
 
 [connection signal="pressed" from="Home/Frame/Padding/Stack/NewGame" to="." method="request_start"]
 [connection signal="pressed" from="Home/Frame/Padding/Stack/OpenSettings" to="." method="open_settings"]
+[connection signal="pressed" from="Home/Frame/Padding/Stack/Tutorial" to="." method="request_tutorial"]
 [connection signal="pressed" from="Home/Frame/Padding/Stack/OpenHelp" to="." method="open_help"]
 [connection signal="pressed" from="Submenu/Frame/Padding/Stack/Back" to="." method="go_back"]
 [connection signal="pressed" from="Home/Frame/Padding/Stack/QuitGame" to="." method="request_quit"]

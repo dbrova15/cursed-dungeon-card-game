@@ -29,6 +29,9 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/sword_swing_short.wav" id="sword_swing"]
 
 [ext_resource type="PackedScene" path="res://game/ui/HeroEffectsView.tscn" id="hero_effects"]
+[ext_resource type="Script" path="res://game/ui/TutorialSpotlight.gd" id="tutorial_spotlight"]
+[ext_resource type="Script" path="res://game/ui/TutorialHintPanel.gd" id="tutorial_hint_panel"]
+[ext_resource type="Shader" path="res://game/ui/TutorialSpotlight.gdshader" id="tutorial_spotlight_shader"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
@@ -57,6 +60,10 @@ border_width_bottom = 1
 border_color = Color(0.43, 0.37, 0.26, 1)
 
 [sub_resource type="StyleBoxEmpty" id="forecast_row_surface"]
+
+[sub_resource type="ShaderMaterial" id="tutorial_spotlight_mask"]
+resource_local_to_scene = true
+shader = ExtResource("tutorial_spotlight_shader")
 
 [node name="HUD" type="Control"]
 anchor_right = 1.0
@@ -872,6 +879,38 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.008, 0.007, 0.006, 0.66)
+
+[node name="TutorialLayer" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Spotlight" type="ColorRect" parent="TutorialLayer"]
+visible = false
+material = SubResource("tutorial_spotlight_mask")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("tutorial_spotlight")
+
+[node name="Hint" type="Panel" parent="TutorialLayer" node_paths=PackedStringArray("combat_bounds")]
+visible = false
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("tutorial_hint_panel")
+combat_bounds = NodePath("../../MessageStone")
+
+[node name="Info" type="Label" parent="TutorialLayer/Hint"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 3.0
+offset_right = -12.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="EndingCenter" type="CenterContainer" parent="."]
 anchor_right = 1.0

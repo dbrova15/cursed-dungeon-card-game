@@ -89,6 +89,15 @@ size_flags_vertical = 3
 theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
+[node name="TutorialHint" type="Label" parent="Center/Panel/Insets/Body/Details"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.906, 0.816, 0.631, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
 [node name="ContinueButton" type="Button" parent="Center/Panel/Insets/Body/Details"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(174, 48)

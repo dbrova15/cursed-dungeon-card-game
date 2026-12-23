@@ -2094,3 +2094,89 @@ msgstr "English"
 
 msgid "settings.language_current"
 msgstr "✓ {language}"
+
+msgid "menu.tutorial"
+msgstr "Tutorial"
+
+msgid "tutorial.opening"
+msgid_plural "tutorial.opening.plural"
+msgstr[0] "The die picked the Guard’s intent. Swap one regular card for free or keep your hand."
+msgstr[1] "The die picked the Guard’s intent. Swap up to {count} regular cards for free or keep your hand."
+
+msgid "tutorial.guard"
+msgstr "Check the Guard’s intent. Prepare the highlighted card to block some of the damage."
+
+msgid "tutorial.attack"
+msgstr "Now prepare an attack. The forecast below the arena shows how much HP you and the enemy will lose."
+
+msgid "tutorial.resolve"
+msgstr "Check the forecast and select End Turn to play your prepared cards."
+
+msgid "tutorial.resolve_third"
+msgstr "You have 1 energy left. You can prepare a third card, or check the forecast and end your turn."
+
+msgid "tutorial.vow"
+msgstr "Vow gives 3 block and adds 3 damage to the first attack card prepared after it. Prepare Vow."
+
+msgid "tutorial.vow_attack"
+msgstr "Prepare an attack after Vow. Its bonus will appear in gold below the attack card."
+
+msgid "tutorial.vow_bonus"
+msgstr "The gold number includes Vow’s +3. Battle Stance leaves 6 block and prepares +4 for the Guard’s next attack."
+
+msgid "tutorial.reorder"
+msgstr "To give the attack +3 damage, return it to your hand and prepare it after Vow."
+
+msgid "tutorial.prepared_block"
+msgstr "The Guard has 6 block and a prepared +4 damage bonus. Play Lunge first: it deals 8 damage against block."
+
+msgid "tutorial.disrupt"
+msgstr "Break the Swing cancels the prepared +4 even through block. The Guard still makes its basic attack."
+
+msgid "tutorial.disrupted"
+msgstr "The forecast shows Disruption. The Guard deals 7 instead of 11 damage before your block. End your turn."
+
+msgid "tutorial.guard_complete"
+msgstr "Three turns with the Guard complete"
+
+msgid "tutorial.stream_next"
+msgstr "Next is the Dim Stream. Check the cost and outcome of each choice."
+
+msgid "tutorial.stream_choice"
+msgstr "Tip: Water restores missing HP. Drinking adds Blight even at full health. Going around has no effect."
+
+msgid "tutorial.enemy_intro"
+msgstr "Tip: This is your opponent. The die determines the enemy’s intent for the first turn."
+
+msgid "tutorial.menu_hint"
+msgstr "Return to the main menu to start the main game."
+
+msgid "tutorial.next"
+msgstr "Continue"
+
+msgid "tutorial.stream_drink"
+msgstr "After the stream · Restored {hp} HP · Blight +{blight}. Rolling the Whisper’s intent…"
+
+msgid "tutorial.stream_detour"
+msgstr "You went around the stream. Rolling the Whisper’s intent…"
+
+msgid "tutorial.wave"
+msgstr "Prepare Guard and end your turn. It blocks 5 of 9 damage. The remaining damage from Rot Wave adds Blight."
+
+msgid "tutorial.wave_blight"
+msgstr "The stream added Blight. Prepare Guard and end your turn. Any Rot Wave damage you don’t block adds another Blight card."
+
+msgid "tutorial.blight_hand"
+msgstr "Blight in your hand"
+
+msgid "tutorial.blight_hand_explanation"
+msgstr "Rot Wave added a Blight card to your deck. When drawn, Blight takes up a slot and can’t be played. Only four of the five cards in this hand are playable."
+
+msgid "tutorial.complete"
+msgstr "Tutorial complete"
+
+msgid "tutorial.wave_blocked"
+msgstr "Your block absorbed the wave. It added no Blight."
+
+msgid "tutorial.wave_applied"
+msgstr "The wave took HP. Blight +{count}."

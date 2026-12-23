@@ -1,6 +1,7 @@
 extends Control
 
 signal start_requested
+signal tutorial_requested
 signal quit_requested
 
 enum Page { HOME, SETTINGS, HELP }
@@ -10,6 +11,7 @@ enum Page { HOME, SETTINGS, HELP }
 @onready var settings := %Settings
 @onready var help := %Help
 @onready var new_game: Button = %NewGame
+@onready var tutorial: Button = %Tutorial
 @onready var back: Button = %Back
 
 var page := Page.HOME
@@ -30,6 +32,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func localize() -> void:
 	new_game.text = Localization.text("menu.new_game")
+	tutorial.text = Localization.text("menu.tutorial")
 	%OpenSettings.text = Localization.text("menu.settings")
 	%OpenHelp.text = Localization.text("menu.help")
 	%QuitGame.text = Localization.text("menu.quit")
@@ -46,6 +49,7 @@ func show_home() -> void:
 	home.show()
 	submenu.hide()
 	new_game.disabled = not GameRoot.ready_to_play
+	tutorial.disabled = new_game.disabled
 	localize()
 	var focus := last_home_action if last_home_action != null else new_game
 	if focus.disabled:
@@ -77,6 +81,10 @@ func show_page(next: Page, opener: Button) -> void:
 func request_start() -> void:
 	last_home_action = new_game
 	start_requested.emit()
+
+func request_tutorial() -> void:
+	last_home_action = tutorial
+	tutorial_requested.emit()
 
 func request_quit() -> void:
 	quit_requested.emit()

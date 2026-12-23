@@ -12,10 +12,12 @@ signal completed
 
 var enemy_id := ""
 var auto_dismiss := true
+var show_tutorial_hint := false
 
-func present(id: String, portrait: Texture2D, advance_automatically := true) -> void:
+func present(id: String, portrait: Texture2D, advance_automatically := true, tutorial := false) -> void:
 	enemy_id = id
 	auto_dismiss = advance_automatically
+	show_tutorial_hint = tutorial
 	%Portrait.texture = portrait
 	localize()
 	show()
@@ -40,6 +42,9 @@ func _notification(what: int) -> void:
 func localize() -> void:
 	%EnemyName.text = ContentText.title("enemy", enemy_id)
 	%Introduction.text = ContentText.field("enemy", enemy_id, "intro")
+	%TutorialHint.visible = show_tutorial_hint
+	if show_tutorial_hint:
+		%TutorialHint.text = Localization.text("tutorial.enemy_intro")
 	continue_button.text = Localization.text("enemy_intro.continue")
 
 func _on_display_timeout() -> void:

@@ -3,7 +3,7 @@ extends RefCounted
 
 signal choice_effects_applied(healed: int, corruption_removed: int)
 
-enum Phase { START, ROLL_INTENT, MULLIGAN, PLAY, ESCAPE, REWARD, EVENT, TARGET, WON, LOST }
+enum Phase { START, ROLL_INTENT, MULLIGAN, PLAY, ESCAPE, REWARD, EVENT, TARGET, WON, LOST, TUTORIAL_CONTINUE }
 
 const DICE_FACE_COUNT := 6
 const INTENT_FACES_PER_ACTION := 2
@@ -61,9 +61,7 @@ func start(run_seed: int, difficulty_id := "normal", character_id := CharacterCa
 	rules = Registry.get_dungeon("cursed_dungeon")
 	difficulty = difficulty_id
 	profile = Registry.difficulty_profiles[difficulty]
-	var generated := RouteGenerator.generate(rules, profile, rng)
-	route = generated.rooms
-	reserve_enemy = generated.reserve
+	build_route()
 	room = -1
 	modifiers = {}
 	equipment.clear()
@@ -75,6 +73,11 @@ func start(run_seed: int, difficulty_id := "normal", character_id := CharacterCa
 	next_room()
 	revision += 1
 	return true
+
+func build_route() -> void:
+	var generated := RouteGenerator.generate(rules, profile, rng)
+	route = generated.rooms
+	reserve_enemy = generated.reserve
 
 func current_room() -> Dictionary:
 	return route[room] if room >= 0 and room < route.size() else {}
@@ -111,15 +114,19 @@ func encounter(id: String) -> void:
 func roll_intent() -> void:
 	phase = Phase.ROLL_INTENT
 	roll_id += 1
+	face = roll_face()
+
+func roll_face() -> int:
 	var capped := intent_streak >= MAX_INTENT_STREAK
 	if battle.enemy.actions.size() == LAB_INTENT_COUNT:
-		face = rng.randi_range(1, DICE_FACE_COUNT)
-		while face > LAB_INTENT_COUNT or (capped and face - 1 == last_intent_action):
-			face = rng.randi_range(1, DICE_FACE_COUNT)
-		return
-	face = rng.randi_range(1, DICE_FACE_COUNT - INTENT_FACES_PER_ACTION if capped else DICE_FACE_COUNT)
-	if capped and face > last_intent_action * INTENT_FACES_PER_ACTION:
-		face += INTENT_FACES_PER_ACTION
+		var rolled := rng.randi_range(1, DICE_FACE_COUNT)
+		while rolled > LAB_INTENT_COUNT or (capped and rolled - 1 == last_intent_action):
+			rolled = rng.randi_range(1, DICE_FACE_COUNT)
+		return rolled
+	var rolled := rng.randi_range(1, DICE_FACE_COUNT - INTENT_FACES_PER_ACTION if capped else DICE_FACE_COUNT)
+	if capped and rolled > last_intent_action * INTENT_FACES_PER_ACTION:
+		rolled += INTENT_FACES_PER_ACTION
+	return rolled
 
 func finish_roll(token: int) -> void:
 	if token != roll_id or phase != Phase.ROLL_INTENT:

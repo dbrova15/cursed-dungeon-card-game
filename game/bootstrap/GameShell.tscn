@@ -57,6 +57,7 @@ layer = 10
 layer = 15
 
 [connection signal="start_requested" from="MainMenu" to="." method="open_character_selection"]
+[connection signal="tutorial_requested" from="MainMenu" to="." method="open_tutorial"]
 [connection signal="quit_requested" from="MainMenu" to="." method="quit_from_main_menu"]
 [connection signal="back_requested" from="CharacterSelection" to="." method="close_character_selection"]
 [connection signal="confirm_requested" from="CharacterSelection" to="." method="start_run"]
