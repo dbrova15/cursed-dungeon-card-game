@@ -1,5 +1,51 @@
 # lab_break_stance
 
+## «Таранний удар» зі щитом на передньому плані · 23 грудня 2026 року
+
+Власник погодив крупний план Вартового з виставленим уперед щитом. Оновлено [ілюстрацію карти](../../../../../game/assets/art/catacombs/overgrown/lab_break_stance.webp) за тим самим ідентифікатором `lab_break_stance`. На [«Рішучому Натиску»](../../../../../game/assets/art/catacombs/overgrown/lab_decisive_charge.webp) залишено широкий крок з мечем. Файл цієї карти не змінювався.
+
+### Художня перевірка
+
+Огляд Codex за [Art Direction](../../../Cursed_Dungeon_Art_Direction_v1.0.md) і [Art Quality Control](../../../Cursed_Dungeon_Art_Quality_Control_v1.0.md). Референси в порядку подання генератору — [попередній «Таранний удар»](../evidence/taran-intact-cloak.png), [портрет Вартового](../../../../../game/assets/art/Hero%20Portraits/guardian-full-length.png) і [латна рукавиця](../../../references/approved/guardian_gauntlet.png).
+
+| Критерій | Бал із 10 | Спостереження |
+|---|---:|---|
+| Стиль і деталізація | 9,4 | Світло виділяє щит і шолом. Арки й свічки залишаються в тіні. |
+| Композиція та силует | 9,5 | Щит на передньому плані виразно відрізняє цю атаку від «Рішучого Натиску». |
+| Анатомія і взаємодія | 9,0 | Видно нахил корпусу, наплічник, лікоть і наруч. Ліва кисть закрита щитом. |
+| Спорядження і тканина | 9,4 | Обід цілий. Чотири бронзові накладки сходяться до умбона. Ремінь не перетинає лицьову поверхню. Видимі краї плаща цілі. |
+| Перспектива та рух | 9,2 | Обід скорочується в перспективі. Плащ відлітає за плечем. |
+| Освітлення й матеріали | 9,6 | Бронзу, темне дерево, сталь і бордову тканину добре видно у світлі свічок. |
+| Читабельність | 9,5 | Обід і центральний виступ видно у вікні 99 × 83 та на зменшеній карті під час підготовки. |
+
+**Рекомендація QC — APPROVED.** На збільшенні й у розмірі карти блокувальних дефектів не виявлено. Не можна перевірити приховану кисть і кріплення щита, окремі сегменти затіненої правої рукавиці та стопи за межами кадру. Меч у кадрі відсутній.
+
+### Інтеграція й перевірка у грі
+
+Після імпорту в Godot 4.7.2 пікселі текстури збігаються з погодженим зразком 396 × 332. Параметри імпорту збережено. Чинні вартість 1 ЕН, 4 шкоди й Порушення стійки відображаються разом з ілюстрацією.
+
+У Forward+ на віртуальному екрані при 1280 × 720 та 1920 × 1080 перевірено каталог, обидві атаки поруч у руці, підготовлену карту українською й англійською та відкриту нагороду. Номер лишається над рамкою. Пройшли 66 цільових перевірок і 1 236 штатних перевірок Production F та RulesCatalog.
+
+### Походження
+
+Вбудований OpenAI ImageGen. Точну модель, seed та окремі ліцензійні дані інструмент не повернув. Майстер зберігається окремо від ресурсів гри.
+
+- Майстер `ramming-strike.png` 1369 × 1149 · SHA-256 `ccb67622dd1950df09d1a6e12b9c0542dcfa61cc04fa13c62906177932dab194`.
+- Погоджений зразок `ramming-strike-396.png` 396 × 332 · SHA-256 `9c029311a4c692747bca225ec72a45342ce1bd21cb5b9f642f4065fcc429f4bf`.
+- WebP без втрат 396 × 332 · SHA-256 `c41d98b607f708f0bbaee4e3e772328eb61c408fc08d3588c8b263cf299c8217`.
+
+### Запит для ілюстрації
+
+```text
+Use case: identity-preserve. Edit Image 1 by repainting its composition for the single game illustration “Shield Bash”. Retain this specific Guardian, his shield, material language, world, candlelight, and burgundy cloth. Image 2 is the approved character portrait and exact construction reference for the helmet, shield and armor. Image 3 is the gauntlet construction reference only, if visible. Output one full-bleed landscape painting about 1.19:1 (same proportions as image 1, 1369 by 1149), no UI, no labels, no printed words, no border.
+
+Make the viewer feel the WEIGHT of the shield lunging into them. A new close, low, dynamic three-quarter frontal camera at the height of the shield boss, punching forward toward camera and a little toward screen right. The foreshortened circular wooden shield on the Guardian's LEFT arm is the unmistakable protagonist of this image. Entire outer rim visible with breathing room. It dominates center-right, boss around 62% across and 54% down, about 59–62% of frame width and 75–80% of frame height, its outward face turned nearly toward the viewer, tilted just enough to show its heavy thickness and projection. Big smooth believable ellipse in perspective, not an oval shield. Dark radial wooden boards, broad worn bronze rim with spaced dome rivets, convex aged bronze central boss, and exactly four elegant pointed bronze fleur-de-lis arms radiating from it, like Image 2, foreshortened together on the same plane. Crisp warm rim-light on its leading edge, boss and emblem are the brightest shapes. Clean uninterrupted front; all gripping fingers, elbow and straps stay physically BEHIND the shield. No moss.
+
+To its upper left the Guardian leans hard into that blow, head tucked down beside the raised rear rim, his closed domed helmet and narrow black horizontal eyeslit with four dark vertical visor slots clearly recognizable against shadow. His torso pitches forward along a strong diagonal, left shoulder drives into the shield from behind. Show the engraved dark steel right pauldron, burgundy neck folds, bronze brooch and the intact, sweeping mass of wine-red cloak streaming far back to the left in broad folds. One bent armored thigh and knee may enter at the bottom to show forward drive. Frame tight, a crop at thigh level. His right arm trails low behind him on the viewer's left and goes naturally out of frame, carrying his sword safely out of shot. No visible sword blade crossing the frame. Leave the helmet within the image. No posing upright, no full-length side view. This must read as a fast, offensive body-check even at a tiny 99 by 83 pixel size, never a static shield display. Motion comes from the compressed posture, cape and perspective, no graphic motion lines. Metal plates must be hard and rigid, only articulated at seams. The back-of-hand plate and single scalloped knuckle plate are separate rigid pieces if visible.
+
+Match the warm, quiet painterly realism of the supplied game art. Medieval catacomb arches in deep umber shadow, just a few subdued amber candles in the distance, restrained light on the helmet, subtle reflected candlelight across the ivory-bronze raised cross. Natural shadows under layered armor and shield. Warm bronze against charcoal steel, almost black wood, muted oxblood cloak. Selective detail, broad shadow masses and clean painterly edges. No new symbols or decorations, no torn cloth or fraying, no neon, no magic, no sparks, no blood, no other figures, no repeated equipment, no protruding metal spikes, no exaggerated HDR or artificial sharpening. This is one image, no comparison layout.
+```
+
 ## «Таранний удар» · 22 грудня 2026 року
 
 Власник погодив [ілюстрацію з відновленими краями тканини](../evidence/taran-intact-cloak.png). Виправлено лише плащ і поли під латами. За зразок підгину взято [«Стриманий Крок»](../evidence/restrained-step-gauntlet.png). Вихідна поза, ракурс, світло й спорядження Вартового збережені.

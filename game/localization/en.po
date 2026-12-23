@@ -1810,8 +1810,11 @@ msgstr "Before the second hit of the Frenzied Assault, the hero’s remaining bl
 msgid "help.catalog.enemy_rotting_guard"
 msgstr "Battle Stance prepares a bonus for the first hit of the next attack. The Guard can also strike twice in succession."
 
-msgid "help.catalog.phase_two"
-msgstr "Phase II: {effect}"
+msgid "help.catalog.phase"
+msgstr "Phase {phase} · {effect}"
+
+msgid "help.catalog.phase_lock"
+msgstr "The intent stays locked to the phase in which it was announced."
 
 msgid "help.catalog.rot"
 msgstr "Flesh Rot deals {damage} HP per tick over the next {ticks} exchanges."
@@ -1850,7 +1853,7 @@ msgid "help.catalog.card.defend"
 msgstr "The Guardian catches the attack on a round shield."
 
 msgid "help.catalog.card.vow"
-msgstr "The warrior grips a pendant bearing Ardek’s sign before the next blow."
+msgstr "A medallion bearing Ardek’s Iron Knot rests on the Guardian’s burgundy cloak. His sword blade gleams beside it."
 
 msgid "help.catalog.card.guarded_step"
 msgstr "A careful step in a defensive stance leaves the Guardian with strength for the next exchange."

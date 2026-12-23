@@ -271,6 +271,13 @@ func check_clash_layout(arena: Control) -> void:
 			for prepared: Button in arena.staged:
 				full_scale = full_scale and viewport.encloses(prepared.get_global_rect()) \
 					and is_equal_approx(prepared.scale.x, arena.prepared_card_scale)
+				var order: Panel = prepared.get_node("PreparedOrder")
+				var marker := order.get_rect()
+				check(order.visible and is_equal_approx(marker.get_center().x, prepared.size.x * 0.5)
+					and marker.get_center().y < 0 and marker.end.y >= 0
+					and not marker.intersects(prepared.get_node("Name").get_rect())
+					and not marker.intersects(prepared.get_node("Picture").get_rect()),
+					"Номер %s по центру над рамкою, поза назвою та ілюстрацією" % order.get_node("Value").text)
 			check(full_scale, "Сім підготовлених карт зберігають розмір і не перекриваються")
 		arena.resolve("enemy_rotting_guard_strike_slime", "Удар Сторожа", "", Vector2(694, 58), {"damage": 7})
 		var cards: Array[Button] = arena.staged.duplicate()

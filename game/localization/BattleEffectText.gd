@@ -95,6 +95,11 @@ static func preparation(spec: Dictionary) -> String:
 
 static func intent_detail(face: int, base: Dictionary, response: Dictionary, has_seal: bool,
 		seal_ready: bool, prepared: Dictionary) -> String:
+	var detail := intent_description(base, response, has_seal, seal_ready, prepared)
+	return Localization.text("hud.intent_detail", {"face": face, "detail": detail})
+
+static func intent_description(base: Dictionary, response: Dictionary, has_seal: bool,
+		seal_ready: bool, prepared: Dictionary) -> String:
 	var detail := RunText.intent(base)
 	if response != base:
 		detail += "\n" + Localization.text("effect_f.adjusted_intent", {
@@ -109,7 +114,7 @@ static func intent_detail(face: int, base: Dictionary, response: Dictionary, has
 		detail += "\n" + Localization.text("effect_f.preparation_held", {"effect": preparation(prepared)})
 	if has_seal:
 		detail += "\n" + RunText.lethal_passive_status(seal_ready)
-	return Localization.text("hud.intent_detail", {"face": face, "detail": detail})
+	return detail
 
 static func exchange(result: DungeonBattle.TurnResult, battle: DungeonBattle) -> PackedStringArray:
 	var lines: PackedStringArray = []

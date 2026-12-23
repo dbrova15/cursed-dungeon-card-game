@@ -491,6 +491,12 @@ func verify_counterstrike_hand() -> void:
 		var condition: Label = attack_total.get_node("Condition")
 		var damage: Label = attack_total.get_node("Damage/Value")
 		var strike: Button = hud.hand.get_child(1)
+		var picture: TextureRect = counter.get_node("Picture")
+		var crop := picture.texture as AtlasTexture
+		check(crop != null and crop.atlas == CatacombArt.texture("lab_counterstrike")
+			and picture.size == Vector2(99, 73) and crop.region == Rect2(0, 8, 396, 292)
+			and not (strike.get_node("Picture").texture is AtlasTexture),
+			"Контрудар опущено на 3 пікселі лише в рамці цієї карти · рука на %d карт" % count)
 		check(hud.hand.get_child_count() == count
 			and (is_equal_approx(counter.scale.x, 1.0) if count == 5 else counter.scale.x < 1.0)
 			and not strike.get_node("Footer/AttackTotal").visible,

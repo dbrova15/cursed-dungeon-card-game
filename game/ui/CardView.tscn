@@ -4,6 +4,11 @@
 [ext_resource type="Script" path="res://game/ui/CardEffects.gd" id="effects"]
 [ext_resource type="Script" path="res://game/ui/IntentCardSymbols.gd" id="intent_symbols"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_effects.svg" id="effect_icons"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/lab_counterstrike.webp" id="counterstrike_art"]
+
+[sub_resource type="AtlasTexture" id="counterstrike_crop"]
+atlas = ExtResource("counterstrike_art")
+region = Rect2(0, 8, 396, 292)
 
 [sub_resource type="AtlasTexture" id="forecast_shield"]
 atlas = ExtResource("effect_icons")
@@ -35,6 +40,22 @@ corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
 [sub_resource type="StyleBoxEmpty" id="borderless_cost"]
+
+[sub_resource type="StyleBoxFlat" id="prepared_order"]
+bg_color = Color(0.133333, 0.105882, 0.066667, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.815686, 0.666667, 0.376471, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 12
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
 
 [sub_resource type="StyleBoxFlat" id="mulligan_free"]
 bg_color = Color(0.102, 0.103, 0.078, 1)
@@ -69,6 +90,7 @@ attack_total_extension = 9
 mulligan_free_style = SubResource("mulligan_free")
 mulligan_paid_style = SubResource("mulligan_paid")
 borderless_cost_style = SubResource("borderless_cost")
+artwork_crops = Dictionary[String, AtlasTexture]({"lab_counterstrike": SubResource("counterstrike_crop")})
 full_art_card_ids = PackedStringArray("rest", "vow")
 full_art_title_offsets = Vector2(6, 28)
 full_art_picture_top = 31.0
@@ -266,20 +288,25 @@ theme_override_styles/panel = SubResource("landing_glint")
 
 [node name="PreparedOrder" type="Panel" parent="."]
 visible = false
-offset_left = 9.0
-offset_top = 45.0
-offset_right = 33.0
-offset_bottom = 69.0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -14.0
+offset_top = -24.0
+offset_right = 14.0
+offset_bottom = 4.0
+grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("badge")
+theme_override_styles/panel = SubResource("prepared_order")
 
 [node name="Value" type="Label" parent="PreparedOrder"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -0.5
+offset_bottom = -0.5
 mouse_filter = 2
 theme_type_variation = &"Heading"
-theme_override_colors/font_color = Color(0.98, 0.87, 0.57, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.898039, 0.635294, 1)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
 vertical_alignment = 1
 

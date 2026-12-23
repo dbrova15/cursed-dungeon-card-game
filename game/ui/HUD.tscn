@@ -67,6 +67,7 @@ enemy_portrait_overrides = Dictionary[String, Texture2D]({
 "enemy_bone_priest": ExtResource("bone_priest_portrait")
 })
 mulligan_replace_icon = ExtResource("replace_cards_icon")
+wrapped_enemy_name_lift = 3.0
 
 [node name="TopStrip" type="Panel" parent="."]
 layout_mode = 1

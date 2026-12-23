@@ -11,11 +11,14 @@ const SIDE_MARKER_GAP := 2.0
 const CONDITION_MARKER_GAP := 2.0
 const SECONDARY_ICON_SIZE := 10.0
 const SECONDARY_VALUE_SIZE := 10
+const TIMING_CAPTION_BOTTOM_INSET := 2.0
 
 @export_range(8.0, 16.0) var marker_size := 10.0
 @export_range(8.0, 16.0) var compact_marker_size := 9.0
 @export_range(8.0, 20.0) var compact_icon_size := 14.0
 @export_range(8, 16) var condition_font_size := 9
+@export_range(8, 16) var timing_caption_font_size := 10
+@export var timing_caption_color := Color("#c5def3")
 @export_range(20.0, 48.0) var stacked_row_height := 37.0
 @export_range(20.0, 48.0) var inline_row_height := 32.0
 
@@ -42,6 +45,9 @@ func required_height(allow_inline_row: bool) -> float:
 	for metric in metrics:
 		if not condition_caption(metric).is_empty():
 			height = maxf(height, ceilf(metric_height(font, metric) + font.get_height(condition_font_size)))
+		if metric.has("caption_key"):
+			var caption_height := font.get_height(timing_caption_font_size)
+			height = maxf(height, ceilf(metric_height(font, metric) + caption_height + TIMING_CAPTION_BOTTOM_INSET))
 	return height
 
 func contents_fit() -> bool:
@@ -99,7 +105,7 @@ func column_widths(font: Font, symbol_size: float, side_markers: bool) -> Array[
 		if metric.has("secondary"):
 			width = maxf(width, secondary_metric_width(font, metric.secondary.value))
 		if metric.has("caption_key"):
-			width = maxf(width, caption_width(font, Localization.text(metric.caption_key)))
+			width = maxf(width, caption_width(font, Localization.text(metric.caption_key), timing_caption_font_size))
 		if metric.has("lower_tags"):
 			width = maxf(width, markers_width(font, metric.lower_tags))
 		widths.append(width)
@@ -124,11 +130,11 @@ func condition_caption(metric: Dictionary) -> String:
 func condition_marker_width(font: Font) -> float:
 	return ceilf(font.get_string_size(Effects.CONDITIONAL, HORIZONTAL_ALIGNMENT_LEFT, -1, condition_font_size).x)
 
-func caption_width(font: Font, caption: String) -> float:
-	return ceilf(font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, condition_font_size).x)
+func caption_width(font: Font, caption: String, font_size: int) -> float:
+	return ceilf(font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 
 func condition_width(font: Font, condition: String) -> float:
-	return condition_marker_width(font) + CONDITION_MARKER_GAP + caption_width(font, condition)
+	return condition_marker_width(font) + CONDITION_MARKER_GAP + caption_width(font, condition, condition_font_size)
 
 func sum_widths(widths: Array[float]) -> float:
 	var total := 0.0
@@ -169,8 +175,9 @@ func draw_lower_row(font: Font, metric: Dictionary, center: Vector2) -> void:
 		draw_markers(font, metric.lower_tags, center - Vector2(width * 0.5, 0), active_marker_size())
 	elif metric.has("caption_key"):
 		var caption := Localization.text(metric.caption_key)
-		var x := center.x - caption_width(font, caption) * 0.5
-		draw_centered_text(font, caption, x, center.y, condition_font_size, Effects.HERO_COLOR)
+		var x := center.x - caption_width(font, caption, timing_caption_font_size) * 0.5
+		var bottom_y := size.y - TIMING_CAPTION_BOTTOM_INSET - font.get_height(timing_caption_font_size) * 0.5
+		draw_centered_text(font, caption, x, minf(center.y, bottom_y), timing_caption_font_size, timing_caption_color)
 
 func secondary_metric_width(font: Font, value: String) -> float:
 	return SECONDARY_ICON_SIZE + value_gap() + font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, SECONDARY_VALUE_SIZE).x

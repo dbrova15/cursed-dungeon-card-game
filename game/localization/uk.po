@@ -1817,8 +1817,11 @@ msgstr "Перед другим ударом Шаленого нападу вц�
 msgid "help.catalog.enemy_rotting_guard"
 msgstr "Бойова стійка готує посилення першого удару наступної атаки. Сторож також може завдати двох ударів поспіль."
 
-msgid "help.catalog.phase_two"
-msgstr "Фаза II: {effect}"
+msgid "help.catalog.phase"
+msgstr "Фаза {phase} · {effect}"
+
+msgid "help.catalog.phase_lock"
+msgstr "Намір фіксується за фазою, у якій його оголошено."
 
 msgid "help.catalog.rot"
 msgstr "Гниття плоті забирає {damage} HP наприкінці кожного з наступних обмінів. Кількість тиків: {ticks}."
@@ -1857,7 +1860,7 @@ msgid "help.catalog.card.defend"
 msgstr "Вартовий приймає удар на круглий щит."
 
 msgid "help.catalog.card.vow"
-msgstr "Воїн стискає підвіску зі знаком Ардека перед наступним ударом."
+msgstr "На бордовому плащі Вартового лежить медальйон із Залізним вузлом Ардека. Поруч блищить лезо меча."
 
 msgid "help.catalog.card.guarded_step"
 msgstr "Обережний крок у захисній стійці, що дозволяє зберегти сили для наступного обміну."

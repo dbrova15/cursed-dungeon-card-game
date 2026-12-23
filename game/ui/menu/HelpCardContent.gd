@@ -59,17 +59,30 @@ static func intent(enemy_id: String, slot: int) -> Dictionary:
 
 static func intent_effect(action: Dictionary, slot: int) -> String:
 	var base := EnemyIntent.snapshot(action, 0, false, true)
-	var text := BattleEffectText.intent_detail(slot + 1, base, base, false, false, {})
+	var text: String
+	if action.has("damage_after_seal"):
+		var phase_two := EnemyIntent.snapshot(action, 0, false, false)
+		var phases := PackedStringArray([phase_effect(base), phase_effect(phase_two),
+			Localization.text("help.catalog.phase_lock")])
+		text = Localization.text("hud.intent_detail", {"face": slot + 1, "detail": "\n".join(phases)})
+	else:
+		text = BattleEffectText.intent_detail(slot + 1, base, base, false, false, {})
 	if action.has("damage_after_no_attack"):
 		var boosted := EnemyIntent.snapshot(action, 0, true, true)
 		text += "\n" + Localization.text("intent.acolyte", {"base": int(base.damage), "damage": int(boosted.damage)})
-	if action.has("damage_after_seal"):
-		var phase_two := EnemyIntent.snapshot(action, 0, false, false)
-		text += "\n" + Localization.text("help.catalog.phase_two", {"effect": RunText.intent(phase_two)})
 	var status: String = action.get("status", action.get("prepare", {}).get("status", ""))
 	if not status.is_empty():
 		text += "\n" + status_effect(status)
 	return text
+
+static func phase_effect(intent_data: Dictionary) -> String:
+	var details := intent_data.duplicate()
+	details.erase("announced_phase")
+	var effect := BattleEffectText.intent_description(details, details, false, false, {})
+	return Localization.text("help.catalog.phase", {
+		"phase": intent_data.announced_phase,
+		"effect": effect.replace("\n", " · "),
+	})
 
 static func status_effect(id: String) -> String:
 	var tuning: Dictionary = Registry.get_dungeon(DEMO_RULES).get("status_tuning", {})

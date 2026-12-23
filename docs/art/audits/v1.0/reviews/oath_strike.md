@@ -1,6 +1,41 @@
 # «Клятвений Удар»
 
-## Фінальна ігрова ілюстрація «Удар із замаху», 7 грудня 2026 року
+## Погоджена ілюстрація Вартового, 23 грудня 2026 року
+
+Власник погодив новий «Клятвений Удар» після вирівнювання руків’я й корекції сліду замаху. У грі встановлено [текстуру карти](../../../../../game/assets/art/catacombs/overgrown/oath_strike.webp) за чинним ідентифікатором `oath_strike`. Сцена, вартість і умова бонусу збережені.
+
+Огляд Codex за [художнім стандартом](../../../Cursed_Dungeon_Art_Direction_v1.0.md) і [правилами перевірки](../../../Cursed_Dungeon_Art_Quality_Control_v1.0.md). Образ звірено з [портретом Вартового](guardian_portrait_engraved.md), [мечем](../../../references/approved/guardian_sword.png) і [рукавицею](../../../references/approved/guardian_gauntlet.png). Орієнтиром для сліду руху був [«Удар»](strike.md).
+
+| Критерій | Бал | Спостереження |
+|---|---:|---|
+| Стиль, світло й матеріали | 9/10 | Бронзова облямівка на темній сталі, гравіювання, цілий бордовий плащ і світло катакомб узгоджені з портретом. |
+| Анатомія й хват | 9/10 | Видно зігнутий лікоть, наруч, жорстку пластину на кисті й суцільний захист кісточок над чотирма пальцями. |
+| Конструкція й рух | 9/10 | При повороті меча в горизонтальне положення середини перерізів клинка, відкритої обмотки та навершя лежать на одній осі. М’який слід під клинком розширюється до вістря. |
+| Композиція та читабельність | 9/10 | У руці, каталозі, нагороді й на арені видно цілий меч. |
+
+**Рекомендація QC для ілюстрації — APPROVED.** Частину руків’я в долоні, великий палець і кріплення щита за зовнішньою поверхнею з цього ракурсу не видно.
+
+**Зауваження до інтерфейсу · MINOR · усунено 23 грудня 2026 року.** На арені номер 1 прикривав вістря. За погодженим варіантом А медальйон `PreparedOrder` у [CardView](../../../../../game/ui/CardView.tscn) перенесено по центру над верхньою рамкою. Перевірено обидві мови й 19 карт, які можна підготувати, при 1280 × 720 та 1920 × 1080. На «Клятвеному Ударі» вістря відкрите і з номером 2, і після повернення першої карти в руку.
+
+### Імпорт і перевірка
+
+Затверджений майстер PNG 1374 × 1145 зменшено до 480 × 400 із фільтром Lanczos. Після запису у WebP без втрат та імпорту пікселі збігаються з погодженим зразком 480 × 400. Вихідний шлях і параметри імпорту збережені.
+
+У Godot 4.7.2 Forward+ на віртуальному екрані при 1280 × 720 та 1920 × 1080 пройшли 56 перевірок картки в руці, на арені обома мовами, в нагородах і каталозі. Окремо підтверджено 21 різну текстуру в колекції героя та відповідність зображень 14 активних нагород. У чотирьох штатних тестових сценах пройшли 2 138 перевірок. При завершенні MVP повторилося зауваження рушія про невивільнений аудіоресурс `catacomb_whisper_presence.wav`. Експорт і фізичне введення не перевірялися.
+
+- Майстер PNG · SHA-256 `1f28026cf89e9f67147c6dd976bd37fc3f490fc9f029e60bff718523f4b691cf`.
+- WebP у грі · SHA-256 `7c4dc6335787877f6fab78596c30161444f30437a1400afb575f75acc5c3b9cb`.
+- Джерело — OpenAI ImageGen, попередня версія ілюстрації з цієї серії. Клинок зі слідом руху та руків’я локально суміщено з попереднім кадром у Godot. Модель, seed і окремі ліцензійні відомості сервіс не надав.
+
+### Запит до генератора для фінальної корекції
+
+```text
+Please retouch this existing nonviolent fantasy illustration. Preserve exactly the same portrait of the solitary knight and the entire canvas. This is a geometric alignment and optical motion-blur correction for a painted illustration.
+Make the sword a perfectly straight object. The line from the point at upper left through the center of the bronze guard must bisect the leather grip all the way to the center of its round end cap. There is a bend at the hand now. Bring the leather right where it emerges from the glove slightly UP, and align its angle precisely with the metal blade. Preserve the hand, knuckle plate and fingers.
+Replace the small orange glowing horizontal line under the blade with subtle natural motion blur: a translucent broad fan of soft steel and muted amber-grey reflections that hugs the underside of the blade from the tip toward the guard. The blur falls away down and to the left in short curved arcs centered on the wrist. It should be widest right by the tip and taper smoothly to nothing toward the guard. Keep the leading edge crisp with the full silhouette visible. No glow, sparkles, flames, new objects, graphic lines, or double outlines. Preserve the helmet, shield, burgundy cloak, carved armor, backdrop, style, proportions and framing. Landscape 6:5.
+```
+
+## Попередня ігрова ілюстрація «Удар із замаху», 7 грудня 2026 року
 
 Власник обрав п’яту версію із піднятим мечем і скороченим слідом руху ліворуч від клинка. Контрольна копія — [PNG, 1374 × 1145](../evidence/oath-strike-swing-v5.png). SHA-256 — `223697d23ebac44fe2a6df45a67e9a4510d0111dc48fd8a3b8d81f92cce32516`. Ілюстрацію створено в ImageGen.
 

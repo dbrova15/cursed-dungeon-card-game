@@ -20,6 +20,8 @@ const V13_HERO_CARD_IDS := [
 @export var mulligan_paid_style: StyleBox
 @export var borderless_cost_style: StyleBox
 @export_range(0.0, 12.0, 1.0, "suffix:px") var lowered_cost_offset := 8.0
+## Кадрування для рамки карти. У каталозі залишається повна ілюстрація.
+@export var artwork_crops: Dictionary[String, AtlasTexture]
 @export_group("Full Card Artwork")
 @export var full_art_card_ids: PackedStringArray
 @export var full_art_title_offsets := Vector2.ZERO
@@ -56,7 +58,8 @@ func _ready() -> void:
 
 func show_card(id: String, title: String, detail: String, cost: int = -1, effects: Dictionary = {}, returnable: bool = false) -> void:
 	var picture := $Picture as TextureRect
-	picture.texture = card_art(id)
+	var crop := artwork_crops.get(id) as AtlasTexture
+	picture.texture = crop if crop != null else card_art(id)
 	var model := Registry.get_card(id) if effects.is_empty() else {}
 	var unplayable: bool = model.get("card_type") == "corruption"
 	var card_effects: Dictionary = model.get("effects", effects)

@@ -14,9 +14,12 @@ const PHASE_LABELS := [
 
 @export var enemy_portrait_overrides: Dictionary[String, Texture2D]
 @export var mulligan_replace_icon: Texture2D
+@export_range(0, 8, 1, "suffix:px") var wrapped_enemy_name_lift := 0.0
 
 @onready var enemy_phase_stone: PanelContainer = $EnemyPhaseStone
 @onready var enemy_phase: Label = $EnemyPhaseStone/EnemyPhase
+@onready var enemy_name: Label = $Foe
+@onready var enemy_name_base_y := enemy_name.position.y
 @onready var demo_ending: PanelContainer = $EndingCenter/DemoEnding
 @onready var ending_result: Label = $EndingCenter/DemoEnding/Insets/Text/Result
 @onready var ending_heading: Label = $EndingCenter/DemoEnding/Insets/Text/Heading
@@ -95,6 +98,7 @@ func set_pause_focus_blocked(blocked: bool) -> void:
 func relocalize_battle() -> void:
 	localize_static_text()
 	BattleText.refresh_tree(self)
+	update_enemy_name_position()
 	journal.refresh_locale()
 
 func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
@@ -126,8 +130,9 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		show_discard_stack([])
 	$EnemyHP.value = 0
 	BattleText.clear($EnemyVital)
-	BattleText.message($Foe, "hud.enemy")
-	BattleText.clear($Foe, &"tooltip_text")
+	BattleText.message(enemy_name, "hud.enemy")
+	enemy_name.position.y = enemy_name_base_y
+	BattleText.clear(enemy_name, &"tooltip_text")
 	enemy_phase_stone.hide()
 	var ending := run.phase in [Phase.WON, Phase.LOST]
 	var entering_ending := ending and not demo_ending.visible
@@ -223,13 +228,18 @@ func enemy_portrait(id: String) -> Texture2D:
 	var portrait: Texture2D = enemy_portrait_overrides.get(id)
 	return portrait if portrait != null else CatacombArt.texture(id)
 
+func update_enemy_name_position() -> void:
+	var lift := wrapped_enemy_name_lift if enemy_name.get_line_count() > 1 else 0.0
+	enemy_name.position.y = enemy_name_base_y - lift
+
 func display_battle(run: DungeonRun) -> void:
 	var b := run.battle
 	$Portrait.texture = enemy_portrait(b.enemy.id)
-	BattleText.bind($Foe, &"text", ContentText.title.bind("enemy", b.enemy.id))
+	BattleText.bind(enemy_name, &"text", ContentText.title.bind("enemy", b.enemy.id))
+	update_enemy_name_position()
 	enemy_phase_stone.visible = b.enemy.seal
 	if enemy_phase_stone.visible:
-		BattleText.bind($Foe, &"tooltip_text", ContentText.field.bind("enemy", b.enemy.id, "description"))
+		BattleText.bind(enemy_name, &"tooltip_text", ContentText.field.bind("enemy", b.enemy.id, "description"))
 		BattleText.message(enemy_phase, "hud.enemy_phase_one" if b.seal else "hud.enemy_phase_two")
 		BattleText.bind(enemy_phase, &"tooltip_text", RunText.lethal_passive_detail.bind(b.seal, b.enemy))
 	$EnemyHP.max_value = b.enemy.hp
