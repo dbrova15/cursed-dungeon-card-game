@@ -1650,7 +1650,7 @@ msgstr ""
 "Та не встигаєш ти заглибитися в підземелля, як щось у мороці помічає твою присутність."
 
 msgid "intro.catacombs.continue"
-msgstr "До бою"
+msgstr "Увійти в темряву"
 
 msgid "intro.catacombs.subtitle"
 msgstr "Рівень I"

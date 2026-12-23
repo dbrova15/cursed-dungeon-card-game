@@ -331,7 +331,7 @@ func confirm_character_and_intro(shell: Node) -> void:
 	var intro: Control = shell.intro
 	check(intro != null and shell.battle == null, "Вибір відкриває один вступ до бою")
 	if intro != null:
-		check(intro.continue_button.text == "To Battle" and intro.continue_button.has_focus(),
+		check(intro.continue_button.text == "Enter the Darkness" and intro.continue_button.has_focus(),
 			"Вступ успадкував мову меню й отримав фокус")
 		intro.fade_out_seconds = 0.0
 		intro.continue_button.pressed.emit()

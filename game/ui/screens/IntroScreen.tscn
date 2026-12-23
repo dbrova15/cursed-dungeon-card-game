@@ -91,7 +91,7 @@ autowrap_mode = 3
 
 [node name="ContinueButton" type="Button" parent="Content/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(177, 48)
+custom_minimum_size = Vector2(222, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_type_variation = &"BattleAction"

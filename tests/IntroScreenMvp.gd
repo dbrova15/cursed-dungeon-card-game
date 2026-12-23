@@ -4,8 +4,8 @@ const INTRO := preload("res://game/ui/screens/IntroScreen.tscn")
 const ART_PATH := "res://game/assets/art/intro/forgotten_catacombs_intro.png"
 const STANDARD_SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const COPY := {
-	"uk": ["Забуті катакомби", "Рівень I", "До бою", "щось у мороці помічає твою присутність."],
-	"en": ["Forgotten Catacombs", "Level I", "To Battle", "something in the dark notices your presence."],
+	"uk": ["Забуті катакомби", "Рівень I", "Увійти в темряву", "щось у мороці помічає твою присутність."],
+	"en": ["Forgotten Catacombs", "Level I", "Enter the Darkness", "something in the dark notices your presence."],
 }
 
 var checks := 0

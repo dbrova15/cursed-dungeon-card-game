@@ -1643,7 +1643,7 @@ msgstr ""
 "But before you can venture deeper into the dungeon, something in the dark notices your presence."
 
 msgid "intro.catacombs.continue"
-msgstr "To Battle"
+msgstr "Enter the Darkness"
 
 msgid "intro.catacombs.subtitle"
 msgstr "Level I"
