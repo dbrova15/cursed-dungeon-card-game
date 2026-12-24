@@ -6,6 +6,10 @@
 resource_local_to_scene = true
 allow_unpress = false
 
+[sub_resource type="ButtonGroup" id="display_mode"]
+resource_local_to_scene = true
+allow_unpress = false
+
 [node name="SettingsPage" type="ScrollContainer"]
 horizontal_scroll_mode = 0
 follow_focus = true
@@ -32,6 +36,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
 toggle_mode = true
 button_group = SubResource("language")
 text = "Українська"
@@ -41,15 +46,51 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
 toggle_mode = true
 button_group = SubResource("language")
 text = "English"
+
+[node name="DisplayMode" type="VBoxContainer" parent="Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DisplayModeLabel" type="Label" parent="Fields/DisplayMode"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Режим екрана"
+
+[node name="Modes" type="HBoxContainer" parent="Fields/DisplayMode"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Windowed" type="Button" parent="Fields/DisplayMode/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+toggle_mode = true
+button_group = SubResource("display_mode")
+text = "Віконний"
+
+[node name="Fullscreen" type="Button" parent="Fields/DisplayMode/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+toggle_mode = true
+button_group = SubResource("display_mode")
+text = "Повноекранний"
 
 [node name="SoundLabel" type="Label" parent="Fields"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Heading"
-text = "Звуки й музика"
+text = "Гучність"
 
 [node name="AudioMixer" type="GridContainer" parent="Fields"]
 unique_name_in_owner = true
@@ -78,6 +119,18 @@ layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
+[node name="MasterGapLeft" type="Control" parent="Fields/AudioMixer"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MasterDivider" type="HSeparator" parent="Fields/AudioMixer"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="MasterGapRight" type="Control" parent="Fields/AudioMixer"]
+layout_mode = 2
+mouse_filter = 2
+
 [node name="MusicLabel" type="Label" parent="Fields/AudioMixer"]
 layout_mode = 2
 text = "Музика"
@@ -100,7 +153,7 @@ horizontal_alignment = 2
 
 [node name="AmbienceLabel" type="Label" parent="Fields/AudioMixer"]
 layout_mode = 2
-text = "Фон катакомб"
+text = "Атмосфера катакомб"
 
 [node name="Ambience" type="HSlider" parent="Fields/AudioMixer"]
 custom_minimum_size = Vector2(120, 36)
@@ -140,7 +193,7 @@ horizontal_alignment = 2
 
 [node name="UILabel" type="Label" parent="Fields/AudioMixer"]
 layout_mode = 2
-text = "Інтерфейс"
+text = "Звуки інтерфейсу"
 
 [node name="UI" type="HSlider" parent="Fields/AudioMixer"]
 custom_minimum_size = Vector2(120, 36)
@@ -165,6 +218,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.72, 0.57, 1)
 autowrap_mode = 3
 
-[connection signal="visibility_changed" from="." to="." method="flush_hidden_volume"]
+[connection signal="visibility_changed" from="." to="." method="update_panel_visibility"]
 [connection signal="pressed" from="Fields/Language/Ukrainian" to="." method="choose_language" binds=["uk"]]
 [connection signal="pressed" from="Fields/Language/English" to="." method="choose_language" binds=["en"]]
+[connection signal="pressed" from="Fields/DisplayMode/Modes/Windowed" to="." method="choose_display_mode" binds=[false]]
+[connection signal="pressed" from="Fields/DisplayMode/Modes/Fullscreen" to="." method="choose_display_mode" binds=[true]]

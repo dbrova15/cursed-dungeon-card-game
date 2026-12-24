@@ -32,7 +32,7 @@ static func effect_summary(values: Dictionary) -> String:
 	if values.has("reward"):
 		lines.append(Localization.text("choice.reward"))
 	if values.has("first_hit_reduction"):
-		lines.append(Localization.text("choice.first_hit", {"damage": values.first_hit_reduction}))
+		lines.append(Localization.text("choice.first_hit", {"damage": int(values.first_hit_reduction)}))
 	return "\n".join(lines) if not lines.is_empty() else Localization.text("choice.none")
 
 static func notices(records: Array[Dictionary]) -> String:
@@ -158,6 +158,45 @@ static func turn_start_effects(start: Dictionary, turn: int, sources: Array[Dict
 	if int(start.get("bonus_drawn", 0)) > 0:
 		lines.append(Localization.text("journal.extra_drawn", {"count": start.bonus_drawn, "drawn": start.drawn}))
 	return lines
+
+static func journal_turn_summary(result: DungeonBattle.TurnResult) -> String:
+	return Localization.text("journal.turn", {
+		"turn": result.number,
+		"enemy": "−%d" % result.enemy_hp_lost if result.enemy_hp_lost > 0 else "0",
+		"hero": "−%d" % result.hero_hp_lost if result.hero_hp_lost > 0 else "0",
+	})
+
+static func journal_turn_details(result: DungeonBattle.TurnResult, battle: DungeonBattle) -> String:
+	var lines := turn_start_effects(result.start_effects, result.number, battle.modifier_sources, result.continues)
+	for attack in result.attacks:
+		var card := ContentText.title("card", attack.id)
+		if attack.immune:
+			lines.append(Localization.text("journal.attack_immune", {"card": card}))
+		else:
+			lines.append(Localization.text("journal.attack_result", {
+				"card": card, "damage": attack.damage, "block": attack.blocked, "hp": attack.hp_lost,
+			}))
+	lines.append(Localization.text("journal.enemy_action", {
+		"enemy": ContentText.title("enemy", battle.enemy.id),
+		"action": ContentText.intent(battle.enemy.id, result.intent_slot),
+	}))
+	if not result.response.get("hit_damage", []).is_empty():
+		lines.append(Localization.text("journal.enemy_result", {
+			"damage": EnemyIntent.damage_text(result.response),
+			"hp": result.hero_hp_lost - result.periodic_hero_hp,
+		}))
+	if result.hero_block_used > 0:
+		lines.append(Localization.text("journal.hero_blocked", {"count": result.hero_block_used}))
+	if result.enemy_block_used > 0:
+		lines.append(Localization.text("journal.enemy_blocked", {"count": result.enemy_block_used}))
+	lines.append_array(exchange_effects(result, battle))
+	if result.seal_broken:
+		lines.append(Localization.text("journal.priest_transition"))
+	if result.block_breach:
+		lines.append(Localization.text("journal.breach", {"block": result.hero_block_broken}))
+	if result.corruption_gained > 0:
+		lines.append(Localization.text("hud.blight_gain", {"count": result.corruption_gained}))
+	return "\n".join(lines)
 
 static func exchange_effects(result: DungeonBattle.TurnResult, battle: DungeonBattle) -> PackedStringArray:
 	var lines: PackedStringArray = []

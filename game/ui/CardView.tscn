@@ -2,7 +2,13 @@
 [ext_resource type="Script" path="res://game/ui/BattleCard.gd" id="card"]
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="Script" path="res://game/ui/CardEffects.gd" id="effects"]
+[ext_resource type="Script" path="res://game/ui/IntentCardSymbols.gd" id="intent_symbols"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_effects.svg" id="effect_icons"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/lab_counterstrike.webp" id="counterstrike_art"]
+
+[sub_resource type="AtlasTexture" id="counterstrike_crop"]
+atlas = ExtResource("counterstrike_art")
+region = Rect2(0, 8, 396, 292)
 
 [sub_resource type="AtlasTexture" id="forecast_shield"]
 atlas = ExtResource("effect_icons")
@@ -33,17 +39,23 @@ corner_radius_top_right = 3
 corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
-[sub_resource type="SystemFont" id="sans"]
-font_names = PackedStringArray("DejaVu Sans", "Liberation Sans")
-oversampling = 3.0
+[sub_resource type="StyleBoxEmpty" id="borderless_cost"]
 
-[sub_resource type="SystemFont" id="attack_caption"]
-font_names = PackedStringArray("Liberation Sans", "Arial")
-oversampling = 3.0
-
-[sub_resource type="SystemFont" id="serif"]
-font_names = PackedStringArray("Liberation Serif", "Georgia", "DejaVu Serif")
-oversampling = 3.0
+[sub_resource type="StyleBoxFlat" id="prepared_order"]
+bg_color = Color(0.133333, 0.105882, 0.066667, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.815686, 0.666667, 0.376471, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 12
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
 
 [sub_resource type="StyleBoxFlat" id="mulligan_free"]
 bg_color = Color(0.102, 0.103, 0.078, 1)
@@ -77,6 +89,13 @@ script = ExtResource("card")
 attack_total_extension = 9
 mulligan_free_style = SubResource("mulligan_free")
 mulligan_paid_style = SubResource("mulligan_paid")
+borderless_cost_style = SubResource("borderless_cost")
+artwork_crops = Dictionary[String, AtlasTexture]({"lab_counterstrike": SubResource("counterstrike_crop")})
+full_art_card_ids = PackedStringArray("rest", "vow")
+full_art_title_offsets = Vector2(6, 28)
+full_art_picture_top = 31.0
+full_art_badge_lift = 5.0
+full_art_footer_tops = Dictionary[String, float]({"rest": 138.0})
 
 [node name="MulliganPrice" type="Panel" parent="."]
 visible = false
@@ -91,7 +110,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.91, 0.82, 1)
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -115,7 +133,6 @@ autowrap_mode = 2
 theme_type_variation = &"Heading"
 theme_override_colors/font_color = Color(0.945, 0.91, 0.816, 1)
 theme_override_constants/line_spacing = -2
-theme_override_fonts/font = SubResource("serif")
 theme_override_font_sizes/font_size = 16
 
 [node name="Badge" type="Panel" parent="."]
@@ -138,7 +155,6 @@ offset_right = 20.0
 offset_bottom = 20.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.914, 0.796, 0.494, 1)
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -149,7 +165,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.914, 0.796, 0.494, 1)
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 15
 text = "↶"
 horizontal_alignment = 1
@@ -177,14 +192,25 @@ offset_bottom = 1.0
 mouse_filter = 2
 color = Color(0.396, 0.357, 0.255, 1)
 
-[node name="Effects" type="HBoxContainer" parent="Footer"]
+[node name="Effects" type="HBoxContainer" parent="Footer" node_paths=PackedStringArray("intent_symbols")]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 1.0
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 4
 alignment = 1
 script = ExtResource("effects")
+intent_symbols = NodePath("../IntentSymbols")
+
+[node name="IntentSymbols" type="Control" parent="Footer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+mouse_filter = 2
+script = ExtResource("intent_symbols")
 
 [node name="AttackTotalRule" type="ColorRect" parent="Footer"]
 visible = false
@@ -214,7 +240,6 @@ alignment = 1
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.894118, 0.854902, 0.764706, 1)
-theme_override_fonts/font = SubResource("attack_caption")
 theme_override_font_sizes/font_size = 12
 vertical_alignment = 1
 
@@ -237,9 +262,16 @@ stretch_mode = 5
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.913725, 0.796078, 0.494118, 1)
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 14
 vertical_alignment = 1
+
+[node name="RewardHighlight" type="Panel" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"RewardSelection"
 
 [node name="LandingGlint" type="Panel" parent="."]
 visible = false
@@ -253,6 +285,30 @@ offset_right = -6.0
 offset_bottom = 4.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("landing_glint")
+
+[node name="PreparedOrder" type="Panel" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -14.0
+offset_top = -24.0
+offset_right = 14.0
+offset_bottom = 4.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("prepared_order")
+
+[node name="Value" type="Label" parent="PreparedOrder"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -0.5
+offset_bottom = -0.5
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(1, 0.898039, 0.635294, 1)
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Forecast" type="PanelContainer" parent="."]
 visible = false
@@ -269,15 +325,35 @@ theme_override_styles/panel = SubResource("badge")
 [node name="Metrics" type="HBoxContainer" parent="Forecast"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="Damage" type="Label" parent="Forecast/Metrics"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
+
+[node name="Empower" type="HBoxContainer" parent="Forecast/Metrics"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Divider" type="ColorRect" parent="Forecast/Metrics/Empower"]
+custom_minimum_size = Vector2(1, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.318, 0.286, 0.196, 1)
+
+[node name="Value" type="Label" parent="Forecast/Metrics/Empower"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.913725, 0.796078, 0.494118, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Block" type="HBoxContainer" parent="Forecast/Metrics"]
 visible = false
@@ -297,6 +373,5 @@ stretch_mode = 5
 [node name="Value" type="Label" parent="Forecast/Metrics/Block"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("sans")
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1

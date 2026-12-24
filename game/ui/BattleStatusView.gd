@@ -28,7 +28,7 @@ func render(metrics: Array[Dictionary]) -> void:
 		if effect_tooltip == null:
 			BattleText.bind(cell, &"tooltip_text", detail)
 		else:
-			cell.mouse_entered.connect(_show_effect_tooltip.bind(detail))
+			cell.mouse_entered.connect(_show_effect_tooltip.bind(metric.get("hover_detail", detail)))
 			cell.mouse_exited.connect(effect_tooltip.hide)
 	BattleText.bind(self, &"tooltip_text", RunText.status_details.bind(metrics))
 

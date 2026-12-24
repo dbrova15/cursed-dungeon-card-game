@@ -4,23 +4,20 @@ signal action(key: String, value: Variant, version: int)
 
 const Phase := DungeonRun.Phase
 
-@onready var choices: VBoxContainer = $Insets/Row/Choices
+@onready var title: Label = $Insets/Row/Title
+@onready var description: Label = $Insets/Row/Description
+@onready var choices: HBoxContainer = $Insets/Row/Choices
 var version := 0
 
 func render(run: DungeonRun) -> void:
 	version = run.revision
-	for child in choices.get_children():
-		choices.remove_child(child)
-		child.queue_free()
 	visible = run.phase == Phase.ESCAPE
 	if visible:
-		option("action.stay", "cancel")
-		option("action.confirm_escape", "flee", Localization.text.bind("action.escape_detail", {"count": run.escape_price()}))
+		BattleText.message(title, "phase.escape")
+		BattleText.message(description, "hud.escape_cost", {"count": run.escape_price()})
+		BattleText.message($Insets/Row/Choices/Stay, "action.stay")
+		BattleText.message($Insets/Row/Choices/Flee, "action.confirm_escape")
 
-func option(title_key: String, key: String, detail := Callable()) -> void:
-	var button := Button.new()
-	var title := Localization.text.bind(title_key)
-	BattleText.bind(button, &"text", BattleText.join.bind(title, detail) if detail.is_valid() else title)
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.pressed.connect(action.emit.bind(key, null, version))
-	choices.add_child(button)
+func choose(key: String) -> void:
+	if is_visible_in_tree():
+		action.emit(key, null, version)

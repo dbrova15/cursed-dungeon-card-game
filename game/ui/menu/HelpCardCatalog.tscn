@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://game/ui/menu/HelpCardCatalog.gd" id="catalog"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/enemy_seal_warden.webp" id="priest"]
 
+[sub_resource type="ButtonGroup" id="categories"]
+resource_local_to_scene = true
+
 [node name="CardCatalog" type="VBoxContainer"]
 theme_override_constants/separation = 12
 script = ExtResource("catalog")
@@ -10,22 +13,97 @@ enemy_portrait_overrides = Dictionary[String, Texture2D]({
 "enemy_bone_priest": ExtResource("priest")
 })
 
+
+[node name="CategoryTabs" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Cards" type="Button" parent="CategoryTabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+focus_neighbor_bottom = NodePath("../../EntriesScroll")
+toggle_mode = true
+button_group = SubResource("categories")
+
+[node name="Oaths" type="Button" parent="CategoryTabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+focus_neighbor_bottom = NodePath("../../EntriesScroll")
+toggle_mode = true
+button_group = SubResource("categories")
+
+[node name="Enemies" type="Button" parent="CategoryTabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+focus_neighbor_bottom = NodePath("../../EntriesScroll")
+toggle_mode = true
+button_group = SubResource("categories")
+
+[node name="Intents" type="Button" parent="CategoryTabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+focus_neighbor_bottom = NodePath("../../EntriesScroll")
+toggle_mode = true
+button_group = SubResource("categories")
+
+[node name="Events" type="Button" parent="CategoryTabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+focus_neighbor_bottom = NodePath("../../EntriesScroll")
+toggle_mode = true
+button_group = SubResource("categories")
+
+[node name="Rewards" type="Button" parent="CategoryTabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BattleAction"
+focus_neighbor_bottom = NodePath("../../EntriesScroll")
+toggle_mode = true
+button_group = SubResource("categories")
+
 [node name="Category" type="OptionButton" parent="."]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 0
-focus_neighbor_left = NodePath("../../..")
+focus_neighbor_bottom = NodePath("../EntriesScroll")
+theme_type_variation = &"BattleAction"
 
-[node name="Unavailable" type="Label" parent="."]
+[node name="EntriesScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="EntriesScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Unavailable" type="Label" parent="EntriesScroll/List"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="Entries" type="VBoxContainer" parent="."]
+[node name="Entries" type="VBoxContainer" parent="EntriesScroll/List"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [connection signal="item_selected" from="Category" to="." method="select_category"]
+[connection signal="gui_input" from="EntriesScroll" to="." method="scroll_entries"]
+[connection signal="resized" from="." to="." method="refresh_category_layout"]

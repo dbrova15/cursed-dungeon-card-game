@@ -39,6 +39,7 @@ func restore_focus() -> bool:
 		card.grab_focus()
 		return true
 	var fallback: Array[Node] = hud.actions.get_children()
+	fallback.append(hud.ending_menu)
 	if hud.choice_panel.visible:
 		fallback = hud.choice_panel.choices.get_children()
 	fallback.append(hud.battle_actions.end_turn_button)

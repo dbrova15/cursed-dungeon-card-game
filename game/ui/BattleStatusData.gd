@@ -37,7 +37,7 @@ static func enemy(battle: DungeonBattle, has_intent: bool) -> Array[Dictionary]:
 	if not prepared.is_empty():
 		var bonus := int(prepared.get("damage", 0))
 		var entry := metric("damage", "+%d" % bonus if bonus > 0 else "", "effect_f.prep_label", {}, Effects.CLOCK)
-		entry.localized_detail = preparation_detail.bind(prepared)
+		entry.localized_detail = BattleEffectText.preparation_details.bind(battle, prepared, "effect_f.preparation_held")
 		rows.append(entry)
 	return rows
 
@@ -48,20 +48,20 @@ static func status_rows(battle: DungeonBattle, ids: Array) -> Array[Dictionary]:
 	var states := battle.status_state()
 	var visible_count := 0
 	var lines: Array[Callable] = []
+	var hover_lines: Array[Callable] = []
 	for id: String in ids:
-		for stage: String in ["active", "pending"]:
-			var remaining := int(states[stage].get(id, 0))
-			if remaining > 0:
-				lines.append(BattleEffectText.state_line.bind(battle, id, stage, remaining))
-		visible_count += int(states.active.has(id) or states.pending.has(id))
+		var active := int(states.active.get(id, 0))
+		var pending := int(states.pending.get(id, 0))
+		if active > 0 or pending > 0:
+			visible_count += 1
+			lines.append(BattleEffectText.state_details.bind(battle, id, active, pending))
+			hover_lines.append(BattleEffectText.state_details.bind(battle, id, active, pending, true))
 	if visible_count > 0:
 		var entry := metric("health", visible_count, "effect_f.status_label", {}, Effects.CLOCK, "effect_f.status_label")
 		entry.localized_detail = detail_lines.bind(lines)
+		entry.hover_detail = detail_lines.bind(hover_lines)
 		rows.append(entry)
 	return rows
-
-static func preparation_detail(prepared: Dictionary) -> String:
-	return Localization.text("effect_f.preparation_held", {"effect": BattleEffectText.preparation(prepared)})
 
 static func detail_lines(sources: Array[Callable]) -> String:
 	var lines: PackedStringArray = []

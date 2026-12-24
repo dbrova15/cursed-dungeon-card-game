@@ -1,0 +1,25 @@
+[
+  {
+    "kind": "battle",
+    "id": "enemy_rotting_guard",
+    "hp": 40,
+    "extra_cards": ["lab_interrupting_strike"],
+    "opening_replacements": ["strike", "defend", "guarded_step", "lunge", "vow"],
+    "turns": [
+      {"face": 1, "hand": ["defend", "strike", "defend", "lunge", "guarded_step"]},
+      {"face": 4, "hand": ["vow", "strike", "defend", "strike", "guarded_step"]},
+      {"face": 1, "hand": ["lunge", "lab_interrupting_strike", "defend", "strike", "guarded_step"]}
+    ]
+  },
+  {"kind": "event", "id": "dim_stream", "risky": false},
+  {
+    "kind": "battle",
+    "id": "enemy_catacomb_whisper",
+    "min_hero_hp": 10,
+    "show_corruption": true,
+    "blight_preview_hand": ["defend", "strike", "lunge", "vow", "corruption"],
+    "turns": [
+      {"face": 3, "hand": ["defend", "strike", "lunge", "strike", "lunge"]}
+    ]
+  }
+]

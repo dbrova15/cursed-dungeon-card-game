@@ -49,8 +49,11 @@ func blind_offer() -> bool:
 func has_revealed_reward() -> bool:
 	return not revealed_reward.is_empty()
 
+func revealed_title() -> Callable:
+	return ContentText.title.bind("reward", revealed_reward)
+
 func revealed_description() -> Callable:
-	return BattleText.join.bind(ContentText.title.bind("reward", revealed_reward), reward_description(revealed_reward))
+	return reward_description(revealed_reward)
 
 func confirm_revealed_reward(version: int) -> void:
 	if has_revealed_reward() and active_run.phase == DungeonRun.Phase.REWARD and version == active_run.revision:
@@ -65,7 +68,8 @@ func focus_first_available() -> void:
 
 func add_reward(id: String, offer_number: int, face_down: bool) -> void:
 	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not blind_offer():
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(column)
 	var card := (CardBack if face_down else Card).instantiate() as Button
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -82,24 +86,22 @@ func add_reward(id: String, offer_number: int, face_down: bool) -> void:
 		return
 
 	var reward := Registry.get_reward(id)
-	var detail := reward_description(id)
+	var detail: Callable
 	var title := ContentText.title.bind("reward", id)
 	if reward.type == "active":
 		var model := Registry.get_card(reward.effects.card)
+		detail = reward_description(id)
 		card.show_localized_card(model.id, title, detail, int(model.cost))
 	else:
-		var metrics: Dictionary = reward.effects.duplicate()
-		if metrics.has("heal"):
-			metrics.heal = mini(int(metrics.heal), active_run.hero.hp_max - active_run.hero.hp)
-		if metrics.has("hp_cost"):
-			metrics.hp = -int(metrics.hp_cost)
-		card.show_localized_card(id, title, detail, -1, metrics)
+		var values := reward_values(reward.effects)
+		detail = RunText.effect_summary.bind(values)
+		card.show_localized_card(id, title, detail, -1, values)
 	if has_revealed_reward():
 		BattleText.clear(card, &"tooltip_text")
 		if id == revealed_reward:
 			card.toggle_mode = true
 			card.set_pressed_no_signal(true)
-			card.set_selection_highlight(true)
+			card.show_reward_highlight()
 		return
 	var summary := Label.new()
 	BattleText.bind(summary, &"text", detail)
@@ -112,8 +114,10 @@ func reward_description(id: String) -> Callable:
 	var reward := Registry.get_reward(id)
 	if reward.type == "active":
 		return ContentText.field.bind("card", reward.effects.card, "description")
-	return RunText.effect_summary.bind(RunChoices.effect_values(
-		reward.effects, active_run.hero, active_run.profile, active_run.difficulty, active_run.cards))
+	return RunText.effect_summary.bind(reward_values(reward.effects))
+
+func reward_values(effects: Dictionary) -> Dictionary:
+	return RunChoices.effect_values(effects, active_run.hero, active_run.profile, active_run.difficulty, active_run.cards)
 
 func choose_reward(id: String, version: int) -> void:
 	if has_revealed_reward() or active_run.phase != DungeonRun.Phase.REWARD \

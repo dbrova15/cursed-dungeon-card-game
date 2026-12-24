@@ -97,6 +97,8 @@ func verify_hero(index: int, locale: String) -> void:
 	var active := index == 0
 	var art := selection.hero_art
 	var card := selection.hero_cards[index]
+	var role: Label = selection.get_node("%Role")
+	var play_style: Label = selection.get_node("%PlayStyle")
 	check(selection.selected_id == id and art.texture.resource_path == data.full_art_path
 		and art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		and art.self_modulate == Color.WHITE, "HERO-02 · portrait " + locale + " " + id)
@@ -106,25 +108,26 @@ func verify_hero(index: int, locale: String) -> void:
 		and card.portrait.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR,
 		"HERO-02 · textures sized for the two slots " + locale + " " + id)
 	check(selection.get_node("%HeroName").text == NAMES[locale][index]
-		and selection.get_node("%Summary").text == selection.section_text("selection.role", data.role)
-			+ "\n" + Localization.text(data.description)
+		and role.text == Localization.text(data.role)
+		and selection.get_node("%Summary").text == Localization.text(data.description)
 		and selection.get_node("%Biography").text == Localization.text(data.biography)
-		and selection.get_node("%PlayStyle").text == selection.section_text("selection.style", data.play_style)
-		and not selection.has_node("%Features"),
+		and play_style.text == Localization.text(data.play_style)
+		and role.get_index() < play_style.get_index()
+		and play_style.get_index() < selection.details_scroll.get_index(),
 		"HERO-02 · profile " + locale + " " + id)
 	check(card.lock_badge.visible != active and selection.profile_lock.visible != active
-		and selection.portrait_lock.visible != active
 		and (art.material == selection.locked_portrait_material) != active
 		and card.portrait.self_modulate == (Color.WHITE if active else card.locked_portrait_tint)
-		and selection.portrait_lock_text.text == Localization.text("selection.card_unavailable"),
+		and not card.has_node("%StatusLabel") and not selection.has_node("%PortraitLock"),
 		"HERO-03 · lock indicators " + locale + " " + id)
 	var pressed := selection.hero_cards.filter(func(hero_card: HeroPortraitCard): return hero_card.button_pressed)
 	var availability_key := "selection.available" if active else "selection.unavailable"
 	check(pressed == [selection.hero_cards[index]] and not selection.hero_cards[index].disabled
 		and selection.start_button.disabled != active
+		and selection.start_button.visible == active
 		and selection.get_node("%Availability").text == Localization.text(availability_key)
-		and selection.get_node("%DemoNote").visible != active
-		and selection.start_button.text == Localization.text("selection.start" if active else "selection.start_locked"),
+		and card.accessibility_name.contains(Localization.text(availability_key))
+		and selection.start_button.text == Localization.text("selection.start"),
 		"HERO-03 · selection and availability " + locale + " " + id)
 	check(shell.battle == null and shell.intro == null, "HERO-01 · preview never starts " + locale + " " + id)
 
@@ -133,6 +136,7 @@ func verify_layouts() -> void:
 		viewport.size = resolution
 		viewport.size_2d_override = Vector2i(1280, 720)
 		viewport.size_2d_override_stretch = true
+		selection.hero_cards[0].pressed.emit()
 		await frames()
 		var frame := selection.get_viewport_rect()
 		var portrait := selection.hero_art.get_global_rect()

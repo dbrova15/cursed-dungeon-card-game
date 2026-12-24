@@ -1,4 +1,6 @@
 [gd_resource type="Theme" format=3]
+[ext_resource type="FontFile" path="res://game/assets/fonts/ArdumVartaGothic/ArdumVartaGothic-Regular.ttf" id="regular"]
+[ext_resource type="FontFile" path="res://game/assets/fonts/ArdumVartaGothic/ArdumVartaGothic-Bold.ttf" id="bold"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
 
 [sub_resource type="StyleBoxTexture" id="slate"]
@@ -91,9 +93,6 @@ content_margin_bottom = 7.0
 axis_stretch_horizontal = 2
 axis_stretch_vertical = 2
 
-[sub_resource type="SystemFont" id="serif"]
-font_names = PackedStringArray("Liberation Serif","Georgia","DejaVu Serif")
-
 [sub_resource type="StyleBoxFlat" id="battle_focus"]
 draw_center = false
 border_width_left = 2
@@ -137,15 +136,32 @@ corner_radius_top_right = 3
 corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
+[sub_resource type="Gradient" id="volume_knob_gradient"]
+offsets = PackedFloat32Array(0, 0.8, 0.93, 1)
+colors = PackedColorArray(0.95, 0.87, 0.70, 1, 0.95, 0.87, 0.70, 1, 0.72, 0.55, 0.29, 1, 0.72, 0.55, 0.29, 0)
+
+[sub_resource type="GradientTexture2D" id="volume_knob"]
+gradient = SubResource("volume_knob_gradient")
+width = 18
+height = 18
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [resource]
+default_font = ExtResource("regular")
 default_font_size = 16
 VolumeSlider/base_type = &"HSlider"
+VolumeSlider/icons/grabber = SubResource("volume_knob")
+VolumeSlider/icons/grabber_highlight = SubResource("volume_knob")
+VolumeSlider/styles/focus = SubResource("battle_focus")
 VolumeSlider/styles/slider = SubResource("volume_track")
 VolumeSlider/styles/grabber_area = SubResource("volume_fill")
 VolumeSlider/styles/grabber_area_highlight = SubResource("volume_fill_highlight")
 Panel/styles/panel = SubResource("slate")
 ChoiceFrame/base_type = &"PanelContainer"
 ChoiceFrame/styles/panel = SubResource("panel_surface")
+Button/fonts/font = ExtResource("bold")
 Button/styles/normal = SubResource("slate")
 Button/styles/hover = SubResource("hover")
 Button/styles/pressed = SubResource("selected")
@@ -153,6 +169,8 @@ Button/styles/disabled = SubResource("dim")
 Button/colors/font_color = Color(0.95,0.91,0.80,1)
 BattleCard/base_type = &"Button"
 BattleCard/styles/focus = SubResource("battle_focus")
+RewardSelection/base_type = &"Panel"
+RewardSelection/styles/panel = SubResource("battle_focus")
 BattleAction/base_type = &"Button"
 BattleAction/constants/icon_max_width = 40
 BattleAction/styles/focus = SubResource("battle_focus")
@@ -168,5 +186,5 @@ Label/colors/font_color = Color(0.94,0.91,0.81,1)
 Label/colors/font_shadow_color = Color(0.02,0.02,0.02,0.9)
 Label/constants/shadow_offset_y = 1
 Heading/base_type = &"Label"
-Heading/fonts/font = SubResource("serif")
+Heading/fonts/font = ExtResource("bold")
 Heading/font_sizes/font_size = 21

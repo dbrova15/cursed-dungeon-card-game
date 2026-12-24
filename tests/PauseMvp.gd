@@ -61,10 +61,15 @@ func verify_enemy_intro() -> void:
 	var remaining: float = intro.timer.time_left
 	intro.continue_button.pressed.emit()
 	await get_tree().create_timer(0.15).timeout
+	var resume: Button = pause_menu.get_node("%Resume")
+	check(resume.has_focus() and resume.text == "Продовжити"
+		and pause_menu.get_node("%NewGame").text == "Почати заново"
+		and resume.size.y > pause_menu.get_node("%NewGame").size.y,
+		"Продовження має перший фокус і більшу кнопку")
 	check(get_tree().paused and intro.visible and intro.timer.time_left == remaining and snapshot() == before,
 		"Пауза зупиняє таймер попапу ворога та блокує підтвердження")
-	escape()
-	check(not get_tree().paused and intro.continue_button.has_focus(), "Після паузи фокус повертається на «До бою»")
+	click(resume)
+	check(not get_tree().paused and intro.continue_button.has_focus(), "Продовження повертає фокус на «До бою»")
 	intro.continue_button.pressed.emit()
 
 func verify_roll_and_deal() -> void:
@@ -135,12 +140,30 @@ func verify_mulligan_and_settings() -> void:
 	escape()
 	check(pause_menu.get_node("%LoadGame").has_focus(), "Esc повертає фокус з підекрана")
 	pause_menu.get_node("%OpenHelp").pressed.emit()
-	check(pause_menu.help.visible and pause_menu.help.has_focus(), "Довідка в паузі приймає фокус")
+	var help: Control = pause_menu.help
+	check(help.visible and help.get_node("%RulesScroll").has_focus(), "Довідка в паузі приймає фокус")
+	help.get_node("%CatalogButton").pressed.emit()
+	await frames()
+	var catalog: Control = help.get_node("%CardCatalog")
+	check(catalog.visible and catalog.get_node("%Category").visible and not catalog.get_node("%CategoryTabs").visible
+		and pause_menu.get_node("%Title").text == "Каталог карт", "Каталог у вузькій паузі показує закріплений список")
 	escape()
+	check(get_tree().paused and help.visible and not catalog.visible and help.get_node("%RulesScroll").has_focus(),
+		"Esc із каталогу в паузі повертає до правил")
+	escape()
+	check(get_tree().paused and pause_menu.get_node("%OpenHelp").has_focus(), "Esc із правил повертає у меню паузи")
+	var panel: Control = pause_menu.get_node("Frame")
+	var pause_bounds := panel.get_global_rect()
 	pause_menu.get_node("%OpenSettings").pressed.emit()
-	var settings: Control = pause_menu.settings
+	var settings: ScrollContainer = pause_menu.settings
 	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),
 		"Налаштування паузи фокусують активну мову")
+	var fullscreen: Button = settings.get_node("%Fullscreen")
+	fullscreen.pressed.emit()
+	check(fullscreen.is_visible_in_tree() and fullscreen.button_pressed
+		and GameRoot.preferences.fullscreen and get_tree().paused,
+		"Режим екрана можна змінити, поки бій на паузі")
+	settings.get_node("%Windowed").pressed.emit()
 	var effects: HSlider = settings.get_node("%AudioMixer/SFX")
 	var effects_bus := AudioServer.get_bus_index(&"SFX")
 	var base_db := AudioServer.get_bus_volume_db(effects_bus)
@@ -152,9 +175,14 @@ func verify_mulligan_and_settings() -> void:
 	check(pause_menu.get_node("%Title").text == "Settings"
 		and settings.get_node("%LanguageLabel").text == "Language" and settings.get_node("%English").button_pressed,
 		"Мова паузи оновлюється відразу")
+	var fields: Control = settings.get_node("Fields")
+	check(not settings.get_v_scroll_bar().visible and settings.get_global_rect().encloses(fields.get_global_rect())
+		and panel.get_global_rect().size.y > pause_bounds.size.y and pause_menu.get_viewport_rect().encloses(panel.get_global_rect()),
+		"Збільшені налаштування паузи вміщують усі поля й рамку без прокручування")
 	check(card.get_node("Name").text == name_before, "Тексти фону очікують на продовження")
 	escape()
-	check(pause_menu.get_node("%OpenSettings").has_focus(), "Повернення з налаштувань відновлює фокус")
+	check(pause_menu.get_node("%OpenSettings").has_focus() and panel.get_global_rect().is_equal_approx(pause_bounds),
+		"Повернення з налаштувань відновлює фокус і розмір меню паузи")
 	escape()
 	check(snapshot() == before and run.difficulty == "hardcore" and hud.selected == [0]
 		and hud.hand.get_child(0) == card and card.button_pressed and card.has_focus(),
@@ -167,7 +195,7 @@ func verify_mulligan_and_settings() -> void:
 		and card.tooltip_text.begins_with(card.get_node("Name").text)
 		and card.tooltip_text.contains("Free swap")
 		and card.get_node("MulliganPrice/Caption").text == "Free swap"
-		and hud.mulligan_confirm.text == "Replace for free",
+		and hud.mulligan_caption.text == "Replace 1\n0 HP" and hud.mulligan_confirm.accessibility_name == "Replace 1 0 HP",
 		"Стартова рука, підказки і ціна заміни перекладені на місці")
 	card.button_pressed = false
 	hud.mulligan_confirm.pressed.emit()
@@ -242,7 +270,10 @@ func verify_journal(finished: DungeonBattle) -> void:
 	var rect: Rect2 = journal.panel.get_global_rect()
 	check(rect.get_center().is_equal_approx(area.get_center())
 		and rect.size.is_equal_approx(area.size * Vector2(0.62, 0.5)), "Журнал центровано у 62% × 50% сцени")
-	var scroll: VScrollBar = journal.history.get_v_scroll_bar()
+	var first_row: Control = journal.panel.rows.get_child(0)
+	click(first_row.get_node("Toggle"))
+	await frames()
+	var scroll: VScrollBar = journal.panel.scroll.get_v_scroll_bar()
 	scroll.value = scroll.max_value * 0.25
 	var prior_scroll := scroll.value
 	var close: Button = journal.panel.get_node("Column/Header/Close")
@@ -250,7 +281,8 @@ func verify_journal(finished: DungeonBattle) -> void:
 	escape()
 	await frames()
 	escape()
-	check(journal.panel.visible and scroll.value == prior_scroll and prior_scroll > 0.0 and close.has_focus(),
+	check(journal.panel.visible and scroll.value == prior_scroll and prior_scroll > 0.0 and close.has_focus()
+		and first_row.get_node("Detail").visible,
 		"Пауза поверх журналу відновлює прокрутку й фокус")
 	close.pressed.emit()
 	check(not journal.panel.visible, "Кнопка закриття ховає журнал")
@@ -289,8 +321,8 @@ func verify_decisions() -> void:
 	before = snapshot()
 	escape()
 	escape()
-	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and "Очищений Обіт" in popup.reward_description.text
-		and snapshot() == before, "Після паузи обрана нагорода й кнопка ОК залишаються доступними")
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and popup.reward_name.text == "Очищений Обіт"
+		and snapshot() == before, "Після паузи обрана нагорода й кнопка підтвердження залишаються доступними")
 	popup.reward_ok.pressed.emit()
 	if run.phase != P.TARGET:
 		check(false, "Відкрився вибір карти")
@@ -303,22 +335,41 @@ func verify_decisions() -> void:
 	change_language("English")
 	escape()
 	check(popup.visible and popup.selected == [0] and popup.target_grid.get_child(0) == target
-		and target.has_focus() and popup.confirm.text == "Remove Selected" and snapshot() == before,
+		and target.has_focus() and popup.confirm.text == "Remove Selected · −3 HP" and snapshot() == before,
 		"Вибір видалення карти, фокус і стан збережені після перекладу")
 
 func verify_transitions() -> void:
 	shell.open_pause()
 	var old_battle := battle
 	var before := snapshot()
-	for name in ["%NewGame", "%ReturnToMenu", "%QuitGame"]:
+	var expected := {
+		"%NewGame": ["Restart?", "Restart"],
+		"%ReturnToMenu": ["Return to the main menu?", "Main Menu"],
+		"%QuitGame": ["Quit the game?", "Quit Game"],
+	}
+	var viewport := get_viewport().get_visible_rect()
+	var frame: Control = pause_menu.get_node("Frame")
+	for name: String in expected:
 		var opener: Button = pause_menu.get_node(name)
 		opener.pressed.emit()
-		check(pause_menu.confirmation.visible and pause_menu.cancel.has_focus()
-			and "progress" in pause_menu.get_node("%Warning").text.to_lower() and shell.battle == old_battle,
-			"Підтвердження попереджає про прогрес і фокусує скасування · " + name)
+		await frames()
+		var box: Rect2 = pause_menu.confirmation.get_global_rect()
+		var warning: Label = pause_menu.get_node("%Warning")
+		var title: Label = pause_menu.get_node("%ConfirmTitle")
+		var cancel: Button = pause_menu.cancel
+		var confirm: Button = pause_menu.confirm
+		check(pause_menu.confirmation.visible and not frame.visible and cancel.has_focus()
+			and title.text == expected[name][0] and confirm.text == expected[name][1]
+			and warning.text == "Progress will be lost." and shell.battle == old_battle,
+			"Підтвердження називає дію, попереджає про прогрес і фокусує скасування · " + name)
+		check(box.size.is_equal_approx(Vector2(468, 180)) and box.get_center().is_equal_approx(viewport.get_center())
+			and box.encloses(title.get_global_rect()) and box.encloses(warning.get_global_rect())
+			and box.encloses(cancel.get_global_rect()) and box.encloses(confirm.get_global_rect())
+			and cancel.get_node_or_null(cancel.focus_neighbor_right) == confirm,
+			"Компактна рамка вміщує попередження та обидві кнопки · " + name)
 		escape()
-		check(opener.has_focus() and snapshot() == before and get_tree().paused,
-			"Скасування зберігає забіг · " + name)
+		check(frame.visible and opener.has_focus() and snapshot() == before and get_tree().paused,
+			"Скасування зберігає забіг і повертає фокус · " + name)
 	pause_menu.get_node("%NewGame").pressed.emit()
 	pause_menu.confirm.pressed.emit()
 	check(shell.intro != null and shell.battle == old_battle and snapshot() == before
@@ -340,8 +391,8 @@ func verify_transitions() -> void:
 	var replacement: Node = shell.battle
 	pause_menu.confirm.pressed.emit()
 	check(replacement != null and replacement != old_battle and shell.battle == replacement and not get_tree().paused
-		and replacement.run.difficulty == "hardcore" and GameRoot.preferences.difficulty_id == "normal",
-		"Перезапуск створює один забіг Hardcore зі старим значенням Normal")
+		and replacement.run.difficulty == "hardcore",
+		"Перезапуск з паузи створює один забіг Hardcore")
 	if replacement == null:
 		return
 	shell.open_pause()

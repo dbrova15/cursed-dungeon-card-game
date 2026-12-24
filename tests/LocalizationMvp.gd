@@ -28,8 +28,10 @@ func verify() -> void:
 	verify_catalogs()
 	verify_rules()
 	verify_preferences(path)
-	var saved_preferences := GamePreferences.new(path)
-	check(saved_preferences.set_difficulty("easy") == OK, "Записано налаштування зі старим значенням складності")
+	var legacy := ConfigFile.new()
+	legacy.set_value(GamePreferences.SECTION, "locale", "uk")
+	legacy.set_value(GamePreferences.SECTION, "difficulty_id", "easy")
+	check(legacy.save(path) == OK, "Підготовлено старий файл налаштувань")
 	GameRoot.preferences = GamePreferences.new(path)
 	GameRoot.preferences.load_values()
 	Localization.apply_locale("uk")
@@ -100,16 +102,18 @@ func require_keys(keys: Array, prefix: String, suffixes: Array) -> void:
 func verify_preferences(path: String) -> void:
 	var preferences := GamePreferences.new(path)
 	preferences.load_values()
-	check(preferences.locale == "uk" and preferences.difficulty_id == "normal"
-		and not FileAccess.file_exists(path), "Перший запуск не записує файл")
+	check(preferences.locale == "uk" and not FileAccess.file_exists(path), "Перший запуск не записує файл")
+	check(not preferences.fullscreen, "Перший запуск відкриває гру у вікні")
 	check(GamePreferences.AUDIO_BUSES.all(func(bus: StringName): return preferences.audio_volume(bus) == 100),
 		"Усі регулятори починають зі штатної гучності")
-	check(preferences.set_language("en") == OK and preferences.set_difficulty("hardcore") == OK, "Записано обидва параметри")
+	check(preferences.set_language("en") == OK, "Записано мову")
+	check(preferences.set_fullscreen(true) == OK, "Записано повноекранний режим")
 	check(preferences.set_audio_volume(&"Music", 42) == OK and preferences.set_audio_volume(&"UI", 0) == OK,
 		"Збережено часткову гучність музики й вимкнення інтерфейсу")
 	var restarted := GamePreferences.new(path)
 	restarted.load_values()
-	check(restarted.locale == "en" and restarted.difficulty_id == "hardcore", "Параметри завантажено повторно")
+	check(restarted.locale == "en", "Мову завантажено повторно")
+	check(restarted.fullscreen, "Повноекранний режим переживає зміну гучності й повторне завантаження")
 	check(restarted.audio_volume(&"Music") == 42 and restarted.audio_volume(&"UI") == 0,
 		"Гучність і вимкнення збереглися після повторного завантаження")
 	var broken := ConfigFile.new()
@@ -117,29 +121,42 @@ func verify_preferences(path: String) -> void:
 	broken.set_value("preferences", "difficulty_id", "easy")
 	check(broken.save(path) == OK, "Створено приклад частково некоректних налаштувань")
 	restarted.load_values()
-	check(restarted.locale == "uk" and restarted.difficulty_id == "easy", "Невалідне поле не скидає коректне")
+	check(restarted.locale == "uk", "Невалідна мова відновлює штатну локаль")
+	check(not restarted.fullscreen, "Файл без режиму екрана відкриває віконний режим")
 	check(restarted.audio_volume(&"Music") == 100, "Старий файл без секції аудіо відновлює штатну гучність")
 	broken.set_value("audio", "Music", 58)
 	broken.set_value("audio", "UI", 101)
 	broken.set_value("audio", "Ambience", "loud")
+	broken.set_value(GamePreferences.DISPLAY_SECTION, "fullscreen", "true")
 	check(broken.save(path) == OK, "Підготовлено файл із частково невалідною гучністю")
 	restarted.load_values()
+	check(not restarted.fullscreen, "Некоректний режим екрана відновлює віконний режим")
 	check(restarted.audio_volume(&"Music") == 58 and restarted.audio_volume(&"UI") == 100
 		and restarted.audio_volume(&"Ambience") == 100, "Кожен регулятор завантажується окремо")
 	check(restarted.set_audio_volume(&"Music", -1) == ERR_INVALID_PARAMETER
 		and restarted.set_audio_volume(&"Missing", 50) == ERR_INVALID_PARAMETER
 		and restarted.audio_volume(&"Music") == 58, "Невалідна шина чи гучність не змінюють налаштування")
 	check(restarted.set_language("pl") == ERR_INVALID_PARAMETER and restarted.locale == "uk", "Відхилення непідтримуваної мови")
-	check(restarted.set_difficulty("absent") == ERR_INVALID_PARAMETER and restarted.difficulty_id == "easy", "Відхилення невідомої складності")
+	var stored_legacy := ConfigFile.new()
+	check(stored_legacy.load(path) == OK and stored_legacy.has_section_key(GamePreferences.SECTION, "difficulty_id"),
+		"Завантаження старого файла не переписує його")
+	var saved := ConfigFile.new()
+	check(restarted.set_language("en") == OK and saved.load(path) == OK
+		and not saved.has_section_key(GamePreferences.SECTION, "difficulty_id")
+		and saved.get_value(GamePreferences.SECTION, "locale", "") == "en"
+		and saved.get_value(GamePreferences.AUDIO_SECTION, "Music", 0) == 58,
+		"Наступний запис зберігає мову й гучність без застарілого поля складності")
 	var denied := GamePreferences.new(path + "/settings.cfg")
 	check(denied.set_language("en") != OK and denied.locale == "en", "При відмові запису налаштування сеансу діє")
 	check(denied.set_audio_volume(&"SFX", 38) != OK and denied.audio_volume(&"SFX") == 38,
 		"При відмові запису гучність сеансу діє")
+	check(denied.set_fullscreen(true) != OK and denied.fullscreen, "При відмові запису режим екрана діє в сеансі")
 	var invalid := FileAccess.open(path, FileAccess.WRITE)
 	invalid.store_string("[preferences\nlocale=\"en\"")
 	invalid.close()
 	restarted.load_values()
-	check(restarted.locale == "uk" and restarted.difficulty_id == "normal", "Непридатний для розбору файл відновлює обидва дефолти")
+	check(restarted.locale == "uk" and restarted.audio_volume(&"Music") == 100,
+		"Непридатний для розбору файл відновлює штатну мову й гучність")
 
 func verify_rules() -> void:
 	var simulator := Simulation.new()
@@ -157,12 +174,12 @@ func verify_menu() -> void:
 	await get_tree().process_frame
 	var menu: Control = shell.get_node("MainMenu")
 	var new_game: Button = menu.get_node("%NewGame")
-	var load_game: Button = menu.get_node("%LoadGame")
 	var open_settings: Button = menu.get_node("%OpenSettings")
 	var open_help: Button = menu.get_node("%OpenHelp")
 	var back: Button = menu.get_node("%Back")
-	var settings: Control = menu.get_node("%Settings")
-	var help: ScrollContainer = menu.get_node("%Help")
+	var settings: ScrollContainer = menu.get_node("%Settings")
+	var help: Control = menu.get_node("%Help")
+	var rules: ScrollContainer = help.get_node("%RulesScroll")
 	var background: Control = menu.get_node("TheLastPrayer")
 	var background_view: SubViewport = background.get_node("RenderViewport")
 	var background_stage := background_view.get_node("Stage")
@@ -170,36 +187,56 @@ func verify_menu() -> void:
 	check(background.is_visible_in_tree() and background.mouse_filter == Control.MOUSE_FILTER_IGNORE
 		and background_view.gui_disable_input and background_stage.is_processing()
 		and not background_stage.get_node("GateBats").visible, "Анімований фон меню працює без кажанів і не приймає ввід")
-	load_game.pressed.emit()
-	check(menu.get_node("%LoadNote").is_visible_in_tree() and shell.battle == null, "Завантаження відкриває заглушку")
+	check(menu.get_node_or_null("%LoadGame") == null and menu.get_node_or_null("%LoadNote") == null,
+		"Головне меню демо не має заглушки завантаження")
+	open_help.pressed.emit()
 	await press_escape()
-	check(menu.get_node("%Home").is_visible_in_tree() and load_game.has_focus(), "Esc повертає фокус на Завантаження")
+	check(menu.get_node("%Home").is_visible_in_tree() and open_help.has_focus(), "Esc повертає фокус на Правила")
 	open_settings.pressed.emit()
 	check(settings.is_visible_in_tree() and settings.get_node("%AudioMixer/MusicLabel").text == "Музика",
 		"Регулятори гучності доступні українською")
 	check(settings.get_node_or_null("Fields/Difficulty") == null and settings.get_node("%Ukrainian").has_focus(),
 		"Налаштування меню фокусують активну мову")
+	var windowed: Button = settings.get_node("%Windowed")
+	var fullscreen: Button = settings.get_node("%Fullscreen")
+	check(windowed.is_visible_in_tree() and windowed.button_pressed and windowed.text == "Віконний"
+		and fullscreen.text == "Повноекранний", "Режим екрана доступний українською, віконний режим вибрано")
+	fullscreen.pressed.emit()
+	check(fullscreen.button_pressed and not windowed.button_pressed and GameRoot.preferences.fullscreen,
+		"Повноекранний режим одразу позначено як активний")
 	var language: Button = settings.get_node("%English")
 	language.pressed.emit()
 	await get_tree().process_frame
 	check(language.button_pressed and not settings.get_node("%Ukrainian").button_pressed
+		and language.text == "✓ English" and settings.get_node("%Ukrainian").text == "Українська"
 		and settings.is_visible_in_tree() and menu.get_node("%PageTitle").text == "Settings"
 		and settings.get_node("%AudioMixer/AmbienceLabel").text == "Dungeon Ambience",
 		"Екран налаштувань негайно переходить на англійську")
+	check(fullscreen.button_pressed and fullscreen.text == "Fullscreen" and windowed.text == "Windowed",
+		"Переклад налаштувань зберігає вибраний режим екрана")
+	var fields: Control = settings.get_node("Fields")
+	check(not settings.get_v_scroll_bar().visible and settings.get_global_rect().encloses(fields.get_global_rect())
+		and menu.get_viewport_rect().encloses(menu.submenu.get_global_rect()),
+		"Усі налаштування головного меню вміщуються на екрані без прокручування")
+	windowed.pressed.emit()
+	var stored_display := GamePreferences.new(GameRoot.preferences.settings_path)
+	stored_display.load_values()
+	check(windowed.button_pressed and not fullscreen.button_pressed and not stored_display.fullscreen,
+		"Повернення у віконний режим зберігається")
 	await verify_audio_settings(settings)
 	back.pressed.emit()
 	open_help.pressed.emit()
 	await get_tree().process_frame
-	check(help.is_visible_in_tree() and help.has_focus()
-		and help.get_node("Sections/Opening/Body").text.contains("twice in a row")
-		and help.get_node("Sections/Opening/Body").text.contains("costs 3 HP"),
+	check(help.is_visible_in_tree() and rules.has_focus()
+		and rules.get_node("Sections/Opening/Body").text.contains("twice in a row")
+		and rules.get_node("Sections/Hand/Body").text.contains("costs 3 HP"),
 		"Англійська довідка з правилами та фокусом")
 	var scroll := InputEventKey.new()
 	scroll.keycode = KEY_PAGEDOWN
 	scroll.pressed = true
 	get_viewport().push_input(scroll)
 	await get_tree().process_frame
-	check(help.scroll_vertical > 0, "Довідка прокручується клавіатурою")
+	check(rules.scroll_vertical > 0, "Довідка прокручується клавіатурою")
 	back.pressed.emit()
 	if new_game.disabled:
 		check(false, "Нова гра доступна з коректними даними")
@@ -210,8 +247,8 @@ func verify_menu() -> void:
 	await confirm_character_and_intro(shell)
 	var battle: Node = shell.battle
 	check(battle != null and shell.battle == battle and battle.run.difficulty == "hardcore"
-		and battle.run.current_room().kind == "battle" and GameRoot.preferences.difficulty_id == "easy",
-		"Новий забіг запускає Hardcore зі збереженим старим значенням Easy")
+		and battle.run.current_room().kind == "battle",
+		"Новий забіг із головного меню запускає Hardcore")
 	check(not background.is_visible_in_tree() and not background_stage.is_processing()
 		and background_view.render_target_update_mode == SubViewport.UPDATE_DISABLED,
 		"Під час забігу фон меню зупиняє анімацію й рендер")
@@ -225,8 +262,8 @@ func verify_menu() -> void:
 	battle.refresh()
 	await get_tree().process_frame
 	var hud: Control = battle.hud
-	check(hud.title.text == "Opening Hand" and hud.get_node("Dungeon").text.ends_with("Hardcore"),
-		"Перша рука й складність англійською")
+	check(hud.title.text == "Opening Hand" and hud.get_node("Dungeon").text == "Room 1/%d" % run.route.size(),
+		"Перша рука й номер кімнати англійською без підпису складності")
 	check(hud.intent_card.get_node("Name").text == ContentText.intent(run.battle.enemy.id, run.battle.intent_slot)
 		and "damage" in hud.intent_card.tooltip_text, "Ім’я та розрахований опис наміру перекладено")
 	run.route[run.room] = {"kind": "event", "id": "bone_altar", "risky": false}
@@ -254,11 +291,12 @@ func verify_menu() -> void:
 	run.phase = P.LOST
 	battle.refresh()
 	await get_tree().process_frame
-	var return_button: Button = hud.actions.get_child(0)
-	check(return_button.text == "Main Menu", "Дія повернення з підсумку перекладена")
+	var return_button: Button = hud.ending_menu
+	check(return_button.text == "Main Menu" and return_button.has_focus() and hud.ending_result.text == "Defeat",
+		"Написи підсумку перекладено, повернення до меню має початковий фокус")
 	return_button.pressed.emit()
-	check(menu.visible and shell.battle == null and GameRoot.preferences.locale == "en"
-		and GameRoot.preferences.difficulty_id == "easy", "Меню після завершення зберігає налаштування")
+	check(menu.visible and shell.battle == null and GameRoot.preferences.locale == "en",
+		"Меню після завершення зберігає вибрану мову")
 	check(background.is_visible_in_tree() and background_stage.is_processing()
 		and background_view.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE,
 		"Повернення до меню відновлює анімований фон")
@@ -273,12 +311,12 @@ func verify_menu() -> void:
 	battle.run.phase = P.WON
 	battle.refresh()
 	await get_tree().create_timer(0.05).timeout
-	battle.hud.actions.get_child(0).pressed.emit()
+	battle.hud.ending_menu.pressed.emit()
 	check(menu.visible and shell.battle == null, "Перемога також повертає до меню")
 	GameRoot.ready_to_play = false
 	menu.show_home()
 	new_game.pressed.emit()
-	check(new_game.disabled and shell.battle == null and menu.get_node("%StartError").is_visible_in_tree(),
+	check(new_game.disabled and open_help.has_focus() and shell.battle == null and menu.get_node("%StartError").is_visible_in_tree(),
 		"Помилка даних залишає меню доступним і блокує створення забігу")
 	open_help.pressed.emit()
 	check(help.is_visible_in_tree(), "При помилці даних доступна довідка")
@@ -293,7 +331,7 @@ func confirm_character_and_intro(shell: Node) -> void:
 	var intro: Control = shell.intro
 	check(intro != null and shell.battle == null, "Вибір відкриває один вступ до бою")
 	if intro != null:
-		check(intro.continue_button.text == "Prepare for Battle" and intro.continue_button.has_focus(),
+		check(intro.continue_button.text == "Enter the Darkness" and intro.continue_button.has_focus(),
 			"Вступ успадкував мову меню й отримав фокус")
 		intro.fade_out_seconds = 0.0
 		intro.continue_button.pressed.emit()
@@ -346,7 +384,7 @@ func verify_audio_settings(settings: Control) -> void:
 		Input.parse_input_event(right)
 		Input.flush_buffered_events()
 		await get_tree().process_frame
-	check(music.value == 64 and music.has_focus(), "Геймпад змінює гучність зі збереженням фокуса")
+	check(music.value == 68 and music.has_focus(), "Геймпад змінює гучність на 5 відсоткових пунктів зі збереженням фокуса")
 	music.value = 100
 
 func press_escape() -> void:

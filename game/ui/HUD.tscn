@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hero.webp" id="hero"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/moss_frame.webp" id="frame"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/journal.svg" id="journal_icon"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/replace_cards.svg" id="replace_cards_icon"]
 [ext_resource type="PackedScene" path="res://game/ui/HeroVitals.tscn" id="hero_vitals"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone_art"]
 [ext_resource type="Shader" path="res://game/ui/PortraitArch.gdshader" id="arch_shader"]
@@ -28,6 +29,9 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/sword_swing_short.wav" id="sword_swing"]
 
 [ext_resource type="PackedScene" path="res://game/ui/HeroEffectsView.tscn" id="hero_effects"]
+[ext_resource type="Script" path="res://game/ui/TutorialSpotlight.gd" id="tutorial_spotlight"]
+[ext_resource type="Script" path="res://game/ui/TutorialHintPanel.gd" id="tutorial_hint_panel"]
+[ext_resource type="Shader" path="res://game/ui/TutorialSpotlight.gdshader" id="tutorial_spotlight_shader"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
@@ -55,6 +59,12 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.43, 0.37, 0.26, 1)
 
+[sub_resource type="StyleBoxEmpty" id="forecast_row_surface"]
+
+[sub_resource type="ShaderMaterial" id="tutorial_spotlight_mask"]
+resource_local_to_scene = true
+shader = ExtResource("tutorial_spotlight_shader")
+
 [node name="HUD" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -63,6 +73,8 @@ script = ExtResource("script")
 enemy_portrait_overrides = Dictionary[String, Texture2D]({
 "enemy_bone_priest": ExtResource("bone_priest_portrait")
 })
+mulligan_replace_icon = ExtResource("replace_cards_icon")
+wrapped_enemy_name_lift = 3.0
 
 [node name="TopStrip" type="Panel" parent="."]
 layout_mode = 1
@@ -95,7 +107,7 @@ theme_override_constants/separation = 0
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 16
 theme_type_variation = &"Heading"
 
 [node name="Round" type="Label" parent="TopStrip/Content/PhaseStone"]
@@ -162,21 +174,6 @@ offset_right = 1.0
 mouse_filter = 2
 theme_override_styles/separator = SubResource("bar_separator")
 
-[node name="NoticeStone" type="PanelContainer" parent="."]
-visible = false
-offset_left = 170.0
-offset_top = 86.0
-offset_right = 771.0
-offset_bottom = 134.0
-mouse_filter = 2
-theme_type_variation = &"ChoiceFrame"
-
-[node name="Notice" type="Label" parent="NoticeStone"]
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 15
-
 [node name="EnemyPhaseStone" type="PanelContainer" parent="."]
 visible = false
 offset_left = 782.0
@@ -194,31 +191,31 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="TurnHintStone" type="Panel" parent="."]
-visible = false
-offset_left = 409.5
-offset_top = 157.5
-offset_right = 870.5
-offset_bottom = 200.5
-mouse_filter = 2
-
 [node name="MessageStone" type="Panel" parent="."]
+visible = false
 offset_left = 310.0
-offset_top = 144.2
+offset_top = 123.32
 offset_right = 970.0
-offset_bottom = 213.8
+offset_bottom = 192.92
 mouse_filter = 2
 
-[node name="Info" type="Label" parent="."]
-offset_left = 322.0
-offset_top = 147.2
-offset_right = 958.0
-offset_bottom = 210.8
-text = ""
+[node name="Info" type="Label" parent="MessageStone"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 3.0
+offset_right = -12.0
+offset_bottom = -3.0
+mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 17
+
+[node name="ArenaNoticeTimer" type="Timer" parent="."]
+wait_time = 2.6
+one_shot = true
 
 [node name="DungeonStone" type="Panel" parent="."]
 offset_left = 44.0
@@ -268,10 +265,10 @@ texture = ExtResource("back_dungeon")
 
 [node name="Dungeon" type="Label" parent="."]
 mouse_filter = 1
-offset_left = 51.0
+offset_left = 54.0
 offset_top = 199.52
-offset_right = 153.0
-offset_bottom = 228.76
+offset_right = 150.0
+offset_bottom = 227.0
 text = "Колода\nпідземелля"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -327,11 +324,11 @@ texture = ExtResource("back_player")
 
 [node name="Discard" type="Label" parent="."]
 mouse_filter = 1
-offset_left = 51.0
-offset_top = 353.52
-offset_right = 153.0
-offset_bottom = 382.76
-text = "Скид\n0"
+offset_left = 54.0
+offset_top = 353.72
+offset_right = 150.0
+offset_bottom = 380.0
+text = "Скид"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_constants/line_spacing = 0
@@ -343,7 +340,7 @@ offset_left = 44.0
 offset_top = 394.0
 offset_right = 160.0
 offset_bottom = 547.08
-mouse_filter = 2
+mouse_filter = 1
 
 
 [node name="DrawBottom" type="TextureRect" parent="."]
@@ -382,11 +379,12 @@ stretch_mode = 5
 texture = ExtResource("back_player")
 
 [node name="Draw" type="Label" parent="."]
-offset_left = 51.0
+offset_left = 54.0
 offset_top = 507.52
-offset_right = 153.0
-offset_bottom = 540.2
-text = "Колода гравця"
+offset_right = 150.0
+offset_bottom = 537.0
+mouse_filter = 2
+text = "Колода"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_constants/line_spacing = 0
@@ -452,9 +450,9 @@ theme_override_font_sizes/font_size = 14
 
 [node name="Intent" parent="." instance=ExtResource("intent_card")]
 visible = false
-offset_left = 1115.0
+offset_left = 1144.5
 offset_top = 322.0
-offset_right = 1230.0
+offset_right = 1259.5
 offset_bottom = 491.0
 focus_neighbor_top = NodePath("../TopStrip/Content/JournalToggle")
 focus_mode = 2
@@ -485,25 +483,25 @@ mouse_filter = 2
 
 [node name="HeroArt" type="TextureRect" parent="."]
 offset_left = 58.0
-offset_top = 565.0
-offset_right = 145.0
-offset_bottom = 664.0
+offset_top = 566.0
+offset_right = 146.0
+offset_bottom = 666.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 texture = ExtResource("hero")
 
 [node name="Hero" type="Label" parent="."]
-offset_left = 57.0
-offset_top = 655.0
+offset_left = 58.0
+offset_top = 666.0
 offset_right = 146.0
-offset_bottom = 696.0
-text = "Носій Клятви"
+offset_bottom = 694.0
+text = "Вартовий"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 0
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
 theme_type_variation = &"Heading"
 
 [node name="Oath" parent="." instance=ExtResource("intent_card")]
@@ -571,9 +569,9 @@ places = [NodePath("../Slot1"), NodePath("../Slot2"), NodePath("../Slot3"), Node
 
 [node name="HeroVitals" parent="." instance=ExtResource("hero_vitals")]
 visible = false
-offset_left = 1110.0
+offset_left = 1128.0
 offset_top = 494.0
-offset_right = 1259.0
+offset_right = 1277.0
 offset_bottom = 614.0
 
 [node name="Actions" type="VBoxContainer" parent="."]
@@ -586,35 +584,92 @@ theme_override_constants/separation = 4
 
 [node name="BattleActions" parent="." instance=ExtResource("battle_actions")]
 layout_mode = 0
-offset_left = 1076.0
+offset_left = 1069.5
 offset_top = 617.0
-offset_right = 1259.0
+offset_right = 1252.5
 offset_bottom = 718.0
 
+[node name="MulliganAction" type="Control" parent="."]
+visible = false
+offset_left = 1060.5
+offset_top = 617.0
+offset_right = 1252.5
+offset_bottom = 718.0
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="MulliganAction"]
+anchor_bottom = 1.0
+offset_right = 82.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+theme_type_variation = &"Heading"
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.05, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Confirm" type="Button" parent="MulliganAction"]
+custom_minimum_size = Vector2(101, 101)
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -101.0
+theme_type_variation = &"BattleAction"
+theme_override_constants/icon_max_width = 72
+icon_alignment = 1
+expand_icon = true
+
 [node name="ChoicesStone" type="PanelContainer" parent="."]
-offset_left = 288.0
-offset_top = 222.0
-offset_right = 993.0
-offset_bottom = 443.0
+visible = false
+offset_left = 424.0
+offset_top = 283.0
+offset_right = 856.0
+offset_bottom = 437.0
 theme_type_variation = &"ChoiceFrame"
 mouse_filter = 2
 script = ExtResource("run_choices")
 
 [node name="Insets" type="MarginContainer" parent="ChoicesStone"]
 mouse_filter = 2
-theme_override_constants/margin_left = 5
-theme_override_constants/margin_top = 1
-theme_override_constants/margin_right = 5
-theme_override_constants/margin_bottom = 1
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
 
-[node name="Row" type="HBoxContainer" parent="ChoicesStone/Insets"]
+[node name="Row" type="VBoxContainer" parent="ChoicesStone/Insets"]
 mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Choices" type="VBoxContainer" parent="ChoicesStone/Insets/Row"]
-size_flags_horizontal = 3
 alignment = 1
-theme_override_constants/separation = 3
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="ChoicesStone/Insets/Row"]
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 22
+text = "Втеча"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="ChoicesStone/Insets/Row"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.83, 0.68, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Choices" type="HBoxContainer" parent="ChoicesStone/Insets/Row"]
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Stay" type="Button" parent="ChoicesStone/Insets/Row/Choices"]
+custom_minimum_size = Vector2(168, 42)
+focus_neighbor_right = NodePath("../Flee")
+text = "Залишитися"
+
+[node name="Flee" type="Button" parent="ChoicesStone/Insets/Row/Choices"]
+custom_minimum_size = Vector2(168, 42)
+focus_neighbor_left = NodePath("../Stay")
+theme_override_colors/font_color = Color(0.95, 0.8, 0.71, 1)
+text = "Підтвердити втечу"
 
 [node name="EnemyArchivolt" type="TextureRect" parent="."]
 offset_left = 1092.0
@@ -628,23 +683,13 @@ material = SubResource("enemy_arch")
 
 [node name="HeroArchivolt" type="TextureRect" parent="."]
 offset_left = 58.0
-offset_top = 565.0
-offset_right = 145.0
-offset_bottom = 664.0
+offset_top = 566.0
+offset_right = 146.0
+offset_bottom = 666.0
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("stone_art")
 material = SubResource("arch")
-
-[node name="BattleJournal" parent="." node_paths=PackedStringArray("info_label", "button") instance=ExtResource("battle_journal")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-info_label = NodePath("../Info")
-button = NodePath("../TopStrip/Content/JournalToggle")
 
 [node name="EnemyStatuses" parent="." node_paths=PackedStringArray("effect_tooltip") instance=ExtResource("battle_status")]
 offset_left = 1021.0
@@ -682,19 +727,86 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
 
-[node name="CardSummary" parent="." instance=ExtResource("battle_status")]
-offset_left = 350.0
-offset_top = 465.0
-offset_right = 930.0
-offset_bottom = 513.0
-heading_key = "planning.summary"
+[node name="TurnForecast" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(650, 0)
+offset_left = 315.0
+offset_top = 443.0
+offset_right = 965.0
+offset_bottom = 443.0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Rows" type="VBoxContainer" parent="TurnForecast"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="CardSummary" parent="TurnForecast/Rows" instance=ExtResource("battle_status")]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+theme_type_variation = &"BattleAction"
+theme_override_styles/normal = SubResource("forecast_row_surface")
+theme_override_styles/hover = SubResource("forecast_row_surface")
+theme_override_styles/pressed = SubResource("forecast_row_surface")
+theme_override_styles/disabled = SubResource("forecast_row_surface")
+heading_key = "planning.current_turn"
 value_font_size = 17
+
+[node name="Content" parent="TurnForecast/Rows/CardSummary" index="0"]
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 2
+
+[node name="Heading" parent="TurnForecast/Rows/CardSummary/Content/Row" index="0"]
+size_flags_vertical = 4
+
+[node name="NextTurnPreview" type="Control" parent="TurnForecast/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(0, 29)
+mouse_filter = 2
+
+[node name="Divider" type="ColorRect" parent="TurnForecast/Rows/NextTurnPreview"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 6.0
+offset_right = -6.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0.69, 0.58, 0.39, 0.62)
+
+[node name="Content" type="HBoxContainer" parent="TurnForecast/Rows/NextTurnPreview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 7.0
+offset_top = 1.0
+offset_right = -7.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="TurnForecast/Rows/NextTurnPreview/Content"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.92, 0.79, 0.54, 1)
+theme_type_variation = &"Heading"
+
+[node name="Values" type="Label" parent="TurnForecast/Rows/NextTurnPreview/Content"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 15
 
 [node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target", "card_play", "sword_swing")]
 offset_left = 421.0
-offset_top = 246.0
+offset_top = 224.0
 offset_right = 859.0
-offset_bottom = 443.0
+offset_bottom = 421.0
 mouse_filter = 1
 script = ExtResource("arena_play")
 arrival_seconds = 1.0
@@ -761,30 +873,80 @@ card_draw = NodePath("../CardAudio/CardDraw")
 card_flip = NodePath("../CardAudio/CardFlip")
 deck_shuffle = NodePath("../CardAudio/DeckShuffle")
 
-[node name="DemoEnding" type="PanelContainer" parent="."]
+[node name="EndingShade" type="ColorRect" parent="."]
 visible = false
-offset_left = 310.0
-offset_top = 222.0
-offset_right = 970.0
-offset_bottom = 451.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.008, 0.007, 0.006, 0.66)
+
+[node name="TutorialLayer" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Spotlight" type="ColorRect" parent="TutorialLayer"]
+visible = false
+material = SubResource("tutorial_spotlight_mask")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("tutorial_spotlight")
+
+[node name="Hint" type="Panel" parent="TutorialLayer" node_paths=PackedStringArray("combat_bounds")]
+visible = false
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("tutorial_hint_panel")
+combat_bounds = NodePath("../../MessageStone")
+
+[node name="Info" type="Label" parent="TutorialLayer/Hint"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 3.0
+offset_right = -12.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="EndingCenter" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="DemoEnding" type="PanelContainer" parent="EndingCenter"]
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"ChoiceFrame"
 
-[node name="Insets" type="MarginContainer" parent="DemoEnding"]
+[node name="Insets" type="MarginContainer" parent="EndingCenter/DemoEnding"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 14
+theme_override_constants/margin_top = 23
 theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_bottom = 23
 
-[node name="Text" type="VBoxContainer" parent="DemoEnding/Insets"]
+[node name="Text" type="VBoxContainer" parent="EndingCenter/DemoEnding/Insets"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_constants/separation = 14
 
-[node name="Heading" type="Label" parent="DemoEnding/Insets/Text"]
+[node name="Result" type="Label" parent="EndingCenter/DemoEnding/Insets/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.96, 0.84, 0.61, 1)
+horizontal_alignment = 1
+
+[node name="Heading" type="Label" parent="EndingCenter/DemoEnding/Insets/Text"]
+custom_minimum_size = Vector2(538, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"Heading"
@@ -792,12 +954,27 @@ theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Story" type="Label" parent="DemoEnding/Insets/Text"]
+[node name="Story" type="Label" parent="EndingCenter/DemoEnding/Insets/Text"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="MainMenu" type="Button" parent="EndingCenter/DemoEnding/Insets/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 44)
+size_flags_horizontal = 4
+theme_type_variation = &"BattleAction"
+
+[node name="BattleJournal" parent="." node_paths=PackedStringArray("button") instance=ExtResource("battle_journal")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+button = NodePath("../TopStrip/Content/JournalToggle")
 
 [node name="RunDecisionPopup" parent="." instance=ExtResource("decision_popup")]
 layout_mode = 1
@@ -820,10 +997,10 @@ visible = false
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -64.0
-offset_top = 517.0
-offset_right = 64.0
-offset_bottom = 538.0
+offset_left = 330.0
+offset_top = 513.0
+offset_right = 434.0
+offset_bottom = 535.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.86, 0.65, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 1)
@@ -861,11 +1038,16 @@ layout_mode = 2
 autowrap_mode = 3
 
 [connection signal="pressed" from="TopStrip/Content/JournalToggle" to="BattleJournal" method="toggle_history"]
-[connection signal="visibility_changed" from="Info" to="." method="position_message"]
-[connection signal="resized" from="NoticeStone" to="." method="position_message"]
-[connection signal="visibility_changed" from="NoticeStone" to="." method="position_message"]
+[connection signal="pressed" from="MulliganAction/Confirm" to="." method="confirm_mulligan"]
+[connection signal="pressed" from="EndingCenter/DemoEnding/Insets/Text/MainMenu" to="." method="return_from_ending"]
+[connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Stay" to="ChoicesStone" method="choose" binds=["cancel"]]
+[connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Flee" to="ChoicesStone" method="choose" binds=["flee"]]
+[connection signal="timeout" from="ArenaNoticeTimer" to="." method="refresh_arena_message"]
+[connection signal="summary_changed" from="BattleJournal" to="." method="refresh_arena_message"]
 [connection signal="minimum_size_changed" from="EnemyStatuses/EffectTooltip" to="EnemyStatuses/EffectTooltip" method="reset_size"]
+[connection signal="minimum_size_changed" from="TurnForecast/Rows" to="TurnForecast" method="reset_size" flags=1]
 
 [editable path="RightHearth"]
 [editable path="TopStrip/Content/HeroStatuses"]
 [editable path="EnemyStatuses"]
+[editable path="TurnForecast/Rows/CardSummary"]

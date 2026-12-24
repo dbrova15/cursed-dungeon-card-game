@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://game/bootstrap/studio_splash/CorruptionSigil.png" id="1_logo"]
+[ext_resource type="Texture2D" path="res://game/bootstrap/studio_splash/IronStorkStudioLogo.png" id="1_logo"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/corruption_fog.png" id="2_fog"]
 [ext_resource type="Shader" path="res://game/bootstrap/studio_splash/StudioMist.gdshader" id="3_mist"]
 [ext_resource type="Script" path="res://game/bootstrap/studio_splash/StudioSplash.gd" id="4_script"]
@@ -91,13 +91,13 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -211.0
+offset_left = -280.0
 offset_top = -203.0
-offset_right = 211.0
+offset_right = 280.0
 offset_bottom = 219.0
 grow_horizontal = 2
 grow_vertical = 2
-pivot_offset = Vector2(211, 211)
+pivot_offset = Vector2(280, 211)
 mouse_filter = 2
 texture = ExtResource("1_logo")
 expand_mode = 1

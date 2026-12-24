@@ -18,11 +18,19 @@ static func card(id: String) -> Dictionary:
 	return entry(ContentText.title("card", id), Localization.text("help.catalog.card." + id),
 		effect, BattleCard.card_art(id))
 
-static func card_effect(id: String, model: Dictionary) -> String:
-	var detail := ContentText.field("card", id, "tooltip" if model.has("tooltip") else "description")
+static func card_summary(model: Dictionary) -> String:
 	if model.card_type == "corruption":
-		return detail
-	return Localization.text("help.catalog.card_cost", {"cost": int(model.cost), "effect": detail})
+		return ""
+	var effects: Dictionary = model.effects
+	var parts := PackedStringArray([Localization.text("help.catalog.energy", {"value": int(model.cost)})])
+	if effects.has("damage"):
+		parts.append(Localization.text("help.catalog.damage", {"value": int(effects.damage)}))
+	if effects.has("block"):
+		parts.append(Localization.text("help.catalog.block", {"value": int(effects.block)}))
+	return " · ".join(parts)
+
+static func card_effect(id: String, model: Dictionary) -> String:
+	return ContentText.field("card", id, "tooltip" if model.has("tooltip") else "description")
 
 static func oath(id: String) -> Dictionary:
 	var model := Registry.get_oath(id)
@@ -44,26 +52,37 @@ static func enemy(id: String, portrait: Texture2D) -> Dictionary:
 static func intent(enemy_id: String, slot: int) -> Dictionary:
 	var action: Dictionary = Registry.get_enemy(enemy_id).actions[slot]
 	var action_id: String = "%s.intent.%s" % [enemy_id, ContentText.INTENT_SLOTS[slot]]
-	var title := Localization.text("help.catalog.intent_title", {
-		"enemy": ContentText.title("enemy", enemy_id), "action": ContentText.intent(enemy_id, slot),
-	})
+	var title := ContentText.intent(enemy_id, slot)
 	var art_id: String = action.get("art_id", action_id)
 	return entry(title, Localization.text("help.catalog.intent." + action_id),
 		intent_effect(action, slot), CatacombArt.texture(art_id))
 
 static func intent_effect(action: Dictionary, slot: int) -> String:
 	var base := EnemyIntent.snapshot(action, 0, false, true)
-	var text := BattleEffectText.intent_detail(slot + 1, base, base, false, false, {})
+	var text: String
+	if action.has("damage_after_seal"):
+		var phase_two := EnemyIntent.snapshot(action, 0, false, false)
+		var phases := PackedStringArray([phase_effect(base), phase_effect(phase_two),
+			Localization.text("help.catalog.phase_lock")])
+		text = Localization.text("hud.intent_detail", {"face": slot + 1, "detail": "\n".join(phases)})
+	else:
+		text = BattleEffectText.intent_detail(slot + 1, base, base, false, false, {})
 	if action.has("damage_after_no_attack"):
 		var boosted := EnemyIntent.snapshot(action, 0, true, true)
 		text += "\n" + Localization.text("intent.acolyte", {"base": int(base.damage), "damage": int(boosted.damage)})
-	if action.has("damage_after_seal"):
-		var phase_two := EnemyIntent.snapshot(action, 0, false, false)
-		text += "\n" + Localization.text("help.catalog.phase_two", {"effect": RunText.intent(phase_two)})
 	var status: String = action.get("status", action.get("prepare", {}).get("status", ""))
 	if not status.is_empty():
 		text += "\n" + status_effect(status)
 	return text
+
+static func phase_effect(intent_data: Dictionary) -> String:
+	var details := intent_data.duplicate()
+	details.erase("announced_phase")
+	var effect := BattleEffectText.intent_description(details, details, false, false, {})
+	return Localization.text("help.catalog.phase", {
+		"phase": intent_data.announced_phase,
+		"effect": effect.replace("\n", " · "),
+	})
 
 static func status_effect(id: String) -> String:
 	var tuning: Dictionary = Registry.get_dungeon(DEMO_RULES).get("status_tuning", {})
@@ -106,7 +125,7 @@ static func reward(id: String, profile: Dictionary) -> Dictionary:
 		var card_id: String = model.effects.card
 		var linked := card(card_id)
 		return entry(title, linked.description, Localization.text("help.catalog.reward_card", {
-			"card": linked.title, "effect": linked.effect,
+			"card": linked.title, "effect": card_summary(Registry.get_card(card_id)) + "\n" + linked.effect,
 		}), linked.image)
 	return entry(title, Localization.text("help.catalog.reward." + id),
 		choice_effect(model.effects, profile), CatacombArt.texture(id))
@@ -115,6 +134,8 @@ static func choice_effect(effects: Dictionary, profile: Dictionary) -> String:
 	var values := effects.duplicate()
 	values.hp_cost = RunChoices.cost(effects, profile)
 	values.corruption = RunChoices.corruption(effects, "hardcore")
+	if values.has("energy_first"):
+		values.energy_first = int(values.energy_first)
 	var max_heal := int(values.get("heal", 0))
 	values.erase("heal")
 	var lines: PackedStringArray = []

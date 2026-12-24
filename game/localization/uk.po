@@ -53,7 +53,7 @@ msgid "card.defend.tooltip"
 msgstr "Дає 5 блоку. Блок поглинає шкоду від дії ворога в поточному обміні."
 
 msgid "card.discard_only"
-msgstr "Лише скид"
+msgstr "Не розігрується"
 
 msgid "card.empowered_defend.description"
 msgstr "Отримайте 8 блоку."
@@ -188,10 +188,19 @@ msgid "choice.remove_one_any"
 msgstr "Видалити 1 · будь-яку карту"
 
 msgid "choice.remove_one_ordinary"
-msgstr "Видалити 1 · звичайну карту"
+msgstr "Видалити 1 звичайну карту"
 
 msgid "choice.reward"
 msgstr "Обрати одну нагороду"
+
+msgid "decision.altar_target"
+msgstr "Оберіть 1 звичайну карту для видалення. Скверну видалити не можна."
+
+msgid "decision.back_without_cost"
+msgstr "Назад · Без витрат"
+
+msgid "decision.battle_open_reward"
+msgstr "Бій виграно. Відкрийте одну карту."
 
 msgid "decision.battle_reward"
 msgstr "Бій виграно. Оберіть одну нагороду."
@@ -199,11 +208,17 @@ msgstr "Бій виграно. Оберіть одну нагороду."
 msgid "decision.choose_reward"
 msgstr "Оберіть одну нагороду."
 
+msgid "decision.confirm_reward"
+msgstr "Підтвердити нагороду"
+
 msgid "decision.face_down_reward"
 msgstr "Закрита нагорода №{position}"
 
 msgid "decision.forced_event"
 msgstr "Обов’язкова дія — {choice}\n{detail}"
+
+msgid "decision.open_reward"
+msgstr "Відкрийте одну карту."
 
 msgid "decision.ok"
 msgstr "ОК"
@@ -216,6 +231,9 @@ msgstr "Прочитати обов’язково. Скверна +{count}."
 
 msgid "decision.remove_selected"
 msgstr "Видалити обране"
+
+msgid "decision.safe_detour"
+msgstr "Без витрат · Без додаткового бою"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.against_block"
@@ -231,30 +249,40 @@ msgstr "Проти атаки"
 msgid "effect.carry"
 msgstr "блок далі"
 
+msgid "effect.carry_limit"
+msgstr "до {amount}"
+
 #. Короткий підпис у нижній частині карти.
 msgid "effect.discard_only"
-msgstr "лише скид"
+msgstr "не розігрується"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_attack"
-msgstr "цього ходу"
+msgstr "наступна\nатака"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_turn"
 msgstr "наст. хід"
+
+#. Підпис на Темному ритуалі.
+msgid "effect.after_attack"
+msgstr "після атаки"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.no_attacks"
 msgstr "без атак"
 
 msgid "effect.one_attack"
-msgstr "рівно 1 атака"
+msgstr "1 карта атаки"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.on_survival"
 msgstr "виживання"
 
 #. Короткий підпис у нижній частині карти.
+msgid "effect.full_hp"
+msgstr "HP повне"
+
 msgid "effect.now"
 msgstr "зараз"
 
@@ -264,10 +292,48 @@ msgstr "клятва й блок"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.on_hit"
-msgstr "при шкоді"
+msgstr "при пробитті"
 
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.remove_from_deck"
+msgstr "з колоди"
+
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.choose_for_removal"
+msgstr "вибір карти"
+
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.first_hit"
+msgstr "перший удар ворога\nу кожному бою"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_broken_stance"
+msgstr "новий блок"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_injury"
+msgstr "Завдає\nпри пробитті"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_breached_defense"
+msgstr "шкода далі\nпри пробитті"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_laceration"
+msgstr "HP ×{ticks}\nпри пробитті"
+
+#. Короткий підпис другого ефекту карти атаки.
 msgid "enemy_intro.continue"
 msgstr "До бою"
+
+msgid "enemy_intro.priest_phase_two"
+msgstr "Фаза II · Одержимий"
+
+msgid "enemy_intro.priest_rebirth"
+msgstr "Смертельно поранений Кістяний Жрець шепоче молитву Гнилому Богу. Зелений туман Скверни затікає в рану, і вона затягується. Жрець випростовується й знову стає до бою."
+
+msgid "enemy_intro.resume_battle"
+msgstr "Продовжити бій"
 
 msgid "enemy.enemy_bone_hound.intro"
 msgstr "Кістяний Пес припадає до підлоги. Мить — і він стрибне."
@@ -279,7 +345,7 @@ msgid "enemy.enemy_catacomb_whisper.intro"
 msgstr "З темряви долинає шепіт. За ним у коридор просочується Скверна."
 
 msgid "enemy.enemy_fallen_acolyte.intro"
-msgstr "Послушник шепоче проклятий обіт і здіймає зброю."
+msgstr "Послушник шепоче темне закляття, і навколо нього згущається магія Скверни."
 
 msgid "enemy.enemy_forgotten_slave.intro"
 msgstr "По каменю волочаться кайдани. Забутий Раб замахується ланцюгом."
@@ -478,31 +544,40 @@ msgid "help.choices.body"
 msgstr "У подіях читайте ціну й наслідки кожного вибору. Ризиковані події можуть вимагати обов’язкової дії. Перемога у звичайному бою дає вибір однієї сліпої нагороди. Вибрана карта відкривається перед підтвердженням. Втеча, коли вона доступна, додає Скверну й позбавляє нагороди.\n\nСкверна займає місце в руці та йде у скид. Для очищення в колоді має бути Скверна, яку можна видалити, залишивши щонайменше одну карту. Сувій Очищення видаляє одну карту Скверни безкоштовно. Заборонений Ритуал за 4 HP автоматично видаляє до двох і показує точну кількість перед застосуванням."
 
 msgid "help.choices.title"
-msgstr "Події, нагороди і Скверна"
+msgstr "Події, нагороди й Скверна"
 
 msgid "help.combat.body"
-msgstr "Клацніть або перетягніть карту на арену, щоб підготувати її й зарезервувати енергію. Клацання по підготовленій карті повертає її в руку та відновлює її вартість. «Кінець ходу» розігрує ряд у порядку підготовки, після чого ворог виконує відкритий намір. Блок поглинає шкоду до HP. Якщо лишилася хоча б 1 енергія, Клятва Стійкості переносить до 3 блоку на наступний хід."
+msgstr "Зазвичай хід починається з 3 енергії й добору 5 карт. Усі бонуси добору ділять ліміт у 2 додаткові карти за хід. Порожня колода добору поповнюється перемішаним скидом.\n\nКлацни або перетягни карту на арену, щоб підготувати її. Клацни підготовлену карту, щоб повернути її в руку й відновити енергію. Блок поглинає шкоду до HP. Якщо лишилась хоча б 1 енергія, Клятва Стійкості переносить до 3 блоку на наступний хід."
 
 msgid "help.combat.title"
-msgstr "Карти, енергія і блок"
+msgstr "Карти, енергія й блок"
 
 msgid "help.goal.body"
-msgstr "Проведіть Вартового через вісім кімнат Забутих Катакомб. На маршруті чекають чотири звичайні бої, три події та фінальний бій із Кістяним Жерцем. На початку забігу у вас 32 HP, 14 карт без Скверни й Клятва Стійкості. Якщо HP падає до нуля, забіг завершується поразкою, навіть коли ворог також загинув."
+msgstr "Пройди 8 кімнат і переможи Кістяного Жерця. Маршрут містить чотири звичайні бої, три події та фінальний бій.\n\nНа старті: 32 HP, 14 карт без Скверни й Клятва Стійкості. Демо працює за хардкорними правилами: дві ризиковані події за забіг, базова ціна втечі — 3 Скверни. Якщо твоє HP падає до нуля, забіг завершується поразкою, навіть коли ворог також загинув."
 
 msgid "help.goal.title"
-msgstr "Мета забігу"
+msgstr "Забіг"
+
+msgid "help.card_marks.title"
+msgstr "Позначки карт"
+
+msgid "help.card_marks.link"
+msgstr "Позначки карт"
+
+msgid "help.card_marks.body"
+msgstr "[color=#{hero_color}]Блакитна піктограма[/color] — ефект для героя.\n[color=#{enemy_color}]Мідна піктограма[/color] — ефект для ворога. Знаки + і − показують зміну. Риска розділяє ефекти.\n\nМеч — шкода, щит — блок, світлий ромб — енергія, стрілка — перенесення блоку. Полум’я — Скверна, серце — HP, хрест — лікування, стос карт — добір або видалення. Зігнута стрілка біля добору означає початок наступного ходу.\n{clock} — відкладений чи повторюваний ефект або підготовка. {conditional} — умовний ефект. Умову пояснює підказка карти. {clock}{conditional} — обидві ознаки. {protected} біля Жерця — захист або тимчасова невразливість.\n\n«При пробитті» — удар знімає хоча б 1 HP після блоку. На «Пробивному Ударі» +25% підсилюють подальші атаки героя, а на «Травмуючому Ударі» −20% знижують шкоду ворога. HP ×2 — дві втрати HP. Позначка × «Підготовка» скасовує підготовку ворога. Базовий намір виконується.\nНа «Забороненому Ритуалі» серце показує ціну в HP, а полум’я «з колоди» — кількість карт Скверни, які буде видалено. «Вибір карти» просить вибрати карту для видалення.\n\nНа намірах ворогів золотий ↑ біля шкоди означає, що посилення вже враховано в числі. Причину пояснює підказка наміру. Золоте число зі знаком + у прогнозі підготовленої атаки показує суму активних бонусів Обітниці, Випаду й Клятвеного Удару. Підказка атаки пояснює кожен бонус окремо. Вигнута стрілка позначає наступний хід. Стрілка з мечем означає наступну атаку ворога, а стрілка з 1 — її перший удар. Розколотий щит означає «при пробитті». Два мечі показують окремі удари в порядку виконання. На інших подвійних атаках запис 2× показує два удари однакової сили. Щит ½ під другим мечем означає, що перед цим ударом залишок блоку героя ділиться навпіл з округленням униз. Годинник із числом показує тривалість в обмінах. ×2 біля втрати HP означає два тики. На Темному ритуалі гниття спрацьовує після наступної атаки ворога. На Дотику мороку воно починається з наступного обміну."
 
 msgid "help.hud.body"
-msgstr "У демо діють правила режиму Hardcore. У кожному забігу є дві ризиковані події. Базова ціна втечі — 3 Скверни. У HUD стежте за HP, енергією і блоком. Меч позначає шкоду, щит — блок, а ромб на карті — вартість в енергії. Наведіть мишу на карту, щоб прочитати повний ефект. Підказки біля HP та в прогнозі пояснюють стани, підготовку, тики й майбутній блок. Історію поточного бою відкриває «Журнал».\n\nНа геймпаді переміщуйте фокус хрестовиною або лівим стіком. A (×) підтверджує, B (○) повертає назад, X (□) показує опис виділеної карти чи дії. Кнопка Menu (Options) відкриває паузу. Щоб підготувати або повернути карту, виділіть її та натисніть A (×)."
+msgstr "Наведи вказівник на карту, щоб прочитати повний ефект. Підказки біля HP та в прогнозі пояснюють стани, підготовку, тики й майбутній блок. «Журнал» відкриває історію поточного бою.\n\nНа геймпаді переміщуй фокус хрестовиною або лівим стіком. A (×) підтверджує, B (○) повертає назад, X (□) показує опис виділеної карти чи дії. Menu (Options) відкриває паузу. Щоб підготувати або повернути карту, виділи її та натисни A (×)."
 
 msgid "help.hud.title"
-msgstr "Складність і позначки HUD"
+msgstr "Керування"
 
 msgid "help.opening.body"
-msgstr "Перед вашими діями d6 відкриває намір ворога. Грані 1–5 відповідають діям A–E. Шістка перекидається. Той самий намір може з’явитися щонайбільше двічі поспіль. На початку ходу ви зазвичай маєте 3 енергії й добираєте 5 карт. Усі джерела бонусного добору ділять ліміт у 2 додаткові карти за хід. Порожня колода добору поповнюється перемішаним скидом.\n\nНа початку бою можна замінити до п’яти карт. Перші дві звичайні карти замінюються безкоштовно. Заміна кожної наступної звичайної карти й кожної Скверни коштує 3 HP. Перед підтвердженням видно повну ціну."
+msgstr "Кубик відкриває намір до твоїх дій. Грані 1–5 відповідають діям A–E. Шістка перекидається. Той самий намір може з’явитися щонайбільше двічі поспіль."
 
 msgid "help.opening.title"
-msgstr "Початок ходу й намір ворога"
+msgstr "Намір ворога"
 
 msgid "hero.oathbearer.description"
 msgstr "Воїн, що зв’язав себе давньою клятвою. Його сила — в обмеженні та дисципліні."
@@ -532,7 +607,10 @@ msgid "hud.discard"
 msgstr "Скид"
 
 msgid "hud.draw"
-msgstr "Колода гравця"
+msgstr "Колода"
+
+msgid "hud.draw_count"
+msgstr "Карт для добору · {count}"
 
 msgid "hud.drop"
 msgstr "Відпустіть карту, щоб підготувати"
@@ -556,7 +634,7 @@ msgid "hud.energy_value"
 msgstr "Енергія    {marks}    {energy}"
 
 msgid "hud.escape_cost"
-msgstr "Втеча додасть Скверну (+{count}) і завершить бій без нагороди."
+msgstr "Скверна +{count} · Без нагороди"
 
 msgid "hud.exchange"
 msgstr "Зіткнення карт"
@@ -573,9 +651,6 @@ msgstr "Історія поточного бою"
 msgid "hud.keep"
 msgstr "Залишити руку"
 
-msgid "hud.lost"
-msgstr "Поразка · Носій Клятви поліг."
-
 msgid "hud.mulligan_card_free"
 msgstr "Безкоштовно"
 
@@ -587,30 +662,30 @@ msgstr "Заміна · −{cost} HP"
 
 msgid "hud.mulligan_hint"
 msgid_plural "hud.mulligan_hint.plural"
-msgstr[0] "До {count} звичайної карти можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
-msgstr[1] "До {count} звичайних карт можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
-msgstr[2] "До {count} звичайних карт можна замінити безкоштовно.\nКожна додаткова звичайна карта й кожна карта Скверни — по {hp} HP."
+msgstr[0] "До {count} звичайної карти — безкоштовно.\nДодаткові звичайні карти й карти Скверни — по {hp} HP."
+msgstr[1] "До {count} звичайних карт — безкоштовно.\nДодаткові звичайні карти й карти Скверни — по {hp} HP."
+msgstr[2] "До {count} звичайних карт — безкоштовно.\nДодаткові звичайні карти й карти Скверни — по {hp} HP."
 
 msgid "hud.mulligan_hp"
-msgstr "Здоров’я після заміни · {before} → {after} HP"
+msgstr "Після заміни · {before} → {after} HP"
 
 msgid "hud.mulligan_remaining"
-msgstr "Безкоштовних замін залишилось {remaining} із {total}"
+msgstr "Безкоштовних замін · {remaining} із {total}"
 
 msgid "hud.oath_detail"
 msgstr "За 1 збережену енергію перенесіть до {block} одиниць блоку."
 
 msgid "hud.replace"
-msgstr "Замінити · −{cost} HP"
+msgstr "Замінити {count}\n−{cost} HP"
 
 msgid "hud.replace_free"
-msgstr "Замінити безкоштовно"
+msgstr "Замінити {count}\n0 HP"
 
 msgid "hud.rolling"
 msgstr "Визначення наміру ворога…"
 
 msgid "hud.room"
-msgstr "Кімната {room}/{total}\n{difficulty}"
+msgstr "Кімната {room}/{total}"
 
 msgid "hud.enemy_phase_one"
 msgstr "I · Служитель Гнилого Бога"
@@ -623,9 +698,6 @@ msgstr "{name} · доступна"
 
 msgid "hud.passive_spent"
 msgstr "{name} · вичерпана"
-
-msgid "hud.stack_count"
-msgstr "{title}\n{count}"
 
 msgid "hud.status"
 msgstr "Стан"
@@ -684,6 +756,21 @@ msgstr "При втраті HP: −{energy} енергії наступного 
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.first_hit"
 msgstr "Знак Витримки · −{damage} шкоди першого удару"
+
+msgid "journal.attack_immune"
+msgstr "{card} · удар поглинула невразливість"
+
+msgid "journal.attack_result"
+msgstr "{card} · {damage} шкоди · блок поглинув {block} · −{hp} HP ворога"
+
+msgid "journal.enemy_result"
+msgstr "Атака ворога · {damage} шкоди до блоку · −{hp} HP героя"
+
+msgid "journal.show_details"
+msgstr "Розгорнути подробиці ходу"
+
+msgid "journal.hide_details"
+msgstr "Згорнути подробиці ходу"
 
 msgid "journal.battle"
 msgstr "Журнал бою"
@@ -1027,23 +1114,23 @@ msgstr "Стриманий Крок"
 msgid "reward.step_back.name"
 msgstr "Крок Назад"
 
-msgid "settings.difficulty.easy"
-msgstr "Легкий"
-
-msgid "settings.difficulty.hardcore"
-msgstr "Хардкорний"
-
-msgid "settings.difficulty.normal"
-msgstr "Стандартний"
-
 msgid "settings.language"
 msgstr "Мова"
+
+msgid "settings.display"
+msgstr "Режим екрана"
+
+msgid "settings.display.windowed"
+msgstr "Віконний"
+
+msgid "settings.display.fullscreen"
+msgstr "Повноекранний"
 
 msgid "settings.save_failed"
 msgstr "Зміна діє в цьому сеансі. Зберегти налаштування не вдалося."
 
 msgid "settings.sound"
-msgstr "Звуки й музика"
+msgstr "Гучність"
 
 msgid "settings.volume.master"
 msgstr "Загальна гучність"
@@ -1052,13 +1139,13 @@ msgid "settings.volume.music"
 msgstr "Музика"
 
 msgid "settings.volume.ambience"
-msgstr "Фон катакомб"
+msgstr "Атмосфера катакомб"
 
 msgid "settings.volume.sfx"
 msgstr "Звукові ефекти"
 
 msgid "settings.volume.ui"
-msgstr "Інтерфейс"
+msgstr "Звуки інтерфейсу"
 
 msgid "menu.quit"
 msgstr "Вийти з гри"
@@ -1070,22 +1157,28 @@ msgid "pause.tooltip"
 msgstr "Меню · Esc"
 
 msgid "pause.resume"
-msgstr "Продовжити забіг"
+msgstr "Продовжити"
 
 msgid "pause.return"
-msgstr "Вийти в головне меню"
+msgstr "До головного меню"
+
+msgid "pause.restart"
+msgstr "Почати заново"
 
 msgid "pause.cancel"
 msgstr "Скасувати"
 
-msgid "pause.warning.restart"
-msgstr "Прогрес поточного забігу буде втрачено. Почати нову гру?"
+msgid "pause.confirm_title.restart"
+msgstr "Почати заново?"
 
-msgid "pause.warning.return"
-msgstr "Прогрес поточного забігу буде втрачено. Вийти в головне меню?"
+msgid "pause.confirm_title.return"
+msgstr "Повернутися до головного меню?"
 
-msgid "pause.warning.quit"
-msgstr "Прогрес поточного забігу буде втрачено. Закрити гру?"
+msgid "pause.confirm_title.quit"
+msgstr "Вийти з гри?"
+
+msgid "pause.warning"
+msgstr "Прогрес буде втрачено."
 
 msgid "passive.will_of_the_rotten_god.name"
 msgstr "Воля Гнилого Бога"
@@ -1099,6 +1192,12 @@ msgstr ""
 
 msgid "passive.will_of_the_rotten_god.hero_energy"
 msgstr "На початку першого повного ходу фази II герой отримує +{energy} ЕН."
+
+msgid "ending.loss_progress"
+msgstr "Ви дійшли до кімнати {room} з {total}."
+
+msgid "ending.main_menu"
+msgstr "До головного меню"
 
 msgid "ending.title"
 msgstr "Тиша перед мороком"
@@ -1185,10 +1284,10 @@ msgid "reward.lab_piercing_strike.name"
 msgstr "Пробивний Удар"
 
 msgid "card.lab_piercing_strike.description"
-msgstr "4 шкоди. Якщо цей удар знімає HP, подальші атаки героя завдають ворогу на 25% більше шкоди в цьому й наступному обміні."
+msgstr "4 шкоди. Якщо удар зняв HP ворога, герой завдає на 25% більше шкоди подальшими атаками в цьому й наступному обмінах."
 
 msgid "card.lab_piercing_strike.tooltip"
-msgstr "4 шкоди. Якщо цей удар знімає HP, подальші атаки героя завдають ворогу на 25% більше шкоди в цьому й наступному обміні."
+msgstr "4 шкоди. Якщо удар зняв HP ворога, герой завдає на 25% більше шкоди подальшими атаками в цьому й наступному обмінах."
 
 msgid "enemy.enemy_bone_hound.intent.d.name"
 msgstr "Відскок"
@@ -1277,11 +1376,77 @@ msgstr "шкоди від атак героя"
 msgid "effect_f.status_label"
 msgstr "Стани"
 
-msgid "effect_f.active"
-msgstr "{status} · {amount} {effect} · активно, залишок {remaining}"
+msgid "effect_f.details_card"
+msgstr "{title}\nДія: {effect}\nКоли: {timing}\nТривалість: {duration}"
 
-msgid "effect_f.pending"
-msgstr "{status} · {amount} {effect} · з наступного обміну, залишок {remaining}"
+msgid "effect_f.details_compact"
+msgstr "{title}\n{effect} · {timing} · {duration}"
+
+msgid "effect_f.details_compact_state_active"
+msgstr "зараз"
+
+msgid "effect_f.details_compact_state_pending"
+msgstr "з наступного обміну"
+
+msgid "effect_f.details_compact_tick_active"
+msgstr "наприкінці обміну"
+
+msgid "effect_f.details_compact_tick_pending"
+msgstr "з кінця наступного обміну"
+
+msgid "effect_f.details_start_active"
+msgstr "діє в поточному обміні"
+
+msgid "effect_f.details_start_pending"
+msgstr "з наступного обміну"
+
+msgid "effect_f.details_when_attack"
+msgstr "під час атак · {start}"
+
+msgid "effect_f.details_when_block"
+msgstr "під час отримання нового блоку · {start}"
+
+msgid "effect_f.details_when_tick"
+msgstr "наприкінці кожного обміну · {start}"
+
+msgid "effect_f.details_when_energy"
+msgstr "на початку наступного ходу"
+
+msgid "effect_f.details_energy_applied"
+msgstr "на початку цього ходу, вже враховано"
+
+msgid "effect_f.details_renewal"
+msgstr "зараз {current} · з наступного обміну {next}"
+
+msgid "effect_f.details_ritual_trigger"
+msgstr "Гниття накладається після наступної атаки ворога, якщо герой виживе. Перший тик — наприкінці наступного обміну."
+
+msgid "effect_f.details_preparation_damage"
+msgstr "+{damage} шкоди до блоку"
+
+msgid "effect_f.details_preparation_trigger"
+msgstr "Бонус отримує перший удар наступної атаки ворога."
+
+msgid "effect_f.details_preparation_once"
+msgstr "один удар"
+
+msgid "effect_f.details_exchange"
+msgid_plural "effect_f.details_exchange.plural"
+msgstr[0] "{count} обмін"
+msgstr[1] "{count} обміни"
+msgstr[2] "{count} обмінів"
+
+msgid "effect_f.details_tick"
+msgid_plural "effect_f.details_tick.plural"
+msgstr[0] "{count} тик"
+msgstr[1] "{count} тики"
+msgstr[2] "{count} тиків"
+
+msgid "effect_f.details_turn"
+msgid_plural "effect_f.details_turn.plural"
+msgstr[0] "{count} хід"
+msgstr[1] "{count} ходи"
+msgstr[2] "{count} ходів"
 
 msgid "effect_f.intent_hp"
 msgstr "{status} з наступного обміну, якщо герой втратить HP і виживе."
@@ -1391,6 +1556,21 @@ msgstr "Залишок блоку зникає. Клятва для перено
 msgid "effect_f.forecast_owners"
 msgstr "герой / ворог"
 
+msgid "planning.current_turn"
+msgstr "Цей хід"
+
+msgid "planning.current_hp"
+msgstr "Ворог {enemy} HP · Ти {hero} HP"
+
+msgid "planning.next_turn"
+msgstr "Наступний хід"
+
+msgid "planning.next_turn_values"
+msgstr "Енергія {energy} · Добір {draw} · Перенесений блок {block}"
+
+msgid "planning.card_order"
+msgstr "Порядок розіграшу: {order}."
+
 msgid "planning.summary"
 msgstr "Підсумок карт"
 
@@ -1476,11 +1656,10 @@ msgid "intro.catacombs.body"
 msgstr ""
 "Ти залишаєш світ живих позаду й спускаєшся у стародавні катакомби під горами.\n\n"
 "Повітря тут просякнуте смородом гнилі, а світло смолоскипа ледь розганяє темряву.\n\n"
-"Та не встигаєш ти заглибитися в підземелля, як щось у мороці помічає твою присутність.\n\n"
-"Твоє перше випробування починається."
+"Та не встигаєш ти заглибитися в підземелля, як щось у мороці помічає твою присутність."
 
 msgid "intro.catacombs.continue"
-msgstr "Приготуватися до бою"
+msgstr "Увійти в темряву"
 
 msgid "intro.catacombs.subtitle"
 msgstr "Рівень I"
@@ -1489,40 +1668,16 @@ msgid "intro.catacombs.title"
 msgstr "Забуті катакомби"
 
 msgid "selection.title"
-msgstr "ОБЕРИ НОСІЯ КЛЯТВИ"
-
-msgid "selection.subtitle"
-msgstr "Шість шляхів. Одна темрява."
-
-msgid "selection.role"
-msgstr "Роль"
-
-msgid "selection.style"
-msgstr "Стиль гри"
+msgstr "Обери Носія Клятви"
 
 msgid "selection.available"
-msgstr "Доступний у демоверсії"
-
-msgid "selection.unavailable"
-msgstr "В розробці"
-
-msgid "selection.card_available"
 msgstr "Доступний у демо"
 
-msgid "selection.card_unavailable"
-msgstr "Недоступно в демо"
+msgid "selection.unavailable"
+msgstr "У повній версії"
 
 msgid "selection.start"
-msgstr "РОЗПОЧАТИ ЗАБІГ"
-
-msgid "selection.start_locked"
-msgstr "НЕДОСТУПНО В ДЕМО"
-
-msgid "selection.planned"
-msgstr "Персонаж запланований для повної версії гри"
-
-msgid "selection.footer"
-msgstr "Інші Носії Клятви з’являться у повній версії"
+msgstr "Війти в підземелля"
 
 msgid "selection.card_accessibility"
 msgstr "{name} · {status}"
@@ -1620,9 +1775,6 @@ msgstr "Очищення · Лікування · Сакральна магія 
 msgid "help.catalog.title"
 msgstr "Каталог карт"
 
-msgid "help.catalog.rules"
-msgstr "Повернутися до правил"
-
 msgid "help.catalog.category"
 msgstr "Категорія карток"
 
@@ -1636,7 +1788,7 @@ msgid "help.catalog.category.enemy"
 msgstr "Вороги"
 
 msgid "help.catalog.category.intent"
-msgstr "Ворожі дії"
+msgstr "Наміри ворогів"
 
 msgid "help.catalog.category.event"
 msgstr "Події"
@@ -1649,9 +1801,6 @@ msgstr "Ігровий ефект"
 
 msgid "help.catalog.unavailable"
 msgstr "Не вдалося завантажити дані карт."
-
-msgid "help.catalog.card_cost"
-msgstr "Вартість: {cost} ЕН.\n{effect}"
 
 msgid "help.catalog.oath_effect"
 msgstr "Якщо наприкінці обміну лишилася щонайменше 1 ЕН, переносьте до {carry} вцілілого блоку на наступний хід."
@@ -1677,11 +1826,11 @@ msgstr "Перед другим ударом Шаленого нападу вц�
 msgid "help.catalog.enemy_rotting_guard"
 msgstr "Бойова стійка готує посилення першого удару наступної атаки. Сторож також може завдати двох ударів поспіль."
 
-msgid "help.catalog.intent_title"
-msgstr "{enemy} · {action}"
+msgid "help.catalog.phase"
+msgstr "Фаза {phase} · {effect}"
 
-msgid "help.catalog.phase_two"
-msgstr "Фаза II: {effect}"
+msgid "help.catalog.phase_lock"
+msgstr "Намір фіксується за фазою, у якій його оголошено."
 
 msgid "help.catalog.rot"
 msgstr "Гниття плоті забирає {damage} HP наприкінці кожного з наступних обмінів. Кількість тиків: {ticks}."
@@ -1720,7 +1869,7 @@ msgid "help.catalog.card.defend"
 msgstr "Вартовий приймає удар на круглий щит."
 
 msgid "help.catalog.card.vow"
-msgstr "Воїн стискає підвіску зі знаком Ардека перед наступним ударом."
+msgstr "На бордовому плащі Вартового лежить медальйон із Залізним вузлом Ардека. Поруч блищить лезо меча."
 
 msgid "help.catalog.card.guarded_step"
 msgstr "Обережний крок у захисній стійці, що дозволяє зберегти сили для наступного обміну."
@@ -1886,3 +2035,165 @@ msgstr "Обряд біля кам’яної плити, для якого ге
 
 msgid "help.catalog.reward.rest"
 msgstr "Лікувальне зілля у круглому флаконі з винно-червоною рідиною."
+
+msgid "help.turn.title"
+msgstr "Як проходить хід"
+
+msgid "help.turn.intent"
+msgstr "1. Подивись на намір ворога. Він показує, яку дію ворог готує."
+
+msgid "help.turn.prepare"
+msgstr "2. Підготуй карти. Вони резервують енергію. Поверни карту в руку, щоб відновити її вартість."
+
+msgid "help.turn.end_turn"
+msgstr "3. Заверши хід. Карти розіграються по черзі. Якщо бій триває, ворог виконає намір."
+
+msgid "help.goal.link"
+msgstr "Забіг"
+
+msgid "help.hand.title"
+msgstr "Стартова рука"
+
+msgid "help.hand.link"
+msgstr "Стартова рука"
+
+msgid "help.hand.body"
+msgstr "На початку бою можна замінити до 5 карт. Перші 2 звичайні карти замінюються безкоштовно. Кожна наступна звичайна карта й кожна карта Скверни коштує 3 HP за заміну. Повна ціна з’являється перед підтвердженням."
+
+msgid "help.opening.link"
+msgstr "Наміри"
+
+msgid "help.combat.link"
+msgstr "Бій"
+
+msgid "help.choices.link"
+msgstr "Події й Скверна"
+
+msgid "help.hud.link"
+msgstr "Керування"
+
+msgid "help.catalog.tab.card"
+msgstr "Карти й Скверна"
+
+msgid "help.catalog.tab.oath"
+msgstr "Клятви"
+
+msgid "help.catalog.tab.enemy"
+msgstr "Вороги"
+
+msgid "help.catalog.tab.intent"
+msgstr "Наміри"
+
+msgid "help.catalog.tab.event"
+msgstr "Події"
+
+msgid "help.catalog.tab.reward"
+msgstr "Нагороди"
+
+msgid "help.catalog.energy"
+msgstr "{value} ЕН"
+
+msgid "help.catalog.damage"
+msgstr "{value} шкоди"
+
+msgid "help.catalog.block"
+msgstr "{value} блоку"
+
+msgid "help.catalog.outcomes"
+msgstr "Варіанти й наслідки"
+
+msgid "settings.language_name.uk"
+msgstr "Українська"
+
+msgid "settings.language_name.en"
+msgstr "English"
+
+msgid "settings.language_current"
+msgstr "✓ {language}"
+
+msgid "menu.tutorial"
+msgstr "Навчання"
+
+msgid "tutorial.opening"
+msgid_plural "tutorial.opening.plural"
+msgstr[0] "Кубик визначив намір Сторожа. Одну звичайну карту можна замінити безкоштовно або залишити руку."
+msgstr[1] "Кубик визначив намір Сторожа. Можна безкоштовно замінити до {count} звичайних карт або залишити руку."
+msgstr[2] "Кубик визначив намір Сторожа. Можна безкоштовно замінити до {count} звичайних карт або залишити руку."
+
+msgid "tutorial.guard"
+msgstr "Подивись на карту наміру Сторожа. Підготуй підсвічену карту, щоб блок поглинув частину шкоди."
+
+msgid "tutorial.attack"
+msgstr "Тепер підготуй атаку. У прогнозі під ареною видно, скільки HP втратите ти й ворог."
+
+msgid "tutorial.resolve"
+msgstr "Звір прогноз і вибери «Кінець ходу», щоб розіграти підготовлені карти."
+
+msgid "tutorial.resolve_third"
+msgstr "Залишилася 1 енергія. Можеш підготувати третю карту або звірити прогноз і завершити хід."
+
+msgid "tutorial.vow"
+msgstr "«Обітниця» дає 3 блоку й +3 шкоди першій карті атаки, яку підготуєш після неї. Підготуй «Обітницю»."
+
+msgid "tutorial.vow_attack"
+msgstr "Підготуй атаку після «Обітниці». Бонус з’явиться золотим у прогнозі під картою атаки."
+
+msgid "tutorial.vow_bonus"
+msgstr "Золоте +3 під атакою дає «Обітниця». «Бойова стійка» залишить Сторожу 6 блоку й підготує +4 шкоди до наступної атаки."
+
+msgid "tutorial.reorder"
+msgstr "Щоб атака отримала +3, поверни її в руку й підготуй після «Обітниці»."
+
+msgid "tutorial.prepared_block"
+msgstr "У Сторожа 6 блоку й підготовлені +4 шкоди. Підготуй «Випад» першим: проти блоку він завдає 8 шкоди."
+
+msgid "tutorial.disrupt"
+msgstr "«Зрив замаху» скасовує підготовлені +4 шкоди навіть крізь блок. Базовий удар Сторожа все одно відбудеться."
+
+msgid "tutorial.disrupted"
+msgstr "У прогнозі видно «Зрив». Сторож завдасть 7 шкоди замість 11 до врахування твого блоку. Заверши хід."
+
+msgid "tutorial.guard_complete"
+msgstr "Три ходи зі Сторожем завершено"
+
+msgid "tutorial.stream_next"
+msgstr "Далі — Тьмяний Струмок. У події можна зважити ціну й наслідок кожної дії."
+
+msgid "tutorial.stream_choice"
+msgstr "Підказка: вода відновлює втрачені HP. «Напитися» додає Скверну навіть при повному здоров’ї. «Обійти» — без наслідків."
+
+msgid "tutorial.enemy_intro"
+msgstr "Підказка: це представлення ворога. Далі кубик визначить його намір на перший хід."
+
+msgid "tutorial.menu_hint"
+msgstr "Повернися до головного меню, щоб розпочати основну гру."
+
+msgid "tutorial.next"
+msgstr "Далі"
+
+msgid "tutorial.stream_drink"
+msgstr "Після Струмка · відновлено {hp} HP · Скверна +{blight}. Визначаємо намір Шепоту…"
+
+msgid "tutorial.stream_detour"
+msgstr "Ти оминув Струмок. Визначаємо намір Шепоту…"
+
+msgid "tutorial.wave"
+msgstr "Підготуй «Захист» і заверши хід. Він поглине 5 із 9 шкоди. Решта шкоди від «Хвилі гниття» додасть Скверну."
+
+msgid "tutorial.wave_blight"
+msgstr "Струмок уже додав Скверну. Підготуй «Захист» і заверши хід. Решта шкоди від «Хвилі гниття» додасть ще одну."
+
+msgid "tutorial.blight_hand"
+msgstr "Скверна в руці"
+
+msgid "tutorial.blight_hand_explanation"
+msgstr "Хвиля додала карту Скверни до колоди. Коли вона потрапляє в руку, займає один слот і не розігрується. У цій роздачі з п’яти карт лише чотири бойові."
+
+msgid "tutorial.complete"
+msgstr "Навчання завершено"
+
+msgid "tutorial.wave_blocked"
+msgstr "Блок поглинув хвилю. Вона не додала Скверни."
+
+msgid "tutorial.wave_applied"
+msgstr "Хвиля забрала HP. Скверна +{count}."

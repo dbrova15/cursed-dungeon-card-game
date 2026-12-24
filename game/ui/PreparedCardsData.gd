@@ -42,8 +42,34 @@ static func rows(battle: DungeonBattle, forecast: Dictionary) -> Array[Dictionar
 	details.localized_detail = damage_detail.bind(battle, forecast, damage)
 	return metrics
 
+static func current_turn_text(battle: DungeonBattle, forecast: Dictionary) -> String:
+	var result: DungeonBattle.TurnResult = forecast.result
+	var enemy_change := hp_delta(int(forecast.enemy_hp) - battle.hp)
+	if result.seal_broken:
+		enemy_change = "%d → %d" % [battle.hp, forecast.enemy_hp]
+	return Localization.text("planning.current_turn") + "\n" + Localization.text("planning.current_hp", {
+		"enemy": enemy_change, "hero": hp_delta(int(forecast.hero_hp) - battle.player.hp),
+	})
+
+static func hp_delta(change: int) -> String:
+	if change < 0:
+		return "−%d" % -change
+	return "+%d" % change if change > 0 else "0"
+
+static func next_turn_text(next: Dictionary) -> String:
+	return Localization.text("planning.next_turn_values", {
+		"energy": next.energy, "draw": next.draw, "block": next.hero_block,
+	})
+
 static func damage_detail(battle: DungeonBattle, forecast: Dictionary, damage: int) -> String:
-	return Localization.text("planning.damage_detail", {"value": damage}) + "\n" + BattleEffectText.forecast(battle, forecast)
+	var lines := PackedStringArray([
+		Localization.text("planning.damage_detail", {"value": damage}),
+		BattleEffectText.forecast(battle, forecast),
+	])
+	var next: Dictionary = forecast.next_turn
+	if not next.is_empty():
+		lines.append(Localization.text("planning.next_turn") + " · " + next_turn_text(next))
+	return "\n".join(lines)
 
 static func bonuses(result: DungeonBattle.TurnResult, next: Dictionary, drawers: Array[String], corruption: int) -> Array[Dictionary]:
 	var extra: Array[Dictionary] = []

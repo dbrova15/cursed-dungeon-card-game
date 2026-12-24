@@ -54,19 +54,21 @@ func verify_menu(shell: Node) -> void:
 	Input.parse_input_event(stick)
 	Input.flush_buffered_events()
 	await get_tree().process_frame
-	check(menu.get_node("%LoadGame").has_focus(), "Лівий стік переміщує фокус у меню")
+	check(menu.get_node("%OpenHelp").has_focus(), "Лівий стік переводить фокус із Нової гри на Правила")
 	await press(JOY_BUTTON_A)
-	check(menu.get_node("%LoadNote").is_visible_in_tree(), "A відкриває вибрану сторінку")
+	check(menu.help.is_visible_in_tree(), "A відкриває вибрану сторінку")
 	await press(JOY_BUTTON_B)
-	check(menu.get_node("%LoadGame").has_focus(), "B повертає зі сторінки й відновлює фокус")
+	check(menu.get_node("%OpenHelp").has_focus(), "B повертає зі сторінки й відновлює фокус")
 	check(await navigate_to(menu.get_node("%OpenSettings")), "Налаштування доступні хрестовиною")
 	await press(JOY_BUTTON_A)
 	check(menu.settings.visible and menu.settings.is_ancestor_of(focused()), "Фокус входить у налаштування")
+	check(await navigate_to(menu.settings.get_node("%Windowed"))
+		and await navigate_to(menu.settings.get_node("%Fullscreen")), "Обидва режими екрана доступні хрестовиною")
 	await press(JOY_BUTTON_B)
 	check(await navigate_to(menu.get_node("%OpenHelp")), "Довідка доступна хрестовиною")
 	await press(JOY_BUTTON_A)
 	await press(JOY_BUTTON_DPAD_DOWN)
-	check(menu.help.visible and menu.help.scroll_vertical > 0, "Хрестовина прокручує довідку")
+	check(menu.help.visible and menu.help.get_node("%RulesScroll").scroll_vertical > 0, "Хрестовина прокручує довідку")
 	await press(JOY_BUTTON_B)
 	check(await navigate_to(menu.get_node("%NewGame")), "Нова гра доступна хрестовиною")
 	await press(JOY_BUTTON_A)
@@ -77,7 +79,8 @@ func verify_menu(shell: Node) -> void:
 		return
 	await press(JOY_BUTTON_DPAD_RIGHT)
 	await press(JOY_BUTTON_A)
-	check(selection.selected_id == "punisher" and selection.start_button.disabled, "Карателя можна переглянути геймпадом")
+	check(selection.selected_id == "punisher" and selection.start_button.disabled
+		and not selection.start_button.visible, "Карателя можна переглянути геймпадом, запуск відсутній")
 	await press(JOY_BUTTON_DPAD_LEFT)
 	await press(JOY_BUTTON_A)
 	check(await navigate_to(selection.start_button), "Підтвердження Вартового доступне хрестовиною")
@@ -126,11 +129,12 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(inspect_hint.is_visible_in_tree() and inspect_hint.text == Localization.text("hud.inspect_hint")
 		and inspect_hint.get_focus_mode_with_override() == Control.FOCUS_NONE, "Вибрана карта показує підказку X без додаткового фокуса")
 	var hint_bounds := inspect_hint.get_global_rect()
-	var screen_center := screen.get_viewport_rect().get_center()
-	check(is_equal_approx(hint_bounds.get_center().x, screen_center.x)
-		and hint_bounds.position.y >= hud.card_summary.get_global_rect().end.y
+	var next_preview: Control = hud.next_turn_preview
+	var forecast_bounds: Rect2 = hud.turn_forecast.get_global_rect()
+	check(next_preview.visible and hint_bounds.position.x >= forecast_bounds.end.x
+		and not hint_bounds.intersects(forecast_bounds) and screen.get_viewport_rect().encloses(hint_bounds)
 		and hint_bounds.end.y <= hud.hand.get_global_rect().position.y,
-		"Підказка X розташована між підсумком і рукою")
+		"Підказка X лишається поруч із прогнозом і не перекриває його")
 	card.release_focus()
 	check(not inspect_hint.is_visible_in_tree(), "Підказка X зникає, коли фокуса немає")
 	card.grab_focus()
@@ -149,6 +153,7 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(inspect_hint.is_visible_in_tree() and hud.navigation.details.visible and hud.navigation.description.text == card.tooltip_text,
 		"X показує повний ефект карти")
 	var details: PanelContainer = hud.navigation.details
+	var screen_center := screen.get_viewport_rect().get_center()
 	check(details.get_global_rect().get_center().distance_to(screen_center) <= 1.0,
 		"Відкритий опис карти розташований по центру екрана")
 	await press(JOY_BUTTON_A)
@@ -171,17 +176,36 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(hud.navigation.description.text == hud.intent_card.tooltip_text, "X показує опис наміру ворога")
 	check(details.get_global_rect().get_center().distance_to(screen_center) <= 1.0,
 		"Опис наміру лишається по центру після зміни тексту")
+	var turn := DungeonBattle.TurnResult.new()
+	turn.number = 1
+	turn.enemy_hp_lost = 2
+	run.battle.turn_history.append(turn)
 	check(await navigate_to(hud.journal.button), "Журнал доступний хрестовиною")
 	await press(JOY_BUTTON_A)
 	check(hud.journal.panel.visible, "A відкриває журнал")
 	check(focused() == hud.journal.panel.get_node("Column/Header/Close") and not inspect_hint.is_visible_in_tree(),
 		"Кнопка без опису отримує фокус без підказки X")
+	var turn_row: Control = hud.journal.panel.rows.get_child(0)
+	await press(JOY_BUTTON_DPAD_DOWN)
+	check(turn_row.get_node("Toggle").has_focus(), "Хрестовина переходить із закриття до ходу")
+	await press(JOY_BUTTON_A)
+	check(turn_row.get_node("Detail").is_visible_in_tree(), "A розгортає подробиці ходу")
+	await press(JOY_BUTTON_A)
+	check(not turn_row.get_node("Detail").is_visible_in_tree(), "A згортає подробиці ходу")
 	await press(JOY_BUTTON_B)
 	check(not hud.journal.panel.visible and hud.journal.button.has_focus(), "B закриває журнал і відновлює фокус")
+	run.battle.turn_history.pop_back()
 	check(await navigate_to(hud.battle_actions.escape_button), "Кнопка втечі доступна хрестовиною")
 	check(inspect_hint.is_visible_in_tree(), "Підказка X враховує доступний опис кнопки втечі")
 	await press(JOY_BUTTON_A)
 	check(run.phase == P.ESCAPE, "A відкриває підтвердження втечі")
+	var stay: Button = hud.choice_panel.choices.get_child(0)
+	var flee: Button = hud.choice_panel.choices.get_child(1)
+	check(stay.has_focus(), "Фокус підтвердження втечі починається з безпечної дії")
+	await press(JOY_BUTTON_DPAD_RIGHT)
+	check(flee.has_focus(), "Хрестовина переводить фокус на підтвердження втечі")
+	await press(JOY_BUTTON_DPAD_LEFT)
+	check(stay.has_focus(), "Хрестовина повертає фокус на скасування")
 	await press(JOY_BUTTON_B)
 	check(run.phase == P.PLAY, "B скасовує втечу")
 	check(await navigate_to(hud.battle_actions.end_turn_button), "Кінець ходу доступний хрестовиною")
@@ -220,8 +244,8 @@ func verify_choices(screen: RunScreen) -> void:
 	if not await wait_until(func(): return popup.reward_result.is_visible_in_tree()):
 		check(false, "A відкриває три нагороди й опис вибраної")
 		return
-	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and "Очищений Обіт" in popup.reward_description.text,
-		"A на закритій карті показує нагороду й фокусує ОК")
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus() and popup.reward_name.text == "Очищений Обіт",
+		"A на закритій карті показує нагороду й фокусує підтвердження")
 	await press(JOY_BUTTON_B)
 	check(run.phase == P.REWARD and popup.reward_ok.has_focus(), "B залишає вікно відкритим")
 	await press(JOY_BUTTON_A)
@@ -229,7 +253,7 @@ func verify_choices(screen: RunScreen) -> void:
 	if run.phase != P.TARGET:
 		return
 	await press(JOY_BUTTON_B)
-	check(run.phase == P.REWARD and popup.reward_ok.has_focus(), "B у виборі карти повертає до відкритих нагород і того самого ОК")
+	check(run.phase == P.REWARD and popup.reward_ok.has_focus(), "B у виборі карти повертає до відкритих нагород і кнопки підтвердження")
 	await press(JOY_BUTTON_A)
 	var target: Button = popup.target_grid.get_child(-1)
 	check(await navigate_to(target), "Остання карта у вікні очищення доступна хрестовиною")
@@ -263,7 +287,7 @@ func verify_ritual(screen: RunScreen) -> void:
 		return
 	check(popup.reward_ok.has_focus() and "−4 HP" in popup.reward_description.text
 		and "Видалити 1 карту Скверни" in popup.reward_description.text and run.hero.hp == 5,
-		"Геймпад фокусує ОК після показу точної ціни й кількості")
+		"Геймпад фокусує підтвердження після показу ціни й кількості")
 	await press(JOY_BUTTON_A)
 	check(run.phase == P.ROLL_INTENT and run.hero.hp == 1 and "corruption" not in run.cards
 		and not popup.visible and screen.enemy_intro.visible,

@@ -53,7 +53,7 @@ msgid "card.defend.tooltip"
 msgstr "Gain 5 block. It absorbs damage from the enemy’s action in this exchange."
 
 msgid "card.discard_only"
-msgstr "Discard only"
+msgstr "Cannot be played"
 
 msgid "card.empowered_defend.description"
 msgstr "Gain 8 block."
@@ -192,17 +192,32 @@ msgstr "Remove 1 regular card"
 msgid "choice.reward"
 msgstr "Choose one reward"
 
+msgid "decision.altar_target"
+msgstr "Choose 1 regular card to remove. Blight cannot be removed."
+
+msgid "decision.back_without_cost"
+msgstr "Back · No cost"
+
+msgid "decision.battle_open_reward"
+msgstr "Battle won. Reveal one card."
+
 msgid "decision.battle_reward"
 msgstr "Battle won. Choose one reward."
 
 msgid "decision.choose_reward"
 msgstr "Choose one reward."
 
+msgid "decision.confirm_reward"
+msgstr "Confirm Reward"
+
 msgid "decision.face_down_reward"
 msgstr "Face-down reward {position}"
 
 msgid "decision.forced_event"
 msgstr "Required action — {choice}\n{detail}"
+
+msgid "decision.open_reward"
+msgstr "Reveal one card."
 
 msgid "decision.ok"
 msgstr "OK"
@@ -215,6 +230,9 @@ msgstr "You must read the diary. Blight +{count}."
 
 msgid "decision.remove_selected"
 msgstr "Remove Selected"
+
+msgid "decision.safe_detour"
+msgstr "No cost · No extra fight"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.against_block"
@@ -230,30 +248,40 @@ msgstr "Vs. attack"
 msgid "effect.carry"
 msgstr "carry block"
 
+msgid "effect.carry_limit"
+msgstr "up to {amount}"
+
 #. Короткий підпис у нижній частині карти.
 msgid "effect.discard_only"
-msgstr "discard only"
+msgstr "cannot be played"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_attack"
-msgstr "this turn"
+msgstr "next\nattack"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.next_turn"
 msgstr "next turn"
+
+#. Timing label on Dark Ritual.
+msgid "effect.after_attack"
+msgstr "after attack"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.no_attacks"
 msgstr "no attacks"
 
 msgid "effect.one_attack"
-msgstr "1 attack only"
+msgstr "1 attack card"
 
 #. Короткий підпис у нижній частині карти.
 msgid "effect.on_survival"
 msgstr "if alive"
 
 #. Короткий підпис у нижній частині карти.
+msgid "effect.full_hp"
+msgstr "Full HP"
+
 msgid "effect.now"
 msgstr "now"
 
@@ -265,8 +293,46 @@ msgstr "oath + block"
 msgid "effect.on_hit"
 msgstr "on HP loss"
 
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.remove_from_deck"
+msgstr "from deck"
+
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.choose_for_removal"
+msgstr "pick a card"
+
+#. Короткий підпис у нижній частині карти нагороди.
+msgid "effect.first_hit"
+msgstr "enemy’s first hit\neach battle"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_broken_stance"
+msgstr "new block"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_injury"
+msgstr "Deals\non HP loss"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_breached_defense"
+msgstr "later attacks\non HP loss"
+
+#. Короткий підпис другого ефекту карти атаки.
+msgid "effect.attack_laceration"
+msgstr "HP ×{ticks}\non HP loss"
+
+#. Короткий підпис другого ефекту карти атаки.
 msgid "enemy_intro.continue"
 msgstr "To Battle"
+
+msgid "enemy_intro.priest_phase_two"
+msgstr "Phase II · Possessed"
+
+msgid "enemy_intro.priest_rebirth"
+msgstr "Mortally wounded, the Bone Priest whispers a prayer to the Rotting God. Green Blight mist seeps into the wound, and it closes. The Priest rises and returns to the fight."
+
+msgid "enemy_intro.resume_battle"
+msgstr "Continue the Fight"
 
 msgid "enemy.enemy_bone_hound.intro"
 msgstr "The Bone Hound crouches low, ready to pounce."
@@ -278,7 +344,7 @@ msgid "enemy.enemy_catacomb_whisper.intro"
 msgstr "A whisper rises from the dark. Blight seeps into the passage behind it."
 
 msgid "enemy.enemy_fallen_acolyte.intro"
-msgstr "The Acolyte murmurs a cursed vow and raises his weapon."
+msgstr "The Acolyte whispers a dark incantation, and Blight magic gathers around him."
 
 msgid "enemy.enemy_forgotten_slave.intro"
 msgstr "Shackles scrape on stone. The Forgotten Slave draws back his chain for a strike."
@@ -480,28 +546,37 @@ msgid "help.choices.title"
 msgstr "Events, Rewards, and Blight"
 
 msgid "help.combat.body"
-msgstr "Click or drag a card onto the arena to prepare it and reserve its energy cost. Click a prepared card to return it to your hand and recover its cost. End Turn resolves the row in preparation order, then the enemy performs its revealed intent. Block absorbs damage before HP. If at least 1 energy remains, the Oath of Resolve carries up to 3 block into the next turn."
+msgstr "You usually start a turn with 3 energy and draw 5 cards. All bonus draws share a limit of 2 extra cards per turn. When the draw pile is empty, shuffle the discard pile into it.\n\nClick or drag a card onto the arena to prepare it. Click a prepared card to return it to your hand and recover its energy. Block absorbs damage before HP. If at least 1 energy remains, the Oath of Resolve carries up to 3 block into the next turn."
 
 msgid "help.combat.title"
 msgstr "Cards, Energy, and Block"
 
 msgid "help.goal.body"
-msgstr "Lead the Guardian through eight rooms of the Forgotten Catacombs. The route includes four regular fights, three events, and a final battle against the Bone Priest. Start with 32 HP, a 14-card deck with no Blight, and the Oath of Resolve. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
+msgstr "Cross 8 rooms and defeat the Bone Priest. The route contains four regular fights, three events, and a final battle.\n\nYou start with 32 HP, a 14-card deck with no Blight, and the Oath of Resolve. The demo uses Hardcore rules: two risky events per run, and a base cost of 3 Blight to flee. If your HP reaches zero, the run ends in defeat, even if the enemy also falls."
 
 msgid "help.goal.title"
-msgstr "Goal of a Run"
+msgstr "The Run"
+
+msgid "help.card_marks.title"
+msgstr "Card Symbols"
+
+msgid "help.card_marks.link"
+msgstr "Card Symbols"
+
+msgid "help.card_marks.body"
+msgstr "A [color=#{hero_color}]blue icon[/color] marks an effect on the hero.\nA [color=#{enemy_color}]copper icon[/color] marks an effect on the enemy. + and − show changes. The line separates effects.\n\nSword — damage, shield — block, pale diamond — energy, arrow — carried block. Flame — Blight, heart — HP, cross — healing, card stack — draw or removal. A curved arrow by card draw means the start of the next turn.\n{clock} — delay, recurring effect, or preparation. {conditional} — a conditional effect. The card tooltip explains the condition. {clock}{conditional} — both. {protected} by the Priest — protection or temporary immunity.\n\n“On HP loss” means the hit takes at least 1 HP after block. On Piercing Strike, +25% boosts the hero’s later attacks. On Injuring Strike, −20% reduces the damage the enemy deals. HP ×2 means two separate HP losses. × with “Preparation” cancels the enemy’s preparation. The base intent still resolves.\nOn Forbidden Ritual, the heart shows the HP cost and the flame marked “from deck” shows how many Blight cards are removed. “Pick a card” prompts you to choose a card to remove.\n\nOn enemy intents, a gold ↑ next to damage means the number already includes the increase. The intent tooltip explains why. A gold + value in a prepared attack’s forecast shows its total active bonuses from Vow, Lunge, and Oath Strike. The attack tooltip lists each bonus separately. The curved arrow marks the next turn. An arrow with a sword means the enemy’s next attack, and an arrow with 1 means its first hit. A cracked shield means “on HP loss.” Two swords show separate hits in order. For other double attacks, 2× indicates two hits that deal the same damage. The shield with ½ beneath the second sword means the hero’s remaining block is halved and rounded down before that hit. A clock with a number gives the duration in exchanges. ×2 by HP loss means two ticks. On Dark Ritual, rot triggers after the enemy’s next attack. On Touch of Darkness, it starts with the next exchange."
 
 msgid "help.hud.body"
-msgstr "The demo uses Hardcore rules. Each run has two risky events. The base cost of fleeing is 3 Blight. Watch your HP, energy, and block on the HUD. A sword means damage, a shield means block, and the diamond on a card shows its energy cost. Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
+msgstr "Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
 
 msgid "help.hud.title"
-msgstr "Difficulty and HUD Symbols"
+msgstr "Controls"
 
 msgid "help.opening.body"
-msgstr "Before you act, a d6 reveals the enemy’s intent. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row. You usually start a turn with 3 energy and draw 5 cards. All bonus draws share a limit of 2 extra cards per turn. An empty draw pile is refilled by shuffling the discard pile.\n\nAt the start of battle, you can replace up to five cards. The first two regular cards are free to replace. Replacing each additional regular card and each Blight card costs 3 HP. The full cost appears before you confirm."
+msgstr "The die reveals the enemy’s intent before you act. Rolls of 1–5 select actions A–E. A roll of 6 is rerolled. The same intent can appear at most twice in a row."
 
 msgid "help.opening.title"
-msgstr "Starting a Turn and Reading Intent"
+msgstr "Enemy Intent"
 
 msgid "hero.oathbearer.description"
 msgstr "A warrior bound by an ancient oath, whose strength comes from restraint and discipline."
@@ -531,7 +606,10 @@ msgid "hud.discard"
 msgstr "Discard"
 
 msgid "hud.draw"
-msgstr "Player Deck"
+msgstr "Deck"
+
+msgid "hud.draw_count"
+msgstr "Cards to draw · {count}"
 
 msgid "hud.drop"
 msgstr "Release to prepare the card"
@@ -555,7 +633,7 @@ msgid "hud.energy_value"
 msgstr "Energy    {marks}    {energy}"
 
 msgid "hud.escape_cost"
-msgstr "Fleeing adds Blight (+{count}) and ends the fight without a reward."
+msgstr "Blight +{count} · No reward"
 
 msgid "hud.exchange"
 msgstr "Card Clash"
@@ -572,9 +650,6 @@ msgstr "Current battle history"
 msgid "hud.keep"
 msgstr "Keep Hand"
 
-msgid "hud.lost"
-msgstr "Defeat · The Oathbearer has fallen."
-
 msgid "hud.mulligan_card_free"
 msgstr "Free swap"
 
@@ -586,8 +661,8 @@ msgstr "Swap · −{cost} HP"
 
 msgid "hud.mulligan_hint"
 msgid_plural "hud.mulligan_hint.plural"
-msgstr[0] "You can replace up to {count} regular card for free.\nEach extra regular card and each Blight card costs {hp} HP."
-msgstr[1] "You can replace up to {count} regular cards for free.\nEach extra regular card and each Blight card costs {hp} HP."
+msgstr[0] "Up to {count} regular card for free.\nExtra regular cards and all Blight cards cost {hp} HP each."
+msgstr[1] "Up to {count} regular cards for free.\nExtra regular cards and all Blight cards cost {hp} HP each."
 
 msgid "hud.mulligan_hp"
 msgstr "HP after swaps · {before} → {after} HP"
@@ -599,16 +674,16 @@ msgid "hud.oath_detail"
 msgstr "Keep 1 energy unspent to carry over up to {block} block."
 
 msgid "hud.replace"
-msgstr "Replace · −{cost} HP"
+msgstr "Replace {count}\n−{cost} HP"
 
 msgid "hud.replace_free"
-msgstr "Replace for free"
+msgstr "Replace {count}\n0 HP"
 
 msgid "hud.rolling"
 msgstr "Rolling the enemy’s intent…"
 
 msgid "hud.room"
-msgstr "Room {room}/{total}\n{difficulty}"
+msgstr "Room {room}/{total}"
 
 msgid "hud.enemy_phase_one"
 msgstr "I · Servant of the Rotting God"
@@ -621,9 +696,6 @@ msgstr "{name} · available"
 
 msgid "hud.passive_spent"
 msgstr "{name} · spent"
-
-msgid "hud.stack_count"
-msgstr "{title}\n{count}"
 
 msgid "hud.status"
 msgstr "Status"
@@ -682,6 +754,21 @@ msgstr "On HP loss: −{energy} energy next turn"
 #. Намір та його наслідки показано до підтвердження ходу.
 msgid "intent.first_hit"
 msgstr "Mark of Endurance · First hit deals {damage} less damage"
+
+msgid "journal.attack_immune"
+msgstr "{card} · the target was immune"
+
+msgid "journal.attack_result"
+msgstr "{card} · {damage} damage · {block} blocked · −{hp} enemy HP"
+
+msgid "journal.enemy_result"
+msgstr "Enemy attack · {damage} damage before block · −{hp} hero HP"
+
+msgid "journal.show_details"
+msgstr "Expand turn details"
+
+msgid "journal.hide_details"
+msgstr "Collapse turn details"
 
 msgid "journal.battle"
 msgstr "Battle Journal"
@@ -1023,23 +1110,23 @@ msgstr "Measured Step"
 msgid "reward.step_back.name"
 msgstr "Step Back"
 
-msgid "settings.difficulty.easy"
-msgstr "Easy"
-
-msgid "settings.difficulty.hardcore"
-msgstr "Hardcore"
-
-msgid "settings.difficulty.normal"
-msgstr "Standard"
-
 msgid "settings.language"
 msgstr "Language"
+
+msgid "settings.display"
+msgstr "Display Mode"
+
+msgid "settings.display.windowed"
+msgstr "Windowed"
+
+msgid "settings.display.fullscreen"
+msgstr "Fullscreen"
 
 msgid "settings.save_failed"
 msgstr "The change applies for this session. Settings could not be saved."
 
 msgid "settings.sound"
-msgstr "Sound and Music"
+msgstr "Volume"
 
 msgid "settings.volume.master"
 msgstr "Master Volume"
@@ -1054,7 +1141,7 @@ msgid "settings.volume.sfx"
 msgstr "Sound Effects"
 
 msgid "settings.volume.ui"
-msgstr "Interface"
+msgstr "Interface Sounds"
 
 msgid "menu.quit"
 msgstr "Quit Game"
@@ -1066,22 +1153,28 @@ msgid "pause.tooltip"
 msgstr "Menu · Esc"
 
 msgid "pause.resume"
-msgstr "Resume Run"
+msgstr "Continue"
 
 msgid "pause.return"
-msgstr "Return to Main Menu"
+msgstr "Main Menu"
+
+msgid "pause.restart"
+msgstr "Restart"
 
 msgid "pause.cancel"
 msgstr "Cancel"
 
-msgid "pause.warning.restart"
-msgstr "Progress in this run will be lost. Start a new game?"
+msgid "pause.confirm_title.restart"
+msgstr "Restart?"
 
-msgid "pause.warning.return"
-msgstr "Progress in this run will be lost. Return to the main menu?"
+msgid "pause.confirm_title.return"
+msgstr "Return to the main menu?"
 
-msgid "pause.warning.quit"
-msgstr "Progress in this run will be lost. Quit the game?"
+msgid "pause.confirm_title.quit"
+msgstr "Quit the game?"
+
+msgid "pause.warning"
+msgstr "Progress will be lost."
 
 msgid "passive.will_of_the_rotten_god.name"
 msgstr "Will of the Rotting God"
@@ -1095,6 +1188,12 @@ msgstr ""
 
 msgid "passive.will_of_the_rotten_god.hero_energy"
 msgstr "The hero gains +{energy} energy at the start of the first full turn of Phase II."
+
+msgid "ending.loss_progress"
+msgstr "You reached room {room} of {total}."
+
+msgid "ending.main_menu"
+msgstr "Main Menu"
 
 msgid "ending.title"
 msgstr "Silence Before the Dark"
@@ -1181,10 +1280,10 @@ msgid "reward.lab_piercing_strike.name"
 msgstr "Piercing Strike"
 
 msgid "card.lab_piercing_strike.description"
-msgstr "Deal 4 damage. If this hit removes HP, subsequent hero attacks deal 25% more damage this exchange and the next."
+msgstr "Deal 4 damage. If the hit removes enemy HP, the hero deals 25% more damage with subsequent attacks this exchange and the next."
 
 msgid "card.lab_piercing_strike.tooltip"
-msgstr "Deal 4 damage. If this hit removes HP, subsequent hero attacks deal 25% more damage this exchange and the next."
+msgstr "Deal 4 damage. If the hit removes enemy HP, the hero deals 25% more damage with subsequent attacks this exchange and the next."
 
 msgid "enemy.enemy_bone_hound.intent.d.name"
 msgstr "Backstep"
@@ -1273,11 +1372,74 @@ msgstr "damage from hero attacks"
 msgid "effect_f.status_label"
 msgstr "Statuses"
 
-msgid "effect_f.active"
-msgstr "{status} · {amount} {effect} · active, {remaining} left"
+msgid "effect_f.details_card"
+msgstr "{title}\nEffect: {effect}\nWhen: {timing}\nDuration: {duration}"
 
-msgid "effect_f.pending"
-msgstr "{status} · {amount} {effect} · from next exchange, {remaining} left"
+msgid "effect_f.details_compact"
+msgstr "{title}\n{effect} · {timing} · {duration}"
+
+msgid "effect_f.details_compact_state_active"
+msgstr "active now"
+
+msgid "effect_f.details_compact_state_pending"
+msgstr "from next exchange"
+
+msgid "effect_f.details_compact_tick_active"
+msgstr "at exchange end"
+
+msgid "effect_f.details_compact_tick_pending"
+msgstr "from next exchange end"
+
+msgid "effect_f.details_start_active"
+msgstr "active this exchange"
+
+msgid "effect_f.details_start_pending"
+msgstr "starting next exchange"
+
+msgid "effect_f.details_when_attack"
+msgstr "during attacks · {start}"
+
+msgid "effect_f.details_when_block"
+msgstr "when gaining new block · {start}"
+
+msgid "effect_f.details_when_tick"
+msgstr "at the end of each exchange · {start}"
+
+msgid "effect_f.details_when_energy"
+msgstr "at the start of the next turn"
+
+msgid "effect_f.details_energy_applied"
+msgstr "at the start of this turn, already applied"
+
+msgid "effect_f.details_renewal"
+msgstr "{current} now · {next} starting next exchange"
+
+msgid "effect_f.details_ritual_trigger"
+msgstr "Rot is applied after the enemy’s next attack if the hero survives. It first ticks at the end of the following exchange."
+
+msgid "effect_f.details_preparation_damage"
+msgstr "+{damage} damage before block"
+
+msgid "effect_f.details_preparation_trigger"
+msgstr "The first hit of the enemy’s next attack gains the bonus."
+
+msgid "effect_f.details_preparation_once"
+msgstr "one hit"
+
+msgid "effect_f.details_exchange"
+msgid_plural "effect_f.details_exchange.plural"
+msgstr[0] "{count} exchange"
+msgstr[1] "{count} exchanges"
+
+msgid "effect_f.details_tick"
+msgid_plural "effect_f.details_tick.plural"
+msgstr[0] "{count} tick"
+msgstr[1] "{count} ticks"
+
+msgid "effect_f.details_turn"
+msgid_plural "effect_f.details_turn.plural"
+msgstr[0] "{count} turn"
+msgstr[1] "{count} turns"
 
 msgid "effect_f.intent_hp"
 msgstr "{status} from next exchange if the hero loses HP and survives."
@@ -1387,6 +1549,21 @@ msgstr "Remaining block expires because no oath is active."
 msgid "effect_f.forecast_owners"
 msgstr "hero / enemy"
 
+msgid "planning.current_turn"
+msgstr "This Turn"
+
+msgid "planning.current_hp"
+msgstr "Enemy {enemy} HP · You {hero} HP"
+
+msgid "planning.next_turn"
+msgstr "Next Turn"
+
+msgid "planning.next_turn_values"
+msgstr "Energy {energy} · Draw {draw} · Carried Block {block}"
+
+msgid "planning.card_order"
+msgstr "Play order: {order}."
+
 msgid "planning.summary"
 msgstr "Card Summary"
 
@@ -1472,11 +1649,10 @@ msgid "intro.catacombs.body"
 msgstr ""
 "You leave the world of the living behind and descend into the ancient catacombs beneath the mountains.\n\n"
 "The air reeks of rot, and the torchlight barely pushes back the darkness.\n\n"
-"But before you can venture deeper into the dungeon, something in the dark notices your presence.\n\n"
-"Your first trial begins."
+"But before you can venture deeper into the dungeon, something in the dark notices your presence."
 
 msgid "intro.catacombs.continue"
-msgstr "Prepare for Battle"
+msgstr "Enter the Darkness"
 
 msgid "intro.catacombs.subtitle"
 msgstr "Level I"
@@ -1485,40 +1661,16 @@ msgid "intro.catacombs.title"
 msgstr "Forgotten Catacombs"
 
 msgid "selection.title"
-msgstr "CHOOSE YOUR OATHBEARER"
-
-msgid "selection.subtitle"
-msgstr "Six paths. One darkness."
-
-msgid "selection.role"
-msgstr "Role"
-
-msgid "selection.style"
-msgstr "Playstyle"
+msgstr "Choose Your Oathbearer"
 
 msgid "selection.available"
 msgstr "Playable in the demo"
 
 msgid "selection.unavailable"
-msgstr "In development"
-
-msgid "selection.card_available"
-msgstr "Playable in demo"
-
-msgid "selection.card_unavailable"
-msgstr "Unavailable in demo"
+msgstr "In the full game"
 
 msgid "selection.start"
-msgstr "BEGIN RUN"
-
-msgid "selection.start_locked"
-msgstr "UNAVAILABLE IN DEMO"
-
-msgid "selection.planned"
-msgstr "Planned for the full version of the game"
-
-msgid "selection.footer"
-msgstr "More Oathbearers will appear in the full game"
+msgstr "Enter the Dungeon"
 
 msgid "selection.card_accessibility"
 msgstr "{name} · {status}"
@@ -1616,9 +1768,6 @@ msgstr "Purification · Healing · Sacred magic · Attack and defense"
 msgid "help.catalog.title"
 msgstr "Card Catalog"
 
-msgid "help.catalog.rules"
-msgstr "Back to Rules"
-
 msgid "help.catalog.category"
 msgstr "Card category"
 
@@ -1632,7 +1781,7 @@ msgid "help.catalog.category.enemy"
 msgstr "Enemies"
 
 msgid "help.catalog.category.intent"
-msgstr "Enemy Actions"
+msgstr "Enemy Intents"
 
 msgid "help.catalog.category.event"
 msgstr "Events"
@@ -1645,9 +1794,6 @@ msgstr "Game Effect"
 
 msgid "help.catalog.unavailable"
 msgstr "Could not load the card data."
-
-msgid "help.catalog.card_cost"
-msgstr "Cost: {cost} energy.\n{effect}"
 
 msgid "help.catalog.oath_effect"
 msgstr "If you end the exchange with at least 1 energy, carry up to {carry} remaining block into the next turn."
@@ -1673,11 +1819,11 @@ msgstr "Before the second hit of the Frenzied Assault, the hero’s remaining bl
 msgid "help.catalog.enemy_rotting_guard"
 msgstr "Battle Stance prepares a bonus for the first hit of the next attack. The Guard can also strike twice in succession."
 
-msgid "help.catalog.intent_title"
-msgstr "{enemy} · {action}"
+msgid "help.catalog.phase"
+msgstr "Phase {phase} · {effect}"
 
-msgid "help.catalog.phase_two"
-msgstr "Phase II: {effect}"
+msgid "help.catalog.phase_lock"
+msgstr "The intent stays locked to the phase in which it was announced."
 
 msgid "help.catalog.rot"
 msgstr "Flesh Rot deals {damage} HP per tick over the next {ticks} exchanges."
@@ -1716,7 +1862,7 @@ msgid "help.catalog.card.defend"
 msgstr "The Guardian catches the attack on a round shield."
 
 msgid "help.catalog.card.vow"
-msgstr "The warrior grips a pendant bearing Ardek’s sign before the next blow."
+msgstr "A medallion bearing Ardek’s Iron Knot rests on the Guardian’s burgundy cloak. His sword blade gleams beside it."
 
 msgid "help.catalog.card.guarded_step"
 msgstr "A careful step in a defensive stance leaves the Guardian with strength for the next exchange."
@@ -1882,3 +2028,164 @@ msgstr "A rite performed at a stone slab in exchange for some of the Guardian’
 
 msgid "help.catalog.reward.rest"
 msgstr "A healing potion in a round flask filled with wine-red liquid."
+
+msgid "help.turn.title"
+msgstr "How a Turn Works"
+
+msgid "help.turn.intent"
+msgstr "1. Read the enemy’s intent. It shows the action the enemy is preparing."
+
+msgid "help.turn.prepare"
+msgstr "2. Prepare cards. They reserve energy. Return a card to your hand to recover its cost."
+
+msgid "help.turn.end_turn"
+msgstr "3. End your turn. Cards resolve in order. If the fight continues, the enemy carries out its intent."
+
+msgid "help.goal.link"
+msgstr "The Run"
+
+msgid "help.hand.title"
+msgstr "Opening Hand"
+
+msgid "help.hand.link"
+msgstr "Opening Hand"
+
+msgid "help.hand.body"
+msgstr "At the start of battle, you can replace up to 5 cards. The first 2 regular cards are free to replace. Replacing each additional regular card and each Blight card costs 3 HP. The full cost appears before you confirm."
+
+msgid "help.opening.link"
+msgstr "Intents"
+
+msgid "help.combat.link"
+msgstr "Combat"
+
+msgid "help.choices.link"
+msgstr "Events and Blight"
+
+msgid "help.hud.link"
+msgstr "Controls"
+
+msgid "help.catalog.tab.card"
+msgstr "Cards and Blight"
+
+msgid "help.catalog.tab.oath"
+msgstr "Oaths"
+
+msgid "help.catalog.tab.enemy"
+msgstr "Enemies"
+
+msgid "help.catalog.tab.intent"
+msgstr "Intents"
+
+msgid "help.catalog.tab.event"
+msgstr "Events"
+
+msgid "help.catalog.tab.reward"
+msgstr "Rewards"
+
+msgid "help.catalog.energy"
+msgstr "{value} energy"
+
+msgid "help.catalog.damage"
+msgstr "{value} damage"
+
+msgid "help.catalog.block"
+msgstr "{value} block"
+
+msgid "help.catalog.outcomes"
+msgstr "Choices and Outcomes"
+
+msgid "settings.language_name.uk"
+msgstr "Українська"
+
+msgid "settings.language_name.en"
+msgstr "English"
+
+msgid "settings.language_current"
+msgstr "✓ {language}"
+
+msgid "menu.tutorial"
+msgstr "Tutorial"
+
+msgid "tutorial.opening"
+msgid_plural "tutorial.opening.plural"
+msgstr[0] "The die picked the Guard’s intent. Swap one regular card for free or keep your hand."
+msgstr[1] "The die picked the Guard’s intent. Swap up to {count} regular cards for free or keep your hand."
+
+msgid "tutorial.guard"
+msgstr "Check the Guard’s intent. Prepare the highlighted card to block some of the damage."
+
+msgid "tutorial.attack"
+msgstr "Now prepare an attack. The forecast below the arena shows how much HP you and the enemy will lose."
+
+msgid "tutorial.resolve"
+msgstr "Check the forecast and select End Turn to play your prepared cards."
+
+msgid "tutorial.resolve_third"
+msgstr "You have 1 energy left. You can prepare a third card, or check the forecast and end your turn."
+
+msgid "tutorial.vow"
+msgstr "Vow gives 3 block and adds 3 damage to the first attack card prepared after it. Prepare Vow."
+
+msgid "tutorial.vow_attack"
+msgstr "Prepare an attack after Vow. Its bonus will appear in gold below the attack card."
+
+msgid "tutorial.vow_bonus"
+msgstr "The gold number includes Vow’s +3. Battle Stance leaves 6 block and prepares +4 for the Guard’s next attack."
+
+msgid "tutorial.reorder"
+msgstr "To give the attack +3 damage, return it to your hand and prepare it after Vow."
+
+msgid "tutorial.prepared_block"
+msgstr "The Guard has 6 block and a prepared +4 damage bonus. Play Lunge first: it deals 8 damage against block."
+
+msgid "tutorial.disrupt"
+msgstr "Break the Swing cancels the prepared +4 even through block. The Guard still makes its basic attack."
+
+msgid "tutorial.disrupted"
+msgstr "The forecast shows Disruption. The Guard deals 7 instead of 11 damage before your block. End your turn."
+
+msgid "tutorial.guard_complete"
+msgstr "Three turns with the Guard complete"
+
+msgid "tutorial.stream_next"
+msgstr "Next is the Dim Stream. Check the cost and outcome of each choice."
+
+msgid "tutorial.stream_choice"
+msgstr "Tip: Water restores missing HP. Drinking adds Blight even at full health. Going around has no effect."
+
+msgid "tutorial.enemy_intro"
+msgstr "Tip: This is your opponent. The die determines the enemy’s intent for the first turn."
+
+msgid "tutorial.menu_hint"
+msgstr "Return to the main menu to start the main game."
+
+msgid "tutorial.next"
+msgstr "Continue"
+
+msgid "tutorial.stream_drink"
+msgstr "After the stream · Restored {hp} HP · Blight +{blight}. Rolling the Whisper’s intent…"
+
+msgid "tutorial.stream_detour"
+msgstr "You went around the stream. Rolling the Whisper’s intent…"
+
+msgid "tutorial.wave"
+msgstr "Prepare Guard and end your turn. It blocks 5 of 9 damage. The remaining damage from Rot Wave adds Blight."
+
+msgid "tutorial.wave_blight"
+msgstr "The stream added Blight. Prepare Guard and end your turn. Any Rot Wave damage you don’t block adds another Blight card."
+
+msgid "tutorial.blight_hand"
+msgstr "Blight in your hand"
+
+msgid "tutorial.blight_hand_explanation"
+msgstr "Rot Wave added a Blight card to your deck. When drawn, Blight takes up a slot and can’t be played. Only four of the five cards in this hand are playable."
+
+msgid "tutorial.complete"
+msgstr "Tutorial complete"
+
+msgid "tutorial.wave_blocked"
+msgstr "Your block absorbed the wave. It added no Blight."
+
+msgid "tutorial.wave_applied"
+msgstr "The wave took HP. Blight +{count}."

@@ -73,6 +73,7 @@ func render(ids: Array[String], version: int, planning: bool, retain_row: bool =
 			new_card.pressed.connect(func(): returned.emit(staged.find(new_card), revision))
 			staged.append(new_card)
 		var card := staged[i]
+		card.show_prepared_order(i + 1 if planning else 0)
 		var destination := Vector2(left + span * i, y)
 		if arrivals.has(card):
 			aim_arrival(card, destination.x)
@@ -177,6 +178,7 @@ func resolve_localized(art_id: String, title: Callable, intent: Callable, origin
 	enemy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	enemy.focus_mode = Control.FOCUS_NONE
 	for card in staged:
+		card.show_prepared_order(0)
 		card.show_forecast({})
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.focus_mode = Control.FOCUS_NONE
