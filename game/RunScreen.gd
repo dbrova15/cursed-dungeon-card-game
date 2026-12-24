@@ -150,12 +150,15 @@ func return_card(index: int, version: int) -> void:
 func finish_exchange(version: int) -> void:
 	resolving = true
 	var finished_battle := run.battle
+	var priest_transformed := false
 	var intent_art: String = hud.intent_art_id(finished_battle)
 	hud.show_exchange(run, run_audio.has_sword_swing(finished_battle, intent_art),
 		run_audio.approach_cues(finished_battle))
 	await hud.arena.contact
 	if run.command("end", null, version):
-		run_audio.play_exchange(finished_battle.turn_history.back(), intent_art, finished_battle.enemy.id)
+		var result := finished_battle.turn_history.back() as DungeonBattle.TurnResult
+		priest_transformed = result.seal_broken and finished_battle.enemy.id == "enemy_bone_priest"
+		run_audio.play_exchange(result, intent_art, finished_battle.enemy.id)
 		run_audio.play_battle_victory(run)
 	var discard: Tween = hud.discard_hand()
 	if run.battle == finished_battle:
@@ -168,6 +171,8 @@ func finish_exchange(version: int) -> void:
 		await discard.finished
 	await run_audio.wait_for_battle_victory(run)
 	resolving = false
+	if priest_transformed and run.phase == DungeonRun.Phase.ROLL_INTENT:
+		enemy_intro.present_priest_transition(hud.enemy_portrait(finished_battle.enemy.id))
 	refresh()
 
 func _on_visibility_changed() -> void:

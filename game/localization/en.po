@@ -325,6 +325,15 @@ msgstr "HP ×{ticks}\non HP loss"
 msgid "enemy_intro.continue"
 msgstr "To Battle"
 
+msgid "enemy_intro.priest_phase_two"
+msgstr "Phase II · Possessed"
+
+msgid "enemy_intro.priest_rebirth"
+msgstr "Mortally wounded, the Bone Priest whispers a prayer to the Rotting God. Green Blight mist seeps into the wound, and it closes. The Priest rises and returns to the fight."
+
+msgid "enemy_intro.resume_battle"
+msgstr "Continue the Fight"
+
 msgid "enemy.enemy_bone_hound.intro"
 msgstr "The Bone Hound crouches low, ready to pounce."
 

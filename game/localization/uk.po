@@ -326,6 +326,15 @@ msgstr "HP ×{ticks}\nпри пробитті"
 msgid "enemy_intro.continue"
 msgstr "До бою"
 
+msgid "enemy_intro.priest_phase_two"
+msgstr "Фаза II · Одержимий"
+
+msgid "enemy_intro.priest_rebirth"
+msgstr "Смертельно поранений Кістяний Жрець шепоче молитву Гнилому Богу. Зелений туман Скверни затікає в рану, і вона затягується. Жрець випростовується й знову стає до бою."
+
+msgid "enemy_intro.resume_battle"
+msgstr "Продовжити бій"
+
 msgid "enemy.enemy_bone_hound.intro"
 msgstr "Кістяний Пес припадає до підлоги. Мить — і він стрибне."
 

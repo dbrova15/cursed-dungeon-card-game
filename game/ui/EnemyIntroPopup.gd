@@ -13,15 +13,14 @@ signal completed
 var enemy_id := ""
 var auto_dismiss := true
 var show_tutorial_hint := false
+var priest_transition := false
 
 func present(id: String, portrait: Texture2D, advance_automatically := true, tutorial := false) -> void:
 	enemy_id = id
 	auto_dismiss = advance_automatically
 	show_tutorial_hint = tutorial
-	%Portrait.texture = portrait
-	localize()
-	show()
-	reset_focus.call_deferred()
+	priest_transition = false
+	show_popup(portrait)
 	sound.stream = appearance_sounds.get(id)
 	if sound.stream != null:
 		sound.volume_db = appearance_volume_db + appearance_volume_offsets.get(id, 0.0)
@@ -30,6 +29,20 @@ func present(id: String, portrait: Texture2D, advance_automatically := true, tut
 		timer.start()
 	else:
 		timer.stop()
+
+func present_priest_transition(portrait: Texture2D) -> void:
+	priest_transition = true
+	auto_dismiss = false
+	show_tutorial_hint = false
+	timer.stop()
+	sound.stop()
+	show_popup(portrait)
+
+func show_popup(portrait: Texture2D) -> void:
+	%Portrait.texture = portrait
+	localize()
+	show()
+	reset_focus.call_deferred()
 
 func reset_focus() -> void:
 	if is_visible_in_tree() and not get_tree().paused:
@@ -40,9 +53,14 @@ func _notification(what: int) -> void:
 		localize()
 
 func localize() -> void:
+	%TutorialHint.visible = show_tutorial_hint
+	if priest_transition:
+		%EnemyName.text = Localization.text("enemy_intro.priest_phase_two")
+		%Introduction.text = Localization.text("enemy_intro.priest_rebirth")
+		continue_button.text = Localization.text("enemy_intro.resume_battle")
+		return
 	%EnemyName.text = ContentText.title("enemy", enemy_id)
 	%Introduction.text = ContentText.field("enemy", enemy_id, "intro")
-	%TutorialHint.visible = show_tutorial_hint
 	if show_tutorial_hint:
 		%TutorialHint.text = Localization.text("tutorial.enemy_intro")
 	continue_button.text = Localization.text("enemy_intro.continue")
