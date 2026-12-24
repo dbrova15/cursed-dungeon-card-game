@@ -13,6 +13,7 @@ var checks := 0
 var failures := 0
 
 func _ready() -> void:
+	Localization.apply_locale("uk")
 	if not preload("res://tests/fixtures/HistoricalV11.gd").install():
 		get_tree().quit(1)
 		return

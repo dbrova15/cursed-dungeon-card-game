@@ -13,6 +13,7 @@ func check(condition: bool, label: String) -> void:
 		push_error(label)
 
 func _ready() -> void:
+	Localization.apply_locale("uk")
 	if not preload("res://tests/fixtures/HistoricalV11.gd").install():
 		get_tree().quit(1)
 		return

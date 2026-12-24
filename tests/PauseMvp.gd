@@ -21,7 +21,8 @@ func verify() -> void:
 	var initial: GamePreferences = GameRoot.preferences
 	var path := "user://pause-mvp-%d.cfg" % Time.get_ticks_usec()
 	GameRoot.preferences = GamePreferences.new(path)
-	Localization.apply_locale("uk")
+	GameRoot.preferences.locale = "uk"
+	Localization.apply_locale(GameRoot.preferences.locale)
 	shell = SHELL.instantiate()
 	add_child(shell)
 	pause_menu = shell.pause_menu

@@ -1,7 +1,7 @@
 class_name Localization
 extends RefCounted
 
-const DEFAULT_LOCALE := "uk"
+const DEFAULT_LOCALE := "en"
 const LOCALES := ["uk", "en"]
 
 static var reported_missing: Dictionary = {}

@@ -34,7 +34,7 @@ func verify() -> void:
 	check(legacy.save(path) == OK, "Підготовлено старий файл налаштувань")
 	GameRoot.preferences = GamePreferences.new(path)
 	GameRoot.preferences.load_values()
-	Localization.apply_locale("uk")
+	Localization.apply_locale(GameRoot.preferences.locale)
 	await verify_menu()
 	GameRoot.preferences = initial
 	Localization.apply_locale(initial.locale)
@@ -102,17 +102,18 @@ func require_keys(keys: Array, prefix: String, suffixes: Array) -> void:
 func verify_preferences(path: String) -> void:
 	var preferences := GamePreferences.new(path)
 	preferences.load_values()
-	check(preferences.locale == "uk" and not FileAccess.file_exists(path), "Перший запуск не записує файл")
+	check(preferences.locale == "en" and not FileAccess.file_exists(path),
+		"Перший запуск вибирає англійську без запису файла")
 	check(not preferences.fullscreen, "Перший запуск відкриває гру у вікні")
 	check(GamePreferences.AUDIO_BUSES.all(func(bus: StringName): return preferences.audio_volume(bus) == 100),
 		"Усі регулятори починають зі штатної гучності")
-	check(preferences.set_language("en") == OK, "Записано мову")
+	check(preferences.set_language("uk") == OK, "Записано вибір української мови")
 	check(preferences.set_fullscreen(true) == OK, "Записано повноекранний режим")
 	check(preferences.set_audio_volume(&"Music", 42) == OK and preferences.set_audio_volume(&"UI", 0) == OK,
 		"Збережено часткову гучність музики й вимкнення інтерфейсу")
 	var restarted := GamePreferences.new(path)
 	restarted.load_values()
-	check(restarted.locale == "en", "Мову завантажено повторно")
+	check(restarted.locale == "uk", "Збережена українська має перевагу над англійською за замовчуванням")
 	check(restarted.fullscreen, "Повноекранний режим переживає зміну гучності й повторне завантаження")
 	check(restarted.audio_volume(&"Music") == 42 and restarted.audio_volume(&"UI") == 0,
 		"Гучність і вимкнення збереглися після повторного завантаження")
@@ -121,7 +122,7 @@ func verify_preferences(path: String) -> void:
 	broken.set_value("preferences", "difficulty_id", "easy")
 	check(broken.save(path) == OK, "Створено приклад частково некоректних налаштувань")
 	restarted.load_values()
-	check(restarted.locale == "uk", "Невалідна мова відновлює штатну локаль")
+	check(restarted.locale == "en", "Невалідна мова відновлює англійську")
 	check(not restarted.fullscreen, "Файл без режиму екрана відкриває віконний режим")
 	check(restarted.audio_volume(&"Music") == 100, "Старий файл без секції аудіо відновлює штатну гучність")
 	broken.set_value("audio", "Music", 58)
@@ -136,18 +137,18 @@ func verify_preferences(path: String) -> void:
 	check(restarted.set_audio_volume(&"Music", -1) == ERR_INVALID_PARAMETER
 		and restarted.set_audio_volume(&"Missing", 50) == ERR_INVALID_PARAMETER
 		and restarted.audio_volume(&"Music") == 58, "Невалідна шина чи гучність не змінюють налаштування")
-	check(restarted.set_language("pl") == ERR_INVALID_PARAMETER and restarted.locale == "uk", "Відхилення непідтримуваної мови")
+	check(restarted.set_language("pl") == ERR_INVALID_PARAMETER and restarted.locale == "en", "Відхилення непідтримуваної мови")
 	var stored_legacy := ConfigFile.new()
 	check(stored_legacy.load(path) == OK and stored_legacy.has_section_key(GamePreferences.SECTION, "difficulty_id"),
 		"Завантаження старого файла не переписує його")
 	var saved := ConfigFile.new()
-	check(restarted.set_language("en") == OK and saved.load(path) == OK
+	check(restarted.set_language("uk") == OK and saved.load(path) == OK
 		and not saved.has_section_key(GamePreferences.SECTION, "difficulty_id")
-		and saved.get_value(GamePreferences.SECTION, "locale", "") == "en"
+		and saved.get_value(GamePreferences.SECTION, "locale", "") == "uk"
 		and saved.get_value(GamePreferences.AUDIO_SECTION, "Music", 0) == 58,
 		"Наступний запис зберігає мову й гучність без застарілого поля складності")
 	var denied := GamePreferences.new(path + "/settings.cfg")
-	check(denied.set_language("en") != OK and denied.locale == "en", "При відмові запису налаштування сеансу діє")
+	check(denied.set_language("uk") != OK and denied.locale == "uk", "При відмові запису налаштування сеансу діє")
 	check(denied.set_audio_volume(&"SFX", 38) != OK and denied.audio_volume(&"SFX") == 38,
 		"При відмові запису гучність сеансу діє")
 	check(denied.set_fullscreen(true) != OK and denied.fullscreen, "При відмові запису режим екрана діє в сеансі")
@@ -155,7 +156,7 @@ func verify_preferences(path: String) -> void:
 	invalid.store_string("[preferences\nlocale=\"en\"")
 	invalid.close()
 	restarted.load_values()
-	check(restarted.locale == "uk" and restarted.audio_volume(&"Music") == 100,
+	check(restarted.locale == "en" and restarted.audio_volume(&"Music") == 100,
 		"Непридатний для розбору файл відновлює штатну мову й гучність")
 
 func verify_rules() -> void:
@@ -183,7 +184,7 @@ func verify_menu() -> void:
 	var background: Control = menu.get_node("TheLastPrayer")
 	var background_view: SubViewport = background.get_node("RenderViewport")
 	var background_stage := background_view.get_node("Stage")
-	check(new_game.text == "Нова гра" and shell.battle == null, "Перший екран українською без забігу")
+	check(new_game.text == "Нова гра" and shell.battle == null, "Збережений вибір відкриває перший екран українською")
 	check(background.is_visible_in_tree() and background.mouse_filter == Control.MOUSE_FILTER_IGNORE
 		and background_view.gui_disable_input and background_stage.is_processing()
 		and not background_stage.get_node("GateBats").visible, "Анімований фон меню працює без кажанів і не приймає ввід")
