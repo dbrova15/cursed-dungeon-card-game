@@ -43,6 +43,8 @@ func verify() -> void:
 
 func verify_menu(shell: Node) -> void:
 	var menu: Control = shell.menu
+	check(menu.new_game.has_focus() and not menu.new_game.has_focus(true),
+		"Нова гра відкриває навігацію без видимої рамки фокуса")
 	var stick := InputEventJoypadMotion.new()
 	stick.axis = JOY_AXIS_LEFT_Y
 	stick.axis_value = 0.9
@@ -54,11 +56,15 @@ func verify_menu(shell: Node) -> void:
 	Input.parse_input_event(stick)
 	Input.flush_buffered_events()
 	await get_tree().process_frame
-	check(menu.get_node("%OpenHelp").has_focus(), "Лівий стік переводить фокус із Нової гри на Правила")
+	check(menu.get_node("%Tutorial").has_focus(true), "Лівий стік показує фокус і переводить його на Навчання")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	var help_button := menu.get_node("%OpenHelp") as Button
+	check(help_button.has_focus(), "Правила розташовано одразу після Навчання")
 	await press(JOY_BUTTON_A)
 	check(menu.help.is_visible_in_tree(), "A відкриває вибрану сторінку")
 	await press(JOY_BUTTON_B)
-	check(menu.get_node("%OpenHelp").has_focus(), "B повертає зі сторінки й відновлює фокус")
+	check(help_button.has_focus(), "B повертає зі сторінки й відновлює фокус")
+	await verify_pointer_focus(menu, help_button)
 	check(await navigate_to(menu.get_node("%OpenSettings")), "Налаштування доступні хрестовиною")
 	await press(JOY_BUTTON_A)
 	check(menu.settings.visible and menu.settings.is_ancestor_of(focused()), "Фокус входить у налаштування")
@@ -95,6 +101,21 @@ func verify_menu(shell: Node) -> void:
 	check(await wait_until(func(): return shell.battle != null) and shell.intro == null and not menu.visible,
 		"A підтверджує вступ і запускає забіг")
 
+func verify_pointer_focus(menu: Control, help_button: Button) -> void:
+	click(help_button)
+	await get_tree().process_frame
+	var help_focus := focused()
+	check(help_focus != null and menu.help.is_ancestor_of(help_focus)
+		and not help_focus.has_focus(true),
+		"Після кліку фокус у Правилах працює без рамки")
+	click(menu.back)
+	await get_tree().process_frame
+	check(help_button.has_focus() and not help_button.has_focus(true),
+		"Після повернення мишею кнопка Правил не має підсвічування фокуса")
+	await press(JOY_BUTTON_DPAD_DOWN)
+	check(menu.get_node("%OpenSettings").has_focus(true),
+		"Геймпад відновлює видиму рамку фокуса")
+
 func verify_battle(shell: Node, screen: RunScreen) -> void:
 	var run := screen.run
 	var hud = screen.hud
@@ -116,6 +137,13 @@ func verify_battle(shell: Node, screen: RunScreen) -> void:
 	check(hud.selected == [0], "A позначає карту для заміни")
 	await press(JOY_BUTTON_A)
 	check(hud.selected.is_empty(), "A знімає позначку з карти")
+	click(first)
+	await get_tree().process_frame
+	check(hud.selected == [0] and first.has_focus() and not first.has_focus(true),
+		"Клік позначає карту для заміни без рамки фокуса")
+	await press(JOY_BUTTON_A)
+	check(hud.selected.is_empty() and first.has_focus(true),
+		"Геймпад знімає позначку та відновлює рамку фокуса карти")
 	check(await navigate_to(hud.mulligan_confirm), "Підтвердження руки доступне хрестовиною")
 	await press(JOY_BUTTON_A)
 	if not await wait_until(func(): return run.phase == P.PLAY and not screen.resolving):
@@ -316,6 +344,14 @@ func navigate_to(target: Control) -> bool:
 
 func focused() -> Control:
 	return get_viewport().gui_get_focus_owner()
+
+func click(control: Control) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = control.get_global_rect().get_center()
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
 
 func press(button: JoyButton) -> void:
 	for pressed in [true, false]:

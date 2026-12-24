@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/menu.svg" id="icon"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/ui_button_press.wav" id="click"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/cursed_dungeon_theme.ogg" id="menu_music"]
+[ext_resource type="Script" path="res://game/ui/UiFocusIndicator.gd" id="focus_indicator"]
 
 [node name="GameShell" type="Node"]
 process_mode = 3
@@ -55,6 +56,9 @@ layer = 10
 
 [node name="IntroLayer" type="CanvasLayer" parent="."]
 layer = 15
+
+[node name="UiFocusIndicator" type="Node" parent="."]
+script = ExtResource("focus_indicator")
 
 [connection signal="start_requested" from="MainMenu" to="." method="open_character_selection"]
 [connection signal="tutorial_requested" from="MainMenu" to="." method="open_tutorial"]
