@@ -1,0 +1,140 @@
+extends RefCounted
+
+const Level := preload("res://game/run/maze/MazeLevel.gd")
+const Pool := preload("res://game/run/maze/MazeEncounterPool.gd")
+
+var level: Level
+var links: Dictionary
+var config: Dictionary
+var pool: Pool
+var boss_enemy := ""
+var run_seed: int
+var level_seed: int
+var generation: Dictionary
+var current_id := ""
+var previous_id := ""
+var steps := 0
+var visited_count := 0
+var resolved_count := 0
+
+func _init(generated: Dictionary, rules: Dictionary, seed_value: int, risky: bool) -> void:
+	level = generated.level
+	links = generated.links
+	config = rules.maze.duplicate(true)
+	boss_enemy = rules.boss
+	run_seed = seed_value
+	level_seed = generated.level_seed
+	generation = {
+		"attempts": generated.attempts, "fallback": generated.fallback,
+		"metrics": generated.metrics, "rejected": generated.rejected,
+	}
+	pool = Pool.new(rules, generated.encounter_seed, risky)
+
+func begin() -> void:
+	current_id = level.entrance_id
+	reveal(current_id)
+	resolve_current()
+
+func room() -> Dictionary:
+	return level.rooms[current_id]
+
+func interaction() -> Dictionary:
+	return room().interaction
+
+func can_enter(target: String, boss_confirmed: bool) -> bool:
+	var needs_confirmation: bool = target == level.boss_id and config.boss_frontier_hint
+	return room().resolution == Level.Resolution.RESOLVED and target in links[current_id] \
+		and level.rooms[target].visibility != Level.Visibility.HIDDEN and needs_confirmation == boss_confirmed
+
+func enter(target: String) -> void:
+	previous_id = current_id
+	current_id = target
+	steps += 1
+	reveal(target)
+
+func reveal(target: String) -> void:
+	var entry: Dictionary = level.rooms[target]
+	if entry.visibility != Level.Visibility.VISITED:
+		visited_count += 1
+	entry.visibility = Level.Visibility.VISITED
+	entry.visits += 1
+	for id: String in links[target]:
+		if level.rooms[id].visibility == Level.Visibility.HIDDEN:
+			level.rooms[id].visibility = Level.Visibility.DISCOVERED
+
+func resolve_current() -> void:
+	if room().resolution != Level.Resolution.RESOLVED:
+		resolved_count += 1
+	room().resolution = Level.Resolution.RESOLVED
+	if not interaction().is_empty():
+		interaction().stage = "resolved"
+		interaction().outcome = "resolved"
+
+func prepare_interaction() -> bool:
+	var entry := room()
+	entry.resolution = Level.Resolution.RESOLVING
+	if not entry.interaction.is_empty():
+		return false
+	var record := {
+		"id": current_id, "stage": "ready", "event_id": "", "enemy_id": "",
+		"choice": "", "attempt": 0, "outcome": "", "event_committed": false, "reward_committed": false, "reward_id": "",
+	}
+	match entry.kind:
+		Level.BOSS:
+			record.enemy_id = boss_enemy
+		Level.ENEMY:
+			record.enemy_id = pool.enemy()
+		Level.RECOVERY:
+			record.event_id = config.recovery_event_id
+		Level.EVENT, Level.RISKY_EVENT:
+			record.event_id = pool.event(entry.kind == Level.RISKY_EVENT)
+	entry.interaction = record
+	return true
+
+func start_attempt(enemy_id: String) -> void:
+	var record := interaction()
+	record.enemy_id = enemy_id
+	record.attempt += 1
+	record.stage = "battle"
+
+func can_retreat() -> bool:
+	return previous_id in links[current_id] and level.rooms[previous_id].resolution == Level.Resolution.RESOLVED \
+		and room().resolution == Level.Resolution.RESOLVING and interaction().stage == "battle"
+
+func retreat() -> void:
+	var record := interaction()
+	record.outcome = "fled"
+	record.stage = "pending_battle"
+	room().resolution = Level.Resolution.UNRESOLVED
+	enter(previous_id)
+
+func visible_map(can_move: bool) -> Dictionary:
+	var nodes := []
+	var passages := []
+	for id in level.sorted_ids():
+		var entry: Dictionary = level.rooms[id]
+		if entry.visibility == Level.Visibility.HIDDEN:
+			continue
+		var visited: bool = entry.visibility == Level.Visibility.VISITED
+		var node := {
+			"id": id, "cell": entry.cell, "visited": visited,
+			"accessible": can_move and id in links[current_id],
+			"boss_hint": id == level.boss_id and config.boss_frontier_hint,
+		}
+		if visited:
+			node.kind = entry.kind
+			node.resolved = entry.resolution == Level.Resolution.RESOLVED
+			var record: Dictionary = entry.interaction
+			if record.get("attempt", 0) > 0:
+				node.enemy_id = record.enemy_id
+			if not record.get("event_id", "").is_empty():
+				node.content_group = "event"
+				node.content_id = record.event_id
+			elif not record.get("enemy_id", "").is_empty():
+				node.content_group = "enemy"
+				node.content_id = record.enemy_id
+		nodes.append(node)
+	for edge: Array in level.edges:
+		if level.rooms[edge[0]].visibility == Level.Visibility.VISITED or level.rooms[edge[1]].visibility == Level.Visibility.VISITED:
+			passages.append(edge.duplicate())
+	return {"current_id": current_id, "nodes": nodes, "edges": passages}

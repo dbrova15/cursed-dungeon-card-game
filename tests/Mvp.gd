@@ -149,9 +149,10 @@ func check_ui() -> void:
 	hud = main.hud
 	await check_clash_layout(hud.arena)
 	await preload("res://tests/RulesUi.gd").new(check, click, get_tree()).verify(main, hud)
+	main.stop_audio()
 	main.queue_free()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	# Аудіопотік звільняє активне відтворення після завершення обробки мікшером.
+	await get_tree().create_timer(0.12).timeout
 	print("Перевірок %d · помилок %d" % [checks,errors.size()])
 	get_tree().quit(int(not errors.is_empty()))
 

@@ -1,0 +1,81 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/nervat_fallen_monochrome_64.png" id="nervat"]
+
+[sub_resource type="Shader" id="nervat_ink"]
+code = "shader_type canvas_item;
+
+uniform vec4 ink : source_color = vec4(0.89, 0.83, 0.65, 1.0);
+
+void fragment() {
+	COLOR = vec4(ink.rgb, COLOR.a * ink.a);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="nervat_material"]
+shader = SubResource("nervat_ink")
+
+[sub_resource type="StyleBoxFlat" id="completion_badge"]
+bg_color = Color(0.1, 0.09, 0.065, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.67, 0.45, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="MazeMapMarker" type="Button"]
+mouse_default_cursor_shape = 2
+clip_text = true
+
+[node name="Portrait" type="TextureRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DefeatedShade" type="ColorRect" parent="Portrait"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.055, 0.047, 0.034, 0.32)
+
+[node name="Nervat" type="TextureRect" parent="."]
+visible = false
+material = SubResource("nervat_material")
+anchor_left = 0.12
+anchor_top = 0.12
+anchor_right = 0.88
+anchor_bottom = 0.88
+mouse_filter = 2
+texture = ExtResource("nervat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Completed" type="Label" parent="."]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -19.0
+offset_top = -19.0
+offset_right = -2.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("completion_badge")
+text = "✓"
+horizontal_alignment = 1
+vertical_alignment = 1

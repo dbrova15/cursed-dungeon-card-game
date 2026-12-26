@@ -3,15 +3,20 @@ extends Node2D
 
 signal main_menu_requested
 
+const PlaytestRunLog := preload("res://game/run/PlaytestRunLog.gd")
+
 var run := DungeonRun.new(true)
 var displayed_roll := -1
 var introduced_roll := -1
 var resolving := false
+var _history: PlaytestRunLog
 @onready var hud := $Interface/HUD
+@onready var maze_map := $Interface/MazeMap
 @onready var run_audio := $Audio
 @onready var enemy_intro := $Interface/EnemyIntroPopup
 
 func _ready() -> void:
+	maze_map.enemy_portrait = hud.enemy_portrait
 	run.choice_effects_applied.connect(run_audio.play_choice_effects)
 	var rewards = hud.decision_popup.rewards
 	rewards.faces_shown.connect(run_audio.fade_battle_victory.bind(rewards.flip_half_seconds))
@@ -22,6 +27,29 @@ func start_new_run(difficulty_id: String, seed_value: int, character_id := Chara
 		return false
 	refresh()
 	return true
+
+func start_history() -> void:
+	if not run.record_history:
+		return
+	_history = PlaytestRunLog.new()
+	var error := _history.start(run)
+	if error != OK:
+		push_warning("Не вдалося відкрити історію забігу · " + error_string(error))
+		run.record_history = false
+		run.metrics_trace.clear()
+		_history = null
+		return
+	run.history_committed.connect(capture_history)
+
+func capture_history() -> void:
+	_history.capture(run)
+
+func finish_history(reason: String) -> void:
+	if _history != null:
+		_history.finish(run, reason)
+
+func _exit_tree() -> void:
+	finish_history("closed")
 
 func activate_audio() -> void:
 	$Board.sound_enabled = true
@@ -43,14 +71,20 @@ func has_unfinished_run() -> bool:
 		and not (run is TutorialRun and run.is_complete())
 
 func prepare_for_pause() -> void:
+	if _history != null:
+		_history.set_paused(true)
 	$Board.set_sound_paused(true)
 	hud.set_pause_focus_blocked(true)
+	maze_map.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 
 func prepare_to_resume(locale_changed: bool) -> void:
+	if _history != null:
+		_history.set_paused(false)
 	$Board.set_sound_paused(false)
 	if locale_changed:
 		hud.relocalize_battle()
 	hud.set_pause_focus_blocked(false)
+	maze_map.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 
 func restore_focus_after_pause(previous: Control) -> bool:
 	if enemy_intro.visible:
@@ -60,10 +94,16 @@ func restore_focus_after_pause(previous: Control) -> bool:
 			and not (previous is BaseButton and previous.disabled):
 		previous.grab_focus()
 		return true
+	if maze_map.visible:
+		maze_map.focus_map()
+		return true
 	if hud.decision_popup.visible:
 		hud.decision_popup.restore_default_focus()
 		return true
 	return hud.navigation.restore_focus()
+
+func cancel_map_confirmation() -> bool:
+	return maze_map.visible and maze_map.cancel_entry()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if run.phase == DungeonRun.Phase.ESCAPE and event.is_action_pressed("ui_cancel"):
@@ -112,6 +152,11 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 
 func _on_landed(token: int) -> void:
 	if token != run.roll_id or enemy_intro.visible:
+		return
+	if run.phase == DungeonRun.Phase.ROOM_REVEAL:
+		$Board.finish_external(token)
+		if run.finish_room_roll(token):
+			refresh()
 		return
 	if run.phase != DungeonRun.Phase.ROLL_INTENT:
 		return
@@ -184,6 +229,16 @@ func refresh() -> void:
 		return
 	hud.render(run)
 	run_audio.present(run)
+	var exploring := run.phase == DungeonRun.Phase.EXPLORATION
+	maze_map.present(run.get_visible_map() if exploring else {}, exploring, run.revision)
+	if exploring:
+		hud.set_battle_modal_open(true)
+		return
+	if run.phase == DungeonRun.Phase.ROOM_REVEAL:
+		if displayed_roll != run.roll_id:
+			displayed_roll = run.roll_id
+			$Board.roll(run.maze.room().roll, run.roll_id)
+		return
 	var pending_roll := run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id
 	if pending_roll and run.battle.round_number == 0 and introduced_roll != run.roll_id:
 		var auto_dismiss := introduced_roll >= 0 or run is TutorialRun

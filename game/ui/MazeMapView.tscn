@@ -1,0 +1,98 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/ui/MazeMapView.gd" id="script"]
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+
+[node name="MazeMap" type="Control"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+marker_size = 52.0
+
+[node name="OpenMap" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 44.0
+offset_top = 100.0
+offset_right = 172.0
+offset_bottom = 146.0
+theme_override_font_sizes/font_size = 17
+
+[node name="MapPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchor_left = 0.195
+anchor_top = 0.13
+anchor_right = 0.85
+anchor_bottom = 0.91
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Margin" type="MarginContainer" parent="MapPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 14
+
+[node name="Stack" type="VBoxContainer" parent="MapPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Top" type="HBoxContainer" parent="MapPanel/Margin/Stack"]
+layout_mode = 2
+
+[node name="MapHeading" type="Label" parent="MapPanel/Margin/Stack/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 25
+
+[node name="CloseMap" type="Button" parent="MapPanel/Margin/Stack/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+
+[node name="CurrentRoom" type="Label" parent="MapPanel/Margin/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="MapCanvas" type="Control" parent="MapPanel/Margin/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+
+[node name="Footer" type="HBoxContainer" parent="MapPanel/Margin/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MapDetail" type="Label" parent="MapPanel/Margin/Stack/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 2
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 17
+
+[node name="ConfirmEntry" type="Button" parent="MapPanel/Margin/Stack/Footer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+
+[node name="CancelEntry" type="Button" parent="MapPanel/Margin/Stack/Footer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+
+[connection signal="pressed" from="OpenMap" to="." method="open_map"]
+[connection signal="pressed" from="MapPanel/Margin/Stack/Top/CloseMap" to="." method="close_map"]
+[connection signal="resized" from="MapPanel/Margin/Stack/MapCanvas" to="." method="place_markers"]
+[connection signal="draw" from="MapPanel/Margin/Stack/MapCanvas" to="." method="draw_map"]
+[connection signal="pressed" from="MapPanel/Margin/Stack/Footer/ConfirmEntry" to="." method="confirm_entry"]
+[connection signal="pressed" from="MapPanel/Margin/Stack/Footer/CancelEntry" to="." method="cancel_entry"]

@@ -10,7 +10,8 @@ const ROT_WAVE_ID := "enemy_catacomb_whisper_rot_wave"
 const Phase := DungeonRun.Phase
 const PHASE_LABELS := [
 	"menu.title", "phase.intent", "phase.mulligan", "phase.play", "phase.escape",
-	"phase.reward", "phase.event", "phase.target", "phase.won", "phase.lost", "menu.tutorial"
+	"phase.reward", "phase.event", "phase.target", "phase.won", "phase.lost", "menu.tutorial",
+	"maze.phase.explore", "maze.phase.reveal"
 ]
 
 @export var enemy_portrait_overrides: Dictionary[String, Texture2D]
@@ -139,6 +140,9 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		show_draw_stack(3)
 		BattleText.clear($DrawStone, &"tooltip_text")
 		show_discard_stack([])
+	var show_enemy := run.phase not in [Phase.EXPLORATION, Phase.ROOM_REVEAL]
+	for part in [$EnemyNiche, $Portrait, $Foe, $HealthFrame, $EnemyHP, $EnemyVital]:
+		part.visible = show_enemy
 	$EnemyHP.value = 0
 	BattleText.clear($EnemyVital)
 	BattleText.message(enemy_name, "hud.enemy")
@@ -476,6 +480,12 @@ func discard_names(ids: Array[String]) -> String:
 	return "\n".join(names)
 
 func show_dungeon_stack(run: DungeonRun) -> void:
+	$DungeonStone.visible = run.maze == null
+	$Dungeon.visible = run.maze == null
+	if run.maze != null:
+		for back in dungeon_backs:
+			back.hide()
+		return
 	var entry := run.current_room()
 	var remaining := run.route.size() - run.room
 	if entry.is_empty():
@@ -547,6 +557,8 @@ func render_ending(run: DungeonRun) -> void:
 	if won:
 		BattleText.message(ending_heading, "ending.title")
 		BattleText.message(ending_story, "ending.story")
+	elif run.maze != null:
+		BattleText.message(ending_story, "maze.loss_progress", {"visited": run.maze.visited_count, "resolved": run.maze.resolved_count})
 	else:
 		BattleText.message(ending_story, "ending.loss_progress", {"room": run.room + 1, "total": run.route.size()})
 	BattleText.message(ending_menu, "ending.main_menu")

@@ -26,6 +26,8 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/forgotten_diary_appear.wav" id="diary_appear"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/forgotten_diary_page_turn.wav" id="diary_read"]
 
+[ext_resource type="PackedScene" path="res://game/ui/MazeMapView.tscn" id="maze_map"]
+
 [node name="RunScreen" type="Node2D"]
 process_mode = 1
 script = ExtResource("main")
@@ -33,6 +35,8 @@ script = ExtResource("main")
 sound_enabled = false
 [node name="Interface" type="CanvasLayer" parent="."]
 [node name="HUD" parent="Interface" instance=ExtResource("hud")]
+[node name="MazeMap" parent="Interface" instance=ExtResource("maze_map")]
+
 [node name="EnemyIntroPopup" parent="Interface" instance=ExtResource("enemy_intro")]
 
 [node name="Audio" type="Node" parent="."]
@@ -157,6 +161,7 @@ bus = &"SFX"
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
 [connection signal="completed" from="Interface/EnemyIntroPopup" to="." method="refresh"]
 [connection signal="landed" from="Board" to="." method="_on_landed"]
+[connection signal="action" from="Interface/MazeMap" to="." method="_on_action"]
 [connection signal="action" from="Interface/HUD" to="." method="_on_action"]
 [connection signal="timeout" from="Audio/SwordHitDelay" to="Audio/SwordHit" method="play"]
 [connection signal="timeout" from="Audio/HealBlightDelay" to="Audio" method="play_blight_gain"]

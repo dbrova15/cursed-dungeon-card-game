@@ -2197,3 +2197,72 @@ msgstr "Блок поглинув хвилю. Вона не додала Скв�
 
 msgid "tutorial.wave_applied"
 msgstr "Хвиля забрала HP. Скверна +{count}."
+
+msgid "maze.title"
+msgstr "Забуті катакомби"
+
+msgid "maze.open"
+msgstr "Карта"
+
+msgid "maze.close"
+msgstr "Закрити карту"
+
+msgid "maze.enter_boss"
+msgstr "Увійти"
+
+msgid "maze.current"
+msgstr "Поточна кімната · {room}"
+
+msgid "maze.room.entrance"
+msgstr "Вхід"
+
+msgid "maze.room.enemy"
+msgstr "Бій"
+
+msgid "maze.room.event"
+msgstr "Подія"
+
+msgid "maze.room.risky_event"
+msgstr "Ризикована подія"
+
+msgid "maze.room.recovery"
+msgstr "Відновлення"
+
+msgid "maze.room.boss"
+msgstr "Фінальний бій"
+
+msgid "maze.room.boss_hint"
+msgstr "За проходом відчувається сильна присутність"
+
+msgid "maze.room.unknown"
+msgstr "Невідома кімната"
+
+msgid "maze.room_status"
+msgstr "{room} · {status}"
+
+msgid "maze.discovered"
+msgstr "відкрито прохід"
+
+msgid "maze.resolved"
+msgstr "завершено"
+
+msgid "maze.unresolved"
+msgstr "не завершено"
+
+msgid "maze.accessible"
+msgstr "можна увійти"
+
+msgid "maze.first_hint"
+msgstr "Обери сусідню кімнату. До досліджених кімнат можна повернутися."
+
+msgid "maze.boss_warning"
+msgstr "За проходом відчувається сильна присутність. Увійти до фінального бою?"
+
+msgid "maze.phase.explore"
+msgstr "Дослідження"
+
+msgid "maze.phase.reveal"
+msgstr "Відкриття кімнати"
+
+msgid "maze.loss_progress"
+msgstr "Відвідано кімнат: {visited}. Завершено: {resolved}."

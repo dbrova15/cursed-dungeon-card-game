@@ -2189,3 +2189,72 @@ msgstr "Your block absorbed the wave. It added no Blight."
 
 msgid "tutorial.wave_applied"
 msgstr "The wave took HP. Blight +{count}."
+
+msgid "maze.title"
+msgstr "Forgotten Catacombs"
+
+msgid "maze.open"
+msgstr "Map"
+
+msgid "maze.close"
+msgstr "Close map"
+
+msgid "maze.enter_boss"
+msgstr "Enter"
+
+msgid "maze.current"
+msgstr "Current room · {room}"
+
+msgid "maze.room.entrance"
+msgstr "Entrance"
+
+msgid "maze.room.enemy"
+msgstr "Battle"
+
+msgid "maze.room.event"
+msgstr "Event"
+
+msgid "maze.room.risky_event"
+msgstr "Risky event"
+
+msgid "maze.room.recovery"
+msgstr "Recovery"
+
+msgid "maze.room.boss"
+msgstr "Final battle"
+
+msgid "maze.room.boss_hint"
+msgstr "A powerful presence beyond the passage"
+
+msgid "maze.room.unknown"
+msgstr "Unknown room"
+
+msgid "maze.room_status"
+msgstr "{room} · {status}"
+
+msgid "maze.discovered"
+msgstr "passage discovered"
+
+msgid "maze.resolved"
+msgstr "completed"
+
+msgid "maze.unresolved"
+msgstr "incomplete"
+
+msgid "maze.accessible"
+msgstr "can enter"
+
+msgid "maze.first_hint"
+msgstr "Choose a neighboring room. You can return to explored rooms."
+
+msgid "maze.boss_warning"
+msgstr "A powerful presence lies beyond this passage. Enter the final battle?"
+
+msgid "maze.phase.explore"
+msgstr "Exploration"
+
+msgid "maze.phase.reveal"
+msgstr "Room reveal"
+
+msgid "maze.loss_progress"
+msgstr "Rooms visited: {visited}. Completed: {resolved}."

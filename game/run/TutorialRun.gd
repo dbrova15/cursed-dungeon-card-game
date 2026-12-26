@@ -8,7 +8,7 @@ var stream_result := Vector2i.ZERO
 var lesson_rooms: Array[Dictionary] = []
 
 func _init() -> void:
-	super(true)
+	super(true, "linear")
 
 func start(run_seed: int, difficulty_id := "hardcore", character_id := CharacterCatalog.DEFAULT_ID) -> bool:
 	if not GameRoot.ready_to_play or not Registry.is_character_available_in_demo(character_id):

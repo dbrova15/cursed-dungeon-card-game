@@ -13,17 +13,17 @@ const FLIP_EDGE_SCALE := 0.03
 
 var active_run: DungeonRun
 var offer_ids: Array[String] = []
-var offer_room := -1
+var offer_room := ""
 var revealed_reward := ""
 var flip: Tween
 
 func prepare(run: DungeonRun) -> void:
 	var choosing_reward := run.phase == DungeonRun.Phase.REWARD \
 		or (run.phase == DungeonRun.Phase.TARGET and run.selection_origin == DungeonRun.Phase.REWARD)
-	if run != active_run or run.room != offer_room or run.reward_ids != offer_ids or not choosing_reward:
+	if run != active_run or run.interaction_key() != offer_room or run.reward_ids != offer_ids or not choosing_reward:
 		revealed_reward = ""
 	active_run = run
-	offer_room = run.room
+	offer_room = run.interaction_key()
 	offer_ids.assign(run.reward_ids)
 	clear_cards()
 

@@ -55,9 +55,9 @@ const READ_DIARY := "read"
 var active := false
 var presented_corruption := 0
 var ending_played := false
-var presented_diary_room := -1
+var presented_diary_room := ""
 var diary_blight_pending := false
-var presented_battle_reward_room := -1
+var presented_battle_reward_room := ""
 var ambience_fade: Tween
 var battle_victory_fade: Tween
 var shield_bash_duck: Tween
@@ -77,7 +77,7 @@ func activate(run: DungeonRun) -> void:
 func present(run: DungeonRun) -> void:
 	if not active:
 		return
-	if run.room != presented_battle_reward_room and (battle_victory.playing or battle_victory_fade != null):
+	if run.interaction_key() != presented_battle_reward_room and (battle_victory.playing or battle_victory_fade != null):
 		stop_battle_victory()
 	if run.corruption_added_outside_battle > presented_corruption:
 		blight_gain.play()
@@ -98,7 +98,7 @@ func present(run: DungeonRun) -> void:
 
 func play_battle_victory(run: DungeonRun) -> void:
 	if battle_victory_due(run) and not acolyte_curse.playing:
-		presented_battle_reward_room = run.room
+		presented_battle_reward_room = run.interaction_key()
 		battle_victory.play()
 
 func wait_for_battle_victory(run: DungeonRun) -> void:
@@ -110,7 +110,7 @@ func wait_for_battle_victory(run: DungeonRun) -> void:
 
 func battle_victory_due(run: DungeonRun) -> bool:
 	return active and run.phase == DungeonRun.Phase.REWARD and run.reward_source == "battle" \
-		and run.room != presented_battle_reward_room
+		and run.interaction_key() != presented_battle_reward_room
 
 func fade_battle_victory(seconds: float) -> void:
 	if not battle_victory.playing or battle_victory_fade != null:
@@ -229,8 +229,8 @@ func play_choice_effects(healed: int, corruption_removed: int) -> void:
 func present_diary(run: DungeonRun) -> void:
 	if not is_diary_event(run):
 		diary_appear.stop()
-	elif presented_diary_room != run.room:
-		presented_diary_room = run.room
+	elif presented_diary_room != run.interaction_key():
+		presented_diary_room = run.interaction_key()
 		diary_appear.play()
 
 func reads_diary(run: DungeonRun, key: String, choice: Variant) -> bool:

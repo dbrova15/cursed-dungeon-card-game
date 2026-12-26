@@ -71,6 +71,9 @@ func _input(event: InputEvent) -> void:
 	if battle == null or intro != null or quitting:
 		return
 	var cancel := event.is_action_pressed("ui_cancel")
+	if cancel and not pause_menu.visible and battle.cancel_map_confirmation():
+		get_viewport().set_input_as_handled()
+		return
 	var pause := event.is_action_pressed("run_pause") or (cancel and not event is InputEventJoypadButton)
 	if not pause and not (pause_menu.visible and cancel):
 		return
@@ -146,8 +149,21 @@ func prepare_battle(character_id: String, tutorial := false) -> RunScreen:
 	next.hide()
 	if tutorial:
 		next.run = TutorialRun.new()
-	add_child(next)
 	var seed_value := 0 if tutorial else randi()
+	if not tutorial and OS.is_debug_build():
+		var args := OS.get_cmdline_user_args()
+		if "--maze" in args:
+			next.run = DungeonRun.new(true, "maze")
+			var seed_index := args.find("--maze-seed")
+			if seed_index >= 0:
+				var raw_seed := args[seed_index + 1] if seed_index + 1 < args.size() else ""
+				if not raw_seed.is_valid_int() or str(raw_seed.to_int()) != raw_seed:
+					push_warning("Лабіринт · некоректний аргумент --maze-seed")
+					next.free()
+					return null
+				seed_value = raw_seed.to_int()
+	next.run.record_history = OS.is_debug_build() and not tutorial
+	add_child(next)
 	if not next.start_new_run(DEMO_DIFFICULTY, seed_value, character_id):
 		remove_child(next)
 		next.queue_free()
@@ -167,8 +183,9 @@ func launch_tutorial() -> bool:
 	return true
 
 func install_battle(next: RunScreen) -> void:
-	remove_battle()
+	remove_battle("restarted")
 	battle = next
+	battle.start_history()
 	battle.main_menu_requested.connect(return_to_menu)
 	menu.hide()
 	close_pause_layer()
@@ -195,17 +212,18 @@ func cancel_menu_music_fade() -> void:
 func return_to_menu() -> void:
 	if battle == null or quitting:
 		return
-	remove_battle()
+	remove_battle("returned_to_menu")
 	close_pause_layer()
 	menu.show_home()
 	cancel_menu_music_fade()
 	menu_music.volume_linear = menu_music_volume
 	menu_music.play()
 
-func remove_battle() -> void:
+func remove_battle(reason := "closed") -> void:
 	pause_access.bind_slot(null)
 	battle_focus = null
 	if battle != null:
+		battle.finish_history(reason)
 		battle.stop_audio()
 		remove_child(battle)
 		battle.queue_free()
@@ -273,6 +291,7 @@ func quit_application() -> void:
 	cancel_menu_music_fade()
 	menu_music.stop()
 	if battle != null:
+		battle.finish_history("quit")
 		battle.stop_audio()
 	if menu_click.playing:
 		await menu_click.finished
