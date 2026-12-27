@@ -218,7 +218,10 @@ func verify_ui() -> void:
 		"Підказка пояснює третю карту й виділяє її варіанти, прогноз і Кінець ходу")
 	click_at(hud.battle_actions.end_turn_button.get_global_rect().get_center())
 	check(not spotlight.visible and screen.resolving, "Клік по Кінцю ходу одразу запускає обмін")
+	await verify_guard_contact(shell, screen)
 	check(await wait_until(func() -> bool: return not screen.resolving), "Перший обмін закінчується")
+	check(not hud.tutorial_effects.visible and hud.tutorial_effects.exchange == null,
+		"Скид завершує ефекти й відпускає результат обміну")
 	await land(screen)
 	check(guide.info.text.contains("3 block") and guide.info.text.contains("3 damage")
 		and hud.hand.get_child(0).get_node("RewardHighlight").visible,
@@ -229,6 +232,7 @@ func verify_ui() -> void:
 	check(spotlight.visible and bonus.is_visible_in_tree() and bonus in spotlight.targets
 		and bonus.get_node("Value").text == "+3" and guide.info.text.contains("gold number"),
 		"Після атаки підсвічено справжню позначку +3 в її прогнозі")
+	await verify_vow_preview(screen)
 	await end_turn(screen)
 	await land(screen)
 	check(spotlight.visible and spotlight.active_hint == &"tutorial.prepared_block"
@@ -242,6 +246,8 @@ func verify_ui() -> void:
 		and hud.battle_actions.end_turn_button in spotlight.targets and guide.info.text.contains("7 instead of 11"),
 		"Прогноз і кінець ходу підсвічуються після зриву")
 	hud.hand.get_child(0).pressed.emit()
+	check(hud.tutorial_effects.lunge_bonus == 0 and hud.tutorial_effects.disruption == 1
+		and hud.tutorial_effects.exchange.hero_hp_lost == 0, "Випад, зрив і повний блок відповідають прогнозу")
 	await end_turn(screen)
 	check(hud.ending_menu.text == "Continue" and hud.ending_menu.has_focus(),
 		"Далі отримує фокус після третього ходу")
@@ -284,6 +290,8 @@ func verify_ui() -> void:
 		and hud.hand.get_child(0) in spotlight.targets and hud.hand.get_child(1) not in spotlight.targets
 		and hud.battle_actions.end_turn_button in spotlight.targets, "Підсвічено намір, Захист і Кінець ходу")
 	hud.hand.get_child(0).pressed.emit()
+	check(hud.tutorial_effects.exchange == null and not hud.tutorial_effects.visible,
+		"Прототип не активується проти Катакомбного Шепоту")
 	await end_turn(screen)
 	var blight_card: Button = hud.hand.get_child(4) as Button
 	var blight_meter: Control = hud.hero_statuses.get_node("Content/Row/Metrics").get_child(1)
@@ -321,6 +329,39 @@ func verify_ui() -> void:
 	shell.queue_free()
 	Localization.apply_locale(initial_locale)
 	await get_tree().process_frame
+	# Аудіомікшер звільняє зупинені потоки асинхронно.
+	await get_tree().create_timer(0.10).timeout
+
+func verify_guard_contact(shell: Node, screen: RunScreen) -> void:
+	var fx = screen.hud.tutorial_effects
+	if not check(await wait_until(func(): return fx.stage == fx.Stage.CONTACT), "Карти зіткнулися"):
+		return
+	check(fx.visible and fx.exchange == screen.hud.journal.active_summary
+		and fx.exchange.hero_block_used == 5 and fx.exchange.hero_hp_lost == 2,
+		"Частковий блок та рана використовують результат із журналу")
+	shell.open_pause()
+	var elapsed: float = fx.elapsed
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(get_tree().paused and fx.elapsed == elapsed and fx.visible, "Пауза зупиняє рух щита й клинка")
+	shell.resume_run()
+	check(await wait_until(func(): return fx.elapsed > elapsed) and screen.run.battle.turn_history.size() == 1,
+		"Після паузи рух продовжується без повторного удару")
+
+func verify_vow_preview(screen: RunScreen) -> void:
+	var hud = screen.hud
+	var fx = hud.tutorial_effects
+	check(fx.vow_source == 0 and fx.empowered_card == 1 and hud.arena.staged[0] in hud.tutorial_spotlight.targets,
+		"Обітниця й підсилений Удар одночасно видимі в підказці")
+	hud.arena.staged[1].pressed.emit()
+	check(not fx.visible and fx.empowered_card == -1, "Повернення атаки прибирає відблиск пари")
+	await wait_until(func(): return hud.deck_motion.active_returns.is_empty())
+	hud.hand.get_child(screen.run.battle.deck.hand.find("defend")).pressed.emit()
+	hud.hand.get_child(screen.run.battle.deck.hand.find("strike")).pressed.emit()
+	check(fx.vow_source == 0 and fx.empowered_card == 2 and fx.exchange.attacks[0].empower == 3,
+		"Проміжний Захист не перехоплює бонус Обітниці")
+	hud.arena.staged[1].pressed.emit()
+	check(fx.empowered_card == 1, "Після повернення Захисту відблиск рухається разом з Ударом")
 
 func land(screen: RunScreen) -> void:
 	if screen.enemy_intro.visible:

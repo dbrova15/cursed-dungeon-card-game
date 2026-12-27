@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone_art"]
 [ext_resource type="Shader" path="res://game/ui/PortraitArch.gdshader" id="arch_shader"]
 [ext_resource type="Script" path="res://game/ui/ArenaPlay.gd" id="arena_play"]
+[ext_resource type="Script" path="res://game/ui/TutorialCombatEffects.gd" id="tutorial_combat_effects"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_faces/defend.webp" id="guardian_shield"]
 [ext_resource type="PackedScene" path="res://game/ui/HudBrazier.tscn" id="hud_brazier"]
 [ext_resource type="PackedScene" path="res://game/ui/CardView.tscn" id="intent_card"]
 [ext_resource type="PackedScene" path="res://game/ui/BattleJournal.tscn" id="battle_journal"]
@@ -837,6 +839,15 @@ position = Vector2(219, 42)
 [node name="Impact" type="Marker2D" parent="ArenaPlay"]
 position = Vector2(219, 83)
 
+[node name="TutorialCombatEffects" type="Control" parent="ArenaPlay"]
+visible = false
+z_index = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("tutorial_combat_effects")
+shield_texture = ExtResource("guardian_shield")
+
 [node name="DropHint" type="Label" parent="ArenaPlay"]
 visible = false
 offset_left = 17.0
@@ -1053,6 +1064,7 @@ layout_mode = 2
 autowrap_mode = 3
 
 [connection signal="pressed" from="TopStrip/Content/JournalToggle" to="BattleJournal" method="toggle_history"]
+[connection signal="settled" from="ArenaPlay" to="ArenaPlay/TutorialCombatEffects" method="clear"]
 [connection signal="pressed" from="MulliganAction/Confirm" to="." method="confirm_mulligan"]
 [connection signal="pressed" from="EndingCenter/DemoEnding/Insets/Text/MainMenu" to="." method="return_from_ending"]
 [connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Stay" to="ChoicesStone" method="choose" binds=["cancel"]]

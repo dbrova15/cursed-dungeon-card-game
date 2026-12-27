@@ -132,6 +132,8 @@ static func spotlight_targets(hud, run: TutorialRun, hint: StringName, card: Con
 					targets.append(meters.get_child(0))
 			elif hint == &"tutorial.vow_bonus":
 				var order := run.battle.prepared
+				if hud.tutorial_effects.enabled:
+					add_prepared_target(targets, hud.arena.staged, order.find("vow"))
 				var attack_index := first_attack_index(order, order.find("vow") + 1)
 				var attack: Control = hud.arena.staged[attack_index]
 				targets.append_array([attack, attack.get_node("Forecast/Metrics/Empower"), hud.intent_card])

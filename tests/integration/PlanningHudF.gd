@@ -655,6 +655,8 @@ func verify_vow_attack_bonus() -> void:
 		var strike: Control = hud.arena.staged[1]
 		var gold: Control = strike.get_node("Forecast/Metrics/Empower")
 		var bonus: Label = gold.get_node("Value")
+		check(not hud.tutorial_effects.visible and hud.tutorial_effects.exchange == null,
+			"У звичайному бою зі Сторожем ефекти навчання вимкнено · " + locale)
 		check(strike.get_node("Forecast/Metrics/Damage").text == "→ 9 HP"
 			and gold.is_visible_in_tree() and bonus.text == "+3"
 			and bonus.get_theme_color("font_color").is_equal_approx(Color("#e9cb7e"))

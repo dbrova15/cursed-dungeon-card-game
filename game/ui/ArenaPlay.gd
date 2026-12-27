@@ -173,6 +173,7 @@ func resolve_localized(art_id: String, title: Callable, intent: Callable, origin
 		effects: Dictionary, play_swing := false, approach_cues: Dictionary[Callable, float] = {}) -> void:
 	enabled = false
 	var enemy := make_card(art_id, title, intent, effects)
+	enemy.name = "ClashIntent"
 	enemy.position = origin
 	enemy.scale = Vector2.ONE
 	enemy.mouse_filter = Control.MOUSE_FILTER_IGNORE

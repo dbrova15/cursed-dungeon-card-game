@@ -52,6 +52,7 @@ const PHASE_LABELS := [
 @onready var dungeon_backs: Array[TextureRect] = [$DungeonBackIcon, $DungeonBackMiddle, $DungeonBackBottom]
 @onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
+@onready var tutorial_effects := $ArenaPlay/TutorialCombatEffects
 @onready var hero_vitals: HeroVitals = $HeroVitals
 @onready var navigation := $RunFocus
 @onready var hero_statuses := $TopStrip/Content/HeroStatuses
@@ -300,6 +301,8 @@ func display_battle(run: DungeonRun) -> void:
 	var active_turn := not b.intent.is_empty() and run.phase in [Phase.MULLIGAN, Phase.PLAY, Phase.ESCAPE]
 	var planning: bool = run.phase == Phase.PLAY and arena.enabled
 	var forecast := BattlePreview.calculate(b, [], true) if planning else {}
+	if planning:
+		tutorial_effects.preview(run, forecast.result)
 	if not forecast.is_empty() and run is TutorialRun and run.is_last_exchange():
 		forecast.next_turn = {}
 	if b.hp > 0 and run.hero.hp > 0 and (active_turn or run.phase == Phase.ROLL_INTENT):
@@ -580,6 +583,7 @@ func show_exchange(run: DungeonRun, sword_swing := false, approach_cues: Diction
 	intent_card.hide()
 	var battle := run.battle
 	show_battle_information(run, true, {})
+	tutorial_effects.prepare_contact(approach_cues)
 	arena.resolve_localized(intent_art_id(battle), ContentText.intent.bind(battle.enemy.id, battle.intent_slot),
 		RunText.intent.bind(battle.intent.duplicate(true)), origin, battle.intent, sword_swing, approach_cues)
 
@@ -590,3 +594,4 @@ func show_turn_result(run: DungeonRun, finished_battle: DungeonBattle) -> void:
 	elif run.phase == Phase.LOST:
 		outcome = "lost"
 	journal.announce(finished_battle, outcome, run.hero.hp)
+	tutorial_effects.play_contact(journal.active_summary)
