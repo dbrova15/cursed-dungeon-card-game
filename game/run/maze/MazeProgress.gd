@@ -2,6 +2,7 @@ extends RefCounted
 
 const Level := preload("res://game/run/maze/MazeLevel.gd")
 const Pool := preload("res://game/run/maze/MazeEncounterPool.gd")
+const Revisit := preload("res://game/run/maze/MazeRevisit.gd")
 
 var level: Level
 var links: Dictionary
@@ -16,6 +17,7 @@ var previous_id := ""
 var steps := 0
 var visited_count := 0
 var resolved_count := 0
+var revisits_enabled := true
 
 func _init(generated: Dictionary, rules: Dictionary, seed_value: int, risky: bool) -> void:
 	level = generated.level
@@ -39,11 +41,18 @@ func room() -> Dictionary:
 	return level.rooms[current_id]
 
 func interaction() -> Dictionary:
-	return room().interaction
+	var entry := room()
+	return entry.revisit if Revisit.is_active(entry) else entry.interaction
+
+func is_revisiting() -> bool:
+	return Revisit.is_active(room())
+
+func can_leave(entry: Dictionary) -> bool:
+	return entry.resolution == Level.Resolution.RESOLVED and not Revisit.is_active(entry)
 
 func can_enter(target: String, boss_confirmed: bool) -> bool:
 	var needs_confirmation: bool = target == level.boss_id and config.boss_frontier_hint
-	return room().resolution == Level.Resolution.RESOLVED and target in links[current_id] \
+	return can_leave(room()) and target in links[current_id] \
 		and level.rooms[target].visibility != Level.Visibility.HIDDEN and needs_confirmation == boss_confirmed
 
 func enter(target: String) -> void:
@@ -63,12 +72,31 @@ func reveal(target: String) -> void:
 			level.rooms[id].visibility = Level.Visibility.DISCOVERED
 
 func resolve_current() -> void:
-	if room().resolution != Level.Resolution.RESOLVED:
+	var entry := room()
+	var record := interaction()
+	if entry.resolution != Level.Resolution.RESOLVED:
 		resolved_count += 1
-	room().resolution = Level.Resolution.RESOLVED
-	if not interaction().is_empty():
-		interaction().stage = "resolved"
-		interaction().outcome = "resolved"
+		entry.resolution = Level.Resolution.RESOLVED
+		if revisits_enabled and Revisit.is_ordinary(entry):
+			entry.last_visit_resolved = resolved_count
+	if not record.is_empty():
+		record.stage = "resolved"
+		record.outcome = "resolved"
+
+func prepare_revisit() -> int:
+	var entry := room()
+	if not revisits_enabled or not Revisit.is_ordinary(entry):
+		return 0
+	var due := Revisit.is_due(entry, resolved_count)
+	entry.last_visit_resolved = resolved_count
+	if not due:
+		return 0
+	entry.revisit = Revisit.generate(level_seed, current_id, entry.interaction.event_id,
+		pool.enemies, config.get("revisit_events", {}))
+	return entry.revisit.face
+
+func reveal_face() -> int:
+	return room().revisit.face if is_revisiting() else room().roll
 
 func prepare_interaction() -> bool:
 	var entry := room()
@@ -98,14 +126,16 @@ func start_attempt(enemy_id: String) -> void:
 	record.stage = "battle"
 
 func can_retreat() -> bool:
-	return previous_id in links[current_id] and level.rooms[previous_id].resolution == Level.Resolution.RESOLVED \
-		and room().resolution == Level.Resolution.RESOLVING and interaction().stage == "battle"
+	return previous_id in links[current_id] and can_leave(level.rooms[previous_id]) \
+		and (room().resolution == Level.Resolution.RESOLVING or is_revisiting()) \
+		and interaction().get("stage") == "battle"
 
 func retreat() -> void:
 	var record := interaction()
 	record.outcome = "fled"
 	record.stage = "pending_battle"
-	room().resolution = Level.Resolution.UNRESOLVED
+	if not is_revisiting():
+		room().resolution = Level.Resolution.UNRESOLVED
 	enter(previous_id)
 
 func visible_map(can_move: bool) -> Dictionary:
@@ -124,6 +154,10 @@ func visible_map(can_move: bool) -> Dictionary:
 		if visited:
 			node.kind = entry.kind
 			node.resolved = entry.resolution == Level.Resolution.RESOLVED
+			if revisits_enabled and Revisit.is_due(entry, resolved_count):
+				node.revisit_due = true
+			elif entry.revisit.get("stage") == "pending_battle":
+				node.revisit_enemy_id = entry.revisit.enemy_id
 			var record: Dictionary = entry.interaction
 			if record.get("attempt", 0) > 0:
 				node.enemy_id = record.enemy_id

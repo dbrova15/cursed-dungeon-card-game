@@ -25,6 +25,9 @@ func _ready() -> void:
 func start_new_run(difficulty_id: String, seed_value: int, character_id := CharacterCatalog.DEFAULT_ID) -> bool:
 	if run.phase != DungeonRun.Phase.START or not run.start(seed_value, difficulty_id, character_id):
 		return false
+	if run.maze != null:
+		hud.maze_side_slots.apply()
+		$Board.set_result_slot(hud.maze_side_slots.die_result)
 	refresh()
 	return true
 
@@ -155,6 +158,10 @@ func _on_landed(token: int) -> void:
 		return
 	if run.phase == DungeonRun.Phase.ROOM_REVEAL:
 		$Board.finish_external(token)
+		if run.maze.is_revisiting() and run.current_room().is_empty():
+			enemy_intro.present_unchanged_room()
+			hud.set_battle_modal_open(true)
+			return
 		if run.finish_room_roll(token):
 			refresh()
 		return
@@ -169,6 +176,11 @@ func _on_landed(token: int) -> void:
 	await hud.deal_hand(first, available)
 	resolving = false
 	hud.navigation.restore_focus()
+
+func _on_intro_completed() -> void:
+	if enemy_intro.unchanged_room and run.phase == DungeonRun.Phase.ROOM_REVEAL:
+		run.finish_room_roll(displayed_roll)
+	refresh()
 
 func replace_hand(indices: Array, version: int) -> void:
 	var kept := run.battle.deck.hand.size() - indices.size()
@@ -237,14 +249,16 @@ func refresh() -> void:
 	if run.phase == DungeonRun.Phase.ROOM_REVEAL:
 		if displayed_roll != run.roll_id:
 			displayed_roll = run.roll_id
-			$Board.roll(run.maze.room().roll, run.roll_id)
+			$Board.roll(run.maze.reveal_face(), run.roll_id)
 		return
 	var pending_roll := run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id
 	if pending_roll and run.battle.round_number == 0 and introduced_roll != run.roll_id:
 		var auto_dismiss := introduced_roll >= 0 or run is TutorialRun
 		introduced_roll = run.roll_id
 		var enemy_id: String = run.battle.enemy.id
-		enemy_intro.present(enemy_id, hud.enemy_portrait(enemy_id), auto_dismiss, run is TutorialRun)
+		var arrived_on_revisit: bool = run.maze != null and run.maze.is_revisiting() and run.maze.interaction().attempt == 1
+		enemy_intro.present(enemy_id, hud.enemy_portrait(enemy_id), auto_dismiss and not arrived_on_revisit,
+			run is TutorialRun, arrived_on_revisit)
 	if enemy_intro.visible:
 		hud.set_battle_modal_open(true)
 		return

@@ -14,9 +14,9 @@ marker_size = 52.0
 
 [node name="OpenMap" type="Button" parent="."]
 unique_name_in_owner = true
-offset_left = 44.0
+offset_left = 174.0
 offset_top = 100.0
-offset_right = 172.0
+offset_right = 302.0
 offset_bottom = 146.0
 theme_override_font_sizes/font_size = 17
 

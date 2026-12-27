@@ -56,7 +56,23 @@ static func validate(rules: Dictionary, enemies: Dictionary, events: Dictionary)
 	if recovery == CORRIDOR_ID or not choices.has(event.get("safe")) \
 			or not choices.values().any(func(choice: Dictionary) -> bool: return choice.effects.get("heal", 0) > 0):
 		return "maze.recovery_event_id"
+	if not valid_revisit_events(config.get("revisit_events", {}), rules.events, events, recovery):
+		return "maze.revisit_events"
 	return ""
+
+static func valid_revisit_events(mapping: Variant, primary: Array, events: Dictionary, recovery: String) -> bool:
+	if not mapping is Dictionary:
+		return false
+	for site in mapping:
+		var event_id: Variant = mapping[site]
+		if site not in primary or site == recovery or not event_id is String \
+				or event_id in primary or not events.has(event_id):
+			return false
+		var choices: Dictionary = events[event_id].choices
+		if choices.values().any(func(choice: Dictionary) -> bool:
+			return choice.effects.has("reward") or choice.effects.has("encounter")):
+			return false
+	return true
 
 static func valid_limits(config: Dictionary) -> bool:
 	return config.room_count_min <= config.room_count_max \

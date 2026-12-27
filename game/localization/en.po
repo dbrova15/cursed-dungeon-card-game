@@ -464,6 +464,18 @@ msgstr "An altar of human bones stands beneath the vault. A ritual dagger rests 
 msgid "event.bone_altar.name"
 msgstr "Bone Altar"
 
+msgid "event.bone_altar_offering.name"
+msgstr "A Fresh Offering"
+
+msgid "event.bone_altar_offering.description"
+msgstr "A fresh offering lies at the foot of the Bone Altar. It wasn't here on your last visit."
+
+msgid "event.bone_altar_offering.choice.inspect.name"
+msgstr "Inspect the offering"
+
+msgid "event.bone_altar_offering.choice.leave.name"
+msgstr "Leave the offering"
+
 msgid "event.broken_seals.choice.ignore.name"
 msgstr "Ignore"
 
@@ -2234,6 +2246,30 @@ msgstr "{room} · {status}"
 
 msgid "maze.discovered"
 msgstr "passage discovered"
+
+msgid "maze.revisit_due"
+msgstr "Things may have changed here"
+
+msgid "maze.revisit_enemy"
+msgstr "An enemy remains here"
+
+msgid "maze.revisit_unchanged_title"
+msgstr "Empty Dungeon Room"
+
+msgid "maze.revisit_checking"
+msgstr "Has anything changed in this room?"
+
+msgid "maze.revisit_back_to_map"
+msgstr "Back to map"
+
+msgid "maze.revisit_unchanged_text"
+msgstr "You've been in this room before. Nothing happened while you were away."
+
+msgid "maze.revisit_battle_text"
+msgstr "An enemy entered the room while you were away."
+
+msgid "maze.revisit_event_text"
+msgstr "Something happened here while you were away."
 
 msgid "maze.resolved"
 msgstr "completed"

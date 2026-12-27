@@ -159,7 +159,7 @@ stream = ExtResource("diary_read")
 bus = &"SFX"
 
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
-[connection signal="completed" from="Interface/EnemyIntroPopup" to="." method="refresh"]
+[connection signal="completed" from="Interface/EnemyIntroPopup" to="." method="_on_intro_completed"]
 [connection signal="landed" from="Board" to="." method="_on_landed"]
 [connection signal="action" from="Interface/MazeMap" to="." method="_on_action"]
 [connection signal="action" from="Interface/HUD" to="." method="_on_action"]

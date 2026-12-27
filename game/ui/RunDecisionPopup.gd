@@ -161,7 +161,8 @@ func render_event(run: DungeonRun) -> Button:
 	event_tutorial_hint.visible = run is TutorialRun and event.id == "dim_stream"
 	if event_tutorial_hint.visible:
 		BattleText.message(event_tutorial_hint, "tutorial.stream_choice")
-	BattleText.bind(event_description, &"text", ContentText.field.bind("event", event.id, "description"))
+	var on_revisit: bool = run.maze != null and run.maze.is_revisiting()
+	BattleText.bind(event_description, &"text", event_description_text.bind(event.id, on_revisit))
 	forced_event.visible = run.needs_forced_event_confirmation()
 	event_choices.visible = not forced_event.visible
 	if forced_event.visible:
@@ -196,6 +197,12 @@ func render_event(run: DungeonRun) -> Button:
 		button.pressed.connect(action.emit.bind("event", id, version))
 		event_choices.add_child(button)
 	return first
+
+func event_description_text(event_id: String, on_revisit: bool) -> String:
+	var description := ContentText.field("event", event_id, "description")
+	if on_revisit:
+		return Localization.text("maze.revisit_event_text") + "\n\n" + description
+	return description
 
 func forced_event_text(outcome: Dictionary) -> String:
 	var text := Localization.text("decision.forced_event", {

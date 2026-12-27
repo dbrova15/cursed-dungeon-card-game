@@ -22,7 +22,10 @@
     "recovery_event_id": "dim_stream",
     "max_generation_attempts": 100,
     "boss_frontier_hint": true,
-    "reveal_room_roll_animation": true
+    "reveal_room_roll_animation": true,
+    "revisit_events": {
+      "bone_altar": "bone_altar_offering"
+    }
   },
   "enemies": [
     "enemy_rotting_guard",

@@ -4,8 +4,10 @@ const Level := preload("res://game/run/maze/MazeLevel.gd")
 const Profile := preload("res://game/run/maze/MazeProfile.gd")
 const Validator := preload("res://game/run/maze/MazeValidator.gd")
 const Progress := preload("res://game/run/maze/MazeProgress.gd")
+const Revisit := preload("res://game/run/maze/MazeRevisit.gd")
 
-const VERSION := 1
+const ORIGINAL_VERSION := 1
+const VERSION := 2
 const MAX_WHOLE := 9007199254740991
 
 static func encode(maze: Progress, rng: RandomNumberGenerator, level_id: String, difficulty: String) -> Dictionary:
@@ -13,11 +15,16 @@ static func encode(maze: Progress, rng: RandomNumberGenerator, level_id: String,
 	for id in maze.level.sorted_ids():
 		var room: Dictionary = maze.level.rooms[id]
 		var cell: Vector2i = room.cell
-		room_rows.append({"id": id, "cell": [cell.x, cell.y], "kind": room.kind,
+		var row := {"id": id, "cell": [cell.x, cell.y], "kind": room.kind,
 			"roll": null if room.roll == 0 else room.roll, "visibility": room.visibility,
-			"resolution": room.resolution, "visits": room.visits, "interaction": room.interaction.duplicate(true)})
+			"resolution": room.resolution, "visits": room.visits, "interaction": room.interaction.duplicate(true)}
+		if maze.revisits_enabled:
+			row.last_visit_resolved = room.last_visit_resolved
+			row.revisit = room.revisit.duplicate(true)
+		room_rows.append(row)
 	return {
-		"schema_version": VERSION, "generator_version": maze.config.generator_version,
+		"schema_version": VERSION if maze.revisits_enabled else ORIGINAL_VERSION,
+		"generator_version": maze.config.generator_version,
 		"level_id": level_id, "difficulty": difficulty, "config": maze.config.duplicate(true),
 		"run_seed": str(maze.run_seed), "level_seed": str(maze.level_seed),
 		"entrance_id": maze.level.entrance_id, "boss_id": maze.level.boss_id,
@@ -33,8 +40,9 @@ static func encode(maze: Progress, rng: RandomNumberGenerator, level_id: String,
 	}
 
 static func decode(raw: Variant, rules: Dictionary, enemies: Dictionary, events: Dictionary, difficulty: String) -> Dictionary:
-	if not raw is Dictionary or not whole(raw.get("schema_version"), VERSION, VERSION):
+	if not raw is Dictionary or not whole(raw.get("schema_version"), ORIGINAL_VERSION, VERSION):
 		return {"error": "schema_version"}
+	var revisits_enabled: bool = raw.schema_version == VERSION
 	if not raw.get("level_id") is String or not raw.get("difficulty") is String \
 			or raw.level_id != rules.dungeon_id or raw.difficulty != difficulty:
 		return {"error": "level_or_difficulty"}
@@ -56,7 +64,7 @@ static func decode(raw: Variant, rules: Dictionary, enemies: Dictionary, events:
 	if not decimal(raw.get("run_seed")) or not decimal(raw.get("level_seed")) \
 			or not rng_valid(raw.get("run_rng")) or not rng_valid(raw.get("pool_rng")):
 		return {"error": "rng"}
-	var graph := read_graph(raw, saved_rules.maze)
+	var graph := read_graph(raw, saved_rules.maze, revisits_enabled)
 	if graph == null:
 		return {"error": "rooms_or_edges"}
 	var risky := difficulty != "easy"
@@ -86,10 +94,11 @@ static func decode(raw: Variant, rules: Dictionary, enemies: Dictionary, events:
 	restored.steps = int(raw.steps)
 	restored.visited_count = int(raw.visited)
 	restored.resolved_count = int(raw.resolved)
+	restored.revisits_enabled = revisits_enabled
 	return {"error": "", "progress": restored,
 		"rng_seed": raw.run_rng.seed.to_int(), "rng_state": raw.run_rng.state.to_int()}
 
-static func read_graph(raw: Dictionary, config: Dictionary) -> Level:
+static func read_graph(raw: Dictionary, config: Dictionary, revisits_enabled: bool) -> Level:
 	if not raw.get("rooms") is Array or not raw.get("edges") is Array or not raw.get("entrance_id") is String \
 			or not raw.get("boss_id") is String or raw.rooms.size() > config.room_count_max \
 			or raw.edges.size() > config.room_count_max + config.loop_count_max:
@@ -120,17 +129,32 @@ static func read_graph(raw: Dictionary, config: Dictionary) -> Level:
 		room.interaction = entry.interaction.duplicate(true)
 		if room.interaction.has("attempt") and whole(room.interaction.attempt, 0):
 			room.interaction.attempt = int(room.interaction.attempt)
+		if revisits_enabled and not read_revisit(entry, room):
+			return null
 	graph.edges = raw.edges.duplicate(true)
 	graph.entrance_id = raw.entrance_id
 	graph.boss_id = raw.boss_id
 	return graph
+
+static func read_revisit(entry: Dictionary, room: Dictionary) -> bool:
+	if not whole(entry.get("last_visit_resolved"), -1) or not entry.get("revisit") is Dictionary:
+		return false
+	room.last_visit_resolved = int(entry.last_visit_resolved)
+	if entry.revisit.is_empty():
+		return true
+	if not whole(entry.revisit.get("face"), 1, 6) or not whole(entry.revisit.get("attempt"), 0, room.visits - 1):
+		return false
+	room.revisit = entry.revisit.duplicate(true)
+	room.revisit.face = int(room.revisit.face)
+	room.revisit.attempt = int(room.revisit.attempt)
+	return true
 
 static func valid_progress(raw: Dictionary, graph: Level, links: Dictionary, rules: Dictionary, events: Dictionary, risky: bool) -> bool:
 	if not raw.get("current_id") is String or not raw.get("previous_id") is String or not whole(raw.get("steps"), 0) \
 			or not whole(raw.get("visited"), 1, graph.rooms.size()) or not whole(raw.get("resolved"), 1, graph.rooms.size()):
 		return false
 	var current: Dictionary = graph.rooms.get(raw.current_id, {})
-	if current.is_empty() or current.resolution != Level.Resolution.RESOLVED:
+	if current.is_empty() or current.resolution != Level.Resolution.RESOLVED or Revisit.is_active(current):
 		return false
 	if raw.steps == 0:
 		if raw.current_id != graph.entrance_id or not raw.previous_id.is_empty():
@@ -160,8 +184,34 @@ static func valid_progress(raw: Dictionary, graph: Level, links: Dictionary, rul
 		corridors += int(room.interaction.get("event_id") == Profile.CORRIDOR_ID)
 		if not valid_interaction(id, room, rules, raw, events, risky):
 			return false
+		if raw.schema_version == VERSION and not valid_revisit(id, room, rules.maze, raw, events):
+			return false
 	return visits == raw.steps + 1 and visited == raw.visited and resolved == raw.resolved \
 		and corridors <= 1 and raw.get("corridor_used") == (corridors == 1)
+
+static func valid_revisit(id: String, room: Dictionary, config: Dictionary, raw: Dictionary, events: Dictionary) -> bool:
+	var record: Dictionary = room.revisit
+	if not Revisit.is_ordinary(room) or room.resolution != Level.Resolution.RESOLVED:
+		return room.last_visit_resolved == -1 and record.is_empty()
+	if not whole(room.last_visit_resolved, 2, int(raw.resolved)):
+		return false
+	if record.is_empty():
+		return true
+	var expected := Revisit.generate(raw.level_seed.to_int(), id, room.interaction.event_id,
+		raw.enemy_pool, config.get("revisit_events", {}))
+	if record.face != expected.face or record.get("enemy_id") != expected.enemy_id \
+			or record.get("event_id") != expected.event_id or not record.get("event_committed") is bool \
+			or not record.get("choice") is String:
+		return false
+	if record.get("stage") == "pending_battle":
+		if expected.enemy_id.is_empty() or record.get("outcome") != "fled":
+			return false
+	elif record.get("stage") != "resolved" or record.get("outcome") != "resolved":
+		return false
+	if not expected.event_id.is_empty():
+		return record.attempt == 0 and record.event_committed and events[expected.event_id].choices.has(record.choice)
+	return (record.attempt > 0) == not expected.enemy_id.is_empty() \
+		and not record.event_committed and record.choice.is_empty()
 
 static func valid_interaction(id: String, room: Dictionary, rules: Dictionary, raw: Dictionary, events: Dictionary, risky: bool) -> bool:
 	var record: Dictionary = room.interaction

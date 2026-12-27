@@ -47,6 +47,23 @@
     "safe": "leave",
     "safe_only_easy": true
   },
+  "bone_altar_offering": {
+    "id": "bone_altar_offering",
+    "name": "Свіже підношення",
+    "art_id": "bone_altar",
+    "forced": "inspect",
+    "safe": "leave",
+    "choices": {
+      "inspect": {
+        "name": "Оглянути підношення",
+        "effects": {}
+      },
+      "leave": {
+        "name": "Залишити підношення",
+        "effects": {}
+      }
+    }
+  },
   "forgotten_diary": {
     "id": "forgotten_diary",
     "name": "Забутий Щоденник",

@@ -48,6 +48,7 @@ const PHASE_LABELS := [
 @onready var intent_card := $Intent
 @onready var journal := $BattleJournal
 @onready var deck_motion := $DeckMotion
+@onready var maze_side_slots := $MazeSideSlots
 @onready var dungeon_backs: Array[TextureRect] = [$DungeonBackIcon, $DungeonBackMiddle, $DungeonBackBottom]
 @onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
@@ -174,6 +175,9 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	else:
 		update_hero(run)
 	match run.phase:
+		Phase.ROOM_REVEAL:
+			if run.maze.is_revisiting():
+				phase_message = Localization.text.bind("maze.revisit_checking")
 		Phase.ROLL_INTENT:
 			phase_message = TutorialGuide.roll_message(run) if run is TutorialRun else Localization.text.bind("hud.rolling")
 		Phase.MULLIGAN, Phase.PLAY:

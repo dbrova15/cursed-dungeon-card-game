@@ -90,6 +90,7 @@ func set_marker_illustration(marker: Button, entry: Dictionary) -> void:
 	else:
 		marker.text = MARKERS.get(entry.kind, "")
 	marker.get_node("Completed").visible = entry.resolved and entry.kind != "entrance"
+	marker.get_node("Revisit").visible = entry.get("revisit_due", false)
 	portrait.get_node("DefeatedShade").visible = entry.resolved and not enemy_id.is_empty()
 
 func place_markers() -> void:
@@ -164,6 +165,10 @@ func describe(entry: Dictionary) -> String:
 	if entry.visited:
 		state = "maze.resolved" if entry.resolved else "maze.unresolved"
 	var description := Localization.text("maze.room_status", {"room": room_name(entry), "status": Localization.text(state)})
+	if entry.get("revisit_due", false):
+		description += " · " + Localization.text("maze.revisit_due")
+	elif entry.has("revisit_enemy_id"):
+		description += " · " + Localization.text("maze.revisit_enemy") + " · " + ContentText.title("enemy", entry.revisit_enemy_id)
 	if entry.accessible:
 		description += " · " + Localization.text("maze.accessible")
 	return description

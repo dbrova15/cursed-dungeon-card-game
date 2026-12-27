@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/forgotten_slave_chain_drag.wav" id="slave"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/catacomb_whisper_presence.wav" id="whisper"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/bone_priest_spawn.wav" id="priest"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/empty_dungeon_room.webp" id="empty_room"]
 
 [node name="EnemyIntroPopup" type="Control"]
 visible = false
@@ -34,6 +35,7 @@ appearance_volume_offsets = Dictionary[String, float]({
 "enemy_fallen_acolyte": 5.0,
 "enemy_forgotten_slave": 10.0
 })
+room_result_illustration = ExtResource("empty_room")
 
 [node name="Shade" type="ColorRect" parent="."]
 anchor_right = 1.0

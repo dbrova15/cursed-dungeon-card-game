@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://game/ui/TutorialSpotlight.gd" id="tutorial_spotlight"]
 [ext_resource type="Script" path="res://game/ui/TutorialHintPanel.gd" id="tutorial_hint_panel"]
 [ext_resource type="Shader" path="res://game/ui/TutorialSpotlight.gdshader" id="tutorial_spotlight_shader"]
+[ext_resource type="Script" path="res://game/ui/MazeSideSlots.gd" id="maze_side_slots"]
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
@@ -390,6 +391,20 @@ vertical_alignment = 1
 theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 14
 theme_type_variation = &"Heading"
+
+[node name="MazeSideSlots" type="Node2D" parent="." node_paths=PackedStringArray("discard_parts", "draw_parts")]
+script = ExtResource("maze_side_slots")
+discard_parts = Array[NodePath]([NodePath("../DiscardStone"), NodePath("../DiscardBottom"), NodePath("../DiscardMiddle"), NodePath("../DiscardIcon"), NodePath("../Discard")])
+draw_parts = Array[NodePath]([NodePath("../DrawStone"), NodePath("../DrawBottom"), NodePath("../DrawMiddle"), NodePath("../DrawIcon"), NodePath("../Draw")])
+
+[node name="Discard" type="Marker2D" parent="MazeSideSlots"]
+position = Vector2(44, 86)
+
+[node name="Draw" type="Marker2D" parent="MazeSideSlots"]
+position = Vector2(44, 240)
+
+[node name="DieResult" type="Marker2D" parent="MazeSideSlots"]
+position = Vector2(102, 470.54)
 
 [node name="EnemyNiche" type="Panel" parent="."]
 offset_left = 1082.0

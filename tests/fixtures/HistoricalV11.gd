@@ -7,7 +7,10 @@ static func install() -> bool:
 	for table in ["cards", "enemies", "rewards"]:
 		archive[table] = Registry.read_object(ROOT + table + ".json")
 	var level := Registry.read_object(ROOT + "dungeon_demo_v11.json")
-	var pack := archive.merged({"events": Registry.events_by_id, "oaths": Registry.oaths_by_id})
+	var events := {}
+	for id in level.events:
+		events[id] = Registry.get_event(id)
+	var pack := archive.merged({"events": events, "oaths": Registry.oaths_by_id})
 	var heroes := Registry.read_object("res://game/data/archetypes/player_archetypes.json")
 	var error := ContentCheck.validate(pack, heroes, level, Registry.difficulty_profiles)
 	if not error.is_empty():
@@ -16,5 +19,6 @@ static func install() -> bool:
 	Registry.cards_by_id = archive.cards
 	Registry.enemies_by_id = archive.enemies
 	Registry.rewards_by_id = archive.rewards
+	Registry.events_by_id = events
 	Registry.dungeons_by_id = {level.dungeon_id: level}
 	return true

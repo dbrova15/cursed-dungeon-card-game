@@ -141,12 +141,18 @@ func enter_maze_room(id: String, boss_confirmed: bool) -> bool:
 	maze.enter(id)
 	if observe_metrics or record_history:
 		metrics_trace.append({"kind": "move", "room_id": id, "step": maze.steps})
+	var rolled := 0
 	if maze.room().resolution == MazeLevel.Resolution.RESOLVED:
-		return true
-	phase = Phase.ROOM_REVEAL
+		rolled = maze.prepare_revisit()
+		if not maze.is_revisiting():
+			return true
+		if rolled > 0 and record_history:
+			trace_revisit_roll(rolled)
+	elif maze.prepare_interaction():
+		rolled = maze.room().roll
 	notices.clear()
-	var first_entry := maze.prepare_interaction()
-	if first_entry and maze.room().roll > 0 and maze.config.reveal_room_roll_animation:
+	if rolled > 0 and maze.config.reveal_room_roll_animation:
+		phase = Phase.ROOM_REVEAL
 		roll_id += 1
 	else:
 		start_maze_interaction()
@@ -167,9 +173,21 @@ func start_maze_interaction() -> void:
 	var record := maze.interaction()
 	if not record.enemy_id.is_empty():
 		encounter(record.enemy_id)
-	else:
+	elif not record.event_id.is_empty():
 		record.stage = "event"
-		enter_event(Registry.get_event(record.event_id), maze.room().kind == MazeLevel.RISKY_EVENT)
+		enter_event(Registry.get_event(record.event_id), current_room().risky)
+	else:
+		next_room()
+
+func trace_revisit_roll(rolled: int) -> void:
+	var record := maze.interaction()
+	var result := "unchanged"
+	if not record.enemy_id.is_empty():
+		result = "battle"
+	elif not record.event_id.is_empty():
+		result = "event"
+	trace_run_event({"kind": "room_revisit", "roll": rolled, "result": result,
+		"id": record.enemy_id if result == "battle" else record.event_id, "room": progress_number()})
 
 func build_route() -> void:
 	var generated := RouteGenerator.generate(rules, profile, rng)
@@ -180,7 +198,8 @@ func current_room() -> Dictionary:
 	if maze != null:
 		var record := maze.interaction()
 		if not record.get("event_id", "").is_empty():
-			return {"kind": "event", "id": record.event_id, "risky": maze.room().kind == MazeLevel.RISKY_EVENT}
+			return {"kind": "event", "id": record.event_id,
+				"risky": not maze.is_revisiting() and maze.room().kind == MazeLevel.RISKY_EVENT}
 		if not record.get("enemy_id", "").is_empty():
 			return {"kind": "boss" if maze.room().kind == MazeLevel.BOSS else "battle", "id": record.enemy_id}
 		return {}
@@ -188,9 +207,11 @@ func current_room() -> Dictionary:
 
 func next_room() -> void:
 	if maze != null:
+		var revisiting := maze.is_revisiting()
 		maze.resolve_current()
 		if record_history:
-			trace_run_event({"kind": "room_resolved", "room": progress_number()})
+			trace_run_event({"kind": "room_revisit_resolved" if revisiting else "room_resolved",
+				"room": progress_number()})
 		begin_exploration()
 		return
 	if observe_metrics and room >= 0:
@@ -545,6 +566,9 @@ func reward_unavailable(id: String) -> String:
 	return str(RunChoices.unavailable(prize.effects, hero, cards, profile).get("kind", ""))
 
 func open_rewards(source: String) -> void:
+	if maze != null and maze.is_revisiting():
+		next_room()
+		return
 	if maze != null:
 		maze.interaction().stage = "pending_reward"
 	var available: Array = rules.rewards.filter(reward_available)

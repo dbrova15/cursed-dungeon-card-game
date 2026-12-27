@@ -34,6 +34,7 @@ func add_room(cell: Vector2i, kind := "", roll := 0) -> String:
 		"cell": cell, "kind": kind, "roll": roll,
 		"visibility": Visibility.HIDDEN, "resolution": Resolution.UNRESOLVED,
 		"visits": 0, "interaction": {},
+		"last_visit_resolved": -1, "revisit": {},
 	}
 	return id
 

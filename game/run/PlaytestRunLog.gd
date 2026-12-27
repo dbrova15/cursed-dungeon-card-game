@@ -42,6 +42,7 @@ func start(run: DungeonRun, directory := DIRECTORY) -> Error:
 		metadata.level_seed = str(run.maze.level_seed)
 		metadata.generator_version = int(run.maze.config.generator_version)
 		metadata.generation = run.maze.generation
+		metadata.room_revisits = run.maze.revisits_enabled
 	if not append(metadata, _started_at):
 		return ERR_FILE_CANT_WRITE
 	capture(run)

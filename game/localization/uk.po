@@ -465,6 +465,18 @@ msgstr "Під склепінням стоїть вівтар із людськ�
 msgid "event.bone_altar.name"
 msgstr "Кістяний Вівтар"
 
+msgid "event.bone_altar_offering.name"
+msgstr "Свіже підношення"
+
+msgid "event.bone_altar_offering.description"
+msgstr "Біля підніжжя Кістяного Вівтаря лежить свіже підношення. Під час попереднього візиту його тут не було."
+
+msgid "event.bone_altar_offering.choice.inspect.name"
+msgstr "Оглянути підношення"
+
+msgid "event.bone_altar_offering.choice.leave.name"
+msgstr "Залишити підношення"
+
 msgid "event.broken_seals.choice.ignore.name"
 msgstr "Ігнорувати"
 
@@ -2242,6 +2254,30 @@ msgstr "{room} · {status}"
 
 msgid "maze.discovered"
 msgstr "відкрито прохід"
+
+msgid "maze.revisit_due"
+msgstr "Обстановка могла змінитися"
+
+msgid "maze.revisit_enemy"
+msgstr "Тут залишився ворог"
+
+msgid "maze.revisit_unchanged_title"
+msgstr "Порожня кімната підземелля"
+
+msgid "maze.revisit_checking"
+msgstr "Чи змінилася обстановка в кімнаті?"
+
+msgid "maze.revisit_back_to_map"
+msgstr "До карти"
+
+msgid "maze.revisit_unchanged_text"
+msgstr "Ти вже був у цій кімнаті. За час твоєї відсутності тут нічого не сталося."
+
+msgid "maze.revisit_battle_text"
+msgstr "Поки тебе тут не було, до кімнати зайшов ворог."
+
+msgid "maze.revisit_event_text"
+msgstr "За час твоєї відсутності тут сталася нова подія."
 
 msgid "maze.resolved"
 msgstr "завершено"
