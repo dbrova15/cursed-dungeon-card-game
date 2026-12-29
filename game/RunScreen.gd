@@ -2,8 +2,11 @@ class_name RunScreen
 extends Node2D
 
 signal main_menu_requested
+signal pause_slot_changed(slot: Control)
 
 const PlaytestRunLog := preload("res://game/run/PlaytestRunLog.gd")
+const DungeonMapData := preload("res://game/ui/DungeonMapData.gd")
+const RoomRevealView := preload("res://game/ui/RoomReveal.gd")
 
 var run := DungeonRun.new(true)
 var displayed_roll := -1
@@ -11,7 +14,9 @@ var introduced_roll := -1
 var resolving := false
 var _history: PlaytestRunLog
 @onready var hud := $Interface/HUD
-@onready var maze_map := $Interface/MazeMap
+@onready var maze_map := $MapInterface/DungeonMapScene
+@onready var room_reveal := $Interface/RoomReveal as RoomRevealView
+@onready var reveal_pause_slot: Control = room_reveal.pause_slot
 @onready var run_audio := $Audio
 @onready var enemy_intro := $Interface/EnemyIntroPopup
 
@@ -56,17 +61,23 @@ func _exit_tree() -> void:
 
 func activate_audio() -> void:
 	$Board.sound_enabled = true
+	room_reveal.board.sound_enabled = true
 	run_audio.activate(run)
 	if introduced_roll < 0:
 		refresh()
 
 func stop_audio() -> void:
 	$Board.cancel_roll()
+	room_reveal.cancel()
 	run_audio.deactivate()
 	for player: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 
 func get_pause_slot() -> Control:
+	if maze_map.visible:
+		return maze_map.pause_slot
+	if room_reveal.visible:
+		return reveal_pause_slot
 	return hud.pause_slot
 
 func has_unfinished_run() -> bool:
@@ -77,6 +88,7 @@ func prepare_for_pause() -> void:
 	if _history != null:
 		_history.set_paused(true)
 	$Board.set_sound_paused(true)
+	room_reveal.board.set_sound_paused(true)
 	hud.set_pause_focus_blocked(true)
 	maze_map.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 
@@ -84,6 +96,7 @@ func prepare_to_resume(locale_changed: bool) -> void:
 	if _history != null:
 		_history.set_paused(false)
 	$Board.set_sound_paused(false)
+	room_reveal.board.set_sound_paused(false)
 	if locale_changed:
 		hud.relocalize_battle()
 	hud.set_pause_focus_blocked(false)
@@ -98,8 +111,9 @@ func restore_focus_after_pause(previous: Control) -> bool:
 		previous.grab_focus()
 		return true
 	if maze_map.visible:
-		maze_map.focus_map()
 		return true
+	if room_reveal.visible:
+		return false
 	if hud.decision_popup.visible:
 		hud.decision_popup.restore_default_focus()
 		return true
@@ -153,19 +167,19 @@ func _on_action(key: String, value: Variant, version: int) -> void:
 			hud.decision_popup.play_reward_claim()
 	refresh()
 
+func _on_room_landed(token: int) -> void:
+	if run.phase != DungeonRun.Phase.ROOM_REVEAL or token != run.roll_id or enemy_intro.visible:
+		return
+	room_reveal.board.finish_external(token)
+	if run.maze.is_revisiting() and run.current_room().is_empty():
+		enemy_intro.present_unchanged_room()
+		hud.set_battle_modal_open(true)
+		return
+	if run.finish_room_roll(token):
+		refresh()
+
 func _on_landed(token: int) -> void:
-	if token != run.roll_id or enemy_intro.visible:
-		return
-	if run.phase == DungeonRun.Phase.ROOM_REVEAL:
-		$Board.finish_external(token)
-		if run.maze.is_revisiting() and run.current_room().is_empty():
-			enemy_intro.present_unchanged_room()
-			hud.set_battle_modal_open(true)
-			return
-		if run.finish_room_roll(token):
-			refresh()
-		return
-	if run.phase != DungeonRun.Phase.ROLL_INTENT:
+	if run.phase != DungeonRun.Phase.ROLL_INTENT or token != run.roll_id or enemy_intro.visible:
 		return
 	$Board.finish_external(token)
 	var first := run.battle.deck.hand.size()
@@ -233,24 +247,32 @@ func finish_exchange(version: int) -> void:
 	refresh()
 
 func _on_visibility_changed() -> void:
-	if is_node_ready() and is_visible_in_tree():
+	if not is_node_ready():
+		return
+	if is_visible_in_tree():
 		refresh()
+	else:
+		$MapInterface.hide()
+		$Interface.hide()
+		$Board/Distance.hide()
+		$Interface/HUD/HearthBackdrop.hide()
+		$Interface/HUD/TutorialLayer.hide()
 
 func refresh() -> void:
 	if not is_visible_in_tree():
 		return
-	hud.render(run)
 	run_audio.present(run)
-	var exploring := run.phase == DungeonRun.Phase.EXPLORATION
-	maze_map.present(run.get_visible_map() if exploring else {}, exploring, run.revision)
+	var exploring := run.maze != null and run.phase == DungeonRun.Phase.EXPLORATION
+	var revealing := run.phase == DungeonRun.Phase.ROOM_REVEAL
+	switch_presentation(exploring, revealing)
 	if exploring:
-		hud.set_battle_modal_open(true)
 		return
-	if run.phase == DungeonRun.Phase.ROOM_REVEAL:
+	if revealing:
 		if displayed_roll != run.roll_id:
 			displayed_roll = run.roll_id
-			$Board.roll(run.maze.reveal_face(), run.roll_id)
+			room_reveal.roll(run.maze.reveal_face(), run.roll_id, run.maze.is_revisiting())
 		return
+	hud.render(run)
 	var pending_roll := run.phase == DungeonRun.Phase.ROLL_INTENT and displayed_roll != run.roll_id
 	if pending_roll and run.battle.round_number == 0 and introduced_roll != run.roll_id:
 		var auto_dismiss := introduced_roll >= 0 or run is TutorialRun
@@ -267,3 +289,22 @@ func refresh() -> void:
 	if pending_roll:
 		displayed_roll = run.roll_id
 		$Board.roll(run.face,run.roll_id)
+
+func switch_presentation(exploring: bool, revealing: bool) -> void:
+	var previous_slot := get_pause_slot()
+	var battle_hud := not exploring and not revealing
+	$Board.visible = battle_hud
+	$Board/Distance.visible = battle_hud
+	$Interface.visible = not exploring
+	$MapInterface.visible = exploring
+	$Interface/HUD/HearthBackdrop.visible = battle_hud
+	$Interface/HUD/TutorialLayer.visible = battle_hud
+	hud.visible = battle_hud
+	room_reveal.visible = revealing
+	if exploring:
+		maze_map.present(DungeonMapData.from_run(run), run.revision)
+	else:
+		maze_map.deactivate()
+	var next_slot := get_pause_slot()
+	if next_slot != previous_slot:
+		pause_slot_changed.emit(next_slot)

@@ -187,6 +187,7 @@ func install_battle(next: RunScreen) -> void:
 	battle = next
 	battle.start_history()
 	battle.main_menu_requested.connect(return_to_menu)
+	battle.pause_slot_changed.connect(pause_access.bind_slot)
 	menu.hide()
 	close_pause_layer()
 	battle.show()
@@ -239,6 +240,8 @@ func open_pause() -> void:
 	play_menu_click()
 	var viewport := get_viewport()
 	var focused := viewport.gui_get_focus_owner()
+	if battle.maze_map.visible:
+		battle_focus = null
 	if focused != null:
 		remember_battle_focus(focused)
 	if viewport.gui_is_dragging():

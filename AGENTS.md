@@ -143,6 +143,11 @@ Follow the global Godot Editor-First and Inspector-Editable policy. Authored lay
 - Keep 2D HUD, 3D board/die, input/drop coordinates, card motion, visual effect completion and pause processing consistent. Visual effects must not change combat mechanics or block gameplay indefinitely.
 - Verify at the design viewport 1280×720 and a larger 16:9 viewport (e.g. 1920×1080); test 1440×810 or other requested sizes if relevant. Preserve aspect ratios, readable UI, safe areas and responsive anchors. Do not stretch source art independently along X/Y.
 
+### 4.1 Фокус інтерфейсу
+
+- Під час відкриття чи оновлення сцени, панелі або попапа, переходу між екранами й закриття попапа не призначай початковий фокус. Гравець обирає ціль кліком або штатною навігацією з клавіатури чи геймпада. Інтерактивні елементи залишаються доступними для фокусу.
+- Після паузи або повернення з модального вікна можна відновити лише той самий елемент, який гравець вибрав і який досі видимий та доступний. Якщо такого елемента немає, залишай фокус вільним.
+
 ## 5. Validation and testing
 
 The same agent that implements must run proportionate validation when tools are available. Reuse the native test scenes; no new test framework is required for ordinary changes. Inspect each relevant test's entry point, assertions, timeout/termination and expected results before running it. Add targeted regression checks for behavior changes. Never weaken tests merely to get a green result.

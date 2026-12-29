@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="Script" path="res://game/ui/RoomReveal.gd" id="reveal"]
+[ext_resource type="PackedScene" path="res://game/board/Board3D.tscn" id="board"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hall.webp" id="hall"]
+
+[sub_resource type="AtlasTexture" id="hall_closeup"]
+atlas = ExtResource("hall")
+region = Rect2(278, 66, 1116, 628)
+
+[node name="RoomReveal" type="Control"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("reveal")
+
+[node name="Stage" type="SubViewportContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+stretch = true
+
+[node name="World" type="SubViewport" parent="Stage"]
+own_world_3d = true
+gui_disable_input = true
+size = Vector2i(1280, 720)
+render_target_update_mode = 2
+
+[node name="Board" parent="Stage/World" instance=ExtResource("board")]
+sound_enabled = false
+result_travel_seconds = 0.54
+result_depth = 26.0
+result_tilt = 60.0
+
+[node name="Arcades" parent="Stage/World/Board/Distance" index="0"]
+texture = SubResource("hall_closeup")
+
+[node name="Camera3D" parent="Stage/World/Board" index="1"]
+fov = 13.1
+v_offset = 1.02
+
+[node name="ResultAnchor" type="Control" parent="Stage/World"]
+anchor_left = 0.5
+anchor_top = 0.74
+anchor_right = 0.5
+anchor_bottom = 0.74
+mouse_filter = 2
+
+[node name="DiceResult" type="Marker2D" parent="Stage/World/ResultAnchor"]
+
+[node name="Header" type="PanelContainer" parent="."]
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 14.0
+offset_right = -20.0
+offset_bottom = 66.0
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Margin" type="MarginContainer" parent="Header"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="Row" type="HBoxContainer" parent="Header/Margin"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Header/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "maze.phase.reveal"
+theme_type_variation = &"Heading"
+
+[node name="RevealPauseSlot" type="Control" parent="Header/Margin/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ResultHold" type="Timer" parent="."]
+wait_time = 0.65
+one_shot = true
+
+[connection signal="landed" from="Stage/World/Board" to="." method="_on_board_landed"]
+[connection signal="timeout" from="ResultHold" to="." method="_on_result_hold_timeout"]
+
+[editable path="Stage/World/Board"]

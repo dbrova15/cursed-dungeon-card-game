@@ -2182,13 +2182,13 @@ msgid "tutorial.maze_title"
 msgstr "Training Maze"
 
 msgid "tutorial.maze_enter"
-msgstr "The frame marks your position. The sign of Nervat marks an unexplored room. Select it to enter. After the roll, look for the die below your deck."
+msgstr "The frame marks your position. The sign of Nervat marks an unexplored room. Select it and choose Enter."
 
 msgid "tutorial.dice_lesson_title"
 msgstr "How the die works"
 
 msgid "tutorial.dice_lesson_body"
-msgstr "When you first enter a regular unexplored room, the die reveals what awaits. On 1–3, you meet an enemy. On 4–5, you find an event. On 6, you find a risky event. Returning to a room marked “?” also triggers a roll to check for changes.\n\nIn a regular event, you choose from the available actions. In a risky event, the action is predetermined. The game shows its consequences before you confirm.\n\nAt the start of each combat turn, the die determines the enemy’s intent. Faces 1–5 correspond to five different intents, and a 6 is rerolled. You can see the intent before preparing your cards.\n\nAfter a roll, the die moves below your deck. Rolls are preset in the tutorial so you can see the rules in action."
+msgstr "When you first enter a regular unexplored room, the die reveals what awaits. On 1–3, you meet an enemy. On 4–5, you find an event. On 6, you find a risky event. Returning to a room marked “?” also triggers a roll to check for changes.\n\nIn a regular event, you choose from the available actions. In a risky event, the action is predetermined. The game shows its consequences before you confirm.\n\nAt the start of each combat turn, the die determines the enemy’s intent. Faces 1–5 correspond to five different intents, and a 6 is rerolled. You can see the intent before preparing your cards.\n\nRoom rolls appear on the room reveal screen. In combat, the die moves below your deck. The tutorial uses preset rolls."
 
 msgid "tutorial.dice_lesson_enter"
 msgstr "Enter the room"
@@ -2252,6 +2252,51 @@ msgstr "Your block absorbed the wave. It added no Blight."
 
 msgid "tutorial.wave_applied"
 msgstr "The wave took HP. Blight +{count}."
+
+msgid "dungeon_map.level"
+msgstr "Level {level}"
+
+msgid "dungeon_map.hero"
+msgstr "Character"
+
+msgid "dungeon_map.room"
+msgstr "Room"
+
+msgid "dungeon_map.legend"
+msgstr "Map legend"
+
+msgid "dungeon_map.legend_first"
+msgstr "□  Your position\n▣  Selected room\n━  Reachable room\n✓  Completed\n?  May have changed"
+
+msgid "dungeon_map.legend_second"
+msgstr "⌂  Entrance\n✦  Boss\n+  Recovery"
+
+msgid "dungeon_map.center"
+msgstr "Center on hero"
+
+msgid "dungeon_map.zoom_in"
+msgstr "Zoom in"
+
+msgid "dungeon_map.zoom_out"
+msgstr "Zoom out"
+
+msgid "dungeon_map.hp"
+msgstr "Health · {hp}/{max} HP"
+
+msgid "dungeon_map.blight"
+msgstr "Blight cards · {count}"
+
+msgid "dungeon_map.oath"
+msgstr "Oath · {oath}"
+
+msgid "dungeon_map.enter"
+msgstr "Enter"
+
+msgid "dungeon_map.return"
+msgstr "Return"
+
+msgid "dungeon_map.navigation"
+msgstr "Select a room and confirm to move, or double-click it. Scroll to zoom and drag the map to pan."
 
 msgid "maze.title"
 msgstr "Forgotten Catacombs"

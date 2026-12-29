@@ -1,0 +1,391 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/DungeonMapScene.gd" id="script"]
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://game/ui/MazeMapView.tscn" id="map"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/stone.webp" id="stone"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hall.webp" id="hall"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/empty_dungeon_room.webp" id="cleared"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/nervat_fallen_monochrome_64.png" id="nervat"]
+
+[sub_resource type="AtlasTexture" id="gate"]
+atlas = ExtResource("hall")
+region = Rect2(673, 0, 326, 340)
+
+[node name="DungeonMapScene" type="Control"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+script = ExtResource("script")
+entrance_art = SubResource("gate")
+cleared_art = ExtResource("cleared")
+unknown_art = ExtResource("nervat")
+
+[node name="Stone" type="TextureRect" parent="."]
+modulate = Color(0.35, 0.38, 0.33, 1)
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("stone")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MapContent" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="Stack" type="VBoxContainer" parent="MapContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Top" type="PanelContainer" parent="MapContent/Stack"]
+layout_mode = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Insets" type="MarginContainer" parent="MapContent/Stack/Top"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Header" type="HBoxContainer" parent="MapContent/Stack/Top/Insets"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="MapHeading" type="Label" parent="MapContent/Stack/Top/Insets/Header"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 29
+theme_type_variation = &"Heading"
+size_flags_horizontal = 3
+
+[node name="Level" type="Label" parent="MapContent/Stack/Top/Insets/Header"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+
+[node name="PauseSlot" type="Control" parent="MapContent/Stack/Top/Insets/Header"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 34)
+mouse_filter = 2
+
+[node name="Body" type="HBoxContainer" parent="MapContent/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Character" type="PanelContainer" parent="MapContent/Stack/Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(215, 0)
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Insets" type="MarginContainer" parent="MapContent/Stack/Body/Character"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Column" type="VBoxContainer" parent="MapContent/Stack/Body/Character/Insets"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeroHeading" type="Label" parent="MapContent/Stack/Body/Character/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 19
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+
+[node name="HeroPortrait" type="TextureRect" parent="MapContent/Stack/Body/Character/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 214)
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="HeroName" type="Label" parent="MapContent/Stack/Body/Character/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 23
+theme_type_variation = &"Heading"
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="MapContent/Stack/Body/Character/Insets/Column"]
+layout_mode = 2
+
+[node name="HeroHP" type="Label" parent="MapContent/Stack/Body/Character/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="HeroBlight" type="Label" parent="MapContent/Stack/Body/Character/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="HeroOath" type="Label" parent="MapContent/Stack/Body/Character/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="Progress" type="Label" parent="MapContent/Stack/Body/Character/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="Cartography" type="PanelContainer" parent="MapContent/Stack/Body"]
+layout_mode = 2
+theme_type_variation = &"ChoiceFrame"
+size_flags_horizontal = 3
+
+[node name="Insets" type="MarginContainer" parent="MapContent/Stack/Body/Cartography"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Column" type="VBoxContainer" parent="MapContent/Stack/Body/Cartography/Insets"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CurrentRoom" type="Label" parent="MapContent/Stack/Body/Cartography/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 19
+theme_type_variation = &"Heading"
+autowrap_mode = 3
+
+[node name="MapView" parent="MapContent/Stack/Body/Cartography/Insets/Column" instance=ExtResource("map")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Tools" type="HBoxContainer" parent="MapContent/Stack/Body/Cartography/Insets/Column"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="ZoomOut" type="Button" parent="MapContent/Stack/Body/Cartography/Insets/Column/Tools"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 34)
+text = "−"
+
+[node name="ZoomIn" type="Button" parent="MapContent/Stack/Body/Cartography/Insets/Column/Tools"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 34)
+text = "+"
+
+[node name="CenterMap" type="Button" parent="MapContent/Stack/Body/Cartography/Insets/Column/Tools"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 34)
+
+[node name="MapGuide" type="Label" parent="MapContent/Stack/Body/Cartography/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="Room" type="PanelContainer" parent="MapContent/Stack/Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(325, 0)
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Insets" type="MarginContainer" parent="MapContent/Stack/Body/Room"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Column" type="VBoxContainer" parent="MapContent/Stack/Body/Room/Insets"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="RoomHeading" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 19
+theme_type_variation = &"Heading"
+
+[node name="RoomArt" type="TextureRect" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 112)
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="RoomTitle" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 23
+theme_type_variation = &"Heading"
+autowrap_mode = 3
+
+[node name="RoomType" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="RoomState" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="DescriptionScroll" type="ScrollContainer" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 46)
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RoomDescription" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column/DescriptionScroll"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+size_flags_horizontal = 3
+
+[node name="Actions" type="HBoxContainer" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="EnterRoom" type="Button" parent="MapContent/Stack/Body/Room/Insets/Column/Actions"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 34)
+
+[node name="CancelEntry" type="Button" parent="MapContent/Stack/Body/Room/Insets/Column/Actions"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 34)
+
+[node name="Separator" type="HSeparator" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+
+[node name="LegendHeading" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 19
+theme_type_variation = &"Heading"
+
+[node name="Legend" type="HBoxContainer" parent="MapContent/Stack/Body/Room/Insets/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LegendFirst" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column/Legend"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 14
+size_flags_horizontal = 3
+
+[node name="Additional" type="VBoxContainer" parent="MapContent/Stack/Body/Room/Insets/Column/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Unknown" type="HBoxContainer" parent="MapContent/Stack/Body/Room/Insets/Column/Legend/Additional"]
+layout_mode = 2
+
+[node name="LegendNervat" type="TextureRect" parent="MapContent/Stack/Body/Room/Insets/Column/Legend/Additional/Unknown"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(13, 13)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("nervat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LegendUnknown" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column/Legend/Additional/Unknown"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="LegendSecond" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column/Legend/Additional"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 14
+size_flags_horizontal = 3
+
+[node name="LessonPopup" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_force_pass_scroll_events = false
+
+[node name="Shade" type="ColorRect" parent="LessonPopup"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.008, 0.007, 0.006, 0.78)
+
+[node name="Center" type="CenterContainer" parent="LessonPopup"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="LessonPopup/Center"]
+custom_minimum_size = Vector2(704, 0)
+layout_mode = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Insets" type="MarginContainer" parent="LessonPopup/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="Stack" type="VBoxContainer" parent="LessonPopup/Center/Panel/Insets"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LessonTitle" type="Label" parent="LessonPopup/Center/Panel/Insets/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="LessonBody" type="Label" parent="LessonPopup/Center/Panel/Insets/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+
+[node name="LessonContinue" type="Button" parent="LessonPopup/Center/Panel/Insets/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(174, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+
+[connection signal="pressed" from="MapContent/Stack/Body/Room/Insets/Column/Actions/EnterRoom" to="." method="confirm_entry"]
+[connection signal="pressed" from="MapContent/Stack/Body/Room/Insets/Column/Actions/CancelEntry" to="." method="cancel_entry"]
+[connection signal="pressed" from="MapContent/Stack/Body/Cartography/Insets/Column/Tools/ZoomOut" to="." method="zoom_out"]
+[connection signal="pressed" from="MapContent/Stack/Body/Cartography/Insets/Column/Tools/ZoomIn" to="." method="zoom_in"]
+[connection signal="pressed" from="MapContent/Stack/Body/Cartography/Insets/Column/Tools/CenterMap" to="." method="center_map"]
+[connection signal="pressed" from="LessonPopup/Center/Panel/Insets/Stack/LessonContinue" to="." method="dismiss_lesson"]
+[connection signal="selected" from="MapContent/Stack/Body/Cartography/Insets/Column/MapView" to="." method="select_room"]
+[connection signal="entry_requested" from="MapContent/Stack/Body/Cartography/Insets/Column/MapView" to="." method="confirm_room"]
