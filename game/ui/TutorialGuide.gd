@@ -5,7 +5,7 @@ const DISRUPTION_CARD := "lab_interrupting_strike"
 
 static func hand_step(run: TutorialRun) -> PackedStringArray:
 	var battle := run.battle
-	if run.room > 0:
+	if not run.is_guard_lesson():
 		var key := "tutorial.wave_blight" if RunChoices.CORRUPTION in battle.deck.hand else "tutorial.wave"
 		return PackedStringArray([key])
 	if battle.round_number == 1:
@@ -66,39 +66,35 @@ static func first_attack_index(ids: Array[String], start := 0) -> int:
 			return index
 	return -1
 
-static func roll_message(run: TutorialRun) -> Callable:
-	if run.room == 0 or run.battle.round_number != 0:
-		return Localization.text.bind("hud.rolling")
-	if run.stream_result.y > 0:
-		return Localization.text.bind("tutorial.stream_drink", {
-			"hp": run.stream_result.x, "blight": run.stream_result.y,
-		})
-	return Localization.text.bind("tutorial.stream_detour")
+static func summary_title(run: TutorialRun) -> StringName:
+	if run.is_complete():
+		return &"tutorial.complete"
+	return &"tutorial.guard_complete" if run.is_guard_lesson() else &"tutorial.wave_complete"
 
-static func final_summary(run: TutorialRun) -> String:
-	var result := run.battle.turn_history.back() as DungeonBattle.TurnResult
+static func summary_text(run: TutorialRun) -> Callable:
+	if run.is_complete():
+		return BattleText.join.bind(Localization.text.bind("tutorial.maze_complete"),
+			Localization.text.bind("tutorial.menu_hint"), "\n\n")
+	if run.is_guard_lesson():
+		return Localization.text.bind("tutorial.guard_summary")
+	return wave_summary.bind(run.battle.turn_history.back())
+
+static func wave_summary(result: DungeonBattle.TurnResult) -> String:
 	var blight := result.enemy_action_corruption_gained
 	var outcome := Localization.text("tutorial.wave_blocked") if blight == 0 \
 		else Localization.text("tutorial.wave_applied", {"count": blight})
 	return RunText.journal_turn_summary(result) + "\n" + outcome
 
-static func popup_hint(run: TutorialRun) -> StringName:
-	match run.phase:
-		DungeonRun.Phase.TUTORIAL_CONTINUE:
-			return &"tutorial.menu_hint" if run.is_complete() else &"tutorial.stream_next"
-	return &""
-
 static func spotlight(hud, run: TutorialRun, hint: StringName, card: Control) -> void:
 	var overlay: TutorialSpotlight = hud.tutorial_spotlight
 	match run.phase:
 		DungeonRun.Phase.EVENT:
-			overlay.present(&"tutorial.stream", [], hud.decision_popup.get_node("Shade"))
+			overlay.present(StringName(run.current_room().id), [], hud.decision_popup.get_node("Shade"))
 		DungeonRun.Phase.TUTORIAL_CONTINUE:
 			if run.showing_blight_hand():
 				overlay.present(hint, blight_hand_targets(hud, run))
 			else:
-				var key := &"tutorial.complete" if run.is_complete() else &"tutorial.guard_complete"
-				overlay.present(key, [], hud.get_node("EndingShade"))
+				overlay.present(summary_title(run), [], hud.get_node("EndingShade"))
 		_:
 			if hint.is_empty():
 				overlay.present(&"")

@@ -55,6 +55,8 @@ func present(map: Dictionary, available: bool, version: int) -> void:
 			hint_pending = first_open
 			first_open = false
 			open_map()
+		elif projection.has("lesson_focus"):
+			focus_map()
 		elif is_instance_valid(buttons.get(previous_focus)):
 			buttons[previous_focus].grab_focus()
 
@@ -131,7 +133,9 @@ func draw_map() -> void:
 		canvas.draw_rect(Rect2(current.position, current.size).grow(4), current_color, false, 2)
 
 func localize() -> void:
-	heading.text = Localization.text("maze.title")
+	heading.text = Localization.text("tutorial.maze_title" if projection.has("lesson_hint") else "maze.title")
+	if projection.has("lesson_progress"):
+		heading.text += " · " + Localization.text("tutorial.maze_progress", projection.lesson_progress)
 	open_button.text = Localization.text("maze.open")
 	close_button.text = Localization.text("maze.close")
 	confirm_button.text = Localization.text("maze.enter_boss")
@@ -171,12 +175,18 @@ func describe(entry: Dictionary) -> String:
 		description += " · " + Localization.text("maze.revisit_enemy") + " · " + ContentText.title("enemy", entry.revisit_enemy_id)
 	if entry.accessible:
 		description += " · " + Localization.text("maze.accessible")
+	elif projection.has("lesson_hint") and entry.id != projection.current_id:
+		description += " · " + Localization.text("tutorial.maze_distant")
 	return description
 
 func update_detail() -> void:
 	detail.text = ""
 	if not boss_confirmation.is_empty():
 		detail.text = Localization.text("maze.boss_warning")
+	elif projection.has("lesson_hint"):
+		detail.text = Localization.text(projection.lesson_hint, projection.lesson_progress)
+		if not hint_pending and buttons.has(selected_id):
+			detail.text += "\n" + buttons[selected_id].tooltip_text
 	elif hint_pending:
 		detail.text = Localization.text("maze.first_hint")
 	elif buttons.has(selected_id):
@@ -231,6 +241,8 @@ func focus_map() -> void:
 		open_button.grab_focus()
 	elif not boss_confirmation.is_empty():
 		confirm_button.grab_focus()
+	elif buttons.has(projection.get("lesson_focus", "")):
+		buttons[projection.lesson_focus].grab_focus()
 	else:
 		for entry: Dictionary in projection.get("nodes", []):
 			if entry.accessible:

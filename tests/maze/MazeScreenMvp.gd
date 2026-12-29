@@ -52,12 +52,20 @@ func verify_map(locale: String, viewport_size: Vector2i) -> void:
 		and not panel_rect.intersects(screen.hud.pause_slot.get_global_rect())
 		and not panel_rect.intersects(screen.hud.get_node("Oath").get_global_rect()), "Карта не перекриває HUD · " + locale)
 	var entrance_marker: Button = map.buttons[run.maze.level.entrance_id]
+	var room_panel = screen.hud.get_node("MazeRoomPanel")
+	var gate := room_panel.illustration.texture as AtlasTexture
+	check(room_panel.is_visible_in_tree() and room_panel.title.text == Localization.text("maze.room.entrance")
+		and gate != null and gate.atlas == preload("res://game/assets/art/catacombs/overgrown/hall.webp")
+		and Rect2(Vector2.ZERO, gate.atlas.get_size()).encloses(gate.region)
+		and not screen.hud.get_node("EnemyArchivolt").visible and not screen.hud.get_node("EnemyHP").visible,
+		"Біля входу видно залу замість порожньої арки · " + locale)
 	check(not entrance_marker.get_node("Nervat").visible and entrance_marker.text == "⌂",
 		"Розвіданий вхід зберігає власну позначку · " + locale)
 	check(map.heading.text == ("Забуті катакомби" if locale == "uk" else "Forgotten Catacombs")
 		and map.detail.text == Localization.text("maze.first_hint"), "Локалізація карти · " + locale)
 	await capture("entry-" + locale)
 	await click(map.close_button)
+	check(room_panel.is_visible_in_tree(), "Закриття мапи зберігає панель кімнати · " + locale)
 	check(not map.panel.visible and map.open_button.has_focus(), "Доступ до карти з HUD · " + locale)
 	await click(map.open_button)
 	var revision := run.revision
@@ -74,6 +82,8 @@ func verify_map(locale: String, viewport_size: Vector2i) -> void:
 	await get_tree().process_frame
 	check(not map.visible and run.phase == Phase.ROOM_REVEAL and run.revision > revision,
 		"Прийняття кімнати через системний ввід · " + locale)
+	check(not room_panel.visible and not screen.hud.get_node("EnemyArchivolt").visible,
+		"До завершення кидка вміст нової кімнати приховано · " + locale)
 	var roll: int = run.roll_id
 	var board := screen.get_node("Board")
 	await verify_dice_transfer(screen, run.maze.reveal_face(), "room-" + locale)
@@ -262,6 +272,10 @@ func verify_revisit_feedback(screen: RunScreen, target: String, locale: String) 
 				screen._on_landed(token)
 				check(not intro.visible and screen.maze_map.visible and run.phase == Phase.EXPLORATION
 					and revision == run.revision, "Підтвердження повертає мапу один раз · " + locale)
+				var panel = screen.hud.get_node("MazeRoomPanel")
+				check(panel.visible and panel.illustration.texture == CatacombArt.texture("bone_altar")
+					and panel.title.text == ContentText.title("event", "bone_altar"),
+					"Повторний кидок не замінює ілюстрацію Вівтаря · " + locale)
 			6:
 				var notice := "За час твоєї відсутності тут сталася нова подія." if locale == "uk" \
 					else "Something happened here while you were away."

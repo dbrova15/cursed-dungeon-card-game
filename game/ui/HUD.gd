@@ -141,8 +141,9 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		show_draw_stack(3)
 		BattleText.clear($DrawStone, &"tooltip_text")
 		show_discard_stack([])
-	var show_enemy := run.phase not in [Phase.EXPLORATION, Phase.ROOM_REVEAL]
-	for part in [$EnemyNiche, $Portrait, $Foe, $HealthFrame, $EnemyHP, $EnemyVital]:
+	$MazeRoomPanel.present(run)
+	var show_enemy := run.maze == null or run.battle != null
+	for part in [$EnemyNiche, $Portrait, $EnemyArchivolt, $Foe, $HealthFrame, $EnemyHP, $EnemyVital]:
 		part.visible = show_enemy
 	$EnemyHP.value = 0
 	BattleText.clear($EnemyVital)
@@ -179,7 +180,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			if run.maze.is_revisiting():
 				phase_message = Localization.text.bind("maze.revisit_checking")
 		Phase.ROLL_INTENT:
-			phase_message = TutorialGuide.roll_message(run) if run is TutorialRun else Localization.text.bind("hud.rolling")
+			phase_message = Localization.text.bind("hud.rolling")
 		Phase.MULLIGAN, Phase.PLAY:
 			display_hand(run)
 			deck_motion.bind_return_targets(hand)
@@ -546,14 +547,9 @@ func render_ending(run: DungeonRun) -> void:
 			BattleText.message(ending_story, "tutorial.blight_hand_explanation")
 			BattleText.message(ending_menu, "tutorial.next")
 			return
-		BattleText.message(ending_result, "tutorial.complete" if complete else "tutorial.guard_complete")
-		var hint := TutorialGuide.popup_hint(run)
-		if complete:
-			BattleText.bind(ending_story, &"text", BattleText.join.bind(
-				TutorialGuide.final_summary.bind(run), Localization.text.bind(hint), "\n\n"))
-		else:
-			BattleText.message(ending_story, hint)
-		BattleText.message(ending_menu, "ending.main_menu" if complete else "tutorial.next")
+		BattleText.message(ending_result, TutorialGuide.summary_title(run))
+		BattleText.bind(ending_story, &"text", TutorialGuide.summary_text(run))
+		BattleText.message(ending_menu, "ending.main_menu" if complete else "tutorial.to_map")
 		return
 	var won := run.phase == Phase.WON
 	BattleText.message(ending_result, "phase.won" if won else "phase.lost")
