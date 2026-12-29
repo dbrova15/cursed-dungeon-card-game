@@ -90,9 +90,64 @@ visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
 
+[node name="LessonPopup" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_force_pass_scroll_events = false
+
+[node name="Shade" type="ColorRect" parent="LessonPopup"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.008, 0.007, 0.006, 0.78)
+
+[node name="Center" type="CenterContainer" parent="LessonPopup"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="LessonPopup/Center"]
+custom_minimum_size = Vector2(704, 0)
+layout_mode = 2
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Insets" type="MarginContainer" parent="LessonPopup/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="Stack" type="VBoxContainer" parent="LessonPopup/Center/Panel/Insets"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LessonTitle" type="Label" parent="LessonPopup/Center/Panel/Insets/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="LessonBody" type="Label" parent="LessonPopup/Center/Panel/Insets/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+
+[node name="LessonContinue" type="Button" parent="LessonPopup/Center/Panel/Insets/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(174, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+
 [connection signal="pressed" from="OpenMap" to="." method="open_map"]
 [connection signal="pressed" from="MapPanel/Margin/Stack/Top/CloseMap" to="." method="close_map"]
 [connection signal="resized" from="MapPanel/Margin/Stack/MapCanvas" to="." method="place_markers"]
 [connection signal="draw" from="MapPanel/Margin/Stack/MapCanvas" to="." method="draw_map"]
 [connection signal="pressed" from="MapPanel/Margin/Stack/Footer/ConfirmEntry" to="." method="confirm_entry"]
 [connection signal="pressed" from="MapPanel/Margin/Stack/Footer/CancelEntry" to="." method="cancel_entry"]
+[connection signal="pressed" from="LessonPopup/Center/Panel/Insets/Stack/LessonContinue" to="." method="dismiss_lesson"]

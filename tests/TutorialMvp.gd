@@ -49,7 +49,7 @@ func verify_ui() -> void:
 		and map.buttons[GUARD].has_focus() and not screen.run.record_history,
 		"Навчання відкриває карту, підказку й фокус доступної кімнати")
 	await capture_localized(screen, "entry")
-	if not await visit_from_map(screen, GUARD, 1):
+	if not await verify_dice_lesson(screen):
 		return
 	check(screen.enemy_intro.visible and not guide.visible
 		and intro_tip.is_visible_in_tree() and intro_tip.text.begins_with("Підказка:")
@@ -187,6 +187,8 @@ func verify_ui() -> void:
 	check(room_panel.visible and room_panel.illustration.texture == CatacombArt.texture("temple")
 		and room_panel.title.text == ContentText.title("event", "temple")
 		and not room_panel.get_global_rect().intersects(map.panel.get_global_rect()), "Храм видно поруч із картою")
+	check(map.heading.text.contains("2/3") and not map.lesson_popup.visible,
+		"До третьої завершеної кімнати пояснення не перекриває карту")
 	map.buttons[STREAM].mouse_entered.emit()
 	check(map.selected_id == STREAM and room_panel.title.text == ContentText.title("event", "temple")
 		and room_panel.illustration.texture == CatacombArt.texture("temple"), "Огляд сусідньої кімнати не перемикає панель")
@@ -226,7 +228,7 @@ func verify_ui() -> void:
 		and hud.ending_story.text.contains("Blight +1") and hud.hand.get_child_count() == 0,
 		"Після показу руки видно наслідок Хвилі й кнопку карти")
 	hud.ending_menu.pressed.emit()
-	if not await verify_revisit_ui(screen):
+	if not await verify_revisit_ui(shell, screen):
 		return
 	click_at(map.buttons[ENTRANCE].get_global_rect().get_center())
 	check(hud.ending_menu.text == "Main Menu" and hud.ending_menu.has_focus()
@@ -278,10 +280,59 @@ func visit_from_map(screen: RunScreen, id: String, face := 0, animate := false) 
 	screen._on_landed(screen.run.roll_id)
 	return true
 
-func verify_revisit_ui(screen: RunScreen) -> bool:
+func verify_dice_lesson(screen: RunScreen) -> bool:
+	var map = screen.maze_map
+	var marker: Button = map.buttons[GUARD]
+	var token := screen.run.roll_id
+	click_at(marker.get_global_rect().get_center())
+	await get_tree().process_frame
+	var body: Label = map.lesson_popup.get_node("%LessonBody")
+	check(map.lesson_popup.is_visible_in_tree() and map.lesson_continue.has_focus()
+		and screen.run.roll_id == token and screen.run.maze.current_id == ENTRANCE
+		and body.text.contains("ризикована подія") and body.text.contains("намір ворога")
+		and body.text.contains("під колоду") and body.get_visible_line_count() == body.get_line_count(),
+		"Перед першим кидком видно пояснення кімнатних і бойових кидків")
+	click_at(marker.get_global_rect().get_center())
+	screen.refresh()
+	check(map.lesson_popup.visible and screen.run.roll_id == token,
+		"Попап блокує повторний клік по кімнаті та не запускає кидок")
+	await capture_localized(screen, "dice-lesson")
+	click_at(map.lesson_continue.get_global_rect().get_center())
+	if not check(not map.lesson_popup.visible and screen.run.phase == Phase.ROOM_REVEAL
+		and screen.run.maze.current_id == GUARD and screen.run.roll_id == token + 1
+		and screen.run.maze.reveal_face() == 1,
+		"Підтвердження один раз запускає перехід і перший кидок"):
+		return false
+	screen._on_landed(screen.run.roll_id)
+	return true
+
+func verify_revisit_ui(shell: Node, screen: RunScreen) -> bool:
 	var hud = screen.hud
 	await get_tree().process_frame
 	var map = screen.maze_map
+	var lesson: Control = map.lesson_popup
+	var body: Label = lesson.get_node("%LessonBody")
+	check(lesson.is_visible_in_tree() and map.heading.text.contains("3/3") and map.lesson_continue.has_focus()
+		and body.text.contains("three new rooms") and body.text.contains("“?”") and body.text.contains("die roll")
+		and body.text.contains("1–3") and body.text.contains("4–5") and body.text.contains("6 —"),
+		"При 3/3 попап пояснює поріг, позначку і всі результати кидка")
+	var room_before: String = screen.run.maze.current_id
+	click_at(map.buttons[GUARD].get_global_rect().get_center())
+	check(screen.run.maze.current_id == room_before and lesson.visible,
+		"Натискання кімнати під попапом не запускає перехід")
+	shell.open_pause()
+	Localization.apply_locale("uk")
+	shell.resume_run()
+	await get_tree().process_frame
+	check(lesson.is_visible_in_tree() and map.lesson_continue.has_focus()
+		and body.text.contains("три нові кімнати") and body.get_visible_line_count() == body.get_line_count(),
+		"Після паузи попап зберігає фокус і вміщує український текст")
+	await capture_localized(screen, "revisit-lesson")
+	Localization.apply_locale("en")
+	click_at(map.lesson_continue.get_global_rect().get_center())
+	screen.refresh()
+	check(not lesson.visible and map.buttons[GUARD].has_focus(),
+		"До карти закриває попап і повертає фокус на маршрут")
 	check(map.buttons[GUARD].get_node("Revisit").visible and map.buttons[GUARD].has_focus()
 		and map.detail.text.contains("4–5") and map.detail.get_visible_line_count() == map.detail.get_line_count(),
 		"Карта виділяє ? і вміщує пояснення повторного кидка")
@@ -299,7 +350,8 @@ func verify_revisit_ui(screen: RunScreen) -> bool:
 	screen.enemy_intro.continue_button.pressed.emit()
 	await get_tree().process_frame
 	return check(map.visible and map.buttons[ENTRANCE].has_focus() and map.heading.text.contains("3/3")
-		and not map.buttons[GUARD].get_node("Revisit").visible, "Після попапа фокус на вході")
+		and not lesson.visible and not map.buttons[GUARD].get_node("Revisit").visible,
+		"Після перевірки кімнати фокус на вході, навчальний попап не повторюється")
 
 func capture_localized(screen: RunScreen, name: String) -> void:
 	if captures.is_empty() or DisplayServer.get_name() == "headless":

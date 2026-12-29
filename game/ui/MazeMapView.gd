@@ -24,6 +24,8 @@ const MARKERS := {
 @onready var heading: Label = %MapHeading
 @onready var location: Label = %CurrentRoom
 @onready var detail: Label = %MapDetail
+@onready var lesson_popup: Control = %LessonPopup
+@onready var lesson_continue: Button = %LessonContinue
 
 var enemy_portrait: Callable
 var projection: Dictionary = {}
@@ -33,6 +35,9 @@ var selected_id := ""
 var boss_confirmation := ""
 var first_open := true
 var hint_pending := true
+var revisit_lesson_shown := false
+var dice_lesson_shown := false
+var dice_lesson_target := ""
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
@@ -59,6 +64,31 @@ func present(map: Dictionary, available: bool, version: int) -> void:
 			focus_map()
 		elif is_instance_valid(buttons.get(previous_focus)):
 			buttons[previous_focus].grab_focus()
+		offer_revisit_lesson()
+
+func offer_revisit_lesson() -> void:
+	var progress: Dictionary = projection.get("lesson_progress", {})
+	if revisit_lesson_shown or progress.is_empty() or progress.done != progress.total:
+		return
+	revisit_lesson_shown = true
+	show_lesson()
+
+func show_lesson() -> void:
+	panel.mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED
+	panel.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+	localize_lesson()
+	lesson_popup.show()
+	open_map()
+
+func dismiss_lesson() -> void:
+	var target := dice_lesson_target
+	dice_lesson_target = ""
+	lesson_popup.hide()
+	panel.mouse_behavior_recursive = MOUSE_BEHAVIOR_INHERITED
+	panel.focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
+	focus_map()
+	if not target.is_empty():
+		action.emit("move", target, revision)
 
 func rebuild_markers() -> void:
 	for child in canvas.get_children():
@@ -140,6 +170,8 @@ func localize() -> void:
 	close_button.text = Localization.text("maze.close")
 	confirm_button.text = Localization.text("maze.enter_boss")
 	cancel_button.text = Localization.text("menu.back")
+	if lesson_popup.visible:
+		localize_lesson()
 	confirm_button.visible = not boss_confirmation.is_empty()
 	cancel_button.visible = confirm_button.visible
 	close_button.disabled = confirm_button.visible
@@ -153,6 +185,13 @@ func localize() -> void:
 		if current:
 			location.text = Localization.text("maze.current", {"room": room_name(entry)})
 	update_detail()
+
+func localize_lesson() -> void:
+	var dice := not dice_lesson_target.is_empty()
+	var lesson := "tutorial.dice_lesson" if dice else "tutorial.revisit_lesson"
+	%LessonTitle.text = Localization.text(lesson + "_title")
+	%LessonBody.text = Localization.text(lesson + "_body")
+	lesson_continue.text = Localization.text("tutorial.dice_lesson_enter" if dice else "maze.revisit_back_to_map")
 
 func room_name(entry: Dictionary) -> String:
 	if entry.has("content_id"):
@@ -198,11 +237,16 @@ func inspect_room(entry: Dictionary) -> void:
 		update_detail()
 
 func select_room(entry: Dictionary) -> void:
-	if get_tree().paused or not boss_confirmation.is_empty():
+	if get_tree().paused or lesson_popup.visible or not boss_confirmation.is_empty():
 		return
 	hint_pending = false
 	inspect_room(entry)
 	if not entry.accessible:
+		return
+	if not dice_lesson_shown and projection.has("lesson_progress"):
+		dice_lesson_shown = true
+		dice_lesson_target = entry.id
+		show_lesson()
 		return
 	if entry.boss_hint:
 		boss_confirmation = entry.id
@@ -237,7 +281,9 @@ func close_map() -> void:
 	open_button.grab_focus()
 
 func focus_map() -> void:
-	if not panel.visible:
+	if lesson_popup.visible:
+		lesson_continue.grab_focus()
+	elif not panel.visible:
 		open_button.grab_focus()
 	elif not boss_confirmation.is_empty():
 		confirm_button.grab_focus()
