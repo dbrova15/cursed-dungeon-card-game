@@ -24,6 +24,9 @@ static func generate(level_seed: int, room_id: String, event_id: String, enemies
 			enemy = enemies[rng.randi_range(0, enemies.size() - 1)]
 		6:
 			event = events.get(event_id, "")
+	return create_record(face, enemy, event)
+
+static func create_record(face: int, enemy: String, event := "") -> Dictionary:
 	return {
 		"face": face, "enemy_id": enemy, "event_id": event, "stage": "ready", "outcome": "",
 		"attempt": 0, "choice": "", "event_committed": false,

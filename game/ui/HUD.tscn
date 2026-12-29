@@ -35,6 +35,13 @@
 [ext_resource type="Script" path="res://game/ui/TutorialHintPanel.gd" id="tutorial_hint_panel"]
 [ext_resource type="Shader" path="res://game/ui/TutorialSpotlight.gdshader" id="tutorial_spotlight_shader"]
 [ext_resource type="Script" path="res://game/ui/MazeSideSlots.gd" id="maze_side_slots"]
+[ext_resource type="Script" path="res://game/ui/MazeRoomPanel.gd" id="maze_room"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hall.webp" id="entrance_art"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/empty_dungeon_room.webp" id="cleared_room_art"]
+[sub_resource type="AtlasTexture" id="entrance_gate"]
+atlas = ExtResource("entrance_art")
+region = Rect2(673, 0, 326, 340)
+
 [sub_resource type="ShaderMaterial" id="arch"]
 shader = ExtResource("arch_shader")
 [sub_resource type="ShaderMaterial" id="enemy_arch"]
@@ -408,6 +415,41 @@ position = Vector2(44, 240)
 [node name="DieResult" type="Marker2D" parent="MazeSideSlots"]
 position = Vector2(102, 470.54)
 
+[node name="MazeRoomPanel" type="PanelContainer" parent="."]
+visible = false
+offset_left = 1096.0
+offset_top = 77.0
+offset_right = 1262.0
+offset_bottom = 302.0
+mouse_filter = 2
+theme_type_variation = &"ChoiceFrame"
+script = ExtResource("maze_room")
+entrance_art = SubResource("entrance_gate")
+cleared_room_art = ExtResource("cleared_room_art")
+
+[node name="Stack" type="VBoxContainer" parent="MazeRoomPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Illustration" type="TextureRect" parent="MazeRoomPanel/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="MazeRoomPanel/Stack"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 18
+theme_override_constants/line_spacing = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="EnemyNiche" type="Panel" parent="."]
 offset_left = 1082.0
 offset_top = 77.0
@@ -475,19 +517,22 @@ focus_neighbor_top = NodePath("../TopStrip/Content/JournalToggle")
 focus_mode = 2
 mouse_filter = 1
 
-[node name="LeftHearth" parent="." instance=ExtResource("hud_brazier")]
+[node name="HearthBackdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="LeftHearth" parent="HearthBackdrop" instance=ExtResource("hud_brazier")]
 offset_left = 151.0
 offset_top = 360.0
 offset_right = 327.0
 offset_bottom = 720.0
 
-[node name="RightHearth" parent="." instance=ExtResource("hud_brazier")]
+[node name="RightHearth" parent="HearthBackdrop" instance=ExtResource("hud_brazier")]
 offset_left = 953.0
 offset_top = 360.0
 offset_right = 1129.0
 offset_bottom = 720.0
 
-[node name="Bowl" parent="RightHearth/Preview" index="4"]
+[node name="Bowl" parent="HearthBackdrop/RightHearth/Preview" index="4"]
 phase = 2.15
 
 [node name="HeroNiche" type="Panel" parent="."]
@@ -1074,7 +1119,7 @@ autowrap_mode = 3
 [connection signal="minimum_size_changed" from="EnemyStatuses/EffectTooltip" to="EnemyStatuses/EffectTooltip" method="reset_size"]
 [connection signal="minimum_size_changed" from="TurnForecast/Rows" to="TurnForecast" method="reset_size" flags=1]
 
-[editable path="RightHearth"]
+[editable path="HearthBackdrop/RightHearth"]
 [editable path="TopStrip/Content/HeroStatuses"]
 [editable path="EnemyStatuses"]
 [editable path="TurnForecast/Rows/CardSummary"]

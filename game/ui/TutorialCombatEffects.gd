@@ -48,7 +48,7 @@ func _reset_links() -> void:
 
 func preview(run: DungeonRun, forecast: DungeonBattle.TurnResult) -> void:
 	if not enabled or not run is TutorialRun or run.archetype_id != GUARDIAN \
-			or run.room != 0 or run.battle.enemy.id != GUARD or forecast.number > LAST_TURN:
+			or not run.is_guard_lesson() or run.battle.enemy.id != GUARD or forecast.number > LAST_TURN:
 		clear()
 		return
 	var previous_vow := Vector2i(vow_source, empowered_card)

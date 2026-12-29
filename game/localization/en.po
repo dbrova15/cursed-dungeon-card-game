@@ -2158,10 +2158,10 @@ msgid "tutorial.disrupted"
 msgstr "The forecast shows Disruption. The Guard deals 7 instead of 11 damage before your block. End your turn."
 
 msgid "tutorial.guard_complete"
-msgstr "Three turns with the Guard complete"
+msgstr "Guard lesson complete"
 
-msgid "tutorial.stream_next"
-msgstr "Next is the Dim Stream. Check the cost and outcome of each choice."
+msgid "tutorial.guard_summary"
+msgstr "Block absorbs damage. Card order determines which attack gains the Vow bonus.\n\nExplore three rooms and return to the entrance. Either new passage is open to you."
 
 msgid "tutorial.stream_choice"
 msgstr "Tip: Water restores missing HP. Drinking adds Blight even at full health. Going around has no effect."
@@ -2175,17 +2175,68 @@ msgstr "Return to the main menu to start the main game."
 msgid "tutorial.next"
 msgstr "Continue"
 
-msgid "tutorial.stream_drink"
-msgstr "After the stream · Restored {hp} HP · Blight +{blight}. Rolling the Whisper’s intent…"
+msgid "tutorial.to_map"
+msgstr "Back to map"
 
-msgid "tutorial.stream_detour"
-msgstr "You went around the stream. Rolling the Whisper’s intent…"
+msgid "tutorial.maze_title"
+msgstr "Training Maze"
+
+msgid "tutorial.maze_enter"
+msgstr "The frame marks your position. The sign of Nervat marks an unexplored room. Select it and choose Enter."
+
+msgid "tutorial.dice_lesson_title"
+msgstr "How the die works"
+
+msgid "tutorial.dice_lesson_body"
+msgstr "When you first enter a regular unexplored room, the die reveals what awaits. On 1–3, you meet an enemy. On 4–5, you find an event. On 6, you find a risky event. Returning to a room marked “?” also triggers a roll to check for changes.\n\nIn a regular event, you choose from the available actions. In a risky event, the action is predetermined. The game shows its consequences before you confirm.\n\nAt the start of each combat turn, the die determines the enemy’s intent. Faces 1–5 correspond to five different intents, and a 6 is rerolled. You can see the intent before preparing your cards.\n\nRoom rolls appear on the room reveal screen. In combat, the die moves below your deck. The tutorial uses preset rolls."
+
+msgid "tutorial.dice_lesson_enter"
+msgstr "Enter the room"
+
+msgid "tutorial.maze_progress"
+msgstr "Explored {done}/{total}"
+
+msgid "tutorial.maze_fork"
+msgstr "Two new passages lead right and down. Both are open. Underlined rooms are within reach. You can also go back."
+
+msgid "tutorial.maze_explore"
+msgstr "A check mark means you’ve finished a room. Move through neighboring rooms to explore the rest. Return to the entrance once you’ve explored all three."
+
+msgid "tutorial.maze_early"
+msgstr "Nothing has changed here yet. A regular room gets a “?” when you complete three new rooms since your last visit. Keep exploring."
+
+msgid "tutorial.maze_incomplete"
+msgstr "You’re back at the entrance. Rooms left to explore: {left}. Go through the Guard’s room to reach the fork."
+
+msgid "tutorial.maze_return"
+msgstr "All three rooms explored. Head back to the entrance through the Guard’s room."
+
+msgid "tutorial.maze_exit"
+msgstr "Nothing has changed here. Go to the entrance to finish the tutorial."
+
+msgid "tutorial.maze_revisit"
+msgstr "Head back to the entrance. “?” means you’ve completed three new rooms since your last visit. On return, 1–3 means no change, 4–5 brings an enemy, and 6 can trigger a fitting event."
+
+msgid "tutorial.revisit_lesson_title"
+msgstr "What changed in the room?"
+
+msgid "tutorial.revisit_lesson_body"
+msgstr "Once you complete three new rooms after your last visit to a regular explored room, things there may have changed. Look for a “?” in the corner of its thumbnail on the map.\n\nTo check a marked room, enter it again. A die roll determines what happened.\n\n1–3 — nothing changed.\n4–5 — an enemy entered the room.\n6 — an event fitting the room may occur."
+
+msgid "tutorial.maze_distant"
+msgstr "Move one passage at a time"
+
+msgid "tutorial.wave_complete"
+msgstr "Blight lesson complete"
+
+msgid "tutorial.maze_complete"
+msgstr "You explored all three rooms and made it back to the entrance. In a regular maze, your goal is to find and defeat the boss."
 
 msgid "tutorial.wave"
 msgstr "Prepare Guard and end your turn. It blocks 5 of 9 damage. The remaining damage from Rot Wave adds Blight."
 
 msgid "tutorial.wave_blight"
-msgstr "The stream added Blight. Prepare Guard and end your turn. Any Rot Wave damage you don’t block adds another Blight card."
+msgstr "Blight already takes up a slot in your hand. Prepare Guard and end your turn. Unblocked damage from Rot Wave adds another Blight card."
 
 msgid "tutorial.blight_hand"
 msgstr "Blight in your hand"
@@ -2201,6 +2252,51 @@ msgstr "Your block absorbed the wave. It added no Blight."
 
 msgid "tutorial.wave_applied"
 msgstr "The wave took HP. Blight +{count}."
+
+msgid "dungeon_map.level"
+msgstr "Level {level}"
+
+msgid "dungeon_map.hero"
+msgstr "Character"
+
+msgid "dungeon_map.room"
+msgstr "Room"
+
+msgid "dungeon_map.legend"
+msgstr "Map legend"
+
+msgid "dungeon_map.legend_first"
+msgstr "□  Your position\n▣  Selected room\n━  Reachable room\n✓  Completed\n?  May have changed"
+
+msgid "dungeon_map.legend_second"
+msgstr "⌂  Entrance\n✦  Boss\n+  Recovery"
+
+msgid "dungeon_map.center"
+msgstr "Center on hero"
+
+msgid "dungeon_map.zoom_in"
+msgstr "Zoom in"
+
+msgid "dungeon_map.zoom_out"
+msgstr "Zoom out"
+
+msgid "dungeon_map.hp"
+msgstr "Health · {hp}/{max} HP"
+
+msgid "dungeon_map.blight"
+msgstr "Blight cards · {count}"
+
+msgid "dungeon_map.oath"
+msgstr "Oath · {oath}"
+
+msgid "dungeon_map.enter"
+msgstr "Enter"
+
+msgid "dungeon_map.return"
+msgstr "Return"
+
+msgid "dungeon_map.navigation"
+msgstr "Select a room and confirm to move, or double-click it. Scroll to zoom and drag the map to pan."
 
 msgid "maze.title"
 msgstr "Forgotten Catacombs"

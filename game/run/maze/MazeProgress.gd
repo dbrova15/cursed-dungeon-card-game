@@ -91,9 +91,12 @@ func prepare_revisit() -> int:
 	entry.last_visit_resolved = resolved_count
 	if not due:
 		return 0
-	entry.revisit = Revisit.generate(level_seed, current_id, entry.interaction.event_id,
-		pool.enemies, config.get("revisit_events", {}))
+	entry.revisit = make_revisit(entry)
 	return entry.revisit.face
+
+func make_revisit(entry: Dictionary) -> Dictionary:
+	return Revisit.generate(level_seed, current_id, entry.interaction.event_id,
+		pool.enemies, config.get("revisit_events", {}))
 
 func reveal_face() -> int:
 	return room().revisit.face if is_revisiting() else room().roll
@@ -107,7 +110,12 @@ func prepare_interaction() -> bool:
 		"id": current_id, "stage": "ready", "event_id": "", "enemy_id": "",
 		"choice": "", "attempt": 0, "outcome": "", "event_committed": false, "reward_committed": false, "reward_id": "",
 	}
-	match entry.kind:
+	assign_encounter(record, entry.kind)
+	entry.interaction = record
+	return true
+
+func assign_encounter(record: Dictionary, kind: String) -> void:
+	match kind:
 		Level.BOSS:
 			record.enemy_id = boss_enemy
 		Level.ENEMY:
@@ -115,9 +123,7 @@ func prepare_interaction() -> bool:
 		Level.RECOVERY:
 			record.event_id = config.recovery_event_id
 		Level.EVENT, Level.RISKY_EVENT:
-			record.event_id = pool.event(entry.kind == Level.RISKY_EVENT)
-	entry.interaction = record
-	return true
+			record.event_id = pool.event(kind == Level.RISKY_EVENT)
 
 func start_attempt(enemy_id: String) -> void:
 	var record := interaction()
