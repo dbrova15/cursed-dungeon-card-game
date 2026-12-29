@@ -4,6 +4,7 @@ const Impacts := preload("res://game/ui/GuardianImpacts.gd")
 const Arena := preload("res://game/ui/ArenaPlay.gd")
 const GUARDIAN := "oathbearer"
 const GUARD := "enemy_rotting_guard"
+const GUARDED_STEP := "guarded_step"
 const LAST_TURN := 3
 const STRIKE_SPACING := 0.80
 
@@ -16,6 +17,8 @@ enum Stage { IDLE, PREVIEW, APPROACH, CONTACT }
 @export_range(0, 20) var spark_count := 10
 @export var brass := Color("f3bf73")
 @export var steel := Color("e7edf0")
+@export var stone_dust := Color("b69e7f")
+@export var next_turn_values: Label
 
 @onready var arena: Arena = get_parent()
 @onready var strokes := Impacts.new(self)
@@ -28,6 +31,7 @@ var vow_source := -1
 var empowered_card := -1
 var disruption := -1
 var lunge_bonus := -1
+var step_source := -1
 var preview_cards: Array[int] = []
 
 func _ready() -> void:
@@ -45,6 +49,7 @@ func _reset_links() -> void:
 	empowered_card = -1
 	disruption = -1
 	lunge_bonus = -1
+	step_source = -1
 
 func preview(run: DungeonRun, forecast: DungeonBattle.TurnResult) -> void:
 	if not enabled or not run is TutorialRun or run.archetype_id != GUARDIAN \
@@ -54,12 +59,14 @@ func preview(run: DungeonRun, forecast: DungeonBattle.TurnResult) -> void:
 	var previous_vow := Vector2i(vow_source, empowered_card)
 	var previous_lunge := lunge_bonus
 	var previous_disruption := disruption
+	var previous_step := step_source
 	# Під час швидкого викладання перші карти можуть ще летіти до столу.
 	var pending := stage == Stage.PREVIEW and elapsed == 0.0
 	exchange = forecast
-	_find_links(forecast)
+	_find_links(forecast, not run.is_last_exchange())
 	var vow_changed := previous_vow != Vector2i(vow_source, empowered_card)
-	if not vow_changed and previous_lunge == lunge_bonus and previous_disruption == disruption:
+	if not vow_changed and previous_lunge == lunge_bonus and previous_disruption == disruption \
+			and previous_step == step_source:
 		return
 	preview_cards.clear()
 	if empowered_card >= 0 and (pending or vow_changed):
@@ -68,12 +75,14 @@ func preview(run: DungeonRun, forecast: DungeonBattle.TurnResult) -> void:
 		preview_cards.append(lunge_bonus)
 	if disruption >= 0 and (pending or previous_disruption != disruption):
 		preview_cards.append(disruption)
+	if step_source >= 0 and (pending or previous_step != step_source):
+		preview_cards.append(step_source)
 	if preview_cards.is_empty():
 		_stop()
 	else:
 		_start(Stage.PREVIEW)
 
-func _find_links(forecast: DungeonBattle.TurnResult) -> void:
+func _find_links(forecast: DungeonBattle.TurnResult, has_next_turn: bool) -> void:
 	_reset_links()
 	var pending_vow := -1
 	for index in forecast.card_effects.size():
@@ -81,6 +90,9 @@ func _find_links(forecast: DungeonBattle.TurnResult) -> void:
 		var attack: Dictionary = effect.get("attack", {})
 		if effect.id == "vow":
 			pending_vow = index
+		if effect.id == GUARDED_STEP and step_source < 0 \
+				and has_next_turn and forecast.continues and forecast.step_energy > 0:
+			step_source = index
 		if attack.get("empower", 0) > 0:
 			vow_source = pending_vow
 			empowered_card = index
@@ -138,7 +150,9 @@ func _draw() -> void:
 		return
 	if stage == Stage.PREVIEW:
 		if arena.arrivals.is_empty():
-			_draw_links(elapsed / glint_seconds)
+			var progress := elapsed / glint_seconds
+			_draw_links(progress)
+			_draw_step_bonus(progress)
 		return
 	if not is_instance_valid(intent):
 		return
@@ -151,14 +165,17 @@ func _draw() -> void:
 			strokes.shield(shield_texture, seam, picture.size.y, progress, 0.0, false, brass)
 		return
 	var time := elapsed / _contact_seconds()
+	_draw_footfalls(time)
 	_draw_defense(seam, picture.size.y, time)
 	_draw_attacks(picture, time)
 	if exchange.enemy_block_gained > 0:
 		strokes.edge(Rect2(intent.position, intent.size * intent.scale), time, steel, true)
 
 func _picture(card: Button) -> Rect2:
-	var art: Control = card.get_node("Picture")
-	return get_global_transform().affine_inverse() * art.get_global_rect()
+	return _local_rect(card.get_node("Picture"))
+
+func _local_rect(control: Control) -> Rect2:
+	return get_global_transform().affine_inverse() * control.get_global_rect()
 
 func _draw_links(progress: float) -> void:
 	if vow_source >= 0 and _highlight(empowered_card):
@@ -176,6 +193,18 @@ func _highlight(index: int) -> bool:
 func _card_rect(index: int) -> Rect2:
 	var card := arena.staged[index]
 	return Rect2(card.position, card.size * card.scale)
+
+func _draw_step_bonus(progress: float) -> void:
+	if not _highlight(step_source):
+		return
+	strokes.edge(_card_rect(step_source), progress * 1.6, brass, true)
+	if is_instance_valid(next_turn_values) and next_turn_values.is_visible_in_tree():
+		strokes.energy_glint(_local_rect(next_turn_values), progress * 1.6 - 0.6, brass)
+
+func _draw_footfalls(time: float) -> void:
+	for index in exchange.card_effects.size():
+		if exchange.card_effects[index].id == GUARDED_STEP:
+			strokes.footfall(_picture(arena.staged[index]), time, stone_dust)
 
 func _draw_defense(seam: Vector2, height: float, time: float) -> void:
 	var blocked := exchange.hero_block_used > 0

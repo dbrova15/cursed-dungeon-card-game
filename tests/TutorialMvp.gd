@@ -83,7 +83,8 @@ func verify_ui() -> void:
 	click_at(hud.hand.get_child(0).get_global_rect().get_center())
 	check(spotlight.visible and hud.turn_forecast in spotlight.targets
 		and hud.hand.get_child(0) in spotlight.targets, "Після Захисту підсвічено атаку й прогноз")
-	hud.hand.get_child(0).pressed.emit()
+	await verify_step_preview(screen)
+	hud.hand.get_child(screen.run.battle.deck.hand.find("strike")).pressed.emit()
 	check(spotlight.visible and hud.turn_forecast in spotlight.targets
 		and hud.battle_actions.end_turn_button in spotlight.targets
 		and hud.hand.get_child(0) in spotlight.targets and guide.info.text.contains("third card"),
@@ -110,6 +111,11 @@ func verify_ui() -> void:
 	check(spotlight.visible and spotlight.active_hint == &"tutorial.prepared_block"
 		and hud.enemy_statuses in spotlight.targets and hud.hand.get_child(0) in spotlight.targets,
 		"На третьому ході підсвічено блок і Випад")
+	hud.hand.get_child(screen.run.battle.deck.hand.find("guarded_step")).pressed.emit()
+	check(hud.tutorial_effects.step_source == -1 and not hud.tutorial_effects.visible
+		and not hud.next_turn_preview.visible,
+		"Останній хід уроку не показує відблиск енергії для відсутнього наступного ходу")
+	hud.arena.staged[0].pressed.emit()
 	hud.hand.get_child(0).pressed.emit()
 	check(spotlight.active_hint == &"tutorial.disrupt" and hud.hand.get_child(0) in spotlight.targets,
 		"Після Випаду підсвічено Зрив замаху")
@@ -306,6 +312,27 @@ func verify_vow_preview(screen: RunScreen) -> void:
 		"Проміжний Захист не перехоплює бонус Обітниці")
 	hud.arena.staged[1].pressed.emit()
 	check(fx.empowered_card == 1, "Після повернення Захисту відблиск рухається разом з Ударом")
+
+func verify_step_preview(screen: RunScreen) -> void:
+	var hud = screen.hud
+	var fx = hud.tutorial_effects
+	var cards := screen.run.battle.deck
+	hud.hand.get_child(cards.hand.find("guarded_step")).pressed.emit()
+	check(fx.step_source == 1 and fx.exchange.step_energy == 1 and fx.stage == fx.Stage.PREVIEW
+		and fx.next_turn_values.is_visible_in_tree() and fx.next_turn_values.text.contains("Energy 4")
+		and hud.arena.staged[1] in hud.tutorial_spotlight.targets,
+		"Захист і Вартовий Крок дають один відблиск та 4 ЕН у прогнозі")
+	var attack_index := cards.hand.find("strike")
+	hud.hand.get_child(attack_index).pressed.emit()
+	check(fx.step_source == -1 and fx.exchange.step_energy == 0 and not fx.visible,
+		"Додавання атаки одразу гасить відблиск бонусу")
+	hud.arena.staged[2].pressed.emit()
+	check(fx.step_source == 1 and fx.exchange.step_energy == 1 and fx.visible,
+		"Повернення атаки відновлює відблиск енергії")
+	hud.arena.staged[1].pressed.emit()
+	check(fx.step_source == -1 and not fx.visible, "Повернення Кроку прибирає його ефект")
+	check(await wait_until(func(): return hud.deck_motion.active_returns.is_empty()),
+		"Карти повертаються в руку після перевірки Кроку")
 
 func visit_from_map(screen: RunScreen, id: String, face := 0, animate := false) -> bool:
 	await get_tree().process_frame

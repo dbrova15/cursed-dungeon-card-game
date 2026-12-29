@@ -8,6 +8,8 @@ const SHIELD_CENTER := Vector2(196.5, 150.0)
 const SHIELD_RADIUS := 133.0
 const RIM_SEGMENTS := 48
 const CUT_SEGMENTS := 14
+const STEP_CONTACT_UV := Vector2(0.60, 0.77)
+const STEP_DUST_COUNT := 7
 
 var canvas: CanvasItem
 
@@ -36,6 +38,43 @@ func medallion(rect: Rect2, time: float, metal: Color) -> void:
 	var shine := sin(time * PI)
 	canvas.draw_arc(center, radius, angle - 0.62, angle + 0.62, 12, Color(metal, 0.54 * shine), 4.0, true)
 	canvas.draw_arc(center, radius, angle - 0.4, angle + 0.4, 10, Color(HIGHLIGHT, shine), 1.5, true)
+
+func energy_glint(rect: Rect2, time: float, metal: Color) -> void:
+	if time <= 0.0 or time >= 1.0:
+		return
+	var width := minf(rect.size.x, 78.0)
+	var center := rect.position + Vector2(width * lerpf(0.25, 0.75, time), rect.size.y)
+	var shine := sin(PI * time)
+	var span := Vector2(width * 0.29 * shine, 0.0)
+	_taper(center - span, center + span, 2.6, Color(metal, 0.32 * shine))
+	_taper(center - span, center + span, 0.8, Color(HIGHLIGHT, shine))
+
+func footfall(rect: Rect2, time: float, dust: Color) -> void:
+	var origin := rect.position + rect.size * STEP_CONTACT_UV
+	var scale := rect.size.y / 74.0
+	var contact := 1.0 - smoothstep(0.12, 0.62, time)
+	var shadow_span := Vector2(12.0, 1.0) * scale
+	_taper(origin - shadow_span, origin + shadow_span, 2.3 * scale, Color(SHADOW, 0.72 * contact))
+	# Кам'яна крихта розсипається вздовж підлоги й осідає біля підошви.
+	for index in STEP_DUST_COUNT:
+		var age := time - float(index % 3) * 0.028
+		if age <= 0.0 or age >= 1.0:
+			continue
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var spread := 9.0 + float((index * 7) % 13)
+		var lift := 4.0 + float(index % 4)
+		var travel := Vector2(side * (2.5 + spread * age), -lift * 4.0 * age * (1.0 - age))
+		var point := origin + scale * travel
+		var opacity := smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.28, 0.96, age))
+		if index % 3 == 0:
+			var radius := scale * lerpf(3.0, 9.0, age)
+			canvas.draw_set_transform(point, side * -0.08, Vector2(1.0, 0.32))
+			canvas.draw_circle(Vector2.ZERO, radius, Color(dust, 0.19 * opacity), true, -1.0, true)
+			canvas.draw_circle(Vector2(-side * radius * 0.38, 0.0), radius * 0.66,
+				Color(dust, 0.25 * opacity), true, -1.0, true)
+			canvas.draw_set_transform(Vector2.ZERO)
+		canvas.draw_line(point, point + Vector2(side * (1.8 + float(index % 2)), 0.8) * scale,
+			Color(dust, opacity * 0.86), 1.0, true)
 
 func shield(texture: Texture2D, seam: Vector2, height: float, ready: float,
 		time: float, slipped: bool, metal: Color, struck := false) -> void:

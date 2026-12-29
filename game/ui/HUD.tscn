@@ -884,7 +884,7 @@ position = Vector2(219, 42)
 [node name="Impact" type="Marker2D" parent="ArenaPlay"]
 position = Vector2(219, 83)
 
-[node name="TutorialCombatEffects" type="Control" parent="ArenaPlay"]
+[node name="TutorialCombatEffects" type="Control" parent="ArenaPlay" node_paths=PackedStringArray("next_turn_values")]
 visible = false
 z_index = 1
 anchor_right = 1.0
@@ -892,6 +892,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("tutorial_combat_effects")
 shield_texture = ExtResource("guardian_shield")
+next_turn_values = NodePath("../../TurnForecast/Rows/NextTurnPreview/Content/Values")
 
 [node name="DropHint" type="Label" parent="ArenaPlay"]
 visible = false
