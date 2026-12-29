@@ -12,6 +12,10 @@
 [ext_resource type="Shader" path="res://game/ui/PortraitArch.gdshader" id="arch_shader"]
 [ext_resource type="Script" path="res://game/ui/ArenaPlay.gd" id="arena_play"]
 [ext_resource type="Script" path="res://game/ui/TutorialCombatEffects.gd" id="tutorial_combat_effects"]
+[ext_resource type="Script" path="res://game/ui/GuardianOathEffects.gd" id="guardian_oath_effects"]
+[ext_resource type="PackedScene" path="res://game/ui/RotWaveEffects.tscn" id="rot_wave_effects"]
+[ext_resource type="PackedScene" path="res://game/ui/EnemySequenceEffects.tscn" id="enemy_sequence_effects"]
+[ext_resource type="PackedScene" path="res://game/ui/BattleConclusionEffects.tscn" id="battle_conclusion_effects"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/card_faces/defend.webp" id="guardian_shield"]
 [ext_resource type="PackedScene" path="res://game/ui/HudBrazier.tscn" id="hud_brazier"]
 [ext_resource type="PackedScene" path="res://game/ui/CardView.tscn" id="intent_card"]
@@ -894,6 +898,13 @@ script = ExtResource("tutorial_combat_effects")
 shield_texture = ExtResource("guardian_shield")
 next_turn_values = NodePath("../../TurnForecast/Rows/NextTurnPreview/Content/Values")
 
+[node name="RotWaveEffects" parent="ArenaPlay" node_paths=PackedStringArray("blight_metrics") instance=ExtResource("rot_wave_effects")]
+blight_metrics = NodePath("../../TopStrip/Content/HeroStatuses/Content/Row/Metrics")
+shield_texture = ExtResource("guardian_shield")
+
+[node name="EnemySequenceEffects" parent="ArenaPlay" instance=ExtResource("enemy_sequence_effects")]
+shield_texture = ExtResource("guardian_shield")
+
 [node name="DropHint" type="Label" parent="ArenaPlay"]
 visible = false
 offset_left = 17.0
@@ -944,6 +955,22 @@ discard_top = NodePath("../DiscardIcon")
 card_draw = NodePath("../CardAudio/CardDraw")
 card_flip = NodePath("../CardAudio/CardFlip")
 deck_shuffle = NodePath("../CardAudio/DeckShuffle")
+
+[node name="GuardianOathEffects" type="Control" parent="." node_paths=PackedStringArray("arena", "hero_metrics", "carry_metrics")]
+visible = false
+z_index = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("guardian_oath_effects")
+arena = NodePath("../ArenaPlay")
+hero_metrics = NodePath("../TopStrip/Content/HeroStatuses/Content/Row/Metrics")
+carry_metrics = NodePath("../TopStrip/Content/HeroEffects/Content/First")
+shield_texture = ExtResource("guardian_shield")
+
+[node name="BattleConclusionEffects" parent="." node_paths=PackedStringArray("enemy_metrics", "portrait_frame") instance=ExtResource("battle_conclusion_effects")]
+enemy_metrics = NodePath("../EnemyStatuses/Content/Row/Metrics")
+portrait_frame = NodePath("../EnemyArchivolt")
 
 [node name="EndingShade" type="ColorRect" parent="."]
 visible = false
@@ -1111,6 +1138,10 @@ autowrap_mode = 3
 
 [connection signal="pressed" from="TopStrip/Content/JournalToggle" to="BattleJournal" method="toggle_history"]
 [connection signal="settled" from="ArenaPlay" to="ArenaPlay/TutorialCombatEffects" method="clear"]
+[connection signal="settled" from="ArenaPlay" to="GuardianOathEffects" method="settle"]
+[connection signal="settled" from="ArenaPlay" to="ArenaPlay/RotWaveEffects" method="clear"]
+[connection signal="settled" from="ArenaPlay" to="ArenaPlay/EnemySequenceEffects" method="clear"]
+[connection signal="settled" from="ArenaPlay" to="BattleConclusionEffects" method="clear"]
 [connection signal="pressed" from="MulliganAction/Confirm" to="." method="confirm_mulligan"]
 [connection signal="pressed" from="EndingCenter/DemoEnding/Insets/Text/MainMenu" to="." method="return_from_ending"]
 [connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Stay" to="ChoicesStone" method="choose" binds=["cancel"]]

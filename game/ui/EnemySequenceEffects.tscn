@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/EnemySequenceEffects.gd" id="sequence"]
+[ext_resource type="Shader" path="res://game/ui/RotWaveMist.gdshader" id="cloud"]
+
+[sub_resource type="ShaderMaterial" id="cloud_front"]
+resource_local_to_scene = true
+shader = ExtResource("cloud")
+shader_parameter/mist_color = Color(0.60, 0.64, 0.43, 1)
+shader_parameter/density = 0.88
+
+[sub_resource type="ShaderMaterial" id="cloud_back"]
+resource_local_to_scene = true
+shader = ExtResource("cloud")
+shader_parameter/mist_color = Color(0.68, 0.69, 0.46, 1)
+shader_parameter/density = 0.9
+
+[node name="EnemySequenceEffects" type="Control"]
+visible = false
+z_index = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("sequence")
+
+[node name="FirstCloud" type="ColorRect" parent="."]
+visible = false
+show_behind_parent = true
+material = SubResource("cloud_front")
+mouse_filter = 2
+
+[node name="SecondCloud" type="ColorRect" parent="."]
+visible = false
+show_behind_parent = true
+material = SubResource("cloud_back")
+mouse_filter = 2
+
+[node name="Breach" type="Label" parent="."]
+visible = false
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.73, 0.49, 1)
+theme_override_colors/font_outline_color = Color(0.10, 0.07, 0.05, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 17

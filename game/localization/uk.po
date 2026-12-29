@@ -805,6 +805,9 @@ msgstr "Ворог заблокував {count}"
 msgid "journal.hero_blocked"
 msgstr "Герой заблокував {count}"
 
+msgid "journal.breach_float"
+msgstr "Пролом −{count} блоку"
+
 msgid "journal.outcome"
 msgid_plural "journal.outcome.plural"
 msgstr[0] "{outcome} · {count} хід · HP героя {hp}"

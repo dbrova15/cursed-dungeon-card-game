@@ -154,6 +154,10 @@ static func spotlight_targets(hud, run: TutorialRun, hint: StringName, card: Con
 		add_prepared_target(targets, hud.arena.staged, hud.tutorial_effects.step_source)
 		if hud.turn_forecast not in targets:
 			targets.append(hud.turn_forecast)
+	if hud.guardian_oath_effects.forecast_carry > 0:
+		targets.append(hud.hero_effects)
+	if hud.guardian_oath_effects.stage == hud.guardian_oath_effects.Stage.RECEIVED:
+		targets.append(hud.hero_statuses)
 	return targets
 
 static func add_hand_targets(targets: Array[Control], hand: Control, ids: Array[String], card_id := "") -> void:

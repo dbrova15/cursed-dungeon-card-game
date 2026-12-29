@@ -18,6 +18,7 @@ func render(metrics: Array[Dictionary]) -> void:
 		BattleText.message($Content/Row/Heading, heading_key)
 	for metric in metrics:
 		var cell: Control = effects.add_metric(metric.icon, metric.value, metric.caption, false, metric.marker)
+		cell.set_meta(&"status_detail", metric.detail)
 		var number: Label = cell.get_node("Content/Metric/Value")
 		if value_font_size > 0:
 			number.add_theme_font_size_override("font_size", value_font_size)

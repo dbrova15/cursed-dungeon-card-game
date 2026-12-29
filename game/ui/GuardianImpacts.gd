@@ -39,6 +39,17 @@ func medallion(rect: Rect2, time: float, metal: Color) -> void:
 	canvas.draw_arc(center, radius, angle - 0.62, angle + 0.62, 12, Color(metal, 0.54 * shine), 4.0, true)
 	canvas.draw_arc(center, radius, angle - 0.4, angle + 0.4, 10, Color(HIGHLIGHT, shine), 1.5, true)
 
+func rim(rect: Rect2, time: float, metal: Color) -> void:
+	if time <= 0.0 or time >= 1.0 or not rect.has_area():
+		return
+	var shine := sin(PI * time)
+	var radius := minf(rect.size.y * 0.65, 21.0)
+	var center := rect.position + Vector2(radius * 0.9, rect.size.y * 0.53)
+	var angle := lerpf(-2.78, -1.32, time)
+	canvas.draw_arc(center, radius, angle - 0.62, angle + 0.62, 14, Color(SHADOW, shine * 0.76), 4.6, true)
+	canvas.draw_arc(center, radius, angle - 0.59, angle + 0.59, 14, Color(metal, shine), 2.5, true)
+	canvas.draw_arc(center, radius - 0.75, angle - 0.24, angle + 0.24, 9, Color(HIGHLIGHT, shine), 1.2, true)
+
 func energy_glint(rect: Rect2, time: float, metal: Color) -> void:
 	if time <= 0.0 or time >= 1.0:
 		return

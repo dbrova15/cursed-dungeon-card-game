@@ -53,6 +53,10 @@ const PHASE_LABELS := [
 @onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
 @onready var tutorial_effects := $ArenaPlay/TutorialCombatEffects
+@onready var rot_wave_effects := $ArenaPlay/RotWaveEffects
+@onready var enemy_sequence_effects := $ArenaPlay/EnemySequenceEffects
+@onready var battle_conclusion_effects := $BattleConclusionEffects
+@onready var guardian_oath_effects := $GuardianOathEffects
 @onready var hero_vitals: HeroVitals = $HeroVitals
 @onready var navigation := $RunFocus
 @onready var hero_statuses := $TopStrip/Content/HeroStatuses
@@ -175,6 +179,7 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 		display_battle(run)
 		show_discard_stack(run.battle.deck.discard_pile)
 	else:
+		guardian_oath_effects.reset()
 		update_hero(run)
 	match run.phase:
 		Phase.ROOM_REVEAL:
@@ -315,6 +320,7 @@ func display_battle(run: DungeonRun) -> void:
 		card_summary.hide()
 		next_turn_preview.hide()
 		hero_effects.hide()
+	guardian_oath_effects.present(run, forecast)
 
 func show_battle_information(run: DungeonRun, active_turn: bool, forecast: Dictionary) -> void:
 	var battle := run.battle
@@ -578,9 +584,13 @@ func show_exchange(run: DungeonRun, sword_swing := false, approach_cues: Diction
 	var origin: Vector2 = arena.get_global_transform().affine_inverse() * intent_card.global_position
 	intent_card.hide()
 	var battle := run.battle
+	var art_id := intent_art_id(battle)
 	show_battle_information(run, true, {})
 	tutorial_effects.prepare_contact(approach_cues)
-	arena.resolve_localized(intent_art_id(battle), ContentText.intent.bind(battle.enemy.id, battle.intent_slot),
+	guardian_oath_effects.prepare_contact(approach_cues)
+	rot_wave_effects.prepare_contact(run, art_id, approach_cues)
+	enemy_sequence_effects.prepare_contact(run, art_id, approach_cues)
+	arena.resolve_localized(art_id, ContentText.intent.bind(battle.enemy.id, battle.intent_slot),
 		RunText.intent.bind(battle.intent.duplicate(true)), origin, battle.intent, sword_swing, approach_cues)
 
 func show_turn_result(run: DungeonRun, finished_battle: DungeonBattle) -> void:
@@ -591,3 +601,7 @@ func show_turn_result(run: DungeonRun, finished_battle: DungeonBattle) -> void:
 		outcome = "lost"
 	journal.announce(finished_battle, outcome, run.hero.hp)
 	tutorial_effects.play_contact(journal.active_summary)
+	guardian_oath_effects.play_contact(run, finished_battle, journal.active_summary)
+	rot_wave_effects.play_contact(finished_battle, journal.active_summary)
+	enemy_sequence_effects.play_contact(finished_battle, journal.active_summary)
+	battle_conclusion_effects.play_contact(run, finished_battle, journal.active_summary)

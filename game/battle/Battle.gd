@@ -27,6 +27,7 @@ class TurnResult:
 	var pounce_loss: int
 	var corruption_ignored: bool
 	var attacks: Array[Dictionary] = []
+	var incoming_impacts: Array[Dictionary] = []
 	var card_effects: Array[Dictionary] = []
 	var start_effects: Dictionary
 	var unused_empower: int
@@ -333,6 +334,7 @@ func end_turn() -> void:
 	if observe_feedback or statuses != null or preparation != null or base.has("status") or base.has("prepare"):
 		result.response = response
 	var hits := EnemyIntent.strike(response, player)
+	result.incoming_impacts = hits.impacts
 	if statuses != null:
 		statuses.modifier(Statuses.INJURY, "damage", int(hits.injury_delta))
 	if not response.hit_damage.is_empty():

@@ -803,6 +803,9 @@ msgstr "Enemy blocked {count}"
 msgid "journal.hero_blocked"
 msgstr "Hero blocked {count}"
 
+msgid "journal.breach_float"
+msgstr "Breach −{count} block"
+
 msgid "journal.outcome"
 msgid_plural "journal.outcome.plural"
 msgstr[0] "{outcome} · {count} turn · Hero HP {hp}"

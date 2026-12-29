@@ -232,8 +232,14 @@ func verify_ui() -> void:
 		and hud.battle_actions.end_turn_button in spotlight.targets, "Підсвічено намір, Захист і Кінець ходу")
 	hud.hand.get_child(0).pressed.emit()
 	check(hud.tutorial_effects.exchange == null and not hud.tutorial_effects.visible,
-		"Прототип не активується проти Катакомбного Шепоту")
-	await end_turn(screen)
+		"Ефекти уроку зі Сторожем не активуються проти Катакомбного Шепоту")
+	hud.battle_actions.end_turn_button.pressed.emit()
+	var wave = hud.rot_wave_effects
+	if check(await wait_until(func(): return wave.stage == wave.Stage.CONTACT), "Хвиля гниття анімується в навчанні"):
+		check(wave.outcome == wave.Outcome.PARTIAL_BLOCK and wave.blight_gained == 1,
+			"Урок показує частковий блок і одну фактично додану Скверну")
+	check(await wait_until(func(): return not screen.resolving) and not wave.visible,
+		"Мла згасає до показу руки зі Скверною")
 	var blight_card: Button = hud.hand.get_child(4) as Button
 	var blight_meter: Control = hud.hero_statuses.get_node("Content/Row/Metrics").get_child(1)
 	check(hud.ending_result.text == "Blight in your hand" and hud.ending_menu.text == "Continue"

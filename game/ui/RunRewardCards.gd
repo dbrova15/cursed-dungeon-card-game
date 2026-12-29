@@ -6,6 +6,7 @@ signal reveal_finished
 
 const Card := preload("res://game/ui/CardView.tscn")
 const CardBack := preload("res://game/ui/RewardCardBack.tscn")
+const RewardSheen := preload("res://game/ui/RewardSheen.tscn")
 const FACE_DOWN_OFFER_SIZE := 3
 const FLIP_EDGE_SCALE := 0.03
 
@@ -154,6 +155,8 @@ func unfold_faces() -> void:
 		card.scale.x = FLIP_EDGE_SCALE
 		column.modulate.a = 1.0
 		flip.tween_property(card, "scale:x", 1.0, flip_half_seconds)
+		if card.button_pressed:
+			card.add_child(RewardSheen.instantiate())
 	flip.chain().tween_callback(reveal_finished.emit)
 
 func make_display_only(card: Button) -> void:
