@@ -32,6 +32,7 @@ func verify() -> void:
 	await get_tree().process_frame
 	await verify_breach(11, 3, 2, 4)
 	await verify_breach(1, 0, 0, 6)
+	await verify_breach(0, 5, 5, 1, true)
 	await verify_curse(true, 32, 8, 2, 5, 2)
 	await verify_curse(true, 32, 10, 2, 5, 0)
 	await verify_curse(false, 32, 0, 2, 0, 6)
@@ -48,15 +49,23 @@ func verify() -> void:
 	print("Анімації бою й нагороди · перевірок %d · помилок %d" % [checks, failures])
 	get_tree().quit(int(failures > 0))
 
-func verify_breach(initial_block: int, destroyed: int, second_absorbed: int, loss: int) -> void:
+func verify_breach(initial_block: int, destroyed: int, second_absorbed: int, loss: int, crowded := false) -> void:
 	if not open_fight(SLAVE, 3, true, 32, initial_block, 24):
 		return
-	var sequence: Sequence = screen.hud.enemy_sequence_effects
-	screen.hud.battle_actions.end_turn_button.pressed.emit()
+	var hud = screen.hud
+	if crowded:
+		screen.run.battle.deck.hand.assign(["defend", "guarded_step", "defend"])
+		screen.refresh()
+		for card in 3:
+			hud.hand.get_child(0).pressed.emit()
+		check(hud.arena.staged.size() == 3, "На арені три підготовлені карти")
+	var sequence: Sequence = hud.enemy_sequence_effects
+	hud.battle_actions.end_turn_button.pressed.emit()
 	check(await wait_for(func(): return sequence.stage == Sequence.Stage.APPROACH), "Ланцюг натягується до контакту")
 	if check(await wait_for(func(): return sequence.current_impact == 0), "Відтворюється перший удар Раба"):
 		var result: DungeonBattle.TurnResult = screen.hud.journal.active_summary
-		check(result.incoming_impacts.size() == 2 and result.incoming_impacts[0].blocked == mini(6, initial_block)
+		var first_absorbed := 6 if crowded else mini(6, initial_block)
+		check(result.incoming_impacts.size() == 2 and result.incoming_impacts[0].blocked == first_absorbed
 			and result.incoming_impacts[1] == {"blocked": second_absorbed, "hp_lost": loss, "broken_before": destroyed},
 			"Записи відрізняють поглинання, втрату блоку й рану")
 		check(not sequence.breach_label.visible, "Позначки пролому ще немає під час першого удару")
@@ -71,7 +80,15 @@ func verify_breach(initial_block: int, destroyed: int, second_absorbed: int, los
 		check(sequence.breach_label.visible == (destroyed > 0), "Позначка відповідає фактичному пролому")
 		if destroyed > 0:
 			check(sequence.breach_label.text.contains("−%d" % destroyed), "Показано фактичну кількість зруйнованого блоку")
-			await capture("slave-breach")
+			var label_rect := sequence.breach_label.get_global_rect()
+			var row := hud.arena.get_node("ClashIntent") as Control
+			var bottom := row.get_global_rect().end.y
+			for card: Control in hud.arena.staged:
+				bottom = maxf(bottom, card.get_global_rect().end.y)
+			check(label_rect.position.y > bottom and get_viewport().get_visible_rect().encloses(label_rect),
+				"Напис пролому міститься під усіма картами й у межах кадру")
+			if crowded:
+				await capture("slave-breach-crowded")
 	await finish_exchange()
 
 func verify_curse(seal: bool, hp: int, block_amount: int, expected: int, first_blocked: int, last_lost: int) -> void:
@@ -92,6 +109,9 @@ func verify_curse(seal: bool, hp: int, block_amount: int, expected: int, first_b
 		if seal and block_amount == 8:
 			await get_tree().create_timer(0.08).timeout
 			await capture("priest-curse")
+		elif seal and last_lost == 0:
+			await get_tree().create_timer(0.10).timeout
+			await capture("priest-curse-full-block")
 	else:
 		check(await wait_for(func(): return sequence.elapsed >= sequence.hit_interval), "Минає запланований час другого удару")
 		check(not sequence.clouds[1].visible, "Після смертельної першої хвилі другої немає")

@@ -6,7 +6,6 @@ const SLAVE := "enemy_forgotten_slave_frenzied_assault"
 const CURSE := "enemy_bone_priest.intent.e"
 const HANDS := [Vector2(0.35, 0.65), Vector2(0.83, 0.49)]
 const CHAIN_LINKS := 7
-const BLOCK_FADE := 0.27
 
 enum Stage { IDLE, APPROACH, CONTACT }
 
@@ -17,6 +16,8 @@ enum Stage { IDLE, APPROACH, CONTACT }
 @export_range(0.22, 0.38, 0.01, "suffix:s") var beat_seconds := 0.30
 @export var steel := Color("b8b8a8")
 @export var impact_rim := Color("d6ad77")
+@export_range(4.0, 28.0, 1.0, "suffix:px") var breach_gap := 12.0
+@export_range(0.0, 1.0, 0.05) var blocked_curse_flash := 0.90
 
 @onready var arena := get_parent() as Arena
 @onready var strokes := Impacts.new(self)
@@ -33,6 +34,7 @@ var _intent: Control
 var _round := 0
 var _guardian := false
 var _seam := Vector2.ZERO
+var _breach_anchor := Vector2.ZERO
 var _sources: Array[Vector2] = []
 var _height := 0.0
 
@@ -63,6 +65,12 @@ func play_contact(battle: DungeonBattle, result: DungeonBattle.TurnResult) -> vo
 		return
 	_place()
 	impacts = result.incoming_impacts
+	if _art_id == SLAVE:
+		var row := _intent.get_global_rect()
+		for card in arena.staged:
+			row = row.merge(card.get_global_rect())
+		# Напис стоїть під лінією зіткнення, поки карти відлітають у скид.
+		_breach_anchor = get_global_transform().affine_inverse() * Vector2(row.get_center().x, row.end.y)
 	_start(Stage.CONTACT)
 
 func clear() -> void:
@@ -116,9 +124,10 @@ func _update_impact() -> void:
 		breach_label.visible = broken > 0
 		if broken > 0:
 			BattleText.message(breach_label, "journal.breach_float", {"count": broken})
+			breach_label.reset_size()
 	if breach_label.visible:
 		var time := _beat_time(current_impact)
-		breach_label.position = _seam + Vector2(-190.0, _height * 0.74 - 9.0 * time)
+		breach_label.position = _breach_anchor + Vector2(-breach_label.size.x * 0.5, breach_gap)
 		breach_label.modulate.a = 1.0 - smoothstep(0.66, 1.0, time)
 
 func _update_clouds() -> void:
@@ -174,7 +183,10 @@ func _draw_contact(index: int, time: float) -> void:
 		if breached:
 			strokes.sparks(_seam + Vector2(4, 9), time, 10, impact_rim)
 	if _guardian and (hit.blocked > 0 or breached):
-		strokes.shield(shield_texture, anchor, _height, 1.0, time, breached or wounded, impact_rim, true)
+		var flash := 0.0
+		if _art_id == CURSE and index == 1 and not wounded:
+			flash = blocked_curse_flash * smoothstep(0.0, 0.09, time) * (1.0 - smoothstep(0.20, 0.86, time))
+		strokes.shield(shield_texture, anchor, _height, 1.0, time, breached or wounded, impact_rim, true, flash)
 	if wounded:
 		strokes.wound(_seam - Vector2(_height * 0.62, 0.0), _height, (time - 0.14) / 0.86)
 

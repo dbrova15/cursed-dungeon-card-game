@@ -88,7 +88,7 @@ func footfall(rect: Rect2, time: float, dust: Color) -> void:
 			Color(dust, opacity * 0.86), 1.0, true)
 
 func shield(texture: Texture2D, seam: Vector2, height: float, ready: float,
-		time: float, slipped: bool, metal: Color, struck := false) -> void:
+		time: float, slipped: bool, metal: Color, struck := false, rim_flash := 0.0) -> void:
 	if texture == null or ready <= 0.0:
 		return
 	var brace := 1.0 - pow(1.0 - ready, 3.0)
@@ -110,6 +110,10 @@ func shield(texture: Texture2D, seam: Vector2, height: float, ready: float,
 		uvs.append((SHIELD_CENTER + normal * SHIELD_RADIUS) / texture.get_size())
 	canvas.draw_polygon(points, PackedColorArray([Color(Color.WHITE, opacity)]), uvs, texture)
 	canvas.draw_arc(Vector2.ZERO, radius, -1.42, 0.54, 22, Color(metal, opacity * 0.84), 1.8, true)
+	if rim_flash > 0.0:
+		var flash := opacity * rim_flash
+		canvas.draw_arc(Vector2.ZERO, radius, -1.45, 1.10, 24, Color(SHADOW, flash * 0.80), 5.8, true)
+		canvas.draw_arc(Vector2.ZERO, radius, -1.39, 1.04, 24, Color(HIGHLIGHT, flash), 3.2, true)
 	var glint := -1.32 + 0.78 * brace + 0.9 * time
 	canvas.draw_arc(Vector2.ZERO, radius - 1.5, glint - 0.28, glint + 0.28, 10, Color(HIGHLIGHT, opacity), 2.2, true)
 	canvas.draw_set_transform(Vector2.ZERO)
