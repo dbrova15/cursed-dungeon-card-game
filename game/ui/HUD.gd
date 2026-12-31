@@ -4,6 +4,7 @@ signal action(key: String, value: Variant, version: int)
 const PreparedCards := preload("res://game/ui/PreparedCardsData.gd")
 const HeroEffects := preload("res://game/ui/HeroEffectsData.gd")
 const TutorialGuide := preload("res://game/ui/TutorialGuide.gd")
+const PopupTextFit := preload("res://game/ui/PopupTextFit.gd")
 const Card := preload("res://game/ui/CardView.tscn")
 const INFECTED_WHISPER_ID := "enemy_catacomb_whisper_infected_whisper"
 const ROT_WAVE_ID := "enemy_catacomb_whisper_rot_wave"
@@ -16,6 +17,7 @@ const PHASE_LABELS := [
 
 @export var enemy_portrait_overrides: Dictionary[String, Texture2D]
 @export var mulligan_replace_icon: Texture2D
+@export_range(280, 600, 1, "suffix:px") var tutorial_ending_width := 470.0
 @export_range(0, 8, 1, "suffix:px") var wrapped_enemy_name_lift := 0.0
 
 @onready var enemy_phase_stone: PanelContainer = $EnemyPhaseStone
@@ -23,10 +25,12 @@ const PHASE_LABELS := [
 @onready var enemy_name: Label = $Foe
 @onready var enemy_name_base_y := enemy_name.position.y
 @onready var demo_ending: PanelContainer = $EndingCenter/DemoEnding
+@onready var ending_default_size := demo_ending.custom_minimum_size
 @onready var ending_result: Label = $EndingCenter/DemoEnding/Insets/Text/Result
 @onready var ending_heading: Label = $EndingCenter/DemoEnding/Insets/Text/Heading
 @onready var ending_story: Label = $EndingCenter/DemoEnding/Insets/Text/Story
 @onready var ending_menu: Button = $EndingCenter/DemoEnding/Insets/Text/MainMenu
+@onready var ending_start: Button = %StartGame
 @onready var actions := $Actions
 @onready var battle_actions := $BattleActions
 @onready var mulligan_action: Control = $MulliganAction
@@ -41,6 +45,9 @@ const PHASE_LABELS := [
 @onready var info: Label = $MessageStone/Info
 @onready var tutorial_spotlight: TutorialSpotlight = $TutorialLayer/Spotlight
 @onready var tutorial_message: TutorialHintPanel = $TutorialLayer/Hint
+@onready var tutorial_intent_hint: TutorialHintPanel = $TutorialLayer/IntentHint
+@onready var tutorial_hand_hint: TutorialHintPanel = $TutorialLayer/HandHint
+@onready var tutorial_end_turn_hint: TutorialHintPanel = $TutorialLayer/EndTurnHint
 @onready var arena_notice_timer: Timer = $ArenaNoticeTimer
 @onready var pause_slot: Control = $TopStrip/Content/PauseSlot
 @onready var title: Label = $TopStrip/Content/PhaseStone/Title
@@ -67,6 +74,7 @@ const PHASE_LABELS := [
 @onready var hero_effects := $TopStrip/Content/HeroEffects
 var phase_message: Callable
 var tutorial_hint: StringName
+var tutorial_coaching_deferred := false
 var tutorial_card: Control
 var in_tutorial := false
 var no_rewards_seen := false
@@ -113,14 +121,17 @@ func set_pause_focus_blocked(blocked: bool) -> void:
 func relocalize_battle() -> void:
 	localize_static_text()
 	BattleText.refresh_tree(self)
+	if in_tutorial and demo_ending.visible:
+		PopupTextFit.fit(ending_story, tutorial_ending_width)
 	update_enemy_name_position()
 	journal.refresh_locale()
 
-func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
+func render(run: DungeonRun, retain_prepared_row := false, defer_coaching := false) -> void:
 	phase_message = Callable()
 	tutorial_hint = &""
 	tutorial_card = null
 	in_tutorial = run is TutorialRun
+	tutorial_coaching_deferred = defer_coaching
 	navigation.before_render()
 	journal.sync_battle(run.battle, run.phase in [Phase.ROLL_INTENT, Phase.PLAY], run.notices)
 	for container in [hand, actions]:
@@ -191,10 +202,8 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 			display_hand(run)
 			deck_motion.bind_return_targets(hand)
 		Phase.WON, Phase.LOST, Phase.TUTORIAL_CONTINUE:
-			if run is TutorialRun and run.showing_blight_hand():
-				display_hand(run, true)
 			render_ending(run)
-			if entering_ending:
+			if entering_ending and not run is TutorialRun:
 				ending_menu.grab_focus()
 	sync_arena_notice(run)
 	if run is TutorialRun:
@@ -233,15 +242,21 @@ func refresh_arena_message() -> void:
 	elif not arena_notice_timer.is_stopped():
 		source = Localization.text.bind("notice.no_rewards")
 	var arena_message_visible: bool = source.is_valid() and not arena_message_blocked \
-		and not choice_panel.visible and not decision_popup.visible and not demo_ending.visible
+		and not tutorial_coaching_deferred and not choice_panel.visible and not decision_popup.visible and not demo_ending.visible
 	var lesson_on_arena := in_tutorial and arena_message_visible and source == phase_message
-	tutorial_message.present(source if lesson_on_arena else Callable())
+	var split_lesson := lesson_on_arena and tutorial_hint == &"tutorial.guard" and tutorial_card != null
+	tutorial_intent_hint.present(Localization.text.bind("tutorial.guard_intent") if split_lesson else Callable())
+	tutorial_hand_hint.present(source if split_lesson else Callable())
+	var end_turn_lesson := lesson_on_arena and TutorialGuide.is_end_turn_hint(tutorial_hint)
+	tutorial_end_turn_hint.present(source if end_turn_lesson else Callable(),
+		battle_actions.end_turn_button.icon, tutorial_hint == &"tutorial.resolve_vow")
+	tutorial_message.present(source if lesson_on_arena and not split_lesson and not end_turn_lesson else Callable())
 	message_stone.visible = arena_message_visible and not lesson_on_arena
 	if message_stone.visible:
 		BattleText.bind(info, &"text", source)
 	else:
 		BattleText.clear(info)
-	tutorial_spotlight.set_hint_visible(lesson_on_arena or tutorial_hint == &"tutorial.blight_hand")
+	tutorial_spotlight.set_hint_visible(lesson_on_arena)
 
 func update_hero(run: DungeonRun) -> void:
 	var metrics: Array[Dictionary] = []
@@ -309,8 +324,6 @@ func display_battle(run: DungeonRun) -> void:
 	var forecast := BattlePreview.calculate(b, [], true) if planning else {}
 	if planning:
 		tutorial_effects.preview(run, forecast.result)
-	if not forecast.is_empty() and run is TutorialRun and run.is_last_exchange():
-		forecast.next_turn = {}
 	if b.hp > 0 and run.hero.hp > 0 and (active_turn or run.phase == Phase.ROLL_INTENT):
 		show_battle_information(run, active_turn, forecast)
 	else:
@@ -358,15 +371,18 @@ func display_hand(run: DungeonRun, preview := false) -> void:
 	var changing := run.phase == Phase.MULLIGAN
 	phase_message = Localization.text.bind("hud.turn")
 	var coached_index := -1
-	if run is TutorialRun and not preview:
+	if run is TutorialRun and not preview and not tutorial_coaching_deferred:
 		if changing:
-			tutorial_hint = &"tutorial.opening"
+			if run.lessons.coach(&"tutorial.opening"):
+				tutorial_hint = &"tutorial.opening"
 		else:
 			var step := TutorialGuide.hand_step(run)
-			tutorial_hint = StringName(step[0])
-			phase_message = Localization.text.bind(step[0])
-			if step.size() > 1:
-				coached_index = deck.hand.find(step[1])
+			var key := StringName(step[0]) if not step.is_empty() else &""
+			if run.lessons.coach(key):
+				tutorial_hint = key
+				phase_message = Localization.text.bind(step[0])
+				if step.size() > 1:
+					coached_index = deck.hand.find(step[1])
 	for i in deck.hand.size():
 		var c := Registry.get_card(deck.hand[i])
 		var button := Card.instantiate() as Button
@@ -440,7 +456,7 @@ func update_mulligan(run: DungeonRun, hint := "") -> void:
 	if not hint.is_empty():
 		phase_message = Localization.text.bind(hint)
 	elif selected.is_empty():
-		var key := "tutorial.opening" if run is TutorialRun else "hud.mulligan_hint"
+		var key := "tutorial.opening" if tutorial_hint == &"tutorial.opening" else "hud.mulligan_hint"
 		phase_message = Localization.quantity.bind(key, battle.mulligan_free, {"hp": battle.mulligan_hp_cost})
 	else:
 		var remaining := battle.mulligan_free - int(preview.free)
@@ -544,22 +560,28 @@ func render_ending(run: DungeonRun) -> void:
 	ending_revision = run.revision
 	ending_action = "main_menu"
 	ending_story.show()
-	if run.phase == Phase.TUTORIAL_CONTINUE and run is TutorialRun:
+	ending_start.hide()
+	var lesson_ending := run.phase == Phase.TUTORIAL_CONTINUE and run is TutorialRun
+	demo_ending.custom_minimum_size = Vector2.ZERO if lesson_ending else ending_default_size
+	ending_story.custom_maximum_size.x = tutorial_ending_width if lesson_ending else -1.0
+	if lesson_ending:
 		var complete: bool = run.is_complete()
-		if not complete:
-			ending_action = "tutorial_next"
 		ending_heading.hide()
-		if run.showing_blight_hand():
-			tutorial_hint = &"tutorial.blight_hand"
-			$EndingShade.hide()
-			BattleText.message(ending_result, "tutorial.blight_hand")
-			BattleText.message(ending_story, "tutorial.blight_hand_explanation")
-			BattleText.message(ending_menu, "tutorial.next")
+		if not complete and run.loss_result != null:
+			ending_action = "tutorial_retry"
+			BattleText.message(ending_result, "phase.lost")
+			BattleText.bind(ending_story, &"text", TutorialGuide.loss_text.bind(run.loss_result, run.battle.enemy.id))
+			BattleText.message(ending_menu, "tutorial.retry_battle")
+			PopupTextFit.fit(ending_story, tutorial_ending_width)
 			return
 		BattleText.message(ending_result, TutorialGuide.summary_title(run))
 		BattleText.bind(ending_story, &"text", TutorialGuide.summary_text(run))
-		BattleText.message(ending_menu, "ending.main_menu" if complete else "tutorial.to_map")
+		BattleText.message(ending_menu, "ending.main_menu")
+		BattleText.message(ending_start, "tutorial.start_game")
+		ending_start.visible = complete
+		PopupTextFit.fit(ending_story, tutorial_ending_width)
 		return
+	ending_story.custom_minimum_size.x = 0.0
 	var won := run.phase == Phase.WON
 	BattleText.message(ending_result, "phase.won" if won else "phase.lost")
 	ending_heading.visible = won
@@ -575,6 +597,10 @@ func render_ending(run: DungeonRun) -> void:
 func return_from_ending() -> void:
 	if demo_ending.is_visible_in_tree():
 		action.emit(ending_action, null, ending_revision)
+
+func start_from_ending() -> void:
+	if ending_start.is_visible_in_tree():
+		action.emit("tutorial_start_game", null, ending_revision)
 
 func show_exchange(run: DungeonRun, sword_swing := false, approach_cues: Dictionary[Callable, float] = {}) -> void:
 	tutorial_spotlight.present(&"")

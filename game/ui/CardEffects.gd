@@ -9,6 +9,7 @@ const HERO_COLOR := Color("#a6ceff")
 const ENEMY_COLOR := Color("#f2a28b")
 const COMPACT_FONT_SIZE := 15
 const CLOCK := "◷"
+const NEXT_TURN := "→"
 const CONDITIONAL := "?"
 const EMPOWERED_DAMAGE_MARKER := "↑"
 const PROTECTED := "▣"
@@ -116,23 +117,23 @@ func show_effects(effects: Dictionary, unplayable: bool = false, card_id := "") 
 	var block := int(effects.get("effective_block", effects.get("block", 0)))
 	if block > 0:
 		add_target_metric("block", str(block), Target.ENEMY if intent else Target.HERO,
-			"effect.next_exchange" if intent else "", CLOCK if intent else "")
+			"effect.next_exchange" if intent else "", NEXT_TURN if intent else "")
 	add_conditional(effects, "empower", "damage", "effect.next_attack", "+", "", Target.HERO)
 	add_conditional(effects, "vs_block", "damage", "effect.against_block", "+", CONDITIONAL, Target.HERO)
 	add_conditional(effects, "vs_attack", "damage", "effect.against_attack", "+", CONDITIONAL, Target.HERO)
-	add_conditional(effects, "reserve", "energy", "effect.no_attacks", "+", CLOCK + CONDITIONAL, Target.HERO)
+	add_conditional(effects, "reserve", "energy", "effect.no_attacks", "+", NEXT_TURN + CONDITIONAL, Target.HERO)
 	add_conditional(effects, "with_oath_block", "damage", "effect.oath_block", "+", CONDITIONAL, Target.HERO)
-	add_conditional(effects, "next_draw", "draw", "effect.next_turn", "+", CLOCK, Target.HERO)
-	add_conditional(effects, "draw_without_attacks", "draw", "effect.no_attacks", "+", CLOCK + CONDITIONAL, Target.HERO)
-	add_conditional(effects, "draw_with_one_attack", "draw", "effect.one_attack", "+", CLOCK + CONDITIONAL, Target.HERO)
+	add_conditional(effects, "next_draw", "draw", "effect.next_turn", "+", NEXT_TURN, Target.HERO)
+	add_conditional(effects, "draw_without_attacks", "draw", "effect.no_attacks", "+", NEXT_TURN + CONDITIONAL, Target.HERO)
+	add_conditional(effects, "draw_with_one_attack", "draw", "effect.one_attack", "+", NEXT_TURN + CONDITIONAL, Target.HERO)
 	add_conditional(effects, "corruption", "corruption", "effect.now", "+", "", Target.HERO)
-	add_conditional(effects, "energy_loss_on_hit", "energy", "effect.on_hit", "−", CLOCK + CONDITIONAL, Target.HERO)
+	add_conditional(effects, "energy_loss_on_hit", "energy", "effect.on_hit", "−", NEXT_TURN + CONDITIONAL, Target.HERO)
 	add_conditional(effects, "corruption_after_seal", "corruption", "effect.on_survival", "+", CONDITIONAL, Target.HERO)
 	add_conditional(effects, "corruption_on_survival", "corruption", "effect.on_survival", "+", CONDITIONAL, Target.HERO)
 	add_conditional(effects, "corruption_on_hit", "corruption", "effect.on_hit", "+", CONDITIONAL, Target.HERO)
 	if effects.get("break_block", false):
 		add_target_metric("block", "½", Target.HERO, "effect.breach")
-	add_conditional(effects, "carry", "carry", "effect.carry", "", CLOCK + CONDITIONAL, Target.HERO)
+	add_conditional(effects, "carry", "carry", "effect.carry", "", NEXT_TURN + CONDITIONAL, Target.HERO)
 	if effects.has("heal"):
 		var healing := int(effects.heal)
 		var caption := "effect.full_hp" if healing == 0 and int(effects.get("maximum_heal", 0)) > 0 else ""
@@ -363,11 +364,11 @@ func add_metric(symbol: String, value: String, caption: String = "", highlighted
 	var number := cell.get_node("Content/Metric/Value") as Label
 	number.text = value
 	number.visible = not value.is_empty()
-	if symbol == "energy" and caption == "effect.no_attacks" and marker == CLOCK + CONDITIONAL:
-		var clock: Label = cell.get_node("Content/Metric/Clock")
+	if symbol == "energy" and caption == "effect.no_attacks" and marker == NEXT_TURN + CONDITIONAL:
+		var timing: Label = cell.get_node("Content/Metric/Clock")
 		var condition: HBoxContainer = cell.get_node("Content/Condition")
-		clock.text = CLOCK
-		clock.show()
+		timing.text = NEXT_TURN
+		timing.show()
 		condition.get_node("Question").text = CONDITIONAL
 		condition.show()
 		cell.get_node("Content/Caption").hide()

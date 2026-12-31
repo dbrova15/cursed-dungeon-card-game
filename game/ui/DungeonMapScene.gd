@@ -2,6 +2,9 @@ extends Control
 
 signal action(key: String, value: Variant, revision: int)
 
+const Lessons := preload("res://game/run/TutorialLessons.gd")
+const PopupTextFit := preload("res://game/ui/PopupTextFit.gd")
+
 @export var entrance_art: Texture2D
 @export var cleared_art: Texture2D
 @export var unknown_art: Texture2D
@@ -26,9 +29,9 @@ var selected_id := ""
 var boss_confirmation := ""
 var _snapshot: Dictionary
 var _rooms: Dictionary = {}
-var _dice_lesson_shown := false
-var _revisit_lesson_shown := false
-var _dice_lesson_target := ""
+var tutorial_lessons: Lessons
+var _lesson_target := ""
+var _lesson_key := &""
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
@@ -50,7 +53,6 @@ func present(snapshot: Dictionary, version: int) -> void:
 		graph.present(projection, opening)
 		graph.select(selected_id)
 		localize()
-		offer_revisit_lesson()
 	else:
 		localize_stats()
 
@@ -66,13 +68,20 @@ func localize() -> void:
 	%HeroHeading.text = Localization.text("dungeon_map.hero")
 	%RoomHeading.text = Localization.text("dungeon_map.room")
 	%LegendHeading.text = Localization.text("dungeon_map.legend")
+	%LegendCurrent.text = Localization.text("dungeon_map.legend_current")
 	%LegendFirst.text = Localization.text("dungeon_map.legend_first")
 	%LegendSecond.text = Localization.text("dungeon_map.legend_second")
 	%LegendUnknown.text = Localization.text("maze.room.unknown")
-	%LegendNervat.material = buttons.values()[0].get_node("Nervat").material
+	var nervat_material: Material = buttons.values()[0].get_node("Nervat").material
+	%LegendNervat.material = nervat_material
+	%GuideNervat.material = nervat_material
+	%MapSignText.text = Localization.text("tutorial.maze_nervat")
 	%CenterMap.text = Localization.text("dungeon_map.center")
-	%ZoomIn.tooltip_text = Localization.text("dungeon_map.zoom_in")
-	%ZoomOut.tooltip_text = Localization.text("dungeon_map.zoom_out")
+	%CenterMap.tooltip_text = Localization.text("dungeon_map.center_hint")
+	for button: Button in [%ZoomIn, %ZoomOut]:
+		var key := "dungeon_map.zoom_in" if button == %ZoomIn else "dungeon_map.zoom_out"
+		button.tooltip_text = Localization.text(key)
+		button.accessibility_name = button.tooltip_text
 	%CancelEntry.text = Localization.text("menu.back")
 	for id: String in buttons:
 		var marker: Button = buttons[id]
@@ -133,7 +142,9 @@ func update_room() -> void:
 	room_art.texture = room_illustration(entry)
 	room_art.material = buttons[entry.id].get_node("Nervat").material if not entry.visited else null
 	var confirming := not boss_confirmation.is_empty()
-	detail.text = Localization.text("maze.boss_warning" if confirming else projection.get("lesson_hint", "dungeon_map.navigation"), projection.get("lesson_progress", {}))
+	var guide_key: String = "maze.boss_warning" if confirming else projection.get("lesson_hint", "dungeon_map.navigation")
+	detail.text = Localization.text(guide_key, projection.get("lesson_progress", {}))
+	%MapSignGuide.visible = guide_key == "tutorial.maze_enter"
 	var move_key := "dungeon_map.return" if entry.visited else "dungeon_map.enter"
 	confirm_button.text = Localization.text("maze.enter_boss" if confirming else move_key)
 	confirm_button.disabled = not entry.accessible or lesson_popup.visible
@@ -169,9 +180,10 @@ func confirm_entry() -> void:
 	var entry: Dictionary = _rooms.get(selected_id, {})
 	if not entry.get("accessible", false):
 		return
-	if not _dice_lesson_shown and projection.has("lesson_progress"):
-		_dice_lesson_shown = true
-		_dice_lesson_target = selected_id
+	var lesson := entry_lesson(entry)
+	if not lesson.is_empty():
+		_lesson_key = lesson
+		_lesson_target = selected_id
 		show_lesson()
 	elif entry.boss_hint and boss_confirmation.is_empty():
 		boss_confirmation = selected_id
@@ -220,12 +232,14 @@ func zoom_out() -> void:
 func center_map() -> void:
 	graph.center_on_current()
 
-func offer_revisit_lesson() -> void:
-	var lesson: Dictionary = projection.get("lesson_progress", {})
-	if _revisit_lesson_shown or lesson.is_empty() or lesson.done != lesson.total:
-		return
-	_revisit_lesson_shown = true
-	show_lesson()
+func entry_lesson(entry: Dictionary) -> StringName:
+	if tutorial_lessons == null:
+		return &""
+	if entry.get("revisit_due", false) and not tutorial_lessons.seen(Lessons.REVISIT_INTRO):
+		return Lessons.REVISIT_INTRO
+	if not entry.get("visited", false) and not tutorial_lessons.seen(Lessons.ROOM_INTRO):
+		return Lessons.ROOM_INTRO
+	return &""
 
 func show_lesson() -> void:
 	%MapContent.mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED
@@ -235,8 +249,12 @@ func show_lesson() -> void:
 	update_room()
 
 func dismiss_lesson() -> void:
-	var target := _dice_lesson_target
-	_dice_lesson_target = ""
+	if get_tree().paused or not lesson_popup.is_visible_in_tree():
+		return
+	var target := _lesson_target
+	tutorial_lessons.mark(_lesson_key)
+	_lesson_target = ""
+	_lesson_key = &""
 	lesson_popup.hide()
 	%MapContent.mouse_behavior_recursive = MOUSE_BEHAVIOR_INHERITED
 	%MapContent.focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
@@ -245,8 +263,8 @@ func dismiss_lesson() -> void:
 		action.emit("move", target, revision)
 
 func localize_lesson() -> void:
-	var dice := not _dice_lesson_target.is_empty()
-	var lesson := "tutorial.dice_lesson" if dice else "tutorial.revisit_lesson"
+	var lesson := "tutorial.dice_lesson" if _lesson_key == Lessons.ROOM_INTRO else "tutorial.revisit_lesson"
 	%LessonTitle.text = Localization.text(lesson + "_title")
 	%LessonBody.text = Localization.text(lesson + "_body")
-	lesson_continue.text = Localization.text("tutorial.dice_lesson_enter" if dice else "maze.revisit_back_to_map")
+	PopupTextFit.fit(%LessonBody, %LessonBody.custom_maximum_size.x)
+	lesson_continue.text = Localization.text("tutorial.dice_lesson_enter")

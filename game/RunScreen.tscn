@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://game/RunScreen.gd" id="main"]
 [ext_resource type="Script" path="res://game/ui/RunAudio.gd" id="audio"]
 [ext_resource type="PackedScene" path="res://game/ui/EnemyIntroPopup.tscn" id="enemy_intro"]
+[ext_resource type="PackedScene" path="res://game/ui/TutorialBattlePrompt.tscn" id="tutorial_prompt"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/catacombs_ambience.ogg" id="ambience"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/sword_hit.wav" id="hit"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/shield_block.wav" id="shield"]
@@ -44,6 +45,11 @@ sound_enabled = false
 layer = 2
 
 [node name="DungeonMapScene" parent="MapInterface" instance=ExtResource("maze_map")]
+
+[node name="TutorialPrompts" type="CanvasLayer" parent="."]
+layer = 7
+
+[node name="BattlePrompt" parent="TutorialPrompts" instance=ExtResource("tutorial_prompt")]
 
 [node name="Audio" type="Node" parent="."]
 script = ExtResource("audio")
@@ -168,6 +174,7 @@ bus = &"SFX"
 [connection signal="completed" from="Interface/EnemyIntroPopup" to="." method="_on_intro_completed"]
 [connection signal="landed" from="Board" to="." method="_on_landed"]
 [connection signal="landed" from="Interface/RoomReveal" to="." method="_on_room_landed"]
+[connection signal="confirmed" from="TutorialPrompts/BattlePrompt" to="." method="_on_battle_prompt_confirmed"]
 [connection signal="action" from="MapInterface/DungeonMapScene" to="." method="_on_action"]
 [connection signal="action" from="Interface/HUD" to="." method="_on_action"]
 [connection signal="timeout" from="Audio/SwordHitDelay" to="Audio/SwordHit" method="play"]

@@ -14,6 +14,10 @@ region = Rect2(0, 8, 396, 292)
 atlas = ExtResource("effect_icons")
 region = Rect2(20, 0, 20, 20)
 
+[sub_resource type="AtlasTexture" id="energy_cost"]
+atlas = ExtResource("effect_icons")
+region = Rect2(40, 0, 20, 20)
+
 [sub_resource type="AtlasTexture" id="attack_total_sword"]
 atlas = ExtResource("effect_icons")
 region = Rect2(0, 0, 20, 20)
@@ -144,10 +148,15 @@ offset_bottom = 33.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("badge")
 
-[node name="Diamond" type="Polygon2D" parent="Badge"]
-position = Vector2(7, 10)
-color = Color(0.914, 0.796, 0.494, 1)
-polygon = PackedVector2Array(0, -3.2, 3.2, 0, 0, 3.2, -3.2, 0)
+[node name="Diamond" type="TextureRect" parent="Badge"]
+offset_left = 1.0
+offset_top = 4.0
+offset_right = 12.0
+offset_bottom = 16.0
+mouse_filter = 2
+texture = SubResource("energy_cost")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Cost" type="Label" parent="Badge"]
 offset_left = 11.0

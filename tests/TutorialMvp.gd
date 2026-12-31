@@ -5,23 +5,27 @@ const Routes := preload("res://tests/maze/TutorialMazeRoutes.gd")
 const BoardView := preload("res://game/board/Board.gd")
 const Phase := DungeonRun.Phase
 const GUARD := "r_1_0"
-const STREAM := "r_2_0"
+const DIARY := "r_2_0"
 const ENTRANCE := "r_0_0"
-const TEMPLE := "r_2_1"
+const OATH_HALL := "r_2_1"
 const WHISPER := "r_1_1"
 
 var checks := 0
 var failures := 0
 var captures := ""
+var effects_enabled := true
 
 func _ready() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
 	var args := OS.get_cmdline_user_args()
-	if not args.is_empty():
-		captures = args[0]
-		DirAccess.make_dir_recursive_absolute(captures)
+	for argument: String in args:
+		if argument == "--without-effects":
+			effects_enabled = false
+		else:
+			captures = argument
+			DirAccess.make_dir_recursive_absolute(captures)
 	Routes.new(check).verify()
 	await verify_ui()
 	print("Навчання · перевірок %d · помилок %d" % [checks, failures])
@@ -36,309 +40,258 @@ func verify_ui() -> void:
 	check(menu.visible and menu.text == "Навчання", "Навчання доступне з меню")
 	menu.pressed.emit()
 	var screen: RunScreen = shell.battle
-	if not check(screen != null and screen.run is TutorialRun, "Кнопка запускає навчання"):
-		shell.queue_free()
-		return
-	var hud = screen.hud
-	var guide: TutorialHintPanel = hud.tutorial_message
-	var intro_tip: Label = screen.enemy_intro.get_node("%TutorialHint")
-	var intro: Label = screen.enemy_intro.get_node("%Introduction")
-	var map = screen.maze_map
-	check(map.visible and not hud.is_visible_in_tree() and map.heading.text.begins_with("Навчальний лабіринт") and map.progress.text.contains("0/3")
-		and get_viewport().gui_get_focus_owner() == null and map.selected_id.is_empty() and not screen.run.record_history,
-		"Навчання відкриває карту й підказку без початкового фокусу")
-	await capture_localized(screen, "entry")
-	if not await verify_dice_lesson(screen):
-		return
-	check(screen.enemy_intro.visible and not guide.visible
-		and intro_tip.is_visible_in_tree() and intro_tip.text.begins_with("Підказка:")
-		and intro_tip.get_theme_color("font_color") != intro.get_theme_color("font_color"),
-		"Представлення ворога має окрему підказку з кольоровим підписом")
-	await land(screen)
-	var spotlight = hud.tutorial_spotlight
-	check(not map.visible and hud.get_node("EnemyArchivolt").is_visible_in_tree() and hud.get_node("Portrait").visible
-		and hud.get_node("EnemyHP").visible and hud.enemy_name.text == ContentText.title("enemy", "enemy_rotting_guard"),
-		"У бою замість кімнати видно портрет, арку, ім’я й HP Сторожа")
-	check(guide.visible and guide.info.text.contains("Сторожа") and hud.mulligan_confirm.visible
-		and not hud.message_stone.visible, "Підказка стартової руки використовує навчальний шар")
-	check(spotlight.visible and hud.hand in spotlight.targets and hud.intent_card in spotlight.targets
-		and hud.mulligan_action in spotlight.targets, "Стартова підказка виділяє руку, намір і підтвердження")
-	click_at(hud.mulligan_confirm.get_global_rect().get_center())
-	await wait_until(func() -> bool: return not screen.resolving)
-	check(screen.run.phase == Phase.PLAY and spotlight.visible
-		and guide.info.text.contains("підсвічену") and hud.hand.get_child(0) in spotlight.targets,
-		"Перший клік залишає руку й відкриває підсвічений Захист")
-	var dismiss_key := InputEventKey.new()
-	dismiss_key.keycode = KEY_F7
-	dismiss_key.pressed = true
-	get_viewport().push_input(dismiss_key, true)
-	screen.refresh()
-	check(not spotlight.visible and guide.info.text.contains("підсвічену"),
-		"Клавіша прибирає затемнення, повторний рендер тієї самої підказки його не поновлює")
-	shell.open_pause()
-	Localization.apply_locale("en")
-	shell.resume_run()
-	await get_tree().process_frame
-	check(guide.info.text.contains("highlighted card"), "Підказка змінює мову під час навчання")
-	click_at(hud.hand.get_child(0).get_global_rect().get_center())
-	check(spotlight.visible and hud.turn_forecast in spotlight.targets
-		and hud.hand.get_child(0) in spotlight.targets, "Після Захисту підсвічено атаку й прогноз")
-	await verify_step_preview(screen)
-	hud.hand.get_child(screen.run.battle.deck.hand.find("strike")).pressed.emit()
-	check(spotlight.visible and hud.turn_forecast in spotlight.targets
-		and hud.battle_actions.end_turn_button in spotlight.targets
-		and hud.hand.get_child(0) in spotlight.targets and guide.info.text.contains("third card"),
-		"Підказка пояснює третю карту й виділяє її варіанти, прогноз і Кінець ходу")
-	click_at(hud.battle_actions.end_turn_button.get_global_rect().get_center())
-	check(not spotlight.visible and screen.resolving, "Клік по Кінцю ходу одразу запускає обмін")
-	await verify_guard_contact(shell, screen)
-	check(await wait_until(func() -> bool: return not screen.resolving), "Перший обмін закінчується")
-	check(not hud.tutorial_effects.visible and hud.tutorial_effects.exchange == null,
-		"Скид завершує ефекти й відпускає результат обміну")
-	await land(screen)
-	check(guide.info.text.contains("3 block") and guide.info.text.contains("3 damage")
-		and hud.hand.get_child(0).get_node("RewardHighlight").visible,
-		"Підказка другого ходу пояснює обидва ефекти Обітниці")
-	hud.hand.get_child(0).pressed.emit()
-	hud.hand.get_child(0).pressed.emit()
-	var bonus: Control = hud.arena.staged[1].get_node("Forecast/Metrics/Empower")
-	check(spotlight.visible and bonus.is_visible_in_tree() and bonus in spotlight.targets
-		and bonus.get_node("Value").text == "+3" and guide.info.text.contains("gold number"),
-		"Після атаки підсвічено справжню позначку +3 в її прогнозі")
-	await verify_vow_preview(screen)
-	await end_turn(screen)
-	await land(screen)
-	check(spotlight.visible and spotlight.active_hint == &"tutorial.prepared_block"
-		and hud.enemy_statuses in spotlight.targets and hud.hand.get_child(0) in spotlight.targets,
-		"На третьому ході підсвічено блок і Випад")
-	hud.hand.get_child(screen.run.battle.deck.hand.find("guarded_step")).pressed.emit()
-	check(hud.tutorial_effects.step_source == -1 and not hud.tutorial_effects.visible
-		and not hud.next_turn_preview.visible,
-		"Останній хід уроку не показує відблиск енергії для відсутнього наступного ходу")
-	hud.arena.staged[0].pressed.emit()
-	hud.hand.get_child(0).pressed.emit()
-	check(spotlight.active_hint == &"tutorial.disrupt" and hud.hand.get_child(0) in spotlight.targets,
-		"Після Випаду підсвічено Зрив замаху")
-	hud.hand.get_child(0).pressed.emit()
-	check(spotlight.active_hint == &"tutorial.disrupted" and hud.turn_forecast in spotlight.targets
-		and hud.battle_actions.end_turn_button in spotlight.targets and guide.info.text.contains("7 instead of 11"),
-		"Прогноз і кінець ходу підсвічуються після зриву")
-	hud.hand.get_child(0).pressed.emit()
-	check(hud.tutorial_effects.lunge_bonus == 0 and hud.tutorial_effects.disruption == 1
-		and hud.tutorial_effects.exchange.hero_hp_lost == 0, "Випад, зрив і повний блок відповідають прогнозу")
-	await end_turn(screen)
-	check(hud.ending_menu.text == "Back to map" and hud.ending_menu.has_focus(),
-		"Кнопка карти отримує фокус після третього ходу")
-	check(not spotlight.visible and hud.get_node("EndingShade").visible, "Перехід використовує одне затемнення")
-	check(not guide.visible and hud.ending_story.is_visible_in_tree()
-		and not hud.ending_story.text.contains("Stream") and hud.ending_story.text.contains("three rooms"),
-		"Підсумок Сторожа дає мету без назви наступної події")
-	await capture_localized(screen, "guard")
-	hud.ending_menu.pressed.emit()
-	await get_tree().process_frame
-	check(map.progress.text.contains("0/3") and not map.graph.has_marker_focus()
-		and not map.detail.text.contains("Stream") and map.detail.text.contains("Both"),
-		"Обидві дороги відкриті без підказки про вміст")
-	for id in [STREAM, WHISPER]:
-		var marker: Button = map.buttons[id]
-		check(marker.get_node("Nervat").visible and not marker.get_node("Portrait").visible
-			and not marker.accessibility_name.contains("Stream") and not marker.tooltip_text.contains("Whisper")
-			and marker.tooltip_text.contains(Localization.text("maze.accessible")), "Нерозвіданий сусід · " + id)
-	await capture_localized(screen, "fork")
-	map.select_room(GUARD)
-	check(map.room_art.texture == map.cleared_art
-		and map.room_title.text == ContentText.title("enemy", "enemy_rotting_guard")
-		and not hud.is_visible_in_tree(),
-		"Після бою кімната зберігає назву без панелі ворога")
-	click_at(map.buttons[ENTRANCE].get_global_rect().get_center())
-	click_at(map.confirm_button.get_global_rect().get_center())
-	await get_tree().process_frame
-	check(screen.run.phase == Phase.EXPLORATION and screen.run.maze.current_id == ENTRANCE
-		and map.detail.text.contains("3") and not map.graph.has_marker_focus(), "Вхід з 0/3 не завершує гру")
-	click_at(map.buttons[WHISPER].get_global_rect().get_center())
-	check(screen.run.maze.current_id == ENTRANCE and map.get_node("%RoomState").text.contains("one passage") and map.confirm_button.disabled,
-		"Огляд далекої кімнати пояснює перехід по одному проходу")
-	click_at(map.buttons[GUARD].get_global_rect().get_center())
-	click_at(map.confirm_button.get_global_rect().get_center())
-	await get_tree().process_frame
-	check(map.detail.text.contains("Nothing has changed") and not map.graph.has_marker_focus(),
-		"Після раннього повернення можна продовжити дослідження")
-	if not await visit_from_map(screen, STREAM):
-		return
-	check(hud.decision_popup.visible and hud.decision_popup.heading.text == "Dim Stream", "Відкрито подію")
-	await get_tree().process_frame
-	var stream_hint: Label = hud.decision_popup.event_tutorial_hint
-	var description: Label = hud.decision_popup.event_description
-	check(not guide.visible and stream_hint.is_visible_in_tree() and stream_hint.text.begins_with("Tip:")
-		and stream_hint.text.contains("even at full health")
-		and stream_hint.get_global_rect().end.y <= description.get_global_rect().position.y
-		and stream_hint.get_visible_line_count() == stream_hint.get_line_count(),
-		"Англійська підказка Струмка вміщується перед описом і показується один раз")
-	var shade: ColorRect = hud.decision_popup.get_node("Shade")
-	check(not spotlight.visible and shade.visible, "Подія використовує затемнення свого вікна")
-	click_at(Vector2(10, 100))
-	check(hud.decision_popup.visible and not shade.visible and stream_hint.is_visible_in_tree(),
-		"Клік по тлу прибирає затемнення й лишає підказку та вибір")
-	shell.open_pause()
-	Localization.apply_locale("uk")
-	shell.resume_run()
-	await get_tree().process_frame
-	check(stream_hint.text.begins_with("Підказка:") and stream_hint.text.contains("при повному здоров’ї")
-		and stream_hint.get_visible_line_count() == stream_hint.get_line_count(),
-		"Відкрита підказка Струмка оновлюється українською")
-	shell.open_pause()
-	Localization.apply_locale("en")
-	shell.resume_run()
-	hud.decision_popup.event_choices.get_child(1).pressed.emit()
-	check(not stream_hint.is_visible_in_tree(), "Підказка Струмка зникає після вибору")
-	map.select_room(STREAM)
-	check(map.visible and map.room_art.texture == CatacombArt.texture("dim_stream")
-		and map.room_title.text == "Dim Stream", "Після події видно Струмок")
-	if not await visit_from_map(screen, TEMPLE, 5):
-		return
-	await get_tree().process_frame
-	hud.decision_popup.event_choices.get_child(1).pressed.emit()
-	await get_tree().process_frame
-	map.select_room(TEMPLE)
-	check(map.visible and map.room_art.texture == CatacombArt.texture("temple")
-		and map.room_title.text == ContentText.title("event", "temple")
-		and not map.room_art.get_global_rect().intersects(map.graph.get_global_rect()), "Храм видно поруч із картою")
-	check(map.progress.text.contains("2/3") and not map.lesson_popup.visible,
-		"До третьої завершеної кімнати пояснення не перекриває карту")
-	click_at(map.buttons[STREAM].get_global_rect().get_center())
-	check(map.selected_id == STREAM and map.room_title.text == ContentText.title("event", "dim_stream")
-		and screen.run.maze.current_id == TEMPLE, "Клік обирає Струмок і не переміщує героя")
-	map.buttons[TEMPLE].grab_focus()
-	shell.open_pause()
-	Localization.apply_locale("uk")
-	shell.resume_run()
-	await get_tree().process_frame
-	check(map.room_title.text == "Мовчазний Храм" and map.room_title.get_visible_line_count() == map.room_title.get_line_count(),
-		"Після зміни мови видно повну назву Храму")
-	await capture_localized(screen, "temple")
-	shell.open_pause()
-	Localization.apply_locale("en")
-	shell.resume_run()
-	if not await visit_from_map(screen, WHISPER, 3):
-		return
-	check(screen.enemy_intro.visible and screen.enemy_intro.enemy_id == "enemy_catacomb_whisper"
-		and not screen.enemy_intro.enemy_arrived_on_revisit, "Шепіт має звичайне представлення")
-	await land(screen)
-	check(guide.info.text.contains("Rot Wave") and guide.info.text.contains(ContentText.title("card", "defend"))
-		and not hud.next_turn_preview.visible,
-		"На ході Шепоту є пояснення Хвилі")
-	check(spotlight.visible and hud.intent_card in spotlight.targets
-		and hud.hand.get_child(0) in spotlight.targets and hud.hand.get_child(1) not in spotlight.targets
-		and hud.battle_actions.end_turn_button in spotlight.targets, "Підсвічено намір, Захист і Кінець ходу")
-	hud.hand.get_child(0).pressed.emit()
-	check(hud.tutorial_effects.exchange == null and not hud.tutorial_effects.visible,
-		"Ефекти уроку зі Сторожем не активуються проти Катакомбного Шепоту")
-	hud.battle_actions.end_turn_button.pressed.emit()
-	var wave = hud.rot_wave_effects
-	if check(await wait_until(func(): return wave.stage == wave.Stage.CONTACT), "Хвиля гниття анімується в навчанні"):
-		check(wave.outcome == wave.Outcome.PARTIAL_BLOCK and wave.blight_gained == 1,
-			"Урок показує частковий блок і одну фактично додану Скверну")
-	check(await wait_until(func(): return not screen.resolving) and not wave.visible,
-		"Мла згасає до показу руки зі Скверною")
-	var blight_card: Button = hud.hand.get_child(4) as Button
-	var blight_meter: Control = hud.hero_statuses.get_node("Content/Row/Metrics").get_child(1)
-	check(hud.ending_result.text == "Blight in your hand" and hud.ending_menu.text == "Continue"
-		and hud.ending_story.text.contains("four of the five") and hud.ending_menu.has_focus(),
-		"Показ руки пояснює втрату одного бойового слоту")
-	check(spotlight.visible and blight_card in spotlight.targets and blight_meter in spotlight.targets
-		and blight_card.focus_mode == Control.FOCUS_NONE and blight_card.mouse_filter == Control.MOUSE_FILTER_IGNORE,
-		"Підсвічено карту й лічильник без можливості ще одного розіграшу")
-	hud.ending_menu.pressed.emit()
-	check(hud.ending_menu.text == "Back to map" and hud.ending_menu.has_focus()
-		and hud.ending_story.text.contains("Blight +1") and hud.hand.get_child_count() == 0,
-		"Після показу руки видно наслідок Хвилі й кнопку карти")
-	hud.ending_menu.pressed.emit()
-	if not await verify_revisit_ui(shell, screen):
-		return
-	click_at(map.buttons[ENTRANCE].get_global_rect().get_center())
-	click_at(map.confirm_button.get_global_rect().get_center())
-	check(hud.ending_menu.text == "Main Menu" and hud.ending_menu.has_focus()
-		and screen.run.is_complete() and not screen.has_unfinished_run(), "Фінал біля входу")
-	await get_tree().process_frame
-	var ending_story: Label = hud.ending_story
-	var paragraphs := ending_story.text.split("\n\n")
-	check(not guide.visible and paragraphs.size() == 2 and paragraphs[-1].contains("main menu")
-		and ending_story.get_visible_line_count() == ending_story.get_line_count()
-		and ending_story.get_global_rect().end.y < hud.ending_menu.get_global_rect().position.y,
-		"Фінальне пояснення вміщується окремим абзацом перед кнопкою")
-	await capture_localized(screen, "complete")
-	hud.ending_menu.pressed.emit()
-	check(shell.battle == null and shell.intro == null and shell.menu.visible and menu.has_focus(),
-		"Фінальна кнопка повертає до головного меню та відновлює фокус")
-	menu.pressed.emit()
-	var before_restart: RunScreen = shell.battle
-	shell.open_pause()
-	shell.do_pause_transition(&"restart")
-	check(shell.battle != null and shell.battle != before_restart and shell.battle.run is TutorialRun
-		and shell.battle.run.phase == Phase.EXPLORATION and shell.battle.maze_map.visible
-		and shell.battle.run.maze.steps == 0 and not get_tree().paused, "Перезапуск із паузи повертає до входу")
+	if check(screen != null and screen.run is TutorialRun, "Кнопка запускає навчання"):
+		await verify_playthrough(shell, screen)
+		if shell.character_selection.visible:
+			shell.close_character_selection()
+			check(shell.launch_tutorial(), "Навчання повторно відкривається з меню")
+			var retry: RunScreen = shell.battle
+			if check(retry != null and not retry.run.lessons.seen(TutorialRun.Lessons.COMBAT_INTRO),
+				"Нове проходження очищає пам’ять пояснень"):
+				var model := Routes.new(check)
+				var run := model.at_fork(retry.run)
+				if check(run != null and model.win_whisper(run) and model.enter_room(run, OATH_HALL, 5)
+					and model.read_diary(run) and model.confirm_hall(run, DIARY)
+					and model.enter_room(run, GUARD, 2) and model.enter_room(run, ENTRANCE),
+					"Другий маршрут дістається підсумку"):
+					retry.refresh()
+					retry.hud.ending_menu.pressed.emit()
+					check(shell.battle == null and shell.menu.visible, "Головне меню на фіналі повертає до меню")
+		await verify_loss_screen(shell)
 	if shell.battle != null:
 		shell.return_to_menu()
-	check(menu.has_focus(), "Повернення з навчання відновлює фокус на кнопці меню")
 	shell.menu_music.stop()
 	shell.menu_click.stop()
 	shell.queue_free()
 	Localization.apply_locale(initial_locale)
-	await get_tree().process_frame
-	# Аудіомікшер звільняє зупинені потоки асинхронно.
-	await get_tree().create_timer(0.10).timeout
+	await get_tree().create_timer(0.25).timeout
 
-func verify_guard_contact(shell: Node, screen: RunScreen) -> void:
-	var fx = screen.hud.tutorial_effects
-	if not check(await wait_until(func(): return fx.stage == fx.Stage.CONTACT), "Карти зіткнулися"):
+func verify_playthrough(shell: Node, screen: RunScreen) -> void:
+	var run := screen.run
+	var hud = screen.hud
+	for effect in [hud.tutorial_effects, hud.guardian_oath_effects, hud.rot_wave_effects,
+		hud.enemy_sequence_effects, hud.battle_conclusion_effects]:
+		effect.enabled = effects_enabled
+	var map = screen.maze_map
+	check(map.visible and not hud.is_visible_in_tree() and map.progress.text.contains("0/3")
+		and get_viewport().gui_get_focus_owner() == null and not run.record_history,
+		"Навчання відкриває карту без початкового фокусу")
+	var sign = map.buttons[GUARD].get_node("Nervat")
+	var guide_sign: TextureRect = map.get_node("%GuideNervat")
+	check(guide_sign.is_visible_in_tree() and guide_sign.texture == sign.texture
+		and guide_sign.material == sign.material, "Вступ показує той самий знак Нервата, що й карта")
+	check(map.buttons[ENTRANCE].get_node("CurrentPosition").visible
+		and not map.buttons[GUARD].get_node("CurrentPosition").visible,
+		"На початку жетон з’являється лише над поточною кімнатою")
+	await capture_localized(screen, "entry")
+	if not await verify_dice_lesson(shell, screen):
 		return
-	check(fx.visible and fx.exchange == screen.hud.journal.active_summary
-		and fx.exchange.hero_block_used == 5 and fx.exchange.hero_hp_lost == 2,
-		"Частковий блок та рана використовують результат із журналу")
-	shell.open_pause()
-	var elapsed: float = fx.elapsed
+	check(screen.enemy_intro.visible and not screen.enemy_intro.auto_dismiss and screen.enemy_intro.timer.is_stopped()
+		and get_viewport().gui_get_focus_owner() == null, "Сторож чекає ручного підтвердження без фокуса")
+	await capture_localized(screen, "guard-intro")
+	await land(screen)
+	if not check(run.phase == Phase.PLAY and run.battle.hp == 18 and run.battle.enemy.hp == 28,
+		"Рука Сторожа відкривається без заміни, ворог має 18/28"):
+		return
+	await verify_guard_hints(screen)
+	await capture_localized(screen, "guard")
+	if not check(hud.tutorial_card != null, "Захист у руці підсвічено"):
+		return
+	click_at(hud.tutorial_card.get_global_rect().get_center())
 	await get_tree().process_frame
-	await get_tree().process_frame
-	check(get_tree().paused and fx.elapsed == elapsed and fx.visible, "Пауза зупиняє рух щита й клинка")
-	shell.resume_run()
-	check(await wait_until(func(): return fx.elapsed > elapsed) and screen.run.battle.turn_history.size() == 1,
-		"Після паузи рух продовжується без повторного удару")
+	check("defend" in run.battle.prepared and not hud.tutorial_hand_hint.visible
+		and not hud.tutorial_intent_hint.visible, "Клік готує Захист і прибирає обидві підказки")
+	await play_ui_turn(screen, ["strike", "strike"], &"tutorial.resolve")
+	check(screen.battle_prompt.visible and screen.displayed_roll != run.roll_id,
+		"Пояснення повторного кидка видно до руху кубика")
+	await capture_localized(screen, "repeatable-combat-roll")
+	await land(screen)
+	await play_ui_turn(screen, ["vow", "strike", "strike"], &"tutorial.resolve_vow")
+	if not await verify_and_claim_reward(screen, "guard-reward"):
+		return
 
-func verify_vow_preview(screen: RunScreen) -> void:
-	var hud = screen.hud
-	var fx = hud.tutorial_effects
-	check(fx.vow_source == 0 and fx.empowered_card == 1 and hud.arena.staged[0] in hud.tutorial_spotlight.targets,
-		"Обітниця й підсилений Удар одночасно видимі в підказці")
-	hud.arena.staged[1].pressed.emit()
-	check(not fx.visible and fx.empowered_card == -1, "Повернення атаки прибирає відблиск пари")
-	await wait_until(func(): return hud.deck_motion.active_returns.is_empty())
-	hud.hand.get_child(screen.run.battle.deck.hand.find("defend")).pressed.emit()
-	hud.hand.get_child(screen.run.battle.deck.hand.find("strike")).pressed.emit()
-	check(fx.vow_source == 0 and fx.empowered_card == 2 and fx.exchange.attacks[0].empower == 3,
-		"Проміжний Захист не перехоплює бонус Обітниці")
-	hud.arena.staged[1].pressed.emit()
-	check(fx.empowered_card == 1, "Після повернення Захисту відблиск рухається разом з Ударом")
+	Localization.apply_locale("en")
+	if not await visit_from_map(screen, DIARY, 5):
+		return
+	var diary_choices: VBoxContainer = hud.decision_popup.event_choices
+	if not check(run.current_room().id == TutorialRun.Lessons.DIARY
+		and hud.decision_popup.get_node("%EventFaces").visible and diary_choices.is_visible_in_tree()
+		and not hud.decision_popup.get_node("%EventComparison").visible and diary_choices.get_child_count() == 2
+		and get_viewport().gui_get_focus_owner() == null, "Щоденник першим показує дві дії й грані"):
+		return
+	var read_button: Button = diary_choices.get_child(0)
+	var leave_button: Button = diary_choices.get_child(1)
+	check(not read_button.disabled and not leave_button.disabled
+		and read_button.text.contains(ContentText.choice(TutorialRun.Lessons.DIARY, "read"))
+		and leave_button.text.contains(ContentText.choice(TutorialRun.Lessons.DIARY, "leave")),
+		"Щоденник можна прочитати або залишити без початкової Скверни")
+	await capture_localized(screen, "diary")
+	var before_reading := run.cards.count(RunChoices.CORRUPTION)
+	read_button.pressed.emit()
+	var diary := Registry.get_event(TutorialRun.Lessons.DIARY)
+	check(run.reward_source == "diary"
+		and run.cards.count(RunChoices.CORRUPTION) == before_reading + RunChoices.corruption(diary.choices.read.effects, run.difficulty),
+		"Прочитати застосовує наслідки Щоденника")
+	if not await verify_and_claim_reward(screen, "diary-reward"):
+		return
+	if not await visit_from_map(screen, OATH_HALL, 6):
+		return
+	var blight_before := run.cards.count("corruption")
+	check(hud.decision_popup.get_node("%EventComparison").is_visible_in_tree()
+		and hud.decision_popup.forced_event_ok.is_visible_in_tree()
+		and not hud.decision_popup.event_choices.visible, "Ризикована подія порівнює правила й дає підтвердження")
+	await capture_localized(screen, "oath-hall")
+	hud.decision_popup.forced_event_ok.pressed.emit()
+	check(map.visible and map.progress.text.contains("2/3") and run.cards.count("corruption") == blight_before + 1,
+		"Підтвердження Залу застосовує наслідки й показує 2/3")
+	if not await visit_from_map(screen, WHISPER, 3):
+		return
+	await capture_localized(screen, "whisper-intro")
+	await land(screen)
+	if not check(run.phase == Phase.MULLIGAN and run.battle.hp == 18 and run.battle.enemy.hp == 25
+		and run.hero.energy == 4, "Шепіт пропонує заміну з бонусом Залу Присяг"):
+		return
+	check(run.lessons.seen(run.lessons.WAVE_SYMBOL) and run.lessons.seen(run.lessons.LUNGE_SYMBOL)
+		and hud.tutorial_message.is_visible_in_tree(), "Заміна карт з’являється після обох пояснень Шепоту")
+	await capture_localized(screen, "mulligan")
+	hud.mulligan_confirm.pressed.emit()
+	await wait_until(func(): return not screen.resolving)
+	await capture_localized(screen, "whisper")
+	await play_ui_turn(screen, ["defend", "strike", "lunge"], &"tutorial.wave_end")
+	check(run.battle.turn_history.back().enemy_action_corruption_gained == 1,
+		"Частковий блок пропускає одну Скверну від Шепоту")
+	await land(screen)
+	await play_ui_turn(screen, ["strike", "strike"])
+	if not await verify_and_claim_reward(screen, "whisper-reward") or not await verify_revisit_ui(shell, screen):
+		return
+	click_at(map.buttons[ENTRANCE].get_global_rect().get_center())
+	click_at(map.confirm_button.get_global_rect().get_center())
+	check(run.is_complete() and hud.ending_start.visible and hud.ending_menu.visible
+		and hud.ending_story.text.split("\n").size() == 3
+		and get_viewport().gui_get_focus_owner() == null, "Фінал має три рядки й дві дії без початкового фокуса")
+	await capture_localized(screen, "complete")
+	hud.ending_start.pressed.emit()
+	check(shell.battle == null and shell.character_selection.visible and not shell.menu.visible,
+		"Почати гру відкриває штатний вибір персонажа")
 
-func verify_step_preview(screen: RunScreen) -> void:
+func verify_loss_screen(shell: Node) -> void:
+	if not check(shell.launch_tutorial(), "Новий сценарій відкривається для перевірки поразки"):
+		return
+	var screen: RunScreen = shell.battle
+	var run := screen.run
+	run.hero.hp = 2
+	screen._on_action("move", GUARD, run.revision)
+	screen._on_room_landed(run.roll_id)
+	screen.room_reveal.result_continue.pressed.emit()
+	await land(screen, false)
+	await play_ui_turn(screen, ["defend"])
+	check(run.phase == Phase.TUTORIAL_CONTINUE and not run.is_complete() and get_viewport().gui_get_focus_owner() == null
+		and screen.hud.ending_story.text.contains("5") and not screen.hud.ending_start.visible,
+		"Поразка пояснює частковий блок і лишає дію повтору без фокуса")
+	await capture_localized(screen, "retry")
+	screen.hud.ending_menu.pressed.emit()
+	check(run.phase == Phase.ROLL_INTENT and run.hero.hp == 2 and run.battle.hp == 18,
+		"Кнопка повтору відновлює початковий стан")
+
+func play_ui_turn(screen: RunScreen, ids: Array, end_hint := &"") -> void:
+	for id: String in ids:
+		var index := screen.run.battle.deck.hand.find(id)
+		if not check(index >= 0, "Доступна карта · " + id):
+			return
+		screen.hud.hand.get_child(index).pressed.emit()
+	if end_hint.is_empty():
+		await end_turn(screen)
+	else:
+		await verify_end_turn_hint(screen, end_hint)
+
+func verify_guard_hints(screen: RunScreen) -> void:
 	var hud = screen.hud
-	var fx = hud.tutorial_effects
-	var cards := screen.run.battle.deck
-	hud.hand.get_child(cards.hand.find("guarded_step")).pressed.emit()
-	check(fx.step_source == 1 and fx.exchange.step_energy == 1 and fx.stage == fx.Stage.PREVIEW
-		and fx.next_turn_values.is_visible_in_tree() and fx.next_turn_values.text.contains("Energy 4")
-		and hud.arena.staged[1] in hud.tutorial_spotlight.targets,
-		"Захист і Вартовий Крок дають один відблиск та 4 ЕН у прогнозі")
-	var attack_index := cards.hand.find("strike")
-	hud.hand.get_child(attack_index).pressed.emit()
-	check(fx.step_source == -1 and fx.exchange.step_energy == 0 and not fx.visible,
-		"Додавання атаки одразу гасить відблиск бонусу")
-	hud.arena.staged[2].pressed.emit()
-	check(fx.step_source == 1 and fx.exchange.step_energy == 1 and fx.visible,
-		"Повернення атаки відновлює відблиск енергії")
-	hud.arena.staged[1].pressed.emit()
-	check(fx.step_source == -1 and not fx.visible, "Повернення Кроку прибирає його ефект")
-	check(await wait_until(func(): return hud.deck_motion.active_returns.is_empty()),
-		"Карти повертаються в руку після перевірки Кроку")
+	var intent_hint: TutorialHintPanel = hud.tutorial_intent_hint
+	var hand_hint: TutorialHintPanel = hud.tutorial_hand_hint
+	check(intent_hint.is_visible_in_tree() and hand_hint.is_visible_in_tree()
+		and not hud.tutorial_message.visible, "Перший Захист має дві окремі підказки")
+	check(intent_hint.order_badge.is_visible_in_tree() and intent_hint.order_badge.text == "1"
+		and hand_hint.order_badge.is_visible_in_tree() and hand_hint.order_badge.text == "2",
+		"Нумерація веде від наміру до Захисту")
+	var intent_bounds: Rect2 = intent_hint.get_global_rect()
+	var hand_bounds: Rect2 = hand_hint.get_global_rect()
+	var forecast: Control = hud.get_node("TurnForecast")
+	check(intent_bounds.end.x < hud.intent_card.get_global_rect().position.x
+		and hand_bounds.end.y < forecast.get_global_rect().position.y
+		and not intent_bounds.intersects(hand_bounds)
+		and get_viewport().get_visible_rect().encloses(intent_bounds)
+		and get_viewport().get_visible_rect().encloses(hand_bounds),
+		"Підказки біля наміру й над рукою лишають карти і прогноз видимими")
+	for locale in ["en", "uk"]:
+		Localization.apply_locale(locale)
+		hud.relocalize_battle()
+		await get_tree().process_frame
+		check(intent_hint.info.text == Localization.text("tutorial.guard_intent")
+			and hand_hint.info.text == Localization.text("tutorial.guard"),
+			"Обидві підказки відповідають поточній мові · " + locale)
+		for label: Label in [intent_hint.info, hand_hint.info]:
+			check(label.get_line_count() * label.get_line_height() <= label.size.y,
+				"Текст повністю вміщується в підказці · " + locale)
+
+func verify_end_turn_hint(screen: RunScreen, expected: StringName) -> void:
+	var hud = screen.hud
+	var hint: TutorialHintPanel = hud.tutorial_end_turn_hint
+	var button: Button = hud.battle_actions.end_turn_button
+	var bounds := hint.get_global_rect()
+	var expanded := expected == &"tutorial.resolve_vow"
+	check(is_equal_approx(bounds.size.y, hint.expanded_bounds.size.y if expanded else hint.combat_bounds.size.y)
+		and (not expanded or bounds.size.y > hint.combat_bounds.size.y),
+		"Розмір підказки відповідає її вмісту · " + expected)
+	check(hud.tutorial_hint == expected and hint.is_visible_in_tree() and not hud.tutorial_message.visible
+		and hint.icon.is_visible_in_tree() and hint.icon.texture == button.icon,
+		"Підказка біля кнопки містить її пісочний годинник · " + expected)
+	check(bounds.end.x < button.get_global_rect().position.x
+		and not bounds.intersects(hud.turn_forecast.get_global_rect())
+		and get_viewport().get_visible_rect().encloses(bounds)
+		and button in hud.tutorial_spotlight.targets, "Підказка біля кнопки не перекриває прогноз · %s · %s / %s"
+		% [expected, bounds, hud.turn_forecast.get_global_rect()])
+	if expected == &"tutorial.resolve_vow":
+		check(hud.turn_forecast not in hud.tutorial_spotlight.targets, "Підказка порядку підсвічує карти")
+		for card: Button in hud.arena.staged:
+			check(card in hud.tutorial_spotlight.targets and card.get_node("PreparedOrder") in hud.tutorial_spotlight.targets,
+				"Підсвічені підготовлена карта та її порядковий номер")
+	else:
+		check(hud.turn_forecast in hud.tutorial_spotlight.targets, "Підказка прогнозу підсвічує прогноз")
+	var previous := TranslationServer.get_locale()
+	for locale in ["uk", "en"]:
+		Localization.apply_locale(locale)
+		hud.relocalize_battle()
+		await get_tree().process_frame
+		check(hint.info.text == Localization.text(expected)
+			and bounds.encloses(hint.info.get_global_rect())
+			and hint.info.get_line_count() * hint.info.get_line_height() <= hint.info.size.y,
+			"Локалізована підказка повністю вміщується · " + locale)
+	Localization.apply_locale(previous)
+	hud.relocalize_battle()
+	if expected == &"tutorial.resolve_vow":
+		check(await wait_until(func() -> bool: return hud.arena.arrivals.is_empty()),
+			"Підготовлені карти завершили переміщення")
+		await get_tree().process_frame
+	await capture_localized(screen, str(expected).get_slice(".", 1))
+	click_at(button.get_global_rect().get_center())
+	check(await wait_until(func() -> bool: return not screen.resolving), "Анімація обміну завершується")
+	check(not hint.visible, "Клік завершує хід і ховає підказку · " + expected)
+
+func verify_and_claim_reward(screen: RunScreen, capture_name: String) -> bool:
+	var run := screen.run
+	var popup = screen.hud.decision_popup
+	if not check(run.phase == Phase.REWARD and popup.visible
+		and not run.reward_ids.is_empty(), "Вікно показує доступну нагороду"):
+		return false
+	await capture_localized(screen, capture_name)
+	var first_card: Button = popup.rewards.get_child(0).get_child(0)
+	first_card.pressed.emit()
+	if not check(await wait_until(func() -> bool: return popup.reward_ok.is_visible_in_tree()),
+		"Розкрита нагорода показує опис і підтвердження"):
+		return false
+	await capture_localized(screen, capture_name + "-revealed")
+	popup.reward_ok.pressed.emit()
+	return check(screen.maze_map.visible and run.phase == Phase.EXPLORATION, "Нагорода повертає на карту")
 
 func visit_from_map(screen: RunScreen, id: String, face := 0, animate := false) -> bool:
 	await get_tree().process_frame
@@ -354,12 +307,16 @@ func visit_from_map(screen: RunScreen, id: String, face := 0, animate := false) 
 		"Перехід запускає кімнатний кидок · %s · %d" % [id, face]):
 		return false
 	if animate:
-		return check(await wait_until(func() -> bool: return screen.enemy_intro.visible or screen.run.phase != Phase.ROOM_REVEAL),
+		return check(await wait_until(func() -> bool: return screen.room_reveal.result_panel.visible or screen.run.phase != Phase.ROOM_REVEAL),
 			"Кубик фізично завершує кидок і підлітає до центру")
 	screen._on_room_landed(screen.run.roll_id)
+	if screen.room_reveal.result_panel.visible:
+		check(screen.room_reveal.get_node("%ResultText").text.contains("1–3"),
+			"Другий ворог підсумовує грані кімнатного кидка")
+		screen.room_reveal.result_continue.pressed.emit()
 	return true
 
-func verify_dice_lesson(screen: RunScreen) -> bool:
+func verify_dice_lesson(shell: Node, screen: RunScreen) -> bool:
 	await get_tree().process_frame
 	var map = screen.maze_map
 	var marker: Button = map.buttons[GUARD]
@@ -371,9 +328,8 @@ func verify_dice_lesson(screen: RunScreen) -> bool:
 	var body: Label = map.lesson_popup.get_node("%LessonBody")
 	check(map.lesson_popup.is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null
 		and screen.run.roll_id == token and screen.run.maze.current_id == ENTRANCE
-		and body.text.contains("ризикована подія") and body.text.contains("намір ворога")
-		and body.text.contains("під колоду") and body.get_visible_line_count() == body.get_line_count(),
-		"Перед першим кидком видно пояснення кімнатних і бойових кидків")
+		and body.text.contains("за дверима") and body.get_visible_line_count() == body.get_line_count(),
+		"Перед першим кидком видно коротке пояснення кімнатного кубика")
 	click_at(marker.get_global_rect().get_center(), true)
 	screen.refresh()
 	check(map.lesson_popup.visible and screen.run.roll_id == token,
@@ -395,49 +351,73 @@ func verify_dice_lesson(screen: RunScreen) -> bool:
 		"Підтвердження один раз запускає перехід і перший кидок"):
 		return false
 	screen._on_room_landed(screen.run.roll_id)
-	return true
+	var reveal := screen.room_reveal
+	check(reveal.result_panel.visible and screen.run.phase == Phase.ROOM_REVEAL
+		and reveal.get_node("%ResultText").text.contains("1")
+		and reveal.get_node("%OutcomeLegend").visible
+		and reveal.get_node("%OutcomeLegend").text == Localization.text("tutorial.die_outcomes")
+		and get_viewport().gui_get_focus_owner() == null,
+		"Результат першого кидка пояснює смужку й не забирає фокус")
+	shell.open_pause()
+	Localization.apply_locale("en")
+	reveal.result_continue.pressed.emit()
+	shell.resume_run()
+	await get_tree().process_frame
+	check(screen.run.roll_id == token + 1 and reveal.result_panel.visible
+		and reveal.get_node("%ResultText").text.contains("enemy")
+		and reveal.get_node("%OutcomeLegend").text.contains("possibilities"),
+		"Пауза й переклад зберігають очікуваний результат")
+	await capture_localized(screen, "room-result")
+	Localization.apply_locale("uk")
+	reveal.result_continue.pressed.emit()
+	return check(not reveal.result_panel.visible and screen.enemy_intro.visible,
+		"Підтвердження результату відкриває представлення Сторожа")
 
 func verify_revisit_ui(shell: Node, screen: RunScreen) -> bool:
 	await get_tree().process_frame
 	var map = screen.maze_map
 	var lesson: Control = map.lesson_popup
 	var body: Label = lesson.get_node("%LessonBody")
-	check(lesson.is_visible_in_tree() and map.progress.text.contains("3/3") and get_viewport().gui_get_focus_owner() == null
-		and body.text.contains("three new rooms") and body.text.contains("“?”") and body.text.contains("die roll")
-		and body.text.contains("1–3") and body.text.contains("4–5") and body.text.contains("6 —"),
-		"При 3/3 попап пояснює поріг, позначку і всі результати кидка")
-	var room_before: String = screen.run.maze.current_id
+	check(not lesson.visible and map.progress.text.contains("3/3")
+		and map.buttons[GUARD].get_node("Revisit").visible, "Позначка ? з’являється без автоматичного попапа")
+	check(map.buttons[WHISPER].get_node("CurrentPosition").visible
+		and not map.buttons[ENTRANCE].get_node("CurrentPosition").visible
+		and not map.get_node("%MapSignGuide").visible, "Жетон переходить до поточної кімнати, вступ приховано")
+	await capture_localized(screen, "revisit-map")
 	click_at(map.buttons[GUARD].get_global_rect().get_center())
-	check(screen.run.maze.current_id == room_before and lesson.visible,
-		"Натискання кімнати під попапом не запускає перехід")
+	click_at(map.confirm_button.get_global_rect().get_center())
+	await get_tree().process_frame
+	check(lesson.is_visible_in_tree() and screen.run.phase == Phase.EXPLORATION
+		and get_viewport().gui_get_focus_owner() == null and body.text.contains("anything changed"),
+		"При спробі увійти до ? з’являється коротке пояснення")
 	shell.open_pause()
 	Localization.apply_locale("uk")
 	shell.resume_run()
 	await get_tree().process_frame
-	check(lesson.is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null
-		and body.text.contains("три нові кімнати") and body.get_visible_line_count() == body.get_line_count(),
-		"Після паузи попап вміщує український текст і не призначає фокус")
+	check(lesson.visible and body.text.contains("останнього візиту"),
+		"Після паузи видно український текст про повторний візит")
 	await capture_localized(screen, "revisit-lesson")
 	Localization.apply_locale("en")
 	click_at(map.lesson_continue.get_global_rect().get_center())
-	screen.refresh()
-	check(not lesson.visible and get_viewport().gui_get_focus_owner() == null,
-		"Закриття попапа лишає фокус вільним")
-	check(map.buttons[GUARD].get_node("Revisit").visible
-		and map.detail.text.contains("4–5") and map.detail.get_visible_line_count() == map.detail.get_line_count(),
-		"Карта виділяє ? і вміщує пояснення повторного кидка")
-	await capture_localized(screen, "revisit-map")
-	if not await visit_from_map(screen, GUARD, 2, true):
+	var reveal := screen.room_reveal
+	if not check(await wait_until(func(): return reveal.result_panel.visible),
+		"Кубик повторного візиту завершив рух"):
 		return false
-	var board := screen.room_reveal.board as BoardView
-	var slot := screen.room_reveal.result_marker
-	check(screen.enemy_intro.visible and not screen.enemy_intro.auto_dismiss
-		and screen.enemy_intro.unchanged_room and board.die.visible
-		and board.die.face_normal(2).dot(board.camera.global_basis.z) > 0.75
-		and board.camera.unproject_position(board.die.global_position).distance_to(slot.get_global_transform_with_canvas().origin) < 0.5,
-		"Після руху видно грань 2 і попап порожньої кімнати")
+	var board := reveal.board as BoardView
+	var slot := reveal.revisit_result_marker
+	var die_position := board.camera.unproject_position(board.die.global_position)
+	var slot_position := slot.get_global_transform_with_canvas().origin
+	check(not screen.enemy_intro.visible and board.die.visible
+		and board.die.face_normal(2).dot(board.camera.global_basis.z) > 0.75,
+		"Після руху видно грань 2")
+	check(die_position.distance_to(slot_position) < 0.5,
+		"Кубик займає слот повернення · %s / %s" % [die_position, slot_position])
+	var panel := reveal.result_panel.get_global_rect()
+	check(not reveal.get_node("%OutcomeLegend").visible, "Знайома кімната зберігає компактний підпис")
+	check(panel.position.y > slot_position.y and get_viewport().get_visible_rect().encloses(panel),
+		"Панель повністю вміщується під кубиком · %s / %s" % [panel, slot_position])
 	await capture_localized(screen, "unchanged")
-	screen.enemy_intro.continue_button.pressed.emit()
+	reveal.result_continue.pressed.emit()
 	await get_tree().process_frame
 	return check(map.visible and not map.graph.has_marker_focus() and map.progress.text.contains("3/3")
 		and not lesson.visible and not map.buttons[GUARD].get_node("Revisit").visible,
@@ -445,6 +425,8 @@ func verify_revisit_ui(shell: Node, screen: RunScreen) -> bool:
 
 func capture_localized(screen: RunScreen, name: String) -> void:
 	if captures.is_empty() or DisplayServer.get_name() == "headless":
+		await get_tree().process_frame
+		check_popup_layout(screen, name)
 		return
 	var original := TranslationServer.get_locale()
 	for locale in ["uk", "en"]:
@@ -452,6 +434,7 @@ func capture_localized(screen: RunScreen, name: String) -> void:
 		screen.hud.relocalize_battle()
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
+		check_popup_layout(screen, name + " · " + locale)
 		var frame := get_viewport().get_texture().get_image()
 		var filename := "%s-%s.png" % [name, locale]
 		check(frame.save_png(captures.path_join(filename)) == OK, "Збережено кадр · " + filename)
@@ -459,18 +442,119 @@ func capture_localized(screen: RunScreen, name: String) -> void:
 	screen.hud.relocalize_battle()
 	await get_tree().process_frame
 
-func land(screen: RunScreen) -> void:
+func check_popup_layout(screen: RunScreen, caption: String) -> void:
+	var panel: Control
+	var labels: Array[Label] = []
+	if screen.maze_map.lesson_popup.is_visible_in_tree():
+		var lesson: Control = screen.maze_map.lesson_popup
+		panel = lesson.get_node("Center/Panel")
+		var body: Label = lesson.get_node("%LessonBody")
+		labels.assign([body])
+		var content_width := maxf(body.get_combined_minimum_size().x,
+			maxf(lesson.get_node("%LessonTitle").get_combined_minimum_size().x,
+			screen.maze_map.lesson_continue.get_combined_minimum_size().x))
+		check(body.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER and panel.size.x < content_width + 65.0,
+			"Рамка уроку відповідає відцентрованому напису · " + caption)
+	elif screen.room_reveal.result_panel.is_visible_in_tree():
+		panel = screen.room_reveal.result_panel
+		labels.assign([screen.room_reveal.get_node("%ResultText"), screen.room_reveal.get_node("%OutcomeLegend")])
+	elif screen.enemy_intro.is_visible_in_tree():
+		panel = screen.enemy_intro.panel
+		labels.assign([screen.enemy_intro.get_node("%Introduction"), screen.enemy_intro.get_node("%TutorialHint")])
+	elif screen.battle_prompt.is_visible_in_tree():
+		panel = screen.battle_prompt.get_node("Layout/Panel")
+		labels.assign([screen.battle_prompt.get_node("%Heading"), screen.battle_prompt.get_node("%Explanation")])
+	elif screen.hud.decision_popup.is_visible_in_tree():
+		var popup = screen.hud.decision_popup
+		panel = popup.panel
+		labels.assign([popup.event_tutorial_hint, popup.event_description, popup.get_node("%EventComparison"),
+			popup.forced_event_summary, popup.reward_hint, popup.reward_name, popup.reward_description])
+	elif screen.hud.demo_ending.is_visible_in_tree():
+		panel = screen.hud.demo_ending
+		labels.assign([screen.hud.ending_story])
+	if panel == null:
+		return
+	var bounds := panel.get_global_rect()
+	check(get_viewport().get_visible_rect().encloses(bounds)
+		and absf(bounds.get_center().x - get_viewport().get_visible_rect().get_center().x) <= 1.0,
+		"Попап повністю видно й відцентровано · " + caption)
+	for label in labels:
+		if label.is_visible_in_tree() and not label.text.is_empty():
+			check(bounds.encloses(label.get_global_rect())
+				and label.get_visible_line_count() == label.get_line_count(),
+				"У рамці видно весь текст · %s / %s" % [caption, label.name])
+
+func land(screen: RunScreen, record_frames := true) -> void:
+	if screen.battle_prompt.visible:
+		screen.battle_prompt.continue_button.pressed.emit()
 	if screen.enemy_intro.visible:
 		screen.enemy_intro.continue_button.pressed.emit()
 	screen._on_landed(screen.run.roll_id)
+	if screen.resolving or screen.battle_prompt.visible:
+		check(not action_hint_visible(screen), "Під час роздачі підказка дії прихована")
 	check(await wait_until(func() -> bool: return not screen.resolving), "Анімація роздачі завершується")
+	var run: TutorialRun = screen.run
+	var lessons := run.lessons
+	if run.is_guard_lesson() and run.battle.round_number == 1 and not lessons.seen(lessons.TURN_STAGES):
+		check(screen.battle_prompt.visible and screen.battle_prompt.current == lessons.TURN_STAGES,
+			"Перший хід починається з пояснення етапів")
+	for lesson in 5:
+		if not screen.battle_prompt.visible:
+			break
+		var key: StringName = screen.battle_prompt.current
+		check(not action_hint_visible(screen), "Підказка дії прихована під час пояснення · " + key)
+		if key == TutorialRun.Lessons.WAVE_SYMBOL:
+			check(not screen.run.is_guard_lesson(), "Хвиля пояснюється у бою із Шепотом")
+		if key in [TutorialRun.Lessons.FIRST_INTENT, TutorialRun.Lessons.SECOND_INTENT]:
+			var expected := ContentText.intent(screen.run.battle.enemy.id, screen.run.battle.intent_slot)
+			check(screen.battle_prompt.get_node("%Explanation").text.contains(expected)
+				and screen.hud.intent_card in screen.hud.tutorial_spotlight.targets
+				and screen.hud.tutorial_spotlight.targets.size() == 2,
+				"Результат називає намір і підсвічує карту та кубик")
+		var lesson_card: Control = screen.battle_prompt.get_node("%CardLesson")
+		if key == lessons.TURN_STAGES:
+			var heading: Label = screen.battle_prompt.get_node("%Heading")
+			var steps: Label = screen.battle_prompt.get_node("%Explanation")
+			check(not lesson_card.visible and heading.is_visible_in_tree() and steps.text.split("\n").size() == 3,
+				"Попап етапів містить три кроки перед розбором карт")
+		if lesson_card.visible:
+			await get_tree().process_frame
+			await get_tree().process_frame
+			check(get_viewport().get_visible_rect().encloses(lesson_card.get_global_rect()),
+				"Приклад карти вміщується на екрані · " + str(key))
+			for callout: Array in lesson_card.CALLOUTS[key]:
+				check(not lesson_card.get_node("Layout/" + callout[0]).text.is_empty()
+					and lesson_card.target_rect(callout[1]).has_area(),
+					"Виноска має текст і видиму ціль · %s / %s" % [key, callout[1]])
+			if key == TutorialRun.Lessons.FIRST_INTENT:
+				check(lesson_card.card.get_node("Name").text == ContentText.intent("enemy_rotting_guard", 0)
+					and not lesson_card.target_rect("0/icon").intersects(lesson_card.target_rect("0/number")),
+					"На Ударі Сторожа меч і число мають окремі цілі")
+			elif key == TutorialRun.Lessons.DEFEND_SYMBOL:
+				check(lesson_card.card.get_node("Badge/Cost").text == "1"
+					and lesson_card.card.get_node("Footer/Effects").get_child(0).get_node("Content/Metric/Value").text == "5",
+					"Збільшений Захист показує справжню ціну та блок")
+		if record_frames:
+			await capture_localized(screen, "battle-" + str(key))
+		screen.battle_prompt.continue_button.pressed.emit()
+		if key == lessons.TURN_STAGES:
+			check(screen.battle_prompt.visible and screen.battle_prompt.current == lessons.FIRST_INTENT
+				and lesson_card.visible and not action_hint_visible(screen),
+				"Розбір наміру відкривається одразу після етапів, а підказки дій лишаються прихованими")
+	check(not screen.battle_prompt.visible, "Бойові пояснення закриваються після підтверджень")
+
+func action_hint_visible(screen: RunScreen) -> bool:
+	var hud = screen.hud
+	return hud.tutorial_message.visible or hud.tutorial_intent_hint.visible or hud.tutorial_hand_hint.visible \
+		or hud.tutorial_end_turn_hint.visible or hud.message_stone.visible
 
 func end_turn(screen: RunScreen) -> void:
 	screen.hud.battle_actions.end_turn_button.pressed.emit()
 	check(await wait_until(func() -> bool: return not screen.resolving), "Анімація обміну завершується")
 
 func wait_until(predicate: Callable) -> bool:
-	var deadline := Time.get_ticks_msec() + 6000
+	var timeout_ms := 6000 if DisplayServer.get_name() == "headless" else 15000
+	var deadline := Time.get_ticks_msec() + timeout_ms
 	while not predicate.call() and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 	return predicate.call()

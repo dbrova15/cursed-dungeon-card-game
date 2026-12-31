@@ -65,6 +65,17 @@ func verify_map(locale: String, viewport_size: Vector2i) -> void:
 		"Розвіданий вхід зберігає власну позначку · " + locale)
 	check(map.heading.text == Localization.text("maze.title") and map.progress.text.contains("1/")
 		and map.get_node("%HeroHP").text.contains(str(run.hero.hp)), "Назва й стан героя беруться з забігу · " + locale)
+	check(not map.get_node("%LegendFirst").text.contains("━"),
+		"У легенді немає позначки смужки доступного переходу · " + locale)
+	var current_sign: Control = entrance_marker.get_node("CurrentPosition")
+	var legend_sign: Control = map.get_node("%LegendPosition")
+	check(current_sign.visible and current_sign.scene_file_path == legend_sign.scene_file_path
+		and current_sign.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"Поточна кімната й легенда використовують той самий жетон · " + locale)
+	var sign_rect := current_sign.get_global_rect()
+	check(canvas_rect.encloses(sign_rect) and sign_rect.end.y < entrance_marker.get_global_rect().position.y
+		and is_equal_approx(sign_rect.get_center().x, entrance_marker.get_global_rect().get_center().x),
+		"Жетон зі стрілкою повністю видно над кімнатою · " + locale)
 	await capture("entry-" + locale)
 	var revision := run.revision
 	await click(entrance_marker)
@@ -116,10 +127,20 @@ func verify_map(locale: String, viewport_size: Vector2i) -> void:
 	await capture("full-" + locale)
 	var version_before_zoom := run.revision
 	var old_zoom: float = map.graph.zoom
-	map.zoom_in()
+	var zoom_in: Button = map.get_node("%ZoomIn")
+	var zoom_out: Button = map.get_node("%ZoomOut")
+	var center: Button = map.get_node("%CenterMap")
+	check(zoom_in.get_node("Lens").increase and not zoom_out.get_node("Lens").increase
+		and zoom_in.text.is_empty() and zoom_out.text.is_empty()
+		and not zoom_in.accessibility_name.is_empty() and not zoom_out.accessibility_name.is_empty(),
+		"Кнопки масштабу мають лупи та доступні назви · " + locale)
+	check(center.text == ("До поточної позиції" if locale == "uk" else "Center on Current Position")
+		and not center.tooltip_text.is_empty(), "Назва й підказка описують центрування · " + locale)
+	await click(zoom_in)
 	check(map.graph.zoom > old_zoom and run.revision == version_before_zoom,
 		"Масштаб не змінює стан забігу · " + locale)
-	map.zoom_out()
+	await click(zoom_out)
+	check(is_equal_approx(map.graph.zoom, old_zoom), "Лупа з мінусом повертає масштаб · " + locale)
 	var before_pan: Vector2 = map.graph.pan
 	map.graph.pan_by(Vector2(72, 0))
 	if map.graph.pan.is_equal_approx(before_pan):

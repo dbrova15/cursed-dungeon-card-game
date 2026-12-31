@@ -2,10 +2,15 @@ extends Control
 
 signal completed
 
+const PopupTextFit := preload("res://game/ui/PopupTextFit.gd")
+
 @export var appearance_sounds: Dictionary[String, AudioStream]
 @export var appearance_volume_offsets: Dictionary[String, float]
 @export var room_result_minimum_size := Vector2(560.0, 196.0)
 @export var room_result_illustration: Texture2D
+@export_group("Tutorial Layout")
+@export var tutorial_portrait_size := Vector2(208, 224)
+@export_range(250, 480, 1, "suffix:px") var tutorial_text_width := 342.0
 
 @onready var panel: PanelContainer = $Center/Panel
 @onready var intro_minimum_size := panel.custom_minimum_size
@@ -20,11 +25,14 @@ var show_tutorial_hint := false
 var priest_transition := false
 var enemy_arrived_on_revisit := false
 var unchanged_room := false
+var auto_focus := true
+var compact_layout := false
 
 func present(id: String, portrait: Texture2D, advance_automatically := true, tutorial := false,
-		arrived_on_revisit := false) -> void:
+		arrived_on_revisit := false, focus_initially := true) -> void:
 	enemy_id = id
 	auto_dismiss = advance_automatically
+	auto_focus = focus_initially
 	show_tutorial_hint = tutorial
 	priest_transition = false
 	unchanged_room = false
@@ -40,6 +48,7 @@ func present(id: String, portrait: Texture2D, advance_automatically := true, tut
 		timer.stop()
 
 func present_priest_transition(portrait: Texture2D) -> void:
+	auto_focus = true
 	priest_transition = true
 	unchanged_room = false
 	enemy_arrived_on_revisit = false
@@ -50,6 +59,7 @@ func present_priest_transition(portrait: Texture2D) -> void:
 	show_popup(portrait)
 
 func present_unchanged_room() -> void:
+	auto_focus = true
 	unchanged_room = true
 	enemy_arrived_on_revisit = false
 	auto_dismiss = false
@@ -64,12 +74,20 @@ func show_popup(portrait: Texture2D) -> void:
 	panel.custom_minimum_size = room_result_minimum_size if text_only else intro_minimum_size
 	%Portrait.texture = portrait
 	%Portrait.visible = not text_only
+	if compact_layout:
+		panel.custom_minimum_size = Vector2.ZERO
+		%Portrait.custom_minimum_size = tutorial_portrait_size
+		$Center/Panel/Insets/Body/Details.alignment = BoxContainer.ALIGNMENT_CENTER
+		%EnemyName.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		%Introduction.size_flags_vertical = Control.SIZE_FILL
+		%TutorialHint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	localize()
 	show()
 	reset_focus.call_deferred()
 
 func reset_focus() -> void:
-	if is_visible_in_tree() and not get_tree().paused:
+	if auto_focus and is_visible_in_tree() and not get_tree().paused:
 		continue_button.grab_focus()
 
 func _notification(what: int) -> void:
@@ -96,6 +114,11 @@ func localize() -> void:
 	if show_tutorial_hint:
 		%TutorialHint.text = Localization.text("tutorial.enemy_intro")
 	continue_button.text = Localization.text("enemy_intro.continue")
+	if compact_layout:
+		PopupTextFit.fit(%EnemyName, tutorial_text_width)
+		PopupTextFit.fit(%Introduction, tutorial_text_width)
+		if show_tutorial_hint:
+			PopupTextFit.fit(%TutorialHint, tutorial_text_width)
 
 func _on_display_timeout() -> void:
 	if auto_dismiss and not sound.playing:

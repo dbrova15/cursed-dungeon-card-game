@@ -187,6 +187,7 @@ func install_battle(next: RunScreen) -> void:
 	battle = next
 	battle.start_history()
 	battle.main_menu_requested.connect(return_to_menu)
+	battle.start_game_requested.connect(start_game_after_tutorial)
 	battle.pause_slot_changed.connect(pause_access.bind_slot)
 	menu.hide()
 	close_pause_layer()
@@ -229,6 +230,10 @@ func remove_battle(reason := "closed") -> void:
 		remove_child(battle)
 		battle.queue_free()
 		battle = null
+
+func start_game_after_tutorial() -> void:
+	return_to_menu()
+	open_character_selection()
 
 func remember_battle_focus(receiving: Control) -> void:
 	if battle != null and not pause_menu.visible and battle.is_ancestor_of(receiving):

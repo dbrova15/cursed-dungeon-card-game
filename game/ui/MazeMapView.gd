@@ -12,7 +12,6 @@ const MARKERS := {"entrance": "⌂", "enemy": "×", "event": "◆", "risky_event
 @export_range(0.5, 1.0, 0.05) var minimum_zoom := 0.65
 @export_range(1.0, 3.0, 0.05) var maximum_zoom := 1.8
 @export var passage_color := Color("#aa9b79")
-@export var current_color := Color("#f8d78b")
 @export var selection_color := Color("#e5dbb5")
 
 @onready var graph: Control = $Graph
@@ -97,6 +96,7 @@ func paint_marker(marker: Button, entry: Dictionary) -> void:
 	portrait.visible = picture != null
 	portrait.get_node("DefeatedShade").visible = entry.get("resolved", false) and not enemy_id.is_empty()
 	marker.get_node("Nervat").visible = not entry.visited and not entry.boss_hint
+	marker.get_node("CurrentPosition").visible = entry.id == projection.current_id
 	marker.get_node("Completed").visible = entry.get("resolved", false) and entry.get("kind") != "entrance"
 	marker.get_node("Revisit").visible = entry.get("revisit_due", false)
 	var kind: String = entry.get("kind", "")
@@ -114,16 +114,10 @@ func draw_graph() -> void:
 		if edge in _new_edges:
 			color.a *= _edge_alpha
 		graph.draw_line(first.position + first.size / 2, second.position + second.size / 2, color, 3.0, true)
-	for entry: Dictionary in projection.get("nodes", []):
-		var marker: Button = buttons[entry.id]
-		var region := Rect2(marker.position, marker.size)
-		if entry.accessible:
-			var start := region.position + Vector2(marker_size * 0.25, marker_size + 6)
-			graph.draw_line(start, start + Vector2(marker_size * 0.5, 0), current_color, 3.0, true)
-		if entry.id == projection.current_id:
-			graph.draw_rect(region.grow(5), current_color, false, 2.4)
-		if entry.id == selected_id:
-			graph.draw_rect(region.grow(9), selection_color, false, 1.6)
+	var selection := buttons.get(selected_id) as Button
+	if selection != null:
+		var region := Rect2(selection.position, selection.size)
+		graph.draw_rect(region.grow(9), selection_color, false, 1.6)
 
 func fade_edges(alpha: float) -> void:
 	_edge_alpha = alpha
@@ -152,7 +146,11 @@ func reveal_marker(id: String) -> void:
 		return
 	var position_in_view := graph.position + (marker.position + marker.size / 2) * zoom
 	var inset := Vector2.ONE * marker_size * zoom * 0.65
-	var clamped := position_in_view.clamp(inset.min(size / 2), (size - inset).max(size / 2))
+	var leading_inset := inset
+	if id == projection.current_id:
+		var badge: Control = marker.get_node("CurrentPosition")
+		leading_inset.y = maxf(inset.y, (marker.size.y / 2.0 - badge.position.y) * zoom)
+	var clamped := position_in_view.clamp(leading_inset.min(size / 2), (size - inset).max(size / 2))
 	pan += clamped - position_in_view
 	apply_transform()
 
@@ -162,10 +160,12 @@ func change_zoom(factor: float) -> void:
 func fit_known_rooms() -> void:
 	if buttons.is_empty() or size.x <= marker_size or size.y <= marker_size:
 		return
-	var cells := known_bounds()
-	var extent := cells.size + Vector2.ONE * (marker_size + 32.0)
-	zoom = clampf(minf(size.x / extent.x, size.y / extent.y), minimum_zoom, 1.0)
-	pan = -cells.get_center() * zoom
+	var current: Button = buttons[projection.current_id]
+	var badge: Control = current.get_node("CurrentPosition")
+	var cells := known_bounds().grow(marker_size / 2.0)
+	var bounds := cells.expand(current.position + badge.position).grow(16.0)
+	zoom = clampf(minf(size.x / bounds.size.x, size.y / bounds.size.y), minimum_zoom, 1.0)
+	pan = -bounds.get_center() * zoom
 	apply_transform()
 
 func known_bounds() -> Rect2:

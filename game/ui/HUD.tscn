@@ -36,7 +36,7 @@
 
 [ext_resource type="PackedScene" path="res://game/ui/HeroEffectsView.tscn" id="hero_effects"]
 [ext_resource type="Script" path="res://game/ui/TutorialSpotlight.gd" id="tutorial_spotlight"]
-[ext_resource type="Script" path="res://game/ui/TutorialHintPanel.gd" id="tutorial_hint_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/TutorialHintPanel.tscn" id="tutorial_hint_panel"]
 [ext_resource type="Shader" path="res://game/ui/TutorialSpotlight.gdshader" id="tutorial_spotlight_shader"]
 [ext_resource type="Script" path="res://game/ui/MazeSideSlots.gd" id="maze_side_slots"]
 [ext_resource type="Script" path="res://game/ui/MazeRoomPanel.gd" id="maze_room"]
@@ -419,6 +419,13 @@ position = Vector2(44, 240)
 [node name="DieResult" type="Marker2D" parent="MazeSideSlots"]
 position = Vector2(102, 470.54)
 
+[node name="LessonFocus" type="Control" parent="MazeSideSlots/DieResult"]
+offset_left = -43.0
+offset_top = -43.0
+offset_right = 43.0
+offset_bottom = 43.0
+mouse_filter = 2
+
 [node name="MazeRoomPanel" type="PanelContainer" parent="."]
 visible = false
 offset_left = 1096.0
@@ -520,6 +527,15 @@ offset_bottom = 491.0
 focus_neighbor_top = NodePath("../TopStrip/Content/JournalToggle")
 focus_mode = 2
 mouse_filter = 1
+
+[node name="TutorialHintBounds" type="Control" parent="Intent"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -248.0
+offset_top = -43.0
+offset_right = -16.0
+offset_bottom = 43.0
+mouse_filter = 2
 
 [node name="HearthBackdrop" type="CanvasLayer" parent="."]
 layer = -1
@@ -654,6 +670,28 @@ offset_left = 1069.5
 offset_top = 617.0
 offset_right = 1252.5
 offset_bottom = 718.0
+
+[node name="TutorialEndTurnHintBounds" type="Control" parent="BattleActions"]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -309.0
+offset_top = -143.0
+offset_right = -112.0
+offset_bottom = -10.0
+mouse_filter = 2
+
+[node name="TutorialVowEndHintBounds" type="Control" parent="BattleActions"]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -284.0
+offset_top = -255.0
+offset_right = -112.0
+offset_bottom = -10.0
+mouse_filter = 2
 
 [node name="MulliganAction" type="Control" parent="."]
 visible = false
@@ -868,6 +906,13 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 15
 
+[node name="TutorialHandHintBounds" type="Control" parent="."]
+offset_left = 345.0
+offset_top = 357.0
+offset_right = 630.0
+offset_bottom = 432.0
+mouse_filter = 2
+
 [node name="ArenaPlay" type="Control" parent="." node_paths=PackedStringArray("discard_target", "card_play", "sword_swing")]
 offset_left = 421.0
 offset_top = 224.0
@@ -990,26 +1035,20 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("tutorial_spotlight")
 
-[node name="Hint" type="Panel" parent="TutorialLayer" node_paths=PackedStringArray("combat_bounds")]
-visible = false
-mouse_filter = 2
-theme = ExtResource("theme")
-script = ExtResource("tutorial_hint_panel")
+[node name="Hint" parent="TutorialLayer" node_paths=PackedStringArray("combat_bounds") instance=ExtResource("tutorial_hint_panel")]
 combat_bounds = NodePath("../../MessageStone")
 
-[node name="Info" type="Label" parent="TutorialLayer/Hint"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 3.0
-offset_right = -12.0
-offset_bottom = -3.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 17
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
+[node name="IntentHint" parent="TutorialLayer" node_paths=PackedStringArray("combat_bounds") instance=ExtResource("tutorial_hint_panel")]
+combat_bounds = NodePath("../../Intent/TutorialHintBounds")
+reading_order = 1
+
+[node name="HandHint" parent="TutorialLayer" node_paths=PackedStringArray("combat_bounds") instance=ExtResource("tutorial_hint_panel")]
+combat_bounds = NodePath("../../TutorialHandHintBounds")
+reading_order = 2
+
+[node name="EndTurnHint" parent="TutorialLayer" node_paths=PackedStringArray("combat_bounds", "expanded_bounds") instance=ExtResource("tutorial_hint_panel")]
+combat_bounds = NodePath("../../BattleActions/TutorialEndTurnHintBounds")
+expanded_bounds = NodePath("../../BattleActions/TutorialVowEndHintBounds")
 
 [node name="EndingCenter" type="CenterContainer" parent="."]
 anchor_right = 1.0
@@ -1059,6 +1098,14 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="StartGame" type="Button" parent="EndingCenter/DemoEnding/Insets/Text"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(230, 44)
+size_flags_horizontal = 4
+theme_type_variation = &"BattleAction"
 
 [node name="MainMenu" type="Button" parent="EndingCenter/DemoEnding/Insets/Text"]
 layout_mode = 2
@@ -1144,6 +1191,7 @@ autowrap_mode = 3
 [connection signal="settled" from="ArenaPlay" to="BattleConclusionEffects" method="clear"]
 [connection signal="pressed" from="MulliganAction/Confirm" to="." method="confirm_mulligan"]
 [connection signal="pressed" from="EndingCenter/DemoEnding/Insets/Text/MainMenu" to="." method="return_from_ending"]
+[connection signal="pressed" from="EndingCenter/DemoEnding/Insets/Text/StartGame" to="." method="start_from_ending"]
 [connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Stay" to="ChoicesStone" method="choose" binds=["cancel"]]
 [connection signal="pressed" from="ChoicesStone/Insets/Row/Choices/Flee" to="ChoicesStone" method="choose" binds=["flee"]]
 [connection signal="timeout" from="ArenaNoticeTimer" to="." method="refresh_arena_message"]

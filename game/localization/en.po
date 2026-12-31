@@ -576,7 +576,7 @@ msgid "help.card_marks.link"
 msgstr "Card Symbols"
 
 msgid "help.card_marks.body"
-msgstr "A [color=#{hero_color}]blue icon[/color] marks an effect on the hero.\nA [color=#{enemy_color}]copper icon[/color] marks an effect on the enemy. + and − show changes. The line separates effects.\n\nSword — damage, shield — block, pale diamond — energy, arrow — carried block. Flame — Blight, heart — HP, cross — healing, card stack — draw or removal. A curved arrow by card draw means the start of the next turn.\n{clock} — delay, recurring effect, or preparation. {conditional} — a conditional effect. The card tooltip explains the condition. {clock}{conditional} — both. {protected} by the Priest — protection or temporary immunity.\n\n“On HP loss” means the hit takes at least 1 HP after block. On Piercing Strike, +25% boosts the hero’s later attacks. On Injuring Strike, −20% reduces the damage the enemy deals. HP ×2 means two separate HP losses. × with “Preparation” cancels the enemy’s preparation. The base intent still resolves.\nOn Forbidden Ritual, the heart shows the HP cost and the flame marked “from deck” shows how many Blight cards are removed. “Pick a card” prompts you to choose a card to remove.\n\nOn enemy intents, a gold ↑ next to damage means the number already includes the increase. The intent tooltip explains why. A gold + value in a prepared attack’s forecast shows its total active bonuses from Vow, Lunge, and Oath Strike. The attack tooltip lists each bonus separately. The curved arrow marks the next turn. An arrow with a sword means the enemy’s next attack, and an arrow with 1 means its first hit. A cracked shield means “on HP loss.” Two swords show separate hits in order. For other double attacks, 2× indicates two hits that deal the same damage. The shield with ½ beneath the second sword means the hero’s remaining block is halved and rounded down before that hit. A clock with a number gives the duration in exchanges. ×2 by HP loss means two ticks. On Dark Ritual, rot triggers after the enemy’s next attack. On Touch of Darkness, it starts with the next exchange."
+msgstr "A [color=#{hero_color}]blue icon[/color] marks an effect on the hero.\nA [color=#{enemy_color}]copper icon[/color] marks an effect on the enemy. + and − show changes. The line separates effects.\n\nSword — damage, shield — block, diamond with lightning — energy, arrow — carried block. Flame — Blight, heart — HP, cross — healing, card stack — draw or removal. A curved arrow by card draw means the start of the next turn.\n{next_turn} — a next-turn effect. {clock} — status duration. {conditional} — a conditional effect. The card tooltip explains the condition. {next_turn}{conditional} — a conditional next-turn effect. {protected} by the Priest — protection or temporary immunity.\n\n“On HP loss” means the hit takes at least 1 HP after block. On Piercing Strike, +25% boosts the hero’s later attacks. On Injuring Strike, −20% reduces the damage the enemy deals. HP ×2 means two separate HP losses. × with “Preparation” cancels the enemy’s preparation. The base intent still resolves.\nOn Forbidden Ritual, the heart shows the HP cost and the flame marked “from deck” shows how many Blight cards are removed. “Pick a card” prompts you to choose a card to remove.\n\nOn enemy intents, a gold ↑ next to damage means the number already includes the increase. The intent tooltip explains why. A gold + value in a prepared attack’s forecast shows its total active bonuses from Vow, Lunge, and Oath Strike. The attack tooltip lists each bonus separately. The curved arrow marks the next turn. An arrow with a sword means the enemy’s next attack, and an arrow with 1 means its first hit. A cracked shield means “on HP loss.” Two swords show separate hits in order. For other double attacks, 2× indicates two hits that deal the same damage. The shield with ½ beneath the second sword means the hero’s remaining block is halved and rounded down before that hit. A clock with a number gives the duration in exchanges. ×2 by HP loss means two ticks. On Dark Ritual, rot triggers after the enemy’s next attack. On Touch of Darkness, it starts with the next exchange."
 
 msgid "help.hud.body"
 msgstr "Hover over a card to read its full effect. Details by HP and in the forecast explain statuses, preparation, ticks, and future block. Open Journal to review the current battle.\n\nOn a gamepad, move focus with the D-pad or left stick. A (×) confirms, B (○) goes back, and X (□) shows details for the focused card or action. Menu (Options) opens the pause menu. To prepare or return a card, focus it and press A (×)."
@@ -2124,74 +2124,47 @@ msgstr "Tutorial"
 
 msgid "tutorial.opening"
 msgid_plural "tutorial.opening.plural"
-msgstr[0] "The die picked the Guard’s intent. Swap one regular card for free or keep your hand."
-msgstr[1] "The die picked the Guard’s intent. Swap up to {count} regular cards for free or keep your hand."
+msgstr[0] "Keep your hand or swap up to {count} regular cards for free. Each extra swap costs {hp} health."
+msgstr[1] "Keep your hand or swap up to {count} regular cards for free. Each extra swap costs {hp} health."
 
 msgid "tutorial.guard"
-msgstr "Check the Guard’s intent. Prepare the highlighted card to block some of the damage."
+msgstr "Put the highlighted Guard card in the preparation area. It absorbs some of the damage."
+
+msgid "tutorial.guard_intent"
+msgstr "Rotting Guard plans this attack. The number by the sword shows damage."
 
 msgid "tutorial.attack"
-msgstr "Now prepare an attack. The forecast below the arena shows how much HP you and the enemy will lose."
+msgstr "Prepare Strike."
 
 msgid "tutorial.resolve"
-msgstr "Check the forecast and select End Turn to play your prepared cards."
-
-msgid "tutorial.resolve_third"
-msgstr "You have 1 energy left. You can prepare a third card, or check the forecast and end your turn."
+msgstr "Check the forecast. End Turn plays your cards."
 
 msgid "tutorial.vow"
-msgstr "Vow gives 3 block and adds 3 damage to the first attack card prepared after it. Prepare Vow."
+msgstr "Prepare Vow before an attack to add 3 damage."
 
-msgid "tutorial.vow_attack"
-msgstr "Prepare an attack after Vow. Its bonus will appear in gold below the attack card."
-
-msgid "tutorial.vow_bonus"
-msgstr "The gold number includes Vow’s +3. Battle Stance leaves 6 block and prepares +4 for the Guard’s next attack."
-
-msgid "tutorial.reorder"
-msgstr "To give the attack +3 damage, return it to your hand and prepare it after Vow."
-
-msgid "tutorial.prepared_block"
-msgstr "The Guard has 6 block and a prepared +4 damage bonus. Play Lunge first: it deals 8 damage against block."
-
-msgid "tutorial.disrupt"
-msgstr "Break the Swing cancels the prepared +4 even through block. The Guard still makes its basic attack."
-
-msgid "tutorial.disrupted"
-msgstr "The forecast shows Disruption. The Guard deals 7 instead of 11 damage before your block. End your turn."
-
-msgid "tutorial.guard_complete"
-msgstr "Guard lesson complete"
-
-msgid "tutorial.guard_summary"
-msgstr "Block absorbs damage. Card order determines which attack gains the Vow bonus.\n\nExplore three rooms and return to the entrance. Either new passage is open to you."
-
-msgid "tutorial.stream_choice"
-msgstr "Tip: Water restores missing HP. Drinking adds Blight even at full health. Going around has no effect."
+msgid "tutorial.oath_hall_choice"
+msgstr "You rolled a {face}. Risky events have a fixed action and outcome."
 
 msgid "tutorial.enemy_intro"
-msgstr "Tip: This is your opponent. The die determines the enemy’s intent for the first turn."
-
-msgid "tutorial.menu_hint"
-msgstr "Return to the main menu to start the main game."
+msgstr "Now the die decides what the enemy will do this turn."
 
 msgid "tutorial.next"
 msgstr "Continue"
-
-msgid "tutorial.to_map"
-msgstr "Back to map"
 
 msgid "tutorial.maze_title"
 msgstr "Training Maze"
 
 msgid "tutorial.maze_enter"
-msgstr "The frame marks your position. The sign of Nervat marks an unexplored room. Select it and choose Enter."
+msgstr "Explore three rooms and return to the entrance. The helmet and arrow mark your position."
+
+msgid "tutorial.maze_nervat"
+msgstr "Nervat’s sign marks an unexplored room."
 
 msgid "tutorial.dice_lesson_title"
 msgstr "How the die works"
 
 msgid "tutorial.dice_lesson_body"
-msgstr "When you first enter a regular unexplored room, the die reveals what awaits. On 1–3, you meet an enemy. On 4–5, you find an event. On 6, you find a risky event. Returning to a room marked “?” also triggers a roll to check for changes.\n\nIn a regular event, you choose from the available actions. In a risky event, the action is predetermined. The game shows its consequences before you confirm.\n\nAt the start of each combat turn, the die determines the enemy’s intent. Faces 1–5 correspond to five different intents, and a 6 is rerolled. You can see the intent before preparing your cards.\n\nRoom rolls appear on the room reveal screen. In combat, the die moves below your deck. The tutorial uses preset rolls."
+msgstr "The die decides what awaits behind the door."
 
 msgid "tutorial.dice_lesson_enter"
 msgstr "Enter the room"
@@ -2203,10 +2176,10 @@ msgid "tutorial.maze_fork"
 msgstr "Two new passages lead right and down. Both are open. Underlined rooms are within reach. You can also go back."
 
 msgid "tutorial.maze_explore"
-msgstr "A check mark means you’ve finished a room. Move through neighboring rooms to explore the rest. Return to the entrance once you’ve explored all three."
+msgstr "Choose a nearby unexplored room. Its contents are revealed when you enter."
 
 msgid "tutorial.maze_early"
-msgstr "Nothing has changed here yet. A regular room gets a “?” when you complete three new rooms since your last visit. Keep exploring."
+msgstr "Nothing has changed here. You can explore another passage."
 
 msgid "tutorial.maze_incomplete"
 msgstr "You’re back at the entrance. Rooms left to explore: {left}. Go through the Guard’s room to reach the fork."
@@ -2218,34 +2191,22 @@ msgid "tutorial.maze_exit"
 msgstr "Nothing has changed here. Go to the entrance to finish the tutorial."
 
 msgid "tutorial.maze_revisit"
-msgstr "Head back to the entrance. “?” means you’ve completed three new rooms since your last visit. On return, 1–3 means no change, 4–5 brings an enemy, and 6 can trigger a fitting event."
+msgstr "Return to the room marked “?” to see whether anything changed."
 
 msgid "tutorial.revisit_lesson_title"
 msgstr "What changed in the room?"
 
 msgid "tutorial.revisit_lesson_body"
-msgstr "Once you complete three new rooms after your last visit to a regular explored room, things there may have changed. Look for a “?” in the corner of its thumbnail on the map.\n\nTo check a marked room, enter it again. A die roll determines what happened.\n\n1–3 — nothing changed.\n4–5 — an enemy entered the room.\n6 — an event fitting the room may occur."
+msgstr "The die shows whether anything changed since your last visit."
 
 msgid "tutorial.maze_distant"
 msgstr "Move one passage at a time"
 
-msgid "tutorial.wave_complete"
-msgstr "Blight lesson complete"
-
 msgid "tutorial.maze_complete"
-msgstr "You explored all three rooms and made it back to the entrance. In a regular maze, your goal is to find and defeat the boss."
+msgstr "The die decides what happens.\nCards decide how you respond.\nFind the boss and a recovery room (+)."
 
-msgid "tutorial.wave"
-msgstr "Prepare Guard and end your turn. It blocks 5 of 9 damage. The remaining damage from Rot Wave adds Blight."
-
-msgid "tutorial.wave_blight"
-msgstr "Blight already takes up a slot in your hand. Prepare Guard and end your turn. Unblocked damage from Rot Wave adds another Blight card."
-
-msgid "tutorial.blight_hand"
-msgstr "Blight in your hand"
-
-msgid "tutorial.blight_hand_explanation"
-msgstr "Rot Wave added a Blight card to your deck. When drawn, Blight takes up a slot and can’t be played. Only four of the five cards in this hand are playable."
+msgid "tutorial.start_game"
+msgstr "Start Game"
 
 msgid "tutorial.complete"
 msgstr "Tutorial complete"
@@ -2268,14 +2229,17 @@ msgstr "Room"
 msgid "dungeon_map.legend"
 msgstr "Map legend"
 
+msgid "dungeon_map.legend_current"
+msgstr "Your position"
+
 msgid "dungeon_map.legend_first"
-msgstr "□  Your position\n▣  Selected room\n━  Reachable room\n✓  Completed\n?  May have changed"
+msgstr "▣  Selected room\n✓  Completed\n?  May have changed"
 
 msgid "dungeon_map.legend_second"
 msgstr "⌂  Entrance\n✦  Boss\n+  Recovery"
 
 msgid "dungeon_map.center"
-msgstr "Center on hero"
+msgstr "Center on Current Position"
 
 msgid "dungeon_map.zoom_in"
 msgstr "Zoom in"
@@ -2393,3 +2357,126 @@ msgstr "Room reveal"
 
 msgid "maze.loss_progress"
 msgstr "Rooms visited: {visited}. Completed: {resolved}."
+
+msgid "tutorial.regular_event_choice"
+msgstr "You rolled a {face}: a regular event. You choose what to do."
+
+msgid "tutorial.event_compare"
+msgstr "On a 4 or 5, like with the Diary, you choose. Here, OK applies the effects shown."
+
+msgid "tutorial.die_enemy"
+msgstr "You rolled a {face}: there’s an enemy in the room."
+
+msgid "tutorial.die_enemy_again"
+msgstr "You rolled a {face}: another enemy. In a new room, 1–3 means an enemy."
+
+msgid "tutorial.die_revisit"
+msgstr "You rolled a {face}: nothing has changed."
+
+msgid "tutorial.die_unchanged"
+msgstr "No change"
+
+msgid "tutorial.die_enemy_label"
+msgstr "Enemy"
+
+msgid "tutorial.retry_battle"
+msgstr "Retry battle"
+
+msgid "tutorial.loss_periodic"
+msgstr "Rot took your last {hp} health at the end of the turn."
+
+msgid "tutorial.loss_block"
+msgstr "Block absorbed {block} damage from {action}. The rest was enough to defeat you."
+
+msgid "tutorial.loss_hit"
+msgstr "{action} took your last {hp} health."
+
+msgid "tutorial.first_reward"
+msgstr "Victory earns you one reward. Choose a reward card."
+
+msgid "tutorial.combat_repeat"
+msgstr "Roll each turn. Faces 1–5 map to five enemy actions. A 6 is rerolled."
+
+msgid "tutorial.turn_stages_title"
+msgstr "Turn phases"
+
+msgid "tutorial.turn_stages"
+msgstr "1. The enemy shows its intent card.\n2. Spend energy to prepare up to three cards this turn.\n3. You both play the cards you prepared."
+
+msgid "tutorial.combat_first_result"
+msgstr "You rolled a {face}: {intent}."
+
+msgid "tutorial.combat_second_result"
+msgstr "You rolled a {face}: {intent}. The Guard won’t attack this turn."
+
+msgid "tutorial.symbol_strike"
+msgstr "For details, hover over a card or focus it and press X on your controller."
+
+msgid "tutorial.attack_again"
+msgstr "Spend your remaining energy on another Strike."
+
+msgid "tutorial.wave_in_hand"
+msgstr "Blight takes up a card slot in your hand."
+
+msgid "tutorial.wave_not_in_hand"
+msgstr "There’s no Blight in this hand."
+
+msgid "tutorial.wave_defend"
+msgstr "Prepare Guard against Rot Wave."
+
+msgid "tutorial.wave_extra_defend"
+msgstr "Prepare another Guard. Your first block isn’t enough to survive the hit."
+
+msgid "tutorial.wave_end"
+msgstr "Check the Rot Wave forecast. Select End Turn."
+
+msgid "tutorial.attack_after_vow"
+msgstr "Prepare Strike. If Vow comes first, Strike gains 3 damage."
+
+msgid "tutorial.attack_after_vow_again"
+msgstr "A second Strike adds damage without the Vow bonus."
+
+msgid "tutorial.resolve_vow"
+msgstr "Check card order. Vow adds 3 damage when played before an attack.\nIf the order is right, select End Turn."
+
+msgid "dungeon_map.center_hint"
+msgstr "Center the map on the room you are in."
+
+msgid "tutorial.die_outcomes"
+msgstr "A room roll can have different results. Here are the possibilities."
+
+msgid "tutorial.callout_title"
+msgstr "Card name."
+
+msgid "tutorial.callout_sword"
+msgstr "The sword means damage."
+
+msgid "tutorial.callout_damage"
+msgstr "This number shows how much damage the card deals."
+
+msgid "tutorial.callout_cost"
+msgstr "The lightning diamond shows how much energy the card costs."
+
+msgid "tutorial.callout_shield"
+msgstr "The shield means block. Block absorbs damage."
+
+msgid "tutorial.callout_block"
+msgstr "This number shows how much block the card gives."
+
+msgid "tutorial.callout_enemy_block"
+msgstr "The copper shield shows enemy block. Blue signs apply to you."
+
+msgid "tutorial.callout_stance_arrow"
+msgstr "An arrow means next turn. Here it marks a bonus to the Guard’s next attack."
+
+msgid "tutorial.callout_vow"
+msgstr "This bonus adds 3 damage to your next attack this turn."
+
+msgid "tutorial.callout_blight"
+msgstr "The drop means Blight."
+
+msgid "tutorial.callout_crack"
+msgstr "The crack means Blight is added if the wave gets through your block."
+
+msgid "tutorial.callout_condition"
+msgstr "A question mark marks a condition. Lunge deals more damage if the enemy has block."

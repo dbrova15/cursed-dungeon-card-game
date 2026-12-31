@@ -1,5 +1,7 @@
 extends Control
 
+signal annotation_regions_changed
+
 const Effects := preload("res://game/ui/CardEffects.gd")
 const ATLAS := preload("res://game/assets/art/catacombs/card_effects.svg")
 const SLOTS := {"damage": 0, "block": 1, "energy": 2, "arrow": 3, "corruption": 4, "health": 5, "draw": 7}
@@ -25,6 +27,8 @@ const TIMING_CAPTION_BOTTOM_INSET := 2.0
 var metrics: Array[Dictionary] = []
 var prefer_side_markers := false
 var compact_icons := false
+var track_annotation_regions := false
+var annotation_regions: Array[Dictionary] = []
 
 func present(new_metrics: Array[Dictionary], use_side_markers := false, use_compact_icons := false) -> void:
 	metrics = new_metrics
@@ -63,6 +67,7 @@ func columns_fit(widths: Array[float]) -> bool:
 	return sum_widths(widths) + (metrics.size() - 1) * divider_gap() <= size.x
 
 func _draw() -> void:
+	annotation_regions.clear()
 	if metrics.is_empty():
 		return
 	var font := get_theme_default_font()
@@ -89,6 +94,8 @@ func _draw() -> void:
 			var line_x := cursor + gap / 2
 			draw_line(Vector2(line_x, 4), Vector2(line_x, size.y - 4), SEPARATOR, 1)
 			cursor += gap
+	if track_annotation_regions:
+		annotation_regions_changed.emit()
 
 func icon_size() -> float:
 	if compact_icons:
@@ -157,15 +164,24 @@ func draw_metric(font: Font, metric: Dictionary, position: Vector2, symbol_size:
 		center_y -= font.get_height(condition_font_size) * 0.5
 	elif not side_markers and not metric.tags.is_empty():
 		center_y -= 5.0
-	draw_atlas(metric.icon, Vector2(x, center_y - symbol_size * 0.5), symbol_size, tone)
+	var icon_position := Vector2(x, center_y - symbol_size * 0.5)
+	draw_atlas(metric.icon, icon_position, symbol_size, tone)
 	x += symbol_size + value_gap()
 	var value := metric_value(metric)
 	draw_centered_text(font, value, x, center_y, value_size(value), PALE)
+	var marker_position := Vector2(x, center_y + 12.0)
 	if not metric.tags.is_empty():
-		var marker_position := Vector2(x, center_y + 12.0)
 		if side_markers:
 			marker_position = Vector2(x + number_width(font, value) + SIDE_MARKER_GAP, center_y)
 		draw_markers(font, metric.tags, marker_position, active_marker_size())
+	if track_annotation_regions:
+		var marker_size_px := active_marker_size()
+		annotation_regions.append({
+			"icon": Rect2(icon_position, Vector2.ONE * symbol_size),
+			"number": Rect2(x, center_y - symbol_size * 0.5, number_width(font, value), symbol_size),
+			"marker": Rect2(marker_position - Vector2(0, marker_size_px * 0.5), Vector2.ONE * marker_size_px)
+				if not metric.tags.is_empty() else Rect2(),
+		})
 
 func draw_lower_row(font: Font, metric: Dictionary, center: Vector2) -> void:
 	if metric.has("secondary"):

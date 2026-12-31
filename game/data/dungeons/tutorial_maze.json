@@ -2,8 +2,8 @@
   "entrance": [0, 0],
   "steps": [
     {"cell": [1, 0], "face": 1, "encounter": "enemy_rotting_guard", "hint": "tutorial.maze_fork"},
-    {"cell": [2, 0], "face": 0, "encounter": "dim_stream", "hint": "tutorial.maze_explore"},
-    {"cell": [2, 1], "face": 5, "encounter": "temple", "hint": "tutorial.maze_explore"},
+    {"cell": [2, 0], "face": 5, "encounter": "forgotten_diary", "hint": "tutorial.maze_explore"},
+    {"cell": [2, 1], "face": 6, "encounter": "oath_hall", "hint": "tutorial.maze_explore"},
     {"cell": [1, 1], "face": 3, "encounter": "enemy_catacomb_whisper", "hint": "tutorial.maze_explore"},
     {"cell": [1, 0], "face": 2, "encounter": "", "hint": "tutorial.maze_revisit"}
   ]
