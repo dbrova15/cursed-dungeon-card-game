@@ -469,7 +469,7 @@ msgid "event.bone_altar_offering.name"
 msgstr "Свіже підношення"
 
 msgid "event.bone_altar_offering.description"
-msgstr "Біля підніжжя Кістяного Вівтаря лежить свіже підношення. Під час попереднього візиту його тут не було."
+msgstr "Біля підніжжя Кістяного Вівтаря лежить свіже підношення."
 
 msgid "event.bone_altar_offering.choice.inspect.name"
 msgstr "Оглянути підношення"
@@ -2150,7 +2150,7 @@ msgstr "Звір прогноз. «Кінець ходу» розіграє ка
 msgid "tutorial.vow"
 msgstr "Підготуй «Обітницю» перед атакою, щоб додати 3 шкоди."
 
-msgid "tutorial.oath_hall_choice"
+msgid "tutorial.risky_event_choice"
 msgstr "Випало {face}. У ризикованій події дію й наслідки вже визначено."
 
 msgid "tutorial.enemy_intro"
@@ -2163,7 +2163,7 @@ msgid "tutorial.maze_title"
 msgstr "Навчальний лабіринт"
 
 msgid "tutorial.maze_enter"
-msgstr "Розвідай три кімнати й повернися до входу. Шолом зі стрілкою позначає твою позицію."
+msgstr "Розвідай три кімнати й повернися до входу. Жетон із шоломом позначає твою кімнату."
 
 msgid "tutorial.maze_nervat"
 msgstr "Знак Нервата позначає нерозвідану кімнату."
@@ -2369,9 +2369,6 @@ msgstr "Відвідано кімнат: {visited}. Завершено: {resolve
 msgid "tutorial.regular_event_choice"
 msgstr "Випало {face}: звичайна подія. Ти обираєш, що робити."
 
-msgid "tutorial.event_compare"
-msgstr "За 4 або 5, як зі Щоденником, ти обираєш дію. Тут «ОК» застосує показані наслідки."
-
 msgid "tutorial.die_enemy"
 msgstr "Випало {face}: у кімнаті ворог."
 
@@ -2409,7 +2406,7 @@ msgid "tutorial.turn_stages_title"
 msgstr "Етапи ходу"
 
 msgid "tutorial.turn_stages"
-msgstr "1. Ворог показує карту наміру.\n2. Витрать енергію, щоб підготувати до трьох карт цього ходу.\n3. Ти й ворог розігруєте підготовлені карти."
+msgstr "1. Ворог показує карту наміру.\n2. Витрать енергію, щоб підготувати до трьох карт цього ходу.\n3. Ворог розігрує карту наміру, а ти — підготовлені карти."
 
 msgid "tutorial.combat_first_result"
 msgstr "Випало {face}: {intent}."
@@ -2432,8 +2429,8 @@ msgstr "У цій руці немає Скверни."
 msgid "tutorial.wave_defend"
 msgstr "Підготуй «Захист» проти Хвилі гниття."
 
-msgid "tutorial.wave_extra_defend"
-msgstr "Підготуй ще один «Захист». Першого блоку замало, щоб пережити удар."
+msgid "tutorial.wave_vow"
+msgstr "Підготуй «Обітницю», щоб отримати ще 3 блоку."
 
 msgid "tutorial.wave_end"
 msgstr "Звір прогноз Хвилі гниття. Натисни «Кінець ходу»."

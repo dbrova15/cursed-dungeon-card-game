@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Scenario := preload("res://game/run/TutorialMazeScenario.gd")
+const TutorialGuide := preload("res://game/ui/TutorialGuide.gd")
 const Phase := DungeonRun.Phase
 const GUARD := "r_1_0"
 const FIRST_EVENT_ROOM := "r_2_0"
@@ -87,18 +88,22 @@ func verify_fallback_turn() -> void:
 		"П’ятий хід використовує звичайні добір, кидок та обмеження повторів")
 
 func verify_whisper_opening() -> void:
-	for with_hall in [false, true]:
+	for read_diary_first in [false, true]:
 		for mask in 32:
 			var run := at_fork()
-			var ready: bool = run != null and (not with_hall or visit_events_from_guard(run)) and enter_room(run, WHISPER, 3)
+			var ready: bool = run != null and (not read_diary_first
+				or (enter_room(run, FIRST_EVENT_ROOM, 5) and read_diary(run) and confirm_offering(run, SECOND_EVENT_ROOM)))
+			ready = ready and enter_room(run, WHISPER, 3)
 			if not check.call(ready, "Шепіт доступний з будь-якого боку"):
 				return
 			run.finish_roll(run.roll_id)
-			if not check.call(run.phase == Phase.MULLIGAN and run.battle.hp == 18 and run.battle.enemy.hp == 25,
-				"Шепіт має 18/25 і пропонує заміну"):
+			if not check.call(run.phase == Phase.MULLIGAN and run.battle.hp == 19 and run.battle.enemy.hp == 25,
+				"Шепіт має 19/25 і пропонує заміну"):
 				return
 			var original := run.battle.deck.hand.duplicate()
-			var replacements := ["defend", "defend", "vow", "vow", "strike"]
+			check.call((RunChoices.CORRUPTION in original) == read_diary_first,
+				"Початкова рука Шепоту містить Скверну лише після читання Щоденника")
+			var replacements := ["strike", "lunge", "strike", "vow", "defend"]
 			var selected: Array[int] = []
 			var kept: Array[String] = []
 			for index in 5:
@@ -109,8 +114,21 @@ func verify_whisper_opening() -> void:
 			if not check.call(run.command("keep", selected, run.revision) and run.battle.deck.hand == kept + replacements.slice(0, selected.size()),
 				"Заміна відкриває авторські карти у визначеному порядку"):
 				return
-			check.call(max_damage(run.battle.deck.hand, run.hero.energy) < 18
-				and run.hero.energy == (4 if with_hall else 3), "Усі легальні комбінації лишають Шепіт живим")
+			check.call(max_damage(run.battle.deck.hand, run.hero.energy) < run.battle.hp
+				and run.hero.energy == run.hero.energy_max, "Усі легальні комбінації лишають Шепіт живим")
+			verify_wave_after_mulligan(run)
+
+func verify_wave_after_mulligan(run: TutorialRun) -> void:
+	var defense: Array[String] = run.battle.deck.hand.filter(func(id: String) -> bool:
+		return Registry.get_card(id).effects.get("block", 0) > 0)
+	var blight_before := run.cards.count(RunChoices.CORRUPTION)
+	if not check.call(defense.count("defend") <= 1 and play_turn(run, defense),
+		"Усі карти з блоком можна зіграти разом, у руці максимум один Захист"):
+		return
+	var result: DungeonBattle.TurnResult = run.battle.turn_history.back()
+	check.call(result.hero_block_used <= 8 and result.hero_hp_lost > 0 and result.continues
+		and result.enemy_action_corruption_gained == 1 and run.cards.count(RunChoices.CORRUPTION) == blight_before + 1,
+		"Навіть найбільший блок після заміни пропускає Хвилю та додає одну Скверну")
 
 func verify_retry() -> void:
 	var guard := TutorialRun.new()
@@ -122,8 +140,9 @@ func verify_retry() -> void:
 	guard.finish_roll(guard.roll_id)
 	verify_loss(guard, 2, 0)
 	var whisper := at_fork()
-	if not check.call(whisper != null and visit_events_from_guard(whisper), "Бонус Залу збережено до Шепоту"):
+	if not check.call(whisper != null and visit_events_from_guard(whisper), "Обидві події завершено до Шепоту"):
 		return
+	whisper.modifiers = {"energy_first": 1, "energy_second": 1}
 	whisper.hero.hp = 3
 	if not check.call(enter_room(whisper, WHISPER, 3), "Шепіт доступний з низьким здоров’ям"):
 		return
@@ -132,9 +151,15 @@ func verify_retry() -> void:
 	verify_loss(whisper, 3, 5)
 	whisper.finish_roll(whisper.roll_id)
 	check.call(whisper.hero.energy == 4 and whisper.battle.event_energy(2) == 1,
-		"Повтор Шепоту зберігає енергію Залу в обох ходах")
-	if not check.call(whisper.command("keep", [1], whisper.revision) and play_turn(whisper, ["defend", "defend"]),
-		"На повторі герой може пережити Хвилю завдяки двом Захистам"):
+		"Повтор Шепоту зберігає тестовий бонус енергії в обох ходах")
+	if not check.call(whisper.command("keep", [1], whisper.revision)
+		and whisper.command("card", whisper.battle.deck.hand.find("defend"), whisper.revision)
+		and TutorialGuide.hand_step(whisper) == PackedStringArray(["tutorial.wave_vow", "vow"]),
+		"Після Захисту підказка вказує на Обітницю, якщо прогноз іще смертельний"):
+		return
+	if not check.call(play_turn(whisper, ["vow"]) and whisper.hero.hp == 2
+		and whisper.battle.turn_history.back().enemy_action_corruption_gained == 1,
+		"Захист і Обітниця дають пережити Хвилю з трьома HP й отримати Скверну"):
 		return
 	whisper.finish_roll(whisper.roll_id)
 	whisper.battle.create_statuses()
@@ -182,7 +207,7 @@ func verify_route(reverse: bool, early: bool) -> void:
 		return
 	if reverse:
 		if not check.call(win_whisper(run) and enter_room(run, SECOND_EVENT_ROOM, 5)
-			and read_diary(run) and confirm_hall(run, FIRST_EVENT_ROOM),
+			and read_diary(run) and confirm_offering(run, FIRST_EVENT_ROOM),
 			"Шлях через Шепіт зберігає звичайну подію першою"):
 			return
 	else:
@@ -200,9 +225,9 @@ func verify_route(reverse: bool, early: bool) -> void:
 				and enter_room(run, GUARD) and enter_room(run, FIRST_EVENT_ROOM)
 				and run.roll_id == token and run.cards == cards,
 				"Раннє повернення не повторює кидок чи звичайну подію")
-		if not check.call(confirm_hall(run, SECOND_EVENT_ROOM)
+		if not check.call(confirm_offering(run, SECOND_EVENT_ROOM) and RunChoices.CORRUPTION not in run.cards
 			and not guard_marker(run).get("revisit_due", false) and win_whisper(run),
-			"Зал показує ризиковану подію перед боєм із Шепотом"):
+			"Огляд підношення дозволяє почати бій із Шепотом без Скверни"):
 			return
 	check.call(run.get_visible_map().lesson_progress.done == 3
 		and guard_marker(run).get("revisit_due", false) != early, "3/3, відлік знака ? залежить від останнього візиту")
@@ -232,16 +257,20 @@ func read_diary(run: TutorialRun) -> bool:
 
 func visit_events_from_guard(run: TutorialRun) -> bool:
 	return enter_room(run, FIRST_EVENT_ROOM, 5) and run.command("event", "leave", run.revision) \
-		and confirm_hall(run, SECOND_EVENT_ROOM)
+		and confirm_offering(run, SECOND_EVENT_ROOM)
 
-func confirm_hall(run: TutorialRun, room_id: String) -> bool:
-	if not enter_room(run, room_id, 6) or not run.needs_forced_event_confirmation() or run.current_room().id != "oath_hall":
+func confirm_offering(run: TutorialRun, room_id: String) -> bool:
+	var id := TutorialRun.Lessons.OFFERING
+	if not enter_room(run, room_id, 6) or not run.needs_forced_event_confirmation() or run.current_room().id != id:
 		return false
-	var preview := run.forced_event_preview(Registry.get_event("oath_hall"))
-	var count := run.cards.count("corruption")
-	return preview.values.corruption == 1 and preview.values.energy_first == 1 and preview.values.energy_second == 1 \
-		and not run.command("event", "decline", run.revision) and run.command("confirm_event", null, run.revision) \
-		and run.cards.count("corruption") == count + 1
+	var preview := run.forced_event_preview(Registry.get_event(id))
+	var cards_before := run.cards.duplicate()
+	var modifiers_before := run.modifiers.duplicate(true)
+	var hp_before := run.hero.hp
+	return preview.choice_id == "inspect" and preview.values.corruption == 0 \
+		and not run.command("event", "leave", run.revision) and run.command("confirm_event", null, run.revision) \
+		and run.phase == Phase.EXPLORATION and run.cards == cards_before \
+		and run.hero.hp == hp_before and run.modifiers == modifiers_before
 
 func win_whisper(run: TutorialRun) -> bool:
 	if not enter_room(run, WHISPER, 3):

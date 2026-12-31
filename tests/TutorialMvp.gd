@@ -7,7 +7,7 @@ const Phase := DungeonRun.Phase
 const GUARD := "r_1_0"
 const DIARY := "r_2_0"
 const ENTRANCE := "r_0_0"
-const OATH_HALL := "r_2_1"
+const SECOND_EVENT_ROOM := "r_2_1"
 const WHISPER := "r_1_1"
 
 var checks := 0
@@ -50,8 +50,8 @@ func verify_ui() -> void:
 				"Нове проходження очищає пам’ять пояснень"):
 				var model := Routes.new(check)
 				var run := model.at_fork(retry.run)
-				if check(run != null and model.win_whisper(run) and model.enter_room(run, OATH_HALL, 5)
-					and model.read_diary(run) and model.confirm_hall(run, DIARY)
+				if check(run != null and model.win_whisper(run) and model.enter_room(run, SECOND_EVENT_ROOM, 5)
+					and model.read_diary(run) and model.confirm_offering(run, DIARY)
 					and model.enter_room(run, GUARD, 2) and model.enter_room(run, ENTRANCE),
 					"Другий маршрут дістається підсумку"):
 					retry.refresh()
@@ -82,7 +82,7 @@ func verify_playthrough(shell: Node, screen: RunScreen) -> void:
 		and guide_sign.material == sign.material, "Вступ показує той самий знак Нервата, що й карта")
 	check(map.buttons[ENTRANCE].get_node("CurrentPosition").visible
 		and not map.buttons[GUARD].get_node("CurrentPosition").visible,
-		"На початку жетон з’являється лише над поточною кімнатою")
+		"На початку жетон з’являється лише в поточній кімнаті")
 	await capture_localized(screen, "entry")
 	if not await verify_dice_lesson(shell, screen):
 		return
@@ -116,7 +116,7 @@ func verify_playthrough(shell: Node, screen: RunScreen) -> void:
 	var diary_choices: VBoxContainer = hud.decision_popup.event_choices
 	if not check(run.current_room().id == TutorialRun.Lessons.DIARY
 		and hud.decision_popup.get_node("%EventFaces").visible and diary_choices.is_visible_in_tree()
-		and not hud.decision_popup.get_node("%EventComparison").visible and diary_choices.get_child_count() == 2
+		and diary_choices.get_child_count() == 2
 		and get_viewport().gui_get_focus_owner() == null, "Щоденник першим показує дві дії й грані"):
 		return
 	var read_button: Button = diary_choices.get_child(0)
@@ -134,22 +134,28 @@ func verify_playthrough(shell: Node, screen: RunScreen) -> void:
 		"Прочитати застосовує наслідки Щоденника")
 	if not await verify_and_claim_reward(screen, "diary-reward"):
 		return
-	if not await visit_from_map(screen, OATH_HALL, 6):
+	if not await visit_from_map(screen, SECOND_EVENT_ROOM, 6):
 		return
-	var blight_before := run.cards.count("corruption")
-	check(hud.decision_popup.get_node("%EventComparison").is_visible_in_tree()
+	var cards_before := run.cards.duplicate()
+	var risk_hint: Label = hud.decision_popup.event_tutorial_hint
+	var summary: Label = hud.decision_popup.forced_event_summary
+	check(run.current_room().id == TutorialRun.Lessons.OFFERING
+		and risk_hint.is_visible_in_tree() and risk_hint.text == Localization.text("tutorial.risky_event_choice", {"face": 6})
+		and summary.is_visible_in_tree() and summary.text.contains(Localization.text("choice.none"))
+		and hud.decision_popup.event_description.text == ContentText.field("event", TutorialRun.Lessons.OFFERING, "description")
 		and hud.decision_popup.forced_event_ok.is_visible_in_tree()
-		and not hud.decision_popup.event_choices.visible, "Ризикована подія порівнює правила й дає підтвердження")
-	await capture_localized(screen, "oath-hall")
+		and not hud.decision_popup.event_choices.visible, "Підношення показує обов’язковий огляд без наслідків")
+	await capture_localized(screen, "fresh-offering")
 	hud.decision_popup.forced_event_ok.pressed.emit()
-	check(map.visible and map.progress.text.contains("2/3") and run.cards.count("corruption") == blight_before + 1,
-		"Підтвердження Залу застосовує наслідки й показує 2/3")
+	check(map.visible and map.progress.text.contains("2/3") and run.cards == cards_before,
+		"Підтвердження підношення показує 2/3 і зберігає колоду")
 	if not await visit_from_map(screen, WHISPER, 3):
 		return
 	await capture_localized(screen, "whisper-intro")
 	await land(screen)
-	if not check(run.phase == Phase.MULLIGAN and run.battle.hp == 18 and run.battle.enemy.hp == 25
-		and run.hero.energy == 4, "Шепіт пропонує заміну з бонусом Залу Присяг"):
+	if not check(run.phase == Phase.MULLIGAN and run.battle.hp == 19 and run.battle.enemy.hp == 25
+		and run.hero.energy == run.hero.energy_max and run.battle.event_energy(2) == 0,
+		"Шепіт пропонує заміну зі звичайною енергією"):
 		return
 	check(run.lessons.seen(run.lessons.WAVE_SYMBOL) and run.lessons.seen(run.lessons.LUNGE_SYMBOL)
 		and hud.tutorial_message.is_visible_in_tree(), "Заміна карт з’являється після обох пояснень Шепоту")
@@ -383,6 +389,7 @@ func verify_revisit_ui(shell: Node, screen: RunScreen) -> bool:
 	check(map.buttons[WHISPER].get_node("CurrentPosition").visible
 		and not map.buttons[ENTRANCE].get_node("CurrentPosition").visible
 		and not map.get_node("%MapSignGuide").visible, "Жетон переходить до поточної кімнати, вступ приховано")
+	verify_whisper_passage(map)
 	await capture_localized(screen, "revisit-map")
 	click_at(map.buttons[GUARD].get_global_rect().get_center())
 	click_at(map.confirm_button.get_global_rect().get_center())
@@ -422,6 +429,22 @@ func verify_revisit_ui(shell: Node, screen: RunScreen) -> bool:
 	return check(map.visible and not map.graph.has_marker_focus() and map.progress.text.contains("3/3")
 		and not lesson.visible and not map.buttons[GUARD].get_node("Revisit").visible,
 		"Після перевірки кімнати карта відкривається без фокусу, попап не повторюється")
+
+func verify_whisper_passage(map) -> void:
+	var whisper: Button = map.buttons[WHISPER]
+	var guard: Button = map.buttons[GUARD]
+	var room := whisper.get_global_rect()
+	var guard_rect := guard.get_global_rect()
+	var badge: Control = whisper.get_node("CurrentPosition")
+	var completed: Control = whisper.get_node("Completed")
+	var passage := Rect2(guard_rect.get_center().x - 2.0, guard_rect.end.y,
+		4.0, room.position.y - guard_rect.end.y)
+	check(map.graph.projection.edges.any(func(edge: Array) -> bool: return WHISPER in edge and GUARD in edge)
+		and passage.has_area() and not passage.intersects(badge.get_global_rect()),
+		"Жетон не закриває прохід від Шепоту до Сторожа")
+	check(room.encloses(badge.get_global_rect()) and completed.is_visible_in_tree()
+		and not completed.get_global_rect().intersects(badge.get_global_rect()),
+		"У кімнаті Шепоту видно і жетон героя, і галочку завершення")
 
 func capture_localized(screen: RunScreen, name: String) -> void:
 	if captures.is_empty() or DisplayServer.get_name() == "headless":
@@ -467,7 +490,7 @@ func check_popup_layout(screen: RunScreen, caption: String) -> void:
 	elif screen.hud.decision_popup.is_visible_in_tree():
 		var popup = screen.hud.decision_popup
 		panel = popup.panel
-		labels.assign([popup.event_tutorial_hint, popup.event_description, popup.get_node("%EventComparison"),
+		labels.assign([popup.event_tutorial_hint, popup.event_description,
 			popup.forced_event_summary, popup.reward_hint, popup.reward_name, popup.reward_description])
 	elif screen.hud.demo_ending.is_visible_in_tree():
 		panel = screen.hud.demo_ending

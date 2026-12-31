@@ -12,7 +12,7 @@
     ],
     "rewards": ["lab_interrupting_strike", "blade", "empowered_defend"]
   },
-  {"kind": "event", "id": "oath_hall"},
+  {"kind": "event", "id": "bone_altar_offering"},
   {
     "kind": "event",
     "id": "forgotten_diary",
@@ -21,12 +21,12 @@
   {
     "kind": "battle",
     "id": "enemy_catacomb_whisper",
-    "start_hp": 18,
+    "start_hp": 19,
     "guided_turns": 1,
     "show_corruption": true,
-    "opening_replacements": ["defend", "defend", "vow", "vow", "strike"],
+    "opening_replacements": ["strike", "lunge", "strike", "vow", "defend"],
     "turns": [
-      {"face": 3, "hand": ["defend", "strike", "lunge", "strike", "defend"]},
+      {"face": 3, "hand": ["defend", "strike", "lunge", "vow", "strike"]},
       {"face": 4, "hand": ["strike", "defend", "strike", "lunge", "defend"]},
       {"face": 2, "hand": ["defend", "strike", "defend", "strike", "lunge"]},
       {"face": 2, "hand": ["defend", "strike", "defend", "strike", "lunge"]}

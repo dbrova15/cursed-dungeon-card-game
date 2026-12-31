@@ -7,7 +7,6 @@ const MAP_PATH := "res://game/data/dungeons/tutorial_maze.json"
 const GUARD_CARD := "defend"
 const GUARD_LESSON := "enemy_rotting_guard"
 const WAVE_LESSON := "enemy_catacomb_whisper"
-const OATH_HALL := "oath_hall"
 
 static func load_lessons(dungeon: Dictionary, available: Array[String]) -> Dictionary:
 	var source: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROUTE_PATH))
@@ -37,7 +36,7 @@ static func load_map(dungeon: Dictionary, lessons: Dictionary) -> Dictionary:
 static func build_map(source: Dictionary, limits: Dictionary, lessons: Dictionary) -> Dictionary:
 	var entrance := read_cell(source.get("entrance"), limits)
 	var entries: Variant = source.get("steps")
-	var encounters := [GUARD_LESSON, Lessons.DIARY, OATH_HALL, WAVE_LESSON, ""]
+	var encounters := [GUARD_LESSON, Lessons.DIARY, Lessons.OFFERING, WAVE_LESSON, ""]
 	if entrance.x < 0 or not entries is Array or entries.size() != encounters.size():
 		return {}
 	var level := Level.new()
@@ -76,8 +75,8 @@ static func build_map(source: Dictionary, limits: Dictionary, lessons: Dictionar
 
 static func add_room(level: Level, step: Dictionary, lessons: Dictionary) -> bool:
 	var kind := Level.type_for_roll(step.face)
-	if step.encounter == OATH_HALL:
-		if step.face != 6 or lessons.get(OATH_HALL, {}).get("kind") != "event":
+	if step.encounter == Lessons.OFFERING:
+		if step.face != 6 or lessons.get(Lessons.OFFERING, {}).get("kind") != "event":
 			return false
 	elif step.encounter == Lessons.DIARY:
 		if step.face != 5 or lessons.get(Lessons.DIARY, {}).get("kind") != "event":

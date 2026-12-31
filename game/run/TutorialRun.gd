@@ -114,10 +114,6 @@ func enter_maze_room(id: String, boss_confirmed: bool) -> bool:
 func is_complete() -> bool:
 	return phase == Phase.TUTORIAL_CONTINUE and (maze as LessonProgress).reached_exit()
 
-func enter_event(event: Dictionary, risky: bool) -> void:
-	lessons.enter_event(event.id)
-	super.enter_event(event, risky)
-
 func resolve_exchange() -> void:
 	super.resolve_exchange()
 	if phase == Phase.LOST:

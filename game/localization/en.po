@@ -468,7 +468,7 @@ msgid "event.bone_altar_offering.name"
 msgstr "A Fresh Offering"
 
 msgid "event.bone_altar_offering.description"
-msgstr "A fresh offering lies at the foot of the Bone Altar. It wasn't here on your last visit."
+msgstr "A fresh offering lies at the foot of the Bone Altar."
 
 msgid "event.bone_altar_offering.choice.inspect.name"
 msgstr "Inspect the offering"
@@ -2142,7 +2142,7 @@ msgstr "Check the forecast. End Turn plays your cards."
 msgid "tutorial.vow"
 msgstr "Prepare Vow before an attack to add 3 damage."
 
-msgid "tutorial.oath_hall_choice"
+msgid "tutorial.risky_event_choice"
 msgstr "You rolled a {face}. Risky events have a fixed action and outcome."
 
 msgid "tutorial.enemy_intro"
@@ -2155,7 +2155,7 @@ msgid "tutorial.maze_title"
 msgstr "Training Maze"
 
 msgid "tutorial.maze_enter"
-msgstr "Explore three rooms and return to the entrance. The helmet and arrow mark your position."
+msgstr "Explore three rooms and return to the entrance. The helmet token marks your room."
 
 msgid "tutorial.maze_nervat"
 msgstr "Nervat’s sign marks an unexplored room."
@@ -2361,9 +2361,6 @@ msgstr "Rooms visited: {visited}. Completed: {resolved}."
 msgid "tutorial.regular_event_choice"
 msgstr "You rolled a {face}: a regular event. You choose what to do."
 
-msgid "tutorial.event_compare"
-msgstr "On a 4 or 5, like with the Diary, you choose. Here, OK applies the effects shown."
-
 msgid "tutorial.die_enemy"
 msgstr "You rolled a {face}: there’s an enemy in the room."
 
@@ -2401,7 +2398,7 @@ msgid "tutorial.turn_stages_title"
 msgstr "Turn phases"
 
 msgid "tutorial.turn_stages"
-msgstr "1. The enemy shows its intent card.\n2. Spend energy to prepare up to three cards this turn.\n3. You both play the cards you prepared."
+msgstr "1. The enemy shows its intent card.\n2. Spend energy to prepare up to three cards this turn.\n3. The enemy plays its intent card. You play your prepared cards."
 
 msgid "tutorial.combat_first_result"
 msgstr "You rolled a {face}: {intent}."
@@ -2424,8 +2421,8 @@ msgstr "There’s no Blight in this hand."
 msgid "tutorial.wave_defend"
 msgstr "Prepare Guard against Rot Wave."
 
-msgid "tutorial.wave_extra_defend"
-msgstr "Prepare another Guard. Your first block isn’t enough to survive the hit."
+msgid "tutorial.wave_vow"
+msgstr "Prepare Vow for 3 more Block."
 
 msgid "tutorial.wave_end"
 msgstr "Check the Rot Wave forecast. Select End Turn."

@@ -146,11 +146,7 @@ func reveal_marker(id: String) -> void:
 		return
 	var position_in_view := graph.position + (marker.position + marker.size / 2) * zoom
 	var inset := Vector2.ONE * marker_size * zoom * 0.65
-	var leading_inset := inset
-	if id == projection.current_id:
-		var badge: Control = marker.get_node("CurrentPosition")
-		leading_inset.y = maxf(inset.y, (marker.size.y / 2.0 - badge.position.y) * zoom)
-	var clamped := position_in_view.clamp(leading_inset.min(size / 2), (size - inset).max(size / 2))
+	var clamped := position_in_view.clamp(inset.min(size / 2), (size - inset).max(size / 2))
 	pan += clamped - position_in_view
 	apply_transform()
 
@@ -160,10 +156,7 @@ func change_zoom(factor: float) -> void:
 func fit_known_rooms() -> void:
 	if buttons.is_empty() or size.x <= marker_size or size.y <= marker_size:
 		return
-	var current: Button = buttons[projection.current_id]
-	var badge: Control = current.get_node("CurrentPosition")
-	var cells := known_bounds().grow(marker_size / 2.0)
-	var bounds := cells.expand(current.position + badge.position).grow(16.0)
+	var bounds := known_bounds().grow(marker_size / 2.0 + 16.0)
 	zoom = clampf(minf(size.x / bounds.size.x, size.y / bounds.size.y), minimum_zoom, 1.0)
 	pan = -bounds.get_center() * zoom
 	apply_transform()

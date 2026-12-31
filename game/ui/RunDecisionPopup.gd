@@ -95,7 +95,6 @@ func render(run: DungeonRun) -> void:
 	%RewardFooter.visible = not _compact_reward
 	event_body.visible = run.phase == Phase.EVENT
 	%EventFaces.hide()
-	%EventComparison.hide()
 	event_art.visible = not diary_event
 	reward_body.visible = run.phase == Phase.REWARD
 	diary_art.visible = diary_event or diary_step
@@ -198,16 +197,14 @@ func render_event_context(run: DungeonRun) -> Dictionary:
 
 func render_event(run: DungeonRun) -> Button:
 	var event := render_event_context(run)
-	event_tutorial_hint.visible = run is TutorialRun and event.id in [TutorialRun.Lessons.OATH_HALL, TutorialRun.Lessons.DIARY]
+	var tutorial_offering: bool = run is TutorialRun and event.id == TutorialRun.Lessons.OFFERING
+	event_tutorial_hint.visible = tutorial_offering or (run is TutorialRun and event.id == TutorialRun.Lessons.DIARY)
 	if event_tutorial_hint.visible:
 		var face := run.maze.reveal_face()
-		var key := "tutorial.oath_hall_choice" if event.id == TutorialRun.Lessons.OATH_HALL else "tutorial.regular_event_choice"
+		var key := "tutorial.risky_event_choice" if tutorial_offering else "tutorial.regular_event_choice"
 		BattleText.message(event_tutorial_hint, key, {"face": face})
 		%EventFaces.present(face)
 		%EventFaces.show()
-		if run.lessons.comparison_event == StringName(event.id):
-			BattleText.message(%EventComparison, "tutorial.event_compare")
-			%EventComparison.show()
 	var on_revisit: bool = run.maze != null and run.maze.is_revisiting()
 	BattleText.bind(event_description, &"text", event_description_text.bind(event.id, on_revisit))
 	forced_event.visible = run.needs_forced_event_confirmation()

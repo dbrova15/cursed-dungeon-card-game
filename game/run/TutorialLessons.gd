@@ -3,9 +3,8 @@ extends RefCounted
 const ROOM_INTRO := &"room_intro"
 const REVISIT_INTRO := &"revisit_intro"
 const ENEMY_RESULT := &"enemy_result"
-const OATH_HALL := &"oath_hall"
+const OFFERING := &"bone_altar_offering"
 const DIARY := &"forgotten_diary"
-const EVENT_COMPARE := &"event_compare"
 const FIRST_REWARD := &"first_reward"
 const COMBAT_INTRO := &"combat_intro"
 const COMBAT_REPEAT := &"combat_repeat"
@@ -23,7 +22,6 @@ const WAVE_OUTCOME := &"wave_outcome"
 var _seen: Dictionary = {}
 var _coaching := &""
 var _coaching_visible := false
-var comparison_event := &""
 var first_reward_room := ""
 
 func seen(lesson: StringName) -> bool:
@@ -39,12 +37,3 @@ func coach(lesson: StringName) -> bool:
 		if _coaching_visible:
 			mark(lesson)
 	return _coaching_visible
-
-func enter_event(event_id: StringName) -> void:
-	if event_id not in [OATH_HALL, DIARY] or seen(event_id):
-		return
-	var other := DIARY if event_id == OATH_HALL else OATH_HALL
-	if seen(other) and not seen(EVENT_COMPARE):
-		comparison_event = event_id
-		mark(EVENT_COMPARE)
-	mark(event_id)

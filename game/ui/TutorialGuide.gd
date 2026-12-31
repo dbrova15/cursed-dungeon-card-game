@@ -5,11 +5,10 @@ static func hand_step(run: TutorialRun) -> PackedStringArray:
 		return PackedStringArray()
 	var battle := run.battle
 	if not run.is_guard_lesson():
-		var blocked_enough: bool = BattlePreview.calculate(battle).result.hero_hp_lost < battle.player.hp
-		var needs_block := not has_card(battle, "defend") or not blocked_enough
-		if needs_block and can_prepare(battle, "defend"):
-			var key := "tutorial.wave_extra_defend" if has_card(battle, "defend") else "tutorial.wave_defend"
-			return PackedStringArray([key, "defend"])
+		if can_prepare(battle, "defend"):
+			return PackedStringArray(["tutorial.wave_defend", "defend"])
+		if can_prepare(battle, "vow") and BattlePreview.calculate(battle).result.hero_hp_lost >= battle.player.hp:
+			return PackedStringArray(["tutorial.wave_vow", "vow"])
 		return PackedStringArray(["tutorial.wave_end"])
 	if battle.round_number == 1 and not has_card(battle, "defend") and can_prepare(battle, "defend"):
 		return PackedStringArray(["tutorial.guard", "defend"])
@@ -60,7 +59,7 @@ static func spotlight(hud, run: TutorialRun, hint: StringName, card: Control) ->
 			match hint:
 				&"tutorial.opening":
 					targets.append_array([hud.intent_card, hud.hand, hud.mulligan_action])
-				&"tutorial.guard", &"tutorial.wave_defend", &"tutorial.wave_extra_defend":
+				&"tutorial.guard", &"tutorial.wave_defend", &"tutorial.wave_vow":
 					targets.append(hud.intent_card)
 			if is_end_turn_hint(hint):
 				targets.append(hud.battle_actions.end_turn_button)

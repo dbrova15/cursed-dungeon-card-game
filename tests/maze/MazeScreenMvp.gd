@@ -73,9 +73,10 @@ func verify_map(locale: String, viewport_size: Vector2i) -> void:
 		and current_sign.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"Поточна кімната й легенда використовують той самий жетон · " + locale)
 	var sign_rect := current_sign.get_global_rect()
-	check(canvas_rect.encloses(sign_rect) and sign_rect.end.y < entrance_marker.get_global_rect().position.y
-		and is_equal_approx(sign_rect.get_center().x, entrance_marker.get_global_rect().get_center().x),
-		"Жетон зі стрілкою повністю видно над кімнатою · " + locale)
+	var entrance_rect := entrance_marker.get_global_rect()
+	check(canvas_rect.encloses(sign_rect) and entrance_rect.encloses(sign_rect)
+		and sign_rect.position.x > entrance_rect.get_center().x and sign_rect.end.y < entrance_rect.get_center().y,
+		"Жетон повністю вміщується в правій верхній чверті кімнати · " + locale)
 	await capture("entry-" + locale)
 	var revision := run.revision
 	await click(entrance_marker)

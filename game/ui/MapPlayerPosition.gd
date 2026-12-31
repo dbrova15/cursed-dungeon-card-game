@@ -1,10 +1,8 @@
 @tool
 extends Control
 
-const SIZE := 32.0
+const SIZE := 24.0
 const CENTER := Vector2(16, 11.75)
-const POINTER := [Vector2(7.5, 20), Vector2(24.5, 20), Vector2(16, 31.5)]
-const POINTER_INSET := [Vector2(11, 21.5), Vector2(21, 21.5), Vector2(16, 29.25)]
 const HELMET := [
 	Vector2(9.2, 10.5), Vector2(10.6, 6.5), Vector2(13.3, 4.75), Vector2(18.7, 4.75),
 	Vector2(21.4, 6.5), Vector2(22.8, 10.5), Vector2(21.6, 15.75), Vector2(18, 19.1),
@@ -21,11 +19,9 @@ const VISOR := [
 @export var edge_color := Color("#14140e")
 
 func _draw() -> void:
-	var extent := minf(size.x, size.y)
-	var origin := (size - Vector2.ONE * extent) * 0.5
-	draw_set_transform(origin, 0, Vector2.ONE * (extent / SIZE))
-	draw_colored_polygon(PackedVector2Array(POINTER), edge_color)
-	draw_colored_polygon(PackedVector2Array(POINTER_INSET), metal_color)
+	var scale_factor := minf(size.x, size.y) / SIZE
+	var origin := size * 0.5 - CENTER * scale_factor
+	draw_set_transform(origin, 0, Vector2.ONE * scale_factor)
 	draw_circle(CENTER, 11.5, edge_color, true, -1.0, true)
 	draw_circle(CENTER, 10.25, metal_color, true, -1.0, true)
 	draw_circle(CENTER, 8.85, enamel_color, true, -1.0, true)
