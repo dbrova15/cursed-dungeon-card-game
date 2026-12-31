@@ -3,6 +3,9 @@ extends Node
 const SHELL := preload("res://game/bootstrap/GameShell.tscn")
 const Routes := preload("res://tests/maze/TutorialMazeRoutes.gd")
 const BoardView := preload("res://game/board/Board.gd")
+const GuardEffects := preload("res://game/ui/TutorialCombatEffects.gd")
+const WaveEffects := preload("res://game/ui/RotWaveEffects.gd")
+const ConclusionEffects := preload("res://game/ui/BattleConclusionEffects.gd")
 const Phase := DungeonRun.Phase
 const GUARD := "r_1_0"
 const DIARY := "r_2_0"
@@ -258,6 +261,10 @@ func verify_end_turn_hint(screen: RunScreen, expected: StringName) -> void:
 		% [expected, bounds, hud.turn_forecast.get_global_rect()])
 	if expected == &"tutorial.resolve_vow":
 		check(hud.turn_forecast not in hud.tutorial_spotlight.targets, "Підказка порядку підсвічує карти")
+		var effect: GuardEffects = hud.tutorial_effects
+		check(effect.vow_source == (0 if effects_enabled else -1)
+			and effect.empowered_card == (1 if effects_enabled else -1),
+			"Підказка порядку збігається з ефектом Обітниці")
 		for card: Button in hud.arena.staged:
 			check(card in hud.tutorial_spotlight.targets and card.get_node("PreparedOrder") in hud.tutorial_spotlight.targets,
 				"Підсвічені підготовлена карта та її порядковий номер")
@@ -280,8 +287,44 @@ func verify_end_turn_hint(screen: RunScreen, expected: StringName) -> void:
 		await get_tree().process_frame
 	await capture_localized(screen, str(expected).get_slice(".", 1))
 	click_at(button.get_global_rect().get_center())
+	await verify_tutorial_contact(screen, expected)
 	check(await wait_until(func() -> bool: return not screen.resolving), "Анімація обміну завершується")
 	check(not hint.visible, "Клік завершує хід і ховає підказку · " + expected)
+
+func verify_tutorial_contact(screen: RunScreen, hint_key: StringName) -> void:
+	var hud = screen.hud
+	if not check(await wait_until(func() -> bool: return hud.journal.active_summary != null),
+		"Обмін доходить до контакту · " + hint_key):
+		return
+	var effect: Control
+	var at_contact: bool
+	match hint_key:
+		&"tutorial.resolve":
+			var guard: GuardEffects = hud.tutorial_effects
+			effect = guard
+			at_contact = guard.stage == GuardEffects.Stage.CONTACT
+		&"tutorial.resolve_vow":
+			var ending: ConclusionEffects = hud.battle_conclusion_effects
+			effect = ending
+			at_contact = ending.mode == ConclusionEffects.Mode.VICTORY
+		&"tutorial.wave_end":
+			var wave: WaveEffects = hud.rot_wave_effects
+			effect = wave
+			at_contact = wave.stage == WaveEffects.Stage.CONTACT
+			if effects_enabled:
+				check(wave.outcome == WaveEffects.Outcome.PARTIAL_BLOCK and wave.blight_gained == 1,
+					"Ефект Хвилі показує частковий блок і одну Скверну")
+	var effect_visible := effect.is_visible_in_tree()
+	check(effect_visible == effects_enabled and (not effects_enabled or at_contact),
+		"Ефект контакту відповідає налаштуванню тесту · " + hint_key)
+	check(not screen.battle_prompt.visible and not hud.tutorial_spotlight.visible
+		and not hud.tutorial_end_turn_hint.visible, "Підказки прибрано на час контакту · " + hint_key)
+	if effect_visible and not captures.is_empty():
+		await get_tree().create_timer(0.12).timeout
+		await RenderingServer.frame_post_draw
+		var filename := "vfx-" + str(hint_key).get_slice(".", 1) + ".png"
+		check(get_viewport().get_texture().get_image().save_png(captures.path_join(filename)) == OK,
+			"Збережено кадр ефекту · " + filename)
 
 func verify_and_claim_reward(screen: RunScreen, capture_name: String) -> bool:
 	var run := screen.run
@@ -292,6 +335,9 @@ func verify_and_claim_reward(screen: RunScreen, capture_name: String) -> bool:
 	await capture_localized(screen, capture_name)
 	var first_card: Button = popup.rewards.get_child(0).get_child(0)
 	first_card.pressed.emit()
+	check(await wait_until(func() -> bool:
+		return popup.rewards.find_children("RewardSheen", "ColorRect", true, false).size() == 1),
+		"Під час розкриття видно відблиск обраної нагороди")
 	if not check(await wait_until(func() -> bool: return popup.reward_ok.is_visible_in_tree()),
 		"Розкрита нагорода показує опис і підтвердження"):
 		return false

@@ -50,16 +50,17 @@ func verify_carry() -> void:
 	var run := screen.run
 	screen._on_action("move", "r_1_0", run.revision)
 	screen._on_room_landed(run.roll_id)
+	screen.room_reveal.result_continue.pressed.emit()
 	await land()
 	var hud = screen.hud
 	var fx: OathEffects = hud.guardian_oath_effects
-	hud.mulligan_confirm.pressed.emit()
-	await idle()
+	if not check(run.phase == Phase.PLAY and not screen.battle_prompt.visible,
+		"Після пояснень доступна стартова рука Сторожа"):
+		return
 	prepare("defend")
-	prepare("guarded_step")
-	check(fx.stage == OathEffects.Stage.PREVIEW and fx.forecast_carry == 3
-		and hud.hero_effects in hud.tutorial_spotlight.targets,
-		"У прогнозі видно три одиниці перенесеного блоку")
+	prepare("defend")
+	check(fx.stage == OathEffects.Stage.PREVIEW and fx.forecast_carry == 3 and fx.is_visible_in_tree(),
+		"Два Захисти дають видимий прогноз перенесення трьох одиниць блоку")
 	prepare("strike")
 	check(fx.forecast_carry == 0 and not fx.visible, "Остання витрачена енергія гасить перенесення")
 	hud.arena.staged.back().pressed.emit()
@@ -82,6 +83,7 @@ func verify_carry() -> void:
 		await capture("carry-contact")
 	await idle()
 	check(not fx.visible, "Після скиду відблиску немає під час кидка")
+	dismiss_lessons()
 	screen._on_landed(run.roll_id)
 	if check(await wait_for(func(): return fx.stage == OathEffects.Stage.RECEIVED), "У другому ході блок відгукується"):
 		check(run.battle.round_number == 2 and run.hero.block == 3, "Другий хід отримує саме 3 блоку")
@@ -148,6 +150,13 @@ func land() -> void:
 		screen.enemy_intro.continue_button.pressed.emit()
 	screen._on_landed(screen.run.roll_id)
 	await idle()
+	dismiss_lessons()
+
+func dismiss_lessons() -> void:
+	for index in 4:
+		if not screen.battle_prompt.visible:
+			break
+		screen.battle_prompt.continue_button.pressed.emit()
 
 func idle() -> void:
 	check(await wait_for(func(): return not screen.resolving), "Хід доступний після анімації")
