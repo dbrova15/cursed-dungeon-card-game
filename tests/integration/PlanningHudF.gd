@@ -100,6 +100,32 @@ func verify_guard_effect_links() -> void:
 		and EnemyIntent.total_damage(forecast.result.response) == 7,
 		"Ефекти розрізняють Випад і Зрив за фактичним прогнозом без залежності від навчальної руки")
 	effects.clear()
+	verify_vow_effect_rebinding(fixture)
+
+func verify_vow_effect_rebinding(fixture: TutorialRun) -> void:
+	var battle := fixture.battle
+	for index in range(battle.prepared.size() - 1, -1, -1):
+		battle.undo(index)
+	battle.deck.hand.assign(["vow", "strike", "defend"])
+	if not check(battle.prepare(0) and battle.prepare(0), "Підготовлено Обітницю й Удар"):
+		return
+	var effects = hud.tutorial_effects
+	effects.preview(fixture, BattlePreview.calculate(battle, [], true).result)
+	check(effects.visible and effects.vow_source == 0 and effects.empowered_card == 1,
+		"Відблиск пов’язує Обітницю з Ударом")
+	battle.undo(1)
+	effects.preview(fixture, BattlePreview.calculate(battle, [], true).result)
+	check(not effects.visible and effects.empowered_card == -1, "Повернення Удару прибирає відблиск Обітниці")
+	if check(battle.prepare(0) and battle.prepare(0), "Між Обітницею й Ударом підготовлено Захист"):
+		var result: DungeonBattle.TurnResult = BattlePreview.calculate(battle, [], true).result
+		effects.preview(fixture, result)
+		check(effects.vow_source == 0 and effects.empowered_card == 2 and not result.attacks.is_empty()
+			and result.attacks[0].empower == 3, "Проміжний Захист не перехоплює бонус Обітниці")
+		battle.undo(1)
+		effects.preview(fixture, BattlePreview.calculate(battle, [], true).result)
+		check(effects.vow_source == 0 and effects.empowered_card == 1,
+			"Після повернення Захисту відблиск рухається разом з Ударом")
+	effects.clear()
 
 func verify_attack_card_marks() -> void:
 	var ids: Array[String] = [

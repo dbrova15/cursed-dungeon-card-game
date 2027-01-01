@@ -106,6 +106,10 @@ func verify_playthrough(shell: Node, screen: RunScreen) -> void:
 	check("defend" in run.battle.prepared and not hud.tutorial_hand_hint.visible
 		and not hud.tutorial_intent_hint.visible, "Клік готує Захист і прибирає обидві підказки")
 	await play_ui_turn(screen, ["strike", "strike"], &"tutorial.resolve")
+	var guard_effect: GuardEffects = hud.tutorial_effects
+	check(not guard_effect.visible and guard_effect.stage == GuardEffects.Stage.IDLE
+		and guard_effect.exchange == null and guard_effect.intent == null,
+		"Після зіткнення й скиду ефект Сторожа звільняє намір і результат обміну")
 	check(screen.battle_prompt.visible and screen.displayed_roll != run.roll_id,
 		"Пояснення повторного кидка видно до руху кубика")
 	await capture_localized(screen, "repeatable-combat-roll")
@@ -382,12 +386,32 @@ func verify_tutorial_contact(screen: RunScreen, hint_key: StringName) -> void:
 		"Ефект контакту відповідає налаштуванню тесту · " + hint_key)
 	check(not screen.battle_prompt.visible and not hud.tutorial_spotlight.visible
 		and not hud.tutorial_end_turn_hint.visible, "Підказки прибрано на час контакту · " + hint_key)
+	if effects_enabled and at_contact and hint_key == &"tutorial.resolve":
+		await verify_guard_contact_pause(screen, effect as GuardEffects)
 	if effect_visible and not captures.is_empty():
 		await get_tree().create_timer(0.12).timeout
 		await RenderingServer.frame_post_draw
 		var filename := "vfx-" + str(hint_key).get_slice(".", 1) + ".png"
 		check(get_viewport().get_texture().get_image().save_png(captures.path_join(filename)) == OK,
 			"Збережено кадр ефекту · " + filename)
+
+func verify_guard_contact_pause(screen: RunScreen, effect: GuardEffects) -> void:
+	var battle := screen.run.battle
+	var finished_turns := battle.turn_history.size()
+	check(effect.exchange != null and effect.exchange == screen.hud.journal.active_summary
+		and effect.exchange.hero_block_used > 0 and effect.exchange.hero_hp_lost > 0,
+		"Ефект часткового блоку Сторожа використовує виконаний обмін")
+	var shell := screen.get_parent()
+	shell.open_pause()
+	var elapsed := effect.elapsed
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(get_tree().paused and effect.elapsed == elapsed and effect.stage == GuardEffects.Stage.CONTACT,
+		"Пауза зупиняє ефект зіткнення Сторожа")
+	shell.resume_run()
+	check(await wait_until(func() -> bool: return effect.elapsed > elapsed)
+		and battle.turn_history.size() == finished_turns,
+		"Після паузи ефект триває без повторного розіграшу обміну")
 
 func verify_and_claim_reward(screen: RunScreen, capture_name: String) -> bool:
 	var run := screen.run
