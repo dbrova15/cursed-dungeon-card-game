@@ -5,6 +5,7 @@ const RunView := preload("res://game/RunScreen.tscn")
 const Sequence := preload("res://game/ui/EnemySequenceEffects.gd")
 const Conclusion := preload("res://game/ui/BattleConclusionEffects.gd")
 const Phase := DungeonRun.Phase
+const ACOLYTE := "enemy_fallen_acolyte"
 const SLAVE := "enemy_forgotten_slave"
 const PRIEST := "enemy_bone_priest"
 const GUARD := "enemy_rotting_guard"
@@ -41,6 +42,9 @@ func verify() -> void:
 	await verify_conclusion(PRIEST, false, 32, Conclusion.Mode.VICTORY)
 	await verify_conclusion(GUARD, false, 1, Conclusion.Mode.IDLE)
 	await verify_conclusion(GUARD, false, 32, Conclusion.Mode.VICTORY, true)
+	await verify_enemy_block_float(ACOLYTE, 8, false)
+	await verify_enemy_block_float(ACOLYTE, 8, true)
+	await verify_enemy_block_float(SLAVE, 6, true)
 	Localization.apply_locale(locale)
 	shell.menu_music.stop()
 	shell.menu_click.stop()
@@ -146,6 +150,35 @@ func verify_conclusion(enemy: String, seal: bool, hp: int, mode: Conclusion.Mode
 	if reward:
 		await verify_reward()
 	shell.return_to_menu()
+
+func verify_enemy_block_float(enemy: String, gained: int, defeated: bool) -> void:
+	if not open_fight(enemy, 4, false, 32, 0, 2 if defeated else 24):
+		return
+	var hud = screen.hud
+	var journal = hud.journal
+	var battle := screen.run.battle
+	hud.hand.get_child(0).pressed.emit()
+	hud.battle_actions.end_turn_button.pressed.emit()
+	if check(await wait_for(func(): return journal.active_summary != null), "Отримано результат захисного наміру"):
+		var result: DungeonBattle.TurnResult = journal.active_summary
+		var indicator: Label = journal.get_node("Floats/EnemyBlockGained")
+		check((battle.hp == 0) == defeated and result.enemy_block_gained == gained,
+			"Результат містить фактично отриманий блок навіть при добиванні")
+		check(indicator.is_visible_in_tree() == (not defeated), "Напис про новий блок видно лише для живого ворога")
+		var shot := "%s-%s" % [enemy.trim_prefix("enemy_"), "defeated" if defeated else "alive"]
+		if not capture_path.is_empty():
+			await get_tree().create_timer(0.24).timeout
+			await capture(shot + "-contact")
+		journal.toggle_history()
+		var row: Control = journal.panel.rows.get_child(0)
+		row.get_node("Toggle").button_pressed = true
+		var details: Label = row.get_node("Detail/Body")
+		var key := "journal.enemy_block_last" if defeated else "journal.enemy_block_gained"
+		var entry := Localization.text(key, {"enemy": ContentText.title("enemy", enemy), "count": gained})
+		check(details.is_visible_in_tree() and details.text.contains(entry), "Розгорнутий журнал показує отриманий блок")
+		await capture(shot + "-journal")
+		journal.toggle_history()
+	await finish_exchange()
 
 func verify_reward() -> void:
 	var rewards = screen.hud.decision_popup.rewards

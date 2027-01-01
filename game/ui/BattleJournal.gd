@@ -85,7 +85,7 @@ func show_floats(result: DungeonBattle.TurnResult) -> void:
 	clear_floats()
 	$Floats/Enemy.text = "−%d HP" % result.enemy_hp_lost if result.enemy_hp_lost > 0 else ""
 	BattleText.bind($Floats/EnemyBlock, &"text", block_text.bind(result.enemy_block_used))
-	$Floats/EnemyBlockGained.visible = result.enemy_block_gained > 0
+	$Floats/EnemyBlockGained.visible = result.enemy_block_gained > 0 and battle != null and battle.hp > 0
 	BattleText.message($Floats/EnemyBlockGained, "journal.block_float", {"count": result.enemy_block_gained})
 	$Floats/Hero.text = "−%d HP" % result.hero_hp_lost if result.hero_hp_lost > 0 else ""
 	BattleText.bind($Floats/HeroBlock, &"text", block_text.bind(result.hero_block_used))
