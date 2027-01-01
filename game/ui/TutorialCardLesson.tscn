@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/TutorialCardLesson.gd" id="lesson"]
+[ext_resource type="PackedScene" path="res://game/ui/CardView.tscn" id="card"]
+
+[node name="TutorialCardLesson" type="MarginContainer"]
+mouse_filter = 2
+script = ExtResource("lesson")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Left" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+custom_minimum_size = Vector2(178, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Top" type="Label" parent="Layout/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Bottom" type="Label" parent="Layout/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="CardSlot" type="Control" parent="Layout"]
+layout_mode = 2
+custom_minimum_size = Vector2(184, 275)
+mouse_filter = 2
+
+[node name="Card" parent="Layout/CardSlot" instance=ExtResource("card")]
+offset_left = 3.0
+offset_top = 6.0
+offset_right = 118.0
+offset_bottom = 175.0
+scale = Vector2(1.55, 1.55)
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Right" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+custom_minimum_size = Vector2(178, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Top" type="Label" parent="Layout/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Bottom" type="Label" parent="Layout/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Arrows" type="Control" parent="."]
+layout_mode = 2
+z_index = 1
+mouse_filter = 2
+
+[connection signal="draw" from="Arrows" to="." method="_draw_arrows"]
+[connection signal="resized" from="Arrows" to="Arrows" method="queue_redraw"]

@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://game/board/Board3D.tscn" id="board"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/hall.webp" id="hall"]
 
+[ext_resource type="PackedScene" path="res://game/ui/DiceFaceStrip.tscn" id="strip"]
+
 [sub_resource type="AtlasTexture" id="hall_closeup"]
 atlas = ExtResource("hall")
 region = Rect2(278, 66, 1116, 628)
@@ -51,6 +53,15 @@ mouse_filter = 2
 
 [node name="DiceResult" type="Marker2D" parent="Stage/World/ResultAnchor"]
 
+[node name="RevisitResultAnchor" type="Control" parent="Stage/World"]
+anchor_left = 0.5
+anchor_top = 0.64
+anchor_right = 0.5
+anchor_bottom = 0.64
+mouse_filter = 2
+
+[node name="DiceResult" type="Marker2D" parent="Stage/World/RevisitResultAnchor"]
+
 [node name="Header" type="PanelContainer" parent="."]
 anchor_right = 1.0
 offset_left = 20.0
@@ -84,6 +95,65 @@ mouse_filter = 2
 wait_time = 0.65
 one_shot = true
 
+[node name="RevisitPanelBounds" type="Control" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -163.0
+offset_bottom = -10.0
+mouse_filter = 2
+
+[node name="ResultLayout" type="VBoxContainer" parent="."]
+anchor_right = 1.0
+offset_top = 86.0
+offset_bottom = 86.0
+mouse_filter = 2
+
+[node name="ResultPanel" type="PanelContainer" parent="ResultLayout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Margin" type="MarginContainer" parent="ResultLayout/ResultPanel"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="Content" type="VBoxContainer" parent="ResultLayout/ResultPanel/Margin"]
+theme_override_constants/separation = 4
+
+[node name="ResultText" type="Label" parent="ResultLayout/ResultPanel/Margin/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+custom_maximum_size = Vector2(515, -1)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="OutcomeLegend" type="Label" parent="ResultLayout/ResultPanel/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_maximum_size = Vector2(445, -1)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Faces" parent="ResultLayout/ResultPanel/Margin/Content" instance=ExtResource("strip")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Continue" type="Button" parent="ResultLayout/ResultPanel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(140, 28)
+
+[connection signal="pressed" from="ResultLayout/ResultPanel/Margin/Content/Continue" to="." method="_on_continue_pressed"]
 [connection signal="landed" from="Stage/World/Board" to="." method="_on_board_landed"]
 [connection signal="timeout" from="ResultHold" to="." method="_on_result_hold_timeout"]
 

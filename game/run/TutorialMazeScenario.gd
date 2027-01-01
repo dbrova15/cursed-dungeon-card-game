@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Level := preload("res://game/run/maze/MazeLevel.gd")
+const Lessons := preload("res://game/run/TutorialLessons.gd")
 const ROUTE_PATH := "res://game/data/dungeons/tutorial_route.json"
 const MAP_PATH := "res://game/data/dungeons/tutorial_maze.json"
 const GUARD_CARD := "defend"
@@ -17,14 +18,11 @@ static func load_lessons(dungeon: Dictionary, available: Array[String]) -> Dicti
 			return {}
 		match entry.get("kind", ""):
 			"event":
-				if Registry.get_event(entry.id).is_empty():
+				if Registry.get_event(entry.id).is_empty() \
+						or (entry.id == Lessons.DIARY and not valid_rewards(entry, dungeon)):
 					return {}
 			"battle":
-				var extra: Variant = entry.get("extra_cards", [])
-				if not valid_cards(extra):
-					return {}
-				available.append_array(extra)
-				if not valid_turns(entry, available, dungeon):
+				if not valid_turns(entry, available, dungeon) or not valid_rewards(entry, dungeon):
 					return {}
 			_:
 				return {}
@@ -38,7 +36,7 @@ static func load_map(dungeon: Dictionary, lessons: Dictionary) -> Dictionary:
 static func build_map(source: Dictionary, limits: Dictionary, lessons: Dictionary) -> Dictionary:
 	var entrance := read_cell(source.get("entrance"), limits)
 	var entries: Variant = source.get("steps")
-	var encounters := [GUARD_LESSON, limits.recovery_event_id, "temple", WAVE_LESSON, ""]
+	var encounters := [GUARD_LESSON, Lessons.DIARY, Lessons.OFFERING, WAVE_LESSON, ""]
 	if entrance.x < 0 or not entries is Array or entries.size() != encounters.size():
 		return {}
 	var level := Level.new()
@@ -62,7 +60,7 @@ static func build_map(source: Dictionary, limits: Dictionary, lessons: Dictionar
 				return {}
 			revisit = step
 		else:
-			if links.has(id) or not add_room(level, step, limits, lessons):
+			if links.has(id) or not add_room(level, step, lessons):
 				return {}
 			links[id] = []
 			rooms[id] = step
@@ -75,15 +73,15 @@ static func build_map(source: Dictionary, limits: Dictionary, lessons: Dictionar
 		"level_seed": 0, "encounter_seed": 0,
 		"metrics": {"rooms": level.rooms.size()}, "attempts": 1, "rejected": {}, "fallback": false}
 
-static func add_room(level: Level, step: Dictionary, limits: Dictionary, lessons: Dictionary) -> bool:
-	var kind := Level.RECOVERY if step.face == 0 else Level.type_for_roll(step.face)
-	if kind == Level.RECOVERY:
-		if step.encounter != limits.recovery_event_id or lessons.get(step.encounter, {}).get("kind") != "event":
+static func add_room(level: Level, step: Dictionary, lessons: Dictionary) -> bool:
+	var kind := Level.type_for_roll(step.face)
+	if step.encounter == Lessons.OFFERING:
+		if step.face != 6 or lessons.get(Lessons.OFFERING, {}).get("kind") != "event":
 			return false
-	elif kind == Level.ENEMY:
-		if step.encounter not in [GUARD_LESSON, WAVE_LESSON] or lessons.get(step.encounter, {}).get("kind") != "battle":
+	elif step.encounter == Lessons.DIARY:
+		if step.face != 5 or lessons.get(Lessons.DIARY, {}).get("kind") != "event":
 			return false
-	elif kind != Level.EVENT or step.encounter != "temple" or Registry.get_event(step.encounter).is_empty():
+	elif step.face < 1 or kind != Level.ENEMY or lessons.get(step.encounter, {}).get("kind") != "battle":
 		return false
 	level.add_room(step.cell, kind, step.face)
 	return true
@@ -111,34 +109,42 @@ static func valid_index(value: Variant, limit: int) -> bool:
 static func valid_turns(entry: Dictionary, available: Array[String], dungeon: Dictionary) -> bool:
 	var enemy := Registry.get_enemy(entry.id)
 	var turns: Variant = entry.get("turns")
-	var hp: Variant = entry.get("hp", enemy.get("hp", 0))
-	if enemy.is_empty() or not (hp is float or hp is int) or int(hp) <= 0 \
-			or not turns is Array or turns.is_empty():
+	if enemy.is_empty() or not valid_index(entry.get("start_hp"), int(enemy.hp) + 1) or entry.start_hp < 1 \
+			or not turns is Array or turns.is_empty() \
+			or not valid_index(entry.get("guided_turns"), turns.size() + 1):
 		return false
+	var last_face := 0
+	var streak := 0
 	for turn in turns:
 		if not turn is Dictionary or not turn.has_all(["face", "hand"]) or not valid_cards(turn.hand):
 			return false
-		if int(turn.face) < 1 or int(turn.face) > enemy.actions.size():
+		if not valid_index(turn.face, enemy.actions.size() + 1) or turn.face < 1:
 			return false
+		streak = streak + 1 if last_face == int(turn.face) else 1
+		if streak > DungeonRun.MAX_INTENT_STREAK:
+			return false
+		last_face = int(turn.face)
 		if turn.hand.size() != int(dungeon.hand_size) or not can_supply(turn.hand, available):
-			return false
-	if entry.has("blight_preview_hand"):
-		var preview: Variant = entry.blight_preview_hand
-		var preview_deck := available.duplicate()
-		preview_deck.append(RunChoices.CORRUPTION)
-		if not valid_cards(preview) or preview.size() != int(dungeon.hand_size) \
-				or preview.count(RunChoices.CORRUPTION) != 1 \
-				or not can_supply(preview, preview_deck):
 			return false
 	if not entry.has("opening_replacements"):
 		return true
 	var replacements: Variant = entry.opening_replacements
-	if not valid_cards(replacements) or replacements.size() < mini(dungeon.mulligan_limit, dungeon.hand_size):
+	return valid_cards(replacements) and replacements.size() >= mini(dungeon.mulligan_limit, dungeon.hand_size) \
+		and can_supply(turns[0].hand + replacements, available)
+
+static func valid_rewards(entry: Dictionary, dungeon: Dictionary) -> bool:
+	var ids: Variant = entry.get("rewards")
+	if not ids is Array or ids.size() != int(dungeon.reward_choices):
 		return false
-	var first_hand: Array = turns[0].hand
-	var guards := first_hand.count(GUARD_CARD)
-	return guards > 0 and replacements.slice(0, guards).has(GUARD_CARD) \
-		and can_supply(first_hand + replacements, available)
+	var seen := {}
+	for id: Variant in ids:
+		if not id is String or seen.has(id):
+			return false
+		var reward := Registry.get_reward(id)
+		if reward.is_empty() or reward.effects.has("remove"):
+			return false
+		seen[id] = true
+	return true
 
 static func valid_cards(ids: Variant) -> bool:
 	return ids is Array and ids.all(func(id: Variant) -> bool:

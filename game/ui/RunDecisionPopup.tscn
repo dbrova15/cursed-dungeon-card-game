@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
 [ext_resource type="Script" path="res://game/ui/RunRewardCards.gd" id="reward_cards"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/catacombs/reward_claim.wav" id="reward_claim"]
+[ext_resource type="PackedScene" path="res://game/ui/DiceFaceStrip.tscn" id="dice_faces"]
 
 [node name="RunDecisionPopup" type="Control"]
 visible = false
@@ -42,11 +43,49 @@ offset_right = 308.0
 offset_bottom = 238.0
 mouse_filter = 2
 
+[node name="TutorialEventBounds" type="Control" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -461.0
+offset_top = -250.0
+offset_right = 461.0
+offset_bottom = 250.0
+mouse_filter = 2
+
+[node name="TutorialDiaryRewardBounds" type="Control" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -392.0
+offset_top = -208.0
+offset_right = 392.0
+offset_bottom = 208.0
+mouse_filter = 2
+
+[node name="TutorialBattleRewardBounds" type="Control" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -248.0
+offset_top = -155.0
+offset_right = 248.0
+offset_bottom = 155.0
+mouse_filter = 2
+
 [node name="Panel" type="PanelContainer" parent="."]
 anchor_left = 0.06
 anchor_top = 0.1
 anchor_right = 0.94
 anchor_bottom = 0.9
+grow_horizontal = 2
+grow_vertical = 2
 theme_type_variation = &"ChoiceFrame"
 
 [node name="Margin" type="MarginContainer" parent="Panel"]
@@ -64,6 +103,11 @@ theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="EventFaces" parent="Panel/Margin/Content" instance=ExtResource("dice_faces")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 
 [node name="Body" type="HBoxContainer" parent="Panel/Margin/Content"]
 size_flags_vertical = 3
@@ -190,6 +234,7 @@ theme_override_constants/separation = 20
 script = ExtResource("reward_cards")
 
 [node name="RewardFooter" type="Control" parent="Panel/Margin/Content/Body/Stage/RewardBody"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 mouse_filter = 2
 
@@ -255,6 +300,8 @@ text = "Видалити обране"
 [connection signal="pressed" from="Panel/Margin/Content/Body/Stage/EventBody/Details/ForcedEvent/ForcedEventOk" to="." method="confirm_forced_event"]
 [connection signal="pressed" from="Panel/Margin/Content/Body/Stage/Footer/Back" to="." method="go_back"]
 [connection signal="pressed" from="Panel/Margin/Content/Body/Stage/Footer/Confirm" to="." method="confirm_targets"]
+[connection signal="minimum_size_changed" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader/RewardText/RewardHint" to="." method="fit_tutorial_reward_header"]
+[connection signal="minimum_size_changed" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardHeader/RewardText/RewardDetails" to="." method="fit_tutorial_reward_header"]
 [connection signal="action" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardRow/RewardCards" to="." method="forward_reward"]
 [connection signal="faces_shown" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardRow/RewardCards" to="." method="play_reward_claim"]
 [connection signal="reveal_finished" from="Panel/Margin/Content/Body/Stage/RewardBody/RewardRow/RewardCards" to="." method="finish_reward_reveal"]

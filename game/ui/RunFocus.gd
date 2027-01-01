@@ -34,6 +34,8 @@ func restore_focus() -> bool:
 	if is_available(focused) and hud.is_ancestor_of(focused):
 		update_inspect_hint(focused)
 		return true
+	if hud.in_tutorial:
+		return true
 	var card := nearest_hand_card()
 	if card != null:
 		card.grab_focus()

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/TutorialBattlePrompt.gd" id="script"]
+[ext_resource type="Theme" path="res://game/ui/Catacombs.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://game/ui/TutorialCardLesson.tscn" id="card_lesson"]
+
+[node name="TutorialBattlePrompt" type="Control"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+anchor_top = 0.27
+anchor_right = 1.0
+anchor_bottom = 0.27
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"ChoiceFrame"
+
+[node name="Margin" type="MarginContainer" parent="Layout/Panel"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="Content" type="VBoxContainer" parent="Layout/Panel/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Layout/Panel/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+
+[node name="Explanation" type="Label" parent="Layout/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_maximum_size = Vector2(490, -1)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CardLesson" parent="Layout/Panel/Margin/Content" instance=ExtResource("card_lesson")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Continue" type="Button" parent="Layout/Panel/Margin/Content"]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(150, 40)
+
+[connection signal="pressed" from="Layout/Panel/Margin/Content/Continue" to="." method="_on_continue_pressed"]

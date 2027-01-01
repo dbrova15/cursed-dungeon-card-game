@@ -8,10 +8,17 @@ const EventOptionView := preload("res://game/ui/RunEventOption.gd")
 const Phase := DungeonRun.Phase
 
 @export_range(28.0, 96.0) var choice_minimum_height := 54.0
+@export_group("Tutorial Layout")
+@export var tutorial_event_art_size := Vector2(300, 318)
+@export var tutorial_diary_art_size := Vector2(274, 342)
+@export_range(32, 100, 1, "suffix:px") var tutorial_reward_caption_height := 44.0
 
 @onready var panel: PanelContainer = $Panel
 @onready var standard_panel_layout := panel_layout(panel)
 @onready var battle_reward_layout := panel_layout($BattleRewardBounds)
+@onready var tutorial_event_layout := panel_layout($TutorialEventBounds)
+@onready var tutorial_diary_reward_layout := panel_layout($TutorialDiaryRewardBounds)
+@onready var tutorial_battle_reward_layout := panel_layout($TutorialBattleRewardBounds)
 @onready var heading: Label = %Heading
 @onready var event_body: HBoxContainer = %EventBody
 @onready var event_art: TextureRect = %EventArt
@@ -25,6 +32,10 @@ const Phase := DungeonRun.Phase
 @onready var reward_body: VBoxContainer = %RewardBody
 @onready var reward_header: ScrollContainer = %RewardHeader
 @onready var diary_art: TextureRect = %DiaryArt
+@onready var normal_event_art_size := event_art.custom_minimum_size
+@onready var normal_diary_art_size := diary_art.custom_minimum_size
+@onready var normal_reward_header_height := reward_header.custom_minimum_size.y
+@onready var normal_event_confirm_alignment := forced_event_ok.size_flags_horizontal
 @onready var rewards := %RewardCards
 @onready var reward_result: VBoxContainer = %RewardResult
 @onready var reward_details: VBoxContainer = %RewardDetails
@@ -45,6 +56,7 @@ var selected: Array[int] = []
 var version := 0
 var target_limit := 0
 var default_focus: Control
+var _compact_reward := false
 
 func covers(run: DungeonRun) -> bool:
 	return run.phase in [Phase.EVENT, Phase.REWARD, Phase.TARGET]
@@ -70,11 +82,19 @@ func render(run: DungeonRun) -> void:
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null:
 		focused.release_focus()
-	var compact_reward := run.phase == Phase.REWARD and run.reward_source == "battle"
-	apply_panel_layout(battle_reward_layout if compact_reward else standard_panel_layout)
+	var battle_reward := run.phase == Phase.REWARD and run.reward_source == "battle"
 	var diary_step := run.reward_source == "diary" and run.phase in [Phase.REWARD, Phase.TARGET]
 	var diary_event: bool = run.phase == Phase.EVENT and run.current_room().id == "forgotten_diary"
+	var tutorial := run is TutorialRun
+	_compact_reward = tutorial and run.phase == Phase.REWARD
+	apply_panel_layout(lesson_panel_layout(run.phase, tutorial, battle_reward, diary_step))
+	event_art.custom_minimum_size = tutorial_event_art_size if tutorial else normal_event_art_size
+	diary_art.custom_minimum_size = tutorial_diary_art_size if tutorial else normal_diary_art_size
+	forced_event_ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if tutorial else normal_event_confirm_alignment
+	reward_header.custom_minimum_size.y = tutorial_reward_caption_height if _compact_reward else normal_reward_header_height
+	%RewardFooter.visible = not _compact_reward
 	event_body.visible = run.phase == Phase.EVENT
+	%EventFaces.hide()
 	event_art.visible = not diary_event
 	reward_body.visible = run.phase == Phase.REWARD
 	diary_art.visible = diary_event or diary_step
@@ -88,6 +108,8 @@ func render(run: DungeonRun) -> void:
 		BattleText.bind(notice, &"text", diary_notice_source(run))
 	elif reward_body.visible:
 		var prompt := "decision.battle_open_reward" if rewards.blind_offer() else "decision.battle_reward"
+		if run is TutorialRun and run.lessons.first_reward_room == run.interaction_key():
+			prompt = "tutorial.first_reward"
 		BattleText.message(reward_hint, prompt)
 	var first: Button
 	match run.phase:
@@ -102,9 +124,26 @@ func render(run: DungeonRun) -> void:
 				render_reward_result()
 				first = reward_ok
 		Phase.TARGET: first = render_targets(run, diary_step)
+	fit_tutorial_reward_header()
 	focus_mode = Control.FOCUS_CLICK if first == null else Control.FOCUS_NONE
 	default_focus = self if first == null else first
-	restore_default_focus()
+	if not run is TutorialRun:
+		restore_default_focus()
+
+func lesson_panel_layout(phase: int, tutorial: bool, battle_reward: bool, diary: bool) -> Array[Vector2]:
+	if tutorial:
+		if phase == Phase.EVENT:
+			return tutorial_event_layout
+		if phase == Phase.REWARD:
+			return tutorial_diary_reward_layout if diary else tutorial_battle_reward_layout
+	return battle_reward_layout if battle_reward else standard_panel_layout
+
+func fit_tutorial_reward_header() -> void:
+	if not _compact_reward or not reward_body.is_visible_in_tree():
+		return
+	var caption: Control = reward_details if reward_details.visible else reward_hint
+	reward_header.custom_minimum_size.y = clampf(caption.get_combined_minimum_size().y + 8.0,
+		tutorial_reward_caption_height, normal_reward_header_height)
 
 func panel_layout(control: Control) -> Array[Vector2]:
 	var layout: Array[Vector2] = []
@@ -158,9 +197,14 @@ func render_event_context(run: DungeonRun) -> Dictionary:
 
 func render_event(run: DungeonRun) -> Button:
 	var event := render_event_context(run)
-	event_tutorial_hint.visible = run is TutorialRun and event.id == "dim_stream"
+	var tutorial_offering: bool = run is TutorialRun and event.id == TutorialRun.Lessons.OFFERING
+	event_tutorial_hint.visible = tutorial_offering or (run is TutorialRun and event.id == TutorialRun.Lessons.DIARY)
 	if event_tutorial_hint.visible:
-		BattleText.message(event_tutorial_hint, "tutorial.stream_choice")
+		var face := run.maze.reveal_face()
+		var key := "tutorial.risky_event_choice" if tutorial_offering else "tutorial.regular_event_choice"
+		BattleText.message(event_tutorial_hint, key, {"face": face})
+		%EventFaces.present(face)
+		%EventFaces.show()
 	var on_revisit: bool = run.maze != null and run.maze.is_revisiting()
 	BattleText.bind(event_description, &"text", event_description_text.bind(event.id, on_revisit))
 	forced_event.visible = run.needs_forced_event_confirmation()
@@ -326,8 +370,10 @@ func render_reward_result() -> void:
 	BattleText.bind(reward_description, &"text", rewards.revealed_description())
 	BattleText.message(reward_ok, "decision.confirm_reward")
 	reward_details.show()
+	%RewardFooter.show()
 	reward_header.scroll_vertical = 0
 	reward_result.show()
+	fit_tutorial_reward_header()
 
 func finish_reward_reveal() -> void:
 	render_reward_result()

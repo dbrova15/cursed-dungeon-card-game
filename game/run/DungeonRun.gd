@@ -572,12 +572,7 @@ func open_rewards(source: String) -> void:
 	if maze != null:
 		maze.interaction().stage = "pending_reward"
 	var available: Array = rules.rewards.filter(reward_available)
-	var count := int(rules.reward_choices)
-	if rules.has("reward_positions") and available.size() >= count:
-		var positions := RewardPositions.eligible(rules.reward_positions, available)
-		reward_ids.assign(RewardPositions.draw(positions, count, rng))
-	else:
-		reward_ids.assign(RouteGenerator.sample(available, count, rng) if available.size() > count else available)
+	reward_ids.assign(pick_rewards(source, available))
 	if observe_metrics:
 		var offer := {"kind": "offer", "source": source, "room": progress_number(),
 			"available": available, "offered": reward_ids.duplicate()}
@@ -594,3 +589,10 @@ func open_rewards(source: String) -> void:
 		next_room()
 	else:
 		phase = Phase.REWARD
+
+func pick_rewards(_source: String, available: Array) -> Array:
+	var count := int(rules.reward_choices)
+	if rules.has("reward_positions") and available.size() >= count:
+		var positions := RewardPositions.eligible(rules.reward_positions, available)
+		return RewardPositions.draw(positions, count, rng)
+	return RouteGenerator.sample(available, count, rng) if available.size() > count else available

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/RewardSheen.gd" id="sweep"]
+[ext_resource type="Shader" path="res://game/ui/RewardSheen.gdshader" id="shine"]
+
+[sub_resource type="ShaderMaterial" id="surface"]
+resource_local_to_scene = true
+shader = ExtResource("shine")
+
+[node name="RewardSheen" type="ColorRect"]
+z_index = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("surface")
+script = ExtResource("sweep")

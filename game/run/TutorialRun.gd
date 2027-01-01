@@ -4,12 +4,15 @@ extends DungeonRun
 const Scenario := preload("res://game/run/TutorialMazeScenario.gd")
 const LessonProgress := preload("res://game/run/maze/TutorialMazeProgress.gd")
 const GUARD_CARD := Scenario.GUARD_CARD
-const STREAM_LESSON := "dim_stream"
-
-var stream_result := Vector2i.ZERO
+const Lessons := preload("res://game/run/TutorialLessons.gd")
 var _lessons: Dictionary
 var _scenario: Dictionary
 var _active_lesson: Dictionary
+var lessons := Lessons.new()
+var loss_result: DungeonBattle.TurnResult
+var _opening_hp := 0
+var _opening_cards: Array[String] = []
+var _opening_modifiers: Dictionary
 
 func _init() -> void:
 	super(true, "maze")
@@ -21,15 +24,16 @@ func start(run_seed: int, difficulty_id := "hardcore", character_id := Character
 	var dungeon := Registry.get_dungeon("cursed_dungeon")
 	var archetype := Registry.get_player_archetype(character_id)
 	var opening_deck := DeckFactory.create_starting_deck(Registry, archetype.starting_deck, false)
-	var lessons := Scenario.load_lessons(dungeon, opening_deck.draw_pile)
-	var scenario := Scenario.load_map(dungeon, lessons)
+	var authored := Scenario.load_lessons(dungeon, opening_deck.draw_pile)
+	var scenario := Scenario.load_map(dungeon, authored)
 	if scenario.is_empty():
 		push_error("Не вдалося завантажити навчальний лабіринт.")
 		return false
-	_lessons = lessons
+	_lessons = authored
 	_scenario = scenario
 	_active_lesson = {}
-	stream_result = Vector2i.ZERO
+	lessons = Lessons.new()
+	loss_result = null
 	return super.start(run_seed, difficulty_id, character_id)
 
 func prepare_maze(run_rules: Dictionary, run_seed: int, risky: bool) -> MazeProgress:
@@ -43,35 +47,36 @@ func is_guard_lesson() -> bool:
 
 func encounter(id: String) -> void:
 	_active_lesson = _lessons[id]
-	var entry := _active_lesson
-	cards.append_array(entry.get("extra_cards", []))
+	lessons.coach(&"")
+	_opening_hp = hero.hp
+	_opening_cards.assign(cards)
+	_opening_modifiers = modifiers.duplicate(true)
 	super.encounter(id)
-	if entry.has("hp"):
-		battle.hp = int(entry.hp)
-		battle.enemy = battle.enemy.merged({"hp": battle.hp}, true)
+	battle.hp = int(_active_lesson.start_hp)
 
 func roll_face() -> int:
-	return int(_active_lesson.turns[battle.round_number].face)
+	var turns: Array = _active_lesson.turns
+	return int(turns[battle.round_number].face) if battle.round_number < turns.size() else super.roll_face()
 
 func finish_roll(token: int) -> void:
 	if token != roll_id or phase != Phase.ROLL_INTENT:
 		return
-	var entry := _active_lesson
-	var hand: Array = entry.turns[battle.round_number].hand.duplicate()
-	if entry.get("show_corruption", false) and RunChoices.CORRUPTION in cards and not hand.is_empty():
-		hand[hand.size() - 1] = RunChoices.CORRUPTION
-	if not script_draw(hand):
-		return
-	var min_hp := int(entry.get("min_hero_hp", 0))
-	if hero.hp < min_hp:
-		hero.heal(min_hp - hero.hp)
+	var turns: Array = _active_lesson.turns
+	if battle.round_number < turns.size():
+		var hand: Array = turns[battle.round_number].hand.duplicate()
+		if _active_lesson.get("show_corruption", false) and RunChoices.CORRUPTION in cards:
+			hand[hand.size() - 1] = RunChoices.CORRUPTION
+		script_draw(hand)
 	super.finish_roll(token)
 	if phase == Phase.MULLIGAN:
-		if entry.has("opening_replacements"):
-			script_draw(entry.opening_replacements)
+		if _active_lesson.has("opening_replacements"):
+			script_draw(_active_lesson.opening_replacements)
 		else:
 			battle.mulligan([])
 			phase = Phase.PLAY
+
+func guided_turn() -> bool:
+	return battle != null and battle.round_number in range(1, int(_active_lesson.get("guided_turns", 0)) + 1)
 
 func script_draw(ids: Array) -> bool:
 	var draw := battle.deck.draw_pile.duplicate()
@@ -97,7 +102,7 @@ func can_escape() -> bool:
 	return false
 
 func is_last_exchange() -> bool:
-	return battle.round_number >= _active_lesson.turns.size()
+	return battle.hp <= 0 or hero.hp <= 0
 
 func enter_maze_room(id: String, boss_confirmed: bool) -> bool:
 	if not super.enter_maze_room(id, boss_confirmed):
@@ -109,40 +114,34 @@ func enter_maze_room(id: String, boss_confirmed: bool) -> bool:
 func is_complete() -> bool:
 	return phase == Phase.TUTORIAL_CONTINUE and (maze as LessonProgress).reached_exit()
 
-func showing_blight_hand() -> bool:
-	return phase == Phase.TUTORIAL_CONTINUE and battle != null and _active_lesson.has("blight_preview_hand") \
-		and RunChoices.CORRUPTION in battle.deck.hand
-
 func resolve_exchange() -> void:
-	battle.end_turn()
-	if hero.hp == 0:
-		phase = Phase.LOST
-	elif is_last_exchange() or battle.hp == 0:
+	super.resolve_exchange()
+	if phase == Phase.LOST:
+		loss_result = battle.turn_history.back()
 		phase = Phase.TUTORIAL_CONTINUE
-		var preview: Array = _active_lesson.get("blight_preview_hand", [])
-		var result := battle.turn_history.back() as DungeonBattle.TurnResult
-		if not preview.is_empty() and result.enemy_action_corruption_gained > 0 and script_draw(preview):
-			battle.draw(preview.size())
-	else:
-		roll_intent()
+
+func pick_rewards(source: String, available: Array) -> Array:
+	if source == "battle":
+		return _active_lesson.rewards.filter(reward_available)
+	if source == "diary":
+		return _lessons[Lessons.DIARY].rewards.filter(reward_available)
+	return super.pick_rewards(source, available)
+
+func open_rewards(source: String) -> void:
+	super.open_rewards(source)
+	if source == "battle" and phase == Phase.REWARD and not lessons.seen(Lessons.FIRST_REWARD):
+		lessons.first_reward_room = interaction_key()
+		lessons.mark(Lessons.FIRST_REWARD)
 
 func apply_command(action: String, arg: Variant) -> bool:
-	if phase == Phase.TUTORIAL_CONTINUE and action == "tutorial_next" and not is_complete():
-		if showing_blight_hand():
-			battle.deck.discard_pile.append_array(battle.deck.hand)
-			battle.deck.hand.clear()
-		else:
-			_active_lesson = {}
-			next_room()
+	if phase == Phase.TUTORIAL_CONTINUE and action == "tutorial_retry" and loss_result != null:
+		var enemy_id: String = battle.enemy.id
+		loss_result = null
+		hero.hp = _opening_hp
+		cards.assign(_opening_cards)
+		modifiers = _opening_modifiers.duplicate(true)
+		notices.clear()
+		maze.interaction().outcome = ""
+		encounter(enemy_id)
 		return true
 	return super.apply_command(action, arg)
-
-func apply_event_command(action: String, arg: Variant) -> bool:
-	var at_stream: bool = current_room().id == STREAM_LESSON
-	var hp_before := hero.hp
-	var corruption_before := corruption_added_outside_battle
-	if not super.apply_event_command(action, arg):
-		return false
-	if at_stream:
-		stream_result = Vector2i(hero.hp - hp_before, corruption_added_outside_battle - corruption_before)
-	return true

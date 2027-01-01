@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/nervat_fallen_monochrome_64.png" id="nervat"]
+[ext_resource type="PackedScene" path="res://game/ui/MapPlayerPosition.tscn" id="player_position"]
 
 [sub_resource type="Shader" id="nervat_ink"]
 code = "shader_type canvas_item;
@@ -61,6 +62,15 @@ mouse_filter = 2
 texture = ExtResource("nervat")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="CurrentPosition" parent="." instance=ExtResource("player_position")]
+visible = false
+anchor_left = 0.6
+anchor_top = 0.04
+anchor_right = 0.96
+anchor_bottom = 0.4
+offset_right = 0.0
+offset_bottom = 0.0
 
 [node name="Completed" type="Label" parent="."]
 visible = false

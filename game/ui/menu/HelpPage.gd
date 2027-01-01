@@ -31,6 +31,7 @@ func _ready() -> void:
 		"hero_color": Effects.HERO_COLOR.to_html(false),
 		"enemy_color": Effects.ENEMY_COLOR.to_html(false),
 		"clock": Effects.CLOCK,
+		"next_turn": Effects.NEXT_TURN,
 		"conditional": Effects.CONDITIONAL,
 		"protected": Effects.PROTECTED,
 	}

@@ -13,18 +13,20 @@ var targets: Array[Control] = []
 var popup_shade: ColorRect
 var dismissed := false
 var hint_visible := false
+var _persistent := false
 var windows := PackedVector4Array()
 
 func _ready() -> void:
 	windows.resize(MAX_WINDOWS)
 	sync_visibility()
 
-func present(hint: StringName, controls: Array[Control] = [], shade: ColorRect = null) -> void:
+func present(hint: StringName, controls: Array[Control] = [], shade: ColorRect = null, persistent := false) -> void:
 	if hint != active_hint:
 		dismissed = false
 	active_hint = hint
 	targets = controls
 	popup_shade = shade
+	_persistent = persistent
 	sync_visibility()
 
 func set_hint_visible(shown: bool) -> void:
@@ -32,7 +34,7 @@ func set_hint_visible(shown: bool) -> void:
 	sync_visibility()
 
 func dismiss() -> void:
-	if not active_hint.is_empty():
+	if not _persistent and not active_hint.is_empty():
 		dismissed = true
 		sync_visibility()
 

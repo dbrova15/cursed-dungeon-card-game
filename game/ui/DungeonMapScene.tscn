@@ -8,6 +8,10 @@
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/overgrown/empty_dungeon_room.webp" id="cleared"]
 [ext_resource type="Texture2D" path="res://game/assets/art/catacombs/nervat_fallen_monochrome_64.png" id="nervat"]
 
+[ext_resource type="Script" path="res://game/ui/MapZoomIcon.gd" id="zoom_icon"]
+
+[ext_resource type="PackedScene" path="res://game/ui/MapPlayerPosition.tscn" id="player_position"]
+
 [sub_resource type="AtlasTexture" id="gate"]
 atlas = ExtResource("hall")
 region = Rect2(673, 0, 326, 340)
@@ -185,13 +189,38 @@ theme_override_constants/separation = 8
 layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 34)
-text = "−"
+
+[node name="Lens" type="Control" parent="MapContent/Stack/Body/Cartography/Insets/Column/Tools/ZoomOut"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
+focus_mode = 0
+script = ExtResource("zoom_icon")
 
 [node name="ZoomIn" type="Button" parent="MapContent/Stack/Body/Cartography/Insets/Column/Tools"]
 layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 34)
-text = "+"
+
+[node name="Lens" type="Control" parent="MapContent/Stack/Body/Cartography/Insets/Column/Tools/ZoomIn"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
+focus_mode = 0
+script = ExtResource("zoom_icon")
+increase = true
 
 [node name="CenterMap" type="Button" parent="MapContent/Stack/Body/Cartography/Insets/Column/Tools"]
 layout_mode = 2
@@ -201,6 +230,29 @@ custom_minimum_size = Vector2(112, 34)
 [node name="MapGuide" type="Label" parent="MapContent/Stack/Body/Cartography/Insets/Column"]
 layout_mode = 2
 unique_name_in_owner = true
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="MapSignGuide" type="HBoxContainer" parent="MapContent/Stack/Body/Cartography/Insets/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GuideNervat" type="TextureRect" parent="MapContent/Stack/Body/Cartography/Insets/Column/MapSignGuide"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("nervat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MapSignText" type="Label" parent="MapContent/Stack/Body/Cartography/Insets/Column/MapSignGuide"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
 
@@ -293,7 +345,26 @@ theme_type_variation = &"Heading"
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="LegendFirst" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column/Legend"]
+[node name="Primary" type="VBoxContainer" parent="MapContent/Stack/Body/Room/Insets/Column/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Current" type="HBoxContainer" parent="MapContent/Stack/Body/Room/Insets/Column/Legend/Primary"]
+layout_mode = 2
+
+[node name="LegendPosition" parent="MapContent/Stack/Body/Room/Insets/Column/Legend/Primary/Current" instance=ExtResource("player_position")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(19, 19)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="LegendCurrent" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column/Legend/Primary/Current"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="LegendFirst" type="Label" parent="MapContent/Stack/Body/Room/Insets/Column/Legend/Primary"]
 layout_mode = 2
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 14
@@ -346,16 +417,15 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="LessonPopup/Center"]
-custom_minimum_size = Vector2(704, 0)
 layout_mode = 2
 theme_type_variation = &"ChoiceFrame"
 
 [node name="Insets" type="MarginContainer" parent="LessonPopup/Center/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
 
 [node name="Stack" type="VBoxContainer" parent="LessonPopup/Center/Panel/Insets"]
 layout_mode = 2
@@ -371,12 +441,15 @@ horizontal_alignment = 1
 [node name="LessonBody" type="Label" parent="LessonPopup/Center/Panel/Insets/Stack"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_maximum_size = Vector2(465, -1)
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="LessonContinue" type="Button" parent="LessonPopup/Center/Panel/Insets/Stack"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(174, 48)
+custom_minimum_size = Vector2(174, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 20

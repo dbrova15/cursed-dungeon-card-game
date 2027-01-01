@@ -1,12 +1,12 @@
 extends RefCounted
 
-const GUIDE := preload("res://game/ui/TutorialGuide.gd")
 const Scenario := preload("res://game/run/TutorialMazeScenario.gd")
+const TutorialGuide := preload("res://game/ui/TutorialGuide.gd")
 const Phase := DungeonRun.Phase
 const GUARD := "r_1_0"
-const STREAM := "r_2_0"
+const FIRST_EVENT_ROOM := "r_2_0"
 const ENTRANCE := "r_0_0"
-const TEMPLE := "r_2_1"
+const SECOND_EVENT_ROOM := "r_2_1"
 const WHISPER := "r_1_1"
 
 var check: Callable
@@ -15,202 +15,296 @@ func _init(assertion: Callable) -> void:
 	check = assertion
 
 func verify() -> void:
-	verify_scenario_validation()
-	verify_opening_replacements()
-	verify_guard_survival()
-	verify_low_health_wave()
-	verify_route("drink", true)
-	verify_route("detour", false)
-	verify_reverse_route()
-	verify_early_return()
-	verify_all_paths()
+	verify_scenario()
+	verify_guard()
+	verify_fallback_turn()
+	verify_whisper_opening()
+	verify_retry()
+	verify_route(false, false)
+	verify_route(true, false)
+	verify_route(false, true)
 
-func verify_scenario_validation() -> void:
+func verify_scenario() -> void:
 	var dungeon := Registry.get_dungeon("cursed_dungeon")
 	var archetype := Registry.get_player_archetype(CharacterCatalog.DEFAULT_ID)
 	var deck := DeckFactory.create_starting_deck(Registry, archetype.starting_deck, false)
 	var lessons := Scenario.load_lessons(dungeon, deck.draw_pile)
 	var layout := Registry.read_object(Scenario.MAP_PATH)
-	check.call(not Scenario.build_map(layout, dungeon.maze, lessons).is_empty(), "Навчальна карта й посилання валідні")
+	check.call(not Scenario.build_map(layout, dungeon.maze, lessons).is_empty(), "Навчальна карта валідна")
 	var invalid := layout.duplicate(true)
 	invalid.steps[1].cell = [3, 0]
 	check.call(Scenario.build_map(invalid, dungeon.maze, lessons).is_empty(), "Несуміжний прохід відхилено")
 	invalid = layout.duplicate(true)
-	invalid.steps[3].encounter = "missing_tutorial_event"
-	check.call(Scenario.build_map(invalid, dungeon.maze, lessons).is_empty(), "Відсутню подію відхилено")
+	invalid.steps[1].face = 6
+	invalid.steps[2].face = 5
+	check.call(Scenario.build_map(invalid, dungeon.maze, lessons).is_empty(), "Грані подій звіряються з їхніми типами")
 	invalid = layout.duplicate(true)
 	invalid.steps[-1].face = 6
-	check.call(Scenario.build_map(invalid, dungeon.maze, lessons).is_empty(), "Повторний кидок має означати порожню кімнату")
+	check.call(Scenario.build_map(invalid, dungeon.maze, lessons).is_empty(), "Несумісний повторний кидок відхилено")
+	var diary: Dictionary = lessons.get(TutorialRun.Lessons.DIARY, {}).duplicate(true)
+	check.call(Scenario.valid_rewards(diary, dungeon), "Щоденник має штатні нагороди для навчання")
+	diary.rewards = ["blade", "purified_vow", "rest"]
+	check.call(not Scenario.valid_rewards(diary, dungeon), "Щоденник не пропонує вилучення навчальної карти")
+	var guard: Dictionary = lessons.get(Scenario.GUARD_LESSON, {}).duplicate(true)
+	if not check.call(not guard.is_empty(), "Дані Сторожа завантажено"):
+		return
+	for bad_hp in [0, 29, 18.5, "18"]:
+		guard.start_hp = bad_hp
+		check.call(not Scenario.valid_turns(guard, deck.draw_pile, dungeon), "Некоректне початкове здоров’я відхилено")
 
-func verify_low_health_wave() -> void:
+func verify_guard() -> void:
 	var run := TutorialRun.new()
-	if not check.call(run.start(71, "hardcore") and enter_room(run, GUARD, 1), "Запустився сценарій з мінімальним здоров’ям"):
+	if not check.call(run.start(71) and enter_room(run, GUARD, 1), "Сторож у першій кімнаті"):
 		return
-	run.finish_roll(run.roll_id)
-	check.call(run.command("keep", [0, 1, 2, 3, 4], run.revision), "Можна витратити HP на повну заміну")
-	for exchange in 3:
-		check.call(run.command("end", null, run.revision), "Хід зі Сторожем можна завершити без карт")
-		if exchange < 2:
-			run.finish_roll(run.roll_id)
-	check.call(run.hero.hp == 5 and run.command("tutorial_next", null, run.revision)
-		and enter_room(run, STREAM) and run.command("event", "detour", run.revision) and run.hero.hp == 5,
-		"Оминути Струмок можна з п’ятьма HP")
-	if not check.call(enter_room(run, TEMPLE, 5) and not run.command("event", "pray", run.revision)
-		and run.command("event", "leave", run.revision) and run.hero.hp == 5
-		and enter_room(run, WHISPER, 3), "Без Скверни молитва недоступна, можна пройти повз"):
-		return
-	run.finish_roll(run.roll_id)
-	check.call(run.hero.hp == 10 and run.command("end", null, run.revision)
-		and run.hero.hp == 1 and run.showing_blight_hand(),
-		"Навіть після найбільших втрат герой переживає Хвилю та бачить Скверну")
-
-func verify_opening_replacements() -> void:
-	var opening := ["defend", "strike", "defend", "lunge", "guarded_step"]
-	var replacements := ["strike", "defend", "guarded_step", "lunge", "vow"]
-	for mask in range(1 << opening.size()):
-		var selected: Array[int] = []
-		var kept: Array[String] = []
-		for index in opening.size():
-			if mask & (1 << index):
-				selected.append(index)
-			else:
-				kept.append(opening[index])
-		var expected := kept + replacements.slice(0, selected.size())
-		for seed_value in [0, 71]:
-			var run := TutorialRun.new()
-			if not check.call(run.start(seed_value, "hardcore") and enter_room(run, GUARD, 1), "Запустилося навчання для заміни"):
-				continue
-			run.finish_roll(run.roll_id)
-			check.call(run.battle.deck.hand == opening, "Роздача однакова для різних seed")
-			check.call(run.command("keep", selected, run.revision) and run.battle.deck.hand == expected
-				and run.battle.deck.total_cards() == run.cards.size()
-				and GUIDE.hand_step(run) == PackedStringArray(["tutorial.guard", "defend"]),
-				"Детермінована заміна й підказка Захисту · набір %d, seed %d" % [mask, seed_value])
-
-func verify_guard_survival() -> void:
-	var run := TutorialRun.new()
-	if not check.call(run.start(9, "hardcore") and enter_room(run, GUARD, 1), "Запустився сценарій із ранніми атаками"):
-		return
-	run.finish_roll(run.roll_id)
-	check.call(run.command("keep", [0], run.revision) and prepare(run, "strike")
-		and prepare(run, "strike") and prepare(run, "lunge"), "На першому ході підготовлено три атаки")
-	check.call(run.command("end", null, run.revision), "Завершено перший наступ")
-	run.finish_roll(run.roll_id)
-	check.call(prepare(run, "vow") and prepare(run, "strike") and prepare(run, "strike")
-		and run.command("end", null, run.revision) and run.phase == Phase.ROLL_INTENT,
-		"Після двох сильних ходів Сторож доживає до уроку про підготовку")
-	run.finish_roll(run.roll_id)
-	check.call(run.battle.round_number == 3 and run.battle.hp == 8
-		and run.battle.deck.hand == ["lunge", "lab_interrupting_strike", "defend", "strike", "guarded_step"],
-		"Третій хід отримує ту саму руку після агресивної гри")
-
-func verify_route(choice: String, block_wave: bool) -> void:
-	var run := TutorialRun.new()
-	if not check.call(run.start(71, "hardcore"), "Навчальний маршрут завантажився"):
-		return
-	check.call(run.phase == Phase.EXPLORATION and run.maze.current_id == run.maze.level.entrance_id
-		and run.get_visible_map().nodes.size() == 2 and run.encode_maze_checkpoint().is_empty(),
-		"Початок біля входу, на мапі лише сусідній маркер")
-	if not check.call(enter_room(run, GUARD, 1) and run.battle.enemy.id == "enemy_rotting_guard"
-		and run.face == 1 and run.hero.hp == 32, "Перший намір Сторожа зафіксовано"):
-		return
+	check.call(run.battle.hp == 18 and run.battle.enemy.hp == 28, "Сторож починає з 18/28 здоров’я")
 	run.finish_roll(run.roll_id - 1)
 	check.call(run.phase == Phase.ROLL_INTENT and run.battle.deck.hand.is_empty(), "Старий кидок не роздає карти")
 	run.finish_roll(run.roll_id)
-	check.call(run.phase == Phase.MULLIGAN and run.battle.deck.hand.size() == 5, "Стартова рука на п’ять карт")
-	check.call(run.command("keep", [1], run.revision) and run.hero.hp == 32, "Доступна безкоштовна заміна")
-	check.call(prepare(run, "defend") and prepare(run, "strike") and run.hero.energy == 1,
-		"Захист і атака коштують по одній енергії")
-	check.call(prepare(run, "defend") and run.battle.prepared.size() == 3 and run.hero.energy == 0,
-		"За три енергії можна підготувати три карти по одній")
-	check.call(not prepare(run, "guarded_step") and run.command("undo", 2, run.revision),
-		"Четверта карта потребує енергії, третю можна повернути")
-	check.call(run.command("end", null, run.revision) and run.phase == Phase.ROLL_INTENT and run.face == 4,
-		"Після першого обміну відкривається другий намір")
-	check.call(run.hero.hp == 30 and run.battle.hp == 34, "Захист поглинає 5 із 7 шкоди")
+	check.call(run.phase == Phase.PLAY and not run.command("keep", [], run.revision)
+		and run.battle.deck.hand == ["defend", "strike", "defend", "strike", "defend"], "Сторож починається без заміни карт")
+	check.call(play_turn(run, ["defend", "strike", "strike"]) and run.battle.hp == 6 and run.hero.hp == 30,
+		"Захист і два Удари залишають Сторожу 6 здоров’я")
+	check.call(run.face == 4 and run.phase == Phase.ROLL_INTENT, "Другий кидок дає Бойову стійку")
 	run.finish_roll(run.roll_id)
-	check.call(run.battle.round_number == 2 and run.hero.energy == 3
-		and run.battle.deck.hand == ["vow", "strike", "defend", "strike", "guarded_step"],
-		"Другий хід завжди роздає Обітницю й атаки")
-	check.call(prepare(run, "strike") and prepare(run, "vow"), "Можна підготувати атаку першою")
-	var wrong_order := BattlePreview.calculate(run.battle)
-	check.call(wrong_order.result.enemy_hp_lost == 6 and wrong_order.result.unused_empower == 3,
-		"Обітниця після атаки лишає бонус невитраченим")
-	check.call(run.command("undo", 0, run.revision) and prepare(run, "strike")
-		and BattlePreview.calculate(run.battle).result.enemy_hp_lost == 9, "Зміна порядку дає +3 шкоди")
-	check.call(run.command("end", null, run.revision) and run.phase == Phase.ROLL_INTENT
-		and run.battle.block == 6 and run.battle.prepared_bonus().damage == 4,
-		"Бойова стійка залишає 6 блоку й готує +4 шкоди")
-	run.finish_roll(run.roll_id)
-	check.call(run.battle.deck.hand == ["lunge", "lab_interrupting_strike", "defend", "strike", "guarded_step"]
-		and run.battle.incoming_damage() == 11, "Третя рука й посилена атака визначені сценарієм")
-	check.call(prepare(run, "lab_interrupting_strike"), "Можна підготувати Зрив замаху першим")
-	var through_block := BattlePreview.calculate(run.battle, [], true)
-	check.call(through_block.result.card_effects[0].disrupted and through_block.result.enemy_hp_lost == 0,
-		"Зрив скасовує підготовку, навіть якщо всі 5 шкоди поглинув блок")
-	check.call(run.command("undo", 0, run.revision) and prepare(run, "lunge"),
-		"Можна відновити підготовку карт з Випаду")
-	var lunge_forecast := BattlePreview.calculate(run.battle, [], true)
-	check.call(lunge_forecast.result.attacks[0].vs_block == 3 and lunge_forecast.result.enemy_hp_lost == 2
-		and EnemyIntent.total_damage(lunge_forecast.result.response) == 11,
-		"Випад дає 8 проти 6 блоку, атака Сторожа ще посилена")
-	check.call(prepare(run, "lab_interrupting_strike") and prepare(run, "defend"),
-		"Зрив замаху й Захист можна додати після Випаду")
-	var disrupted := BattlePreview.calculate(run.battle, [], true)
-	check.call(EnemyIntent.total_damage(disrupted.result.response) == 7
-		and disrupted.result.card_effects[1].disrupted and run.battle.incoming_damage() == 11,
-		"Прогноз показує 7 замість 11 і зберігає живий стан до кінця ходу")
-	check.call(run.command("end", null, run.revision) and run.phase == Phase.TUTORIAL_CONTINUE
-		and run.battle.hp > 0 and run.battle.turn_history.size() == 3 and run.reward_ids.is_empty()
-		and run.battle.prepared_bonus().is_empty() and run.hero.hp == 30,
-		"Фактичний зрив збігається з прогнозом, урок переходить далі зі Сторожем живим")
-	check.call(not run.command("tutorial_next", null, run.revision - 1), "Далі ігнорує застарілу дію")
-	check.call(run.command("tutorial_next", null, run.revision) and run.phase == Phase.EXPLORATION
-		and not run.command("move", TEMPLE, run.revision) and run.maze.current_id == GUARD,
-		"Карта відкривається, перехід по діагоналі до Храму відхилено")
-	check.call(enter_room(run, STREAM) and run.phase == Phase.EVENT
-		and run.current_room().id == "dim_stream" and run.event_choice_ids().size() == 2,
-		"Тьмяний Струмок відкриває два штатні варіанти")
-	var drink := choice == "drink"
-	check.call(run.command("event", choice, run.revision) and run.phase == Phase.EXPLORATION
-		and run.stream_result == (Vector2i(2, 1) if drink else Vector2i.ZERO)
-		and run.hero.hp == (32 if drink else 30), "Наслідок Струмка застосовано · " + choice)
-	if not check.call(enter_room(run, TEMPLE, 5) and run.command("event", "leave", run.revision)
-		and not guard_marker(run).has("revisit_due") and run.get_visible_map().lesson_progress.done == 2
-		and enter_room(run, WHISPER, 3) and run.battle.enemy.id == "enemy_catacomb_whisper",
-		"Храм дає 2/3 без позначки, Шепіт чекає у власній кімнаті"):
+	check.call(play_turn(run, ["vow", "strike", "strike"]) and run.phase == Phase.REWARD and run.battle.hp == 0,
+		"Обітниця та Удари відкривають нагороду на другому ході")
+	check.call(run.reward_ids == ["lab_interrupting_strike", "blade", "empowered_defend"],
+		"Перемога над Сторожем відкриває задані нагороди")
+
+func verify_fallback_turn() -> void:
+	var run := TutorialRun.new()
+	if not check.call(run.start(71) and enter_room(run, GUARD, 1), "Запуск довгого бою"):
 		return
+	for turn in 4:
+		run.finish_roll(run.roll_id)
+		if not check.call(play_turn(run, ["defend", "defend"]) and run.phase == Phase.ROLL_INTENT,
+			"Попередній захисний хід не перериває бій · %d" % (turn + 1)):
+			return
+	var face := run.face
 	run.finish_roll(run.roll_id)
-	var wave_hand := ["defend", "strike", "lunge", "strike", "corruption" if drink else "lunge"]
-	check.call(run.battle.intent_slot == 2 and run.phase == Phase.PLAY and run.battle.deck.hand == wave_hand,
-		"Рука проти Хвилі має один Захист за обох рішень біля Струмка")
-	if block_wave:
-		check.call(prepare(run, "defend"), "Єдиний Захист частково поглинає Хвилю")
-	var blight_before := run.cards.count("corruption")
-	check.call(run.command("end", null, run.revision) and run.showing_blight_hand() and not run.is_complete()
-		and run.battle.turn_history.size() == 1 and run.battle.hp > 0,
-		"Після одного обміну із Шепотом відкривається показ руки")
-	var result := run.battle.turn_history.back() as DungeonBattle.TurnResult
-	check.call(result.hero_hp_lost == (4 if block_wave else 9)
-		and result.enemy_action_corruption_gained == 1 and run.cards.count("corruption") == blight_before + 1,
-		"Хвиля додає справжню Скверну до колоди за обох рішень біля Струмка")
-	check.call(run.battle.deck.hand == ["defend", "strike", "lunge", "vow", "corruption"]
-		and run.battle.deck.total_cards() == run.cards.size() and not prepare(run, "corruption")
-		and not run.command("end", null, run.revision), "Показ руки має п’ять карт і зберігає стан колоди")
-	check.call(run.command("tutorial_next", null, run.revision) and not run.is_complete()
-		and run.battle.deck.hand.is_empty() and run.battle.turn_history.size() == 1
-		and run.battle.deck.total_cards() == run.cards.size() and run.phase == Phase.TUTORIAL_CONTINUE,
-		"Після показу руки доступний підсумок Шепоту")
-	check.call(run.command("tutorial_next", null, run.revision) and run.phase == Phase.EXPLORATION
-		and run.battle == null and guard_marker(run).get("revisit_due", false)
-		and run.get_visible_map().lesson_progress.done == 3, "Після Шепоту 3/3 й позначка ?")
-	var before := run.cards.duplicate()
-	check.call(enter_room(run, GUARD, 2) and run.phase == Phase.EXPLORATION
-		and run.maze.room().revisit.stage == "resolved" and run.cards == before
-		and not run.finish_room_roll(run.roll_id), "Грань 2 дає одну порожню зустріч")
-	check.call(enter_room(run, ENTRANCE) and run.is_complete() and run.battle == null
-		and not run.command("end", null, run.revision) and not run.command("tutorial_next", null, run.revision),
-		"Навчання завершується біля входу й не приймає додаткових дій")
+	check.call(run.phase == Phase.PLAY and run.battle.round_number == 5
+		and face >= 1 and face <= 5 and face != 1 and run.battle.deck.hand.size() == 5
+		and run.battle.deck.total_cards() == run.cards.size() and not run.guided_turn(),
+		"П’ятий хід використовує звичайні добір, кидок та обмеження повторів")
+
+func verify_whisper_opening() -> void:
+	for read_diary_first in [false, true]:
+		for mask in 32:
+			var run := at_fork()
+			var ready: bool = run != null and (not read_diary_first
+				or (enter_room(run, FIRST_EVENT_ROOM, 5) and read_diary(run) and confirm_offering(run, SECOND_EVENT_ROOM)))
+			ready = ready and enter_room(run, WHISPER, 3)
+			if not check.call(ready, "Шепіт доступний з будь-якого боку"):
+				return
+			run.finish_roll(run.roll_id)
+			if not check.call(run.phase == Phase.MULLIGAN and run.battle.hp == 19 and run.battle.enemy.hp == 25,
+				"Шепіт має 19/25 і пропонує заміну"):
+				return
+			var original := run.battle.deck.hand.duplicate()
+			check.call((RunChoices.CORRUPTION in original) == read_diary_first,
+				"Початкова рука Шепоту містить Скверну лише після читання Щоденника")
+			var replacements := ["strike", "lunge", "strike", "vow", "defend"]
+			var selected: Array[int] = []
+			var kept: Array[String] = []
+			for index in 5:
+				if mask & (1 << index):
+					selected.append(index)
+				else:
+					kept.append(original[index])
+			if not check.call(run.command("keep", selected, run.revision) and run.battle.deck.hand == kept + replacements.slice(0, selected.size()),
+				"Заміна відкриває авторські карти у визначеному порядку"):
+				return
+			check.call(max_damage(run.battle.deck.hand, run.hero.energy) < run.battle.hp
+				and run.hero.energy == run.hero.energy_max, "Усі легальні комбінації лишають Шепіт живим")
+			verify_wave_after_mulligan(run)
+
+func verify_wave_after_mulligan(run: TutorialRun) -> void:
+	var defense: Array[String] = run.battle.deck.hand.filter(func(id: String) -> bool:
+		return Registry.get_card(id).effects.get("block", 0) > 0)
+	var blight_before := run.cards.count(RunChoices.CORRUPTION)
+	if not check.call(defense.count("defend") <= 1 and play_turn(run, defense),
+		"Усі карти з блоком можна зіграти разом, у руці максимум один Захист"):
+		return
+	var result: DungeonBattle.TurnResult = run.battle.turn_history.back()
+	check.call(result.hero_block_used <= 8 and result.hero_hp_lost > 0 and result.continues
+		and result.enemy_action_corruption_gained == 1 and run.cards.count(RunChoices.CORRUPTION) == blight_before + 1,
+		"Навіть найбільший блок після заміни пропускає Хвилю та додає одну Скверну")
+
+func verify_retry() -> void:
+	var guard := TutorialRun.new()
+	if not check.call(guard.start(71), "Навчання відкривається для повторної спроби"):
+		return
+	guard.hero.hp = 2
+	if not check.call(enter_room(guard, GUARD, 1), "Сторож доступний з низьким здоров’ям"):
+		return
+	guard.finish_roll(guard.roll_id)
+	verify_loss(guard, 2, 0)
+	var whisper := at_fork()
+	if not check.call(whisper != null and visit_events_from_guard(whisper), "Обидві події завершено до Шепоту"):
+		return
+	whisper.modifiers = {"energy_first": 1, "energy_second": 1}
+	whisper.hero.hp = 3
+	if not check.call(enter_room(whisper, WHISPER, 3), "Шепіт доступний з низьким здоров’ям"):
+		return
+	whisper.finish_roll(whisper.roll_id)
+	check.call(whisper.command("keep", [], whisper.revision), "Рука Шепоту підтверджена")
+	verify_loss(whisper, 3, 5)
+	whisper.finish_roll(whisper.roll_id)
+	check.call(whisper.hero.energy == 4 and whisper.battle.event_energy(2) == 1,
+		"Повтор Шепоту зберігає тестовий бонус енергії в обох ходах")
+	if not check.call(whisper.command("keep", [1], whisper.revision)
+		and whisper.command("card", whisper.battle.deck.hand.find("defend"), whisper.revision)
+		and TutorialGuide.hand_step(whisper) == PackedStringArray(["tutorial.wave_vow", "vow"]),
+		"Після Захисту підказка вказує на Обітницю, якщо прогноз іще смертельний"):
+		return
+	if not check.call(play_turn(whisper, ["vow"]) and whisper.hero.hp == 2
+		and whisper.battle.turn_history.back().enemy_action_corruption_gained == 1,
+		"Захист і Обітниця дають пережити Хвилю з трьома HP й отримати Скверну"):
+		return
+	whisper.finish_roll(whisper.roll_id)
+	whisper.battle.create_statuses()
+	whisper.battle.statuses.apply(DungeonBattle.Statuses.FLESH_ROT, "test")
+	whisper.battle.statuses.begin_exchange()
+	whisper.hero.hp = 1
+	check.call(play_turn(whisper, []) and whisper.loss_result != null and whisper.loss_result.periodic_hero_hp == 1
+		and whisper.loss_result.hero_hp_lost == 1 and whisper.loss_result.hero_block_used == 0,
+		"Смертельне Гниття відрізняється в результаті від удару ворога")
+
+func verify_loss(run: TutorialRun, hp: int, blocked: int) -> void:
+	var start_cards := run.cards.duplicate()
+	var attempt: int = run.maze.interaction().attempt
+	var hand: Array = ["defend"] if blocked > 0 else []
+	if not check.call(play_turn(run, hand) and run.phase == Phase.TUTORIAL_CONTINUE and run.loss_result != null,
+		"Поразка відкриває пояснення результату останнього ходу"):
+		return
+	check.call(run.loss_result.hero_hp_lost == hp and run.loss_result.hero_block_used == blocked,
+		"Пояснення отримує фактичні втрати здоров’я й блок")
+	check.call(not run.command("tutorial_retry", null, run.revision - 1)
+		and run.command("tutorial_retry", null, run.revision)
+		and run.phase == Phase.ROLL_INTENT and run.hero.hp == hp and run.cards == start_cards
+		and run.maze.interaction().attempt == attempt + 1, "Повтор відновлює знімок один раз")
+
+func max_damage(hand: Array[String], energy: int, empower := 0) -> int:
+	var best := 0
+	for index in hand.size():
+		var id := hand[index]
+		if id == RunChoices.CORRUPTION:
+			continue
+		var card := Registry.get_card(id)
+		if card.cost > energy:
+			continue
+		var rest := hand.duplicate()
+		rest.remove_at(index)
+		var damage := int(card.effects.get("damage", 0))
+		var next_empower := int(card.effects.get("empower", 0)) + (empower if damage == 0 else 0)
+		best = maxi(best, damage + (empower if damage > 0 else 0) + max_damage(rest, energy - int(card.cost), next_empower))
+	return best
+
+func verify_route(reverse: bool, early: bool) -> void:
+	var run := at_fork()
+	if not check.call(run != null and not run.command("move", SECOND_EVENT_ROOM, run.revision),
+		"Сусідні проходи доступні, діагональний перехід відхилено"):
+		return
+	if reverse:
+		if not check.call(win_whisper(run) and enter_room(run, SECOND_EVENT_ROOM, 5)
+			and read_diary(run) and confirm_offering(run, FIRST_EVENT_ROOM),
+			"Шлях через Шепіт зберігає звичайну подію першою"):
+			return
+	else:
+		if not check.call(enter_room(run, FIRST_EVENT_ROOM, 5) and diary_choices_available(run)
+			and RunChoices.CORRUPTION not in run.cards, "Обидві дії Щоденника доступні без Скверни"):
+			return
+		var cards_before := run.cards.duplicate()
+		if not check.call(run.command("event", "leave", run.revision) and run.cards == cards_before
+			and run.phase == Phase.EXPLORATION, "Пропуск Щоденника завершує кімнату без наслідків"):
+			return
+		if early:
+			var cards := run.cards.duplicate()
+			var token := run.roll_id
+			check.call(enter_room(run, GUARD) and enter_room(run, ENTRANCE) and not run.is_complete()
+				and enter_room(run, GUARD) and enter_room(run, FIRST_EVENT_ROOM)
+				and run.roll_id == token and run.cards == cards,
+				"Раннє повернення не повторює кидок чи звичайну подію")
+		if not check.call(confirm_offering(run, SECOND_EVENT_ROOM) and RunChoices.CORRUPTION not in run.cards
+			and not guard_marker(run).get("revisit_due", false) and win_whisper(run),
+			"Огляд підношення дозволяє почати бій із Шепотом без Скверни"):
+			return
+	check.call(run.get_visible_map().lesson_progress.done == 3
+		and guard_marker(run).get("revisit_due", false) != early, "3/3, відлік знака ? залежить від останнього візиту")
+	check.call(enter_room(run, GUARD, 0 if early else 2)
+		and enter_room(run, ENTRANCE) and run.is_complete(), "Вхід відкриває фінал")
+
+func diary_choices_available(run: TutorialRun) -> bool:
+	if run.current_room().id != TutorialRun.Lessons.DIARY:
+		return false
+	var diary := Registry.get_event(run.current_room().id)
+	var choices := run.event_choice_ids()
+	return choices.size() == 2 and "read" in choices and "leave" in choices \
+		and RunChoices.unavailable(diary.choices.read.effects, run.hero, run.cards, run.profile).is_empty() \
+		and RunChoices.unavailable(diary.choices.leave.effects, run.hero, run.cards, run.profile).is_empty()
+
+func read_diary(run: TutorialRun) -> bool:
+	if not check.call(diary_choices_available(run), "Щоденник пропонує прочитати або залишити"):
+		return false
+	var diary := Registry.get_event(run.current_room().id)
+	var corruption_before := run.cards.count(RunChoices.CORRUPTION)
+	var added := RunChoices.corruption(diary.choices.read.effects, run.difficulty)
+	return check.call(run.command("event", "read", run.revision)
+		and run.cards.count(RunChoices.CORRUPTION) == corruption_before + added
+		and run.phase == Phase.REWARD and run.reward_source == "diary"
+		and run.reward_ids == ["blade", "empowered_defend", "rest"],
+		"Читання застосовує Скверну й відкриває три навчальні нагороди") and claim_reward(run)
+
+func visit_events_from_guard(run: TutorialRun) -> bool:
+	return enter_room(run, FIRST_EVENT_ROOM, 5) and run.command("event", "leave", run.revision) \
+		and confirm_offering(run, SECOND_EVENT_ROOM)
+
+func confirm_offering(run: TutorialRun, room_id: String) -> bool:
+	var id := TutorialRun.Lessons.OFFERING
+	if not enter_room(run, room_id, 6) or not run.needs_forced_event_confirmation() or run.current_room().id != id:
+		return false
+	var preview := run.forced_event_preview(Registry.get_event(id))
+	var cards_before := run.cards.duplicate()
+	var modifiers_before := run.modifiers.duplicate(true)
+	var hp_before := run.hero.hp
+	return preview.choice_id == "inspect" and preview.values.corruption == 0 \
+		and not run.command("event", "leave", run.revision) and run.command("confirm_event", null, run.revision) \
+		and run.phase == Phase.EXPLORATION and run.cards == cards_before \
+		and run.hero.hp == hp_before and run.modifiers == modifiers_before
+
+func win_whisper(run: TutorialRun) -> bool:
+	if not enter_room(run, WHISPER, 3):
+		return false
+	run.finish_roll(run.roll_id)
+	if not run.command("keep", [], run.revision) or not play_turn(run, ["defend", "strike", "lunge"]):
+		return false
+	run.finish_roll(run.roll_id)
+	return play_turn(run, ["strike", "strike"]) and claim_reward(run)
+
+func at_fork(run: TutorialRun = null) -> TutorialRun:
+	if run == null:
+		run = TutorialRun.new()
+		if not run.start(71):
+			return null
+	if not enter_room(run, GUARD, 1):
+		return null
+	run.finish_roll(run.roll_id)
+	if not play_turn(run, ["defend", "strike", "strike"]):
+		return null
+	run.finish_roll(run.roll_id)
+	if not play_turn(run, ["vow", "strike", "strike"]) or not claim_reward(run):
+		return null
+	return run
+
+func claim_reward(run: TutorialRun) -> bool:
+	return run.phase == Phase.REWARD and not run.reward_ids.is_empty() \
+		and run.command("reward", run.reward_ids[0], run.revision)
+
+func play_turn(run: TutorialRun, ids: Array) -> bool:
+	for id: String in ids:
+		if not run.command("card", run.battle.deck.hand.find(id), run.revision):
+			return false
+	return run.command("end", null, run.revision)
 
 func guard_marker(run: TutorialRun) -> Dictionary:
 	for node: Dictionary in run.get_visible_map().nodes:
@@ -224,101 +318,3 @@ func enter_room(run: TutorialRun, id: String, face := 0) -> bool:
 	if face == 0:
 		return run.phase != Phase.ROOM_REVEAL
 	return run.phase == Phase.ROOM_REVEAL and run.maze.reveal_face() == face and run.finish_room_roll(run.roll_id)
-
-func prepare(run: TutorialRun, id: String) -> bool:
-	return run.command("card", run.battle.deck.hand.find(id), run.revision)
-
-func at_fork() -> TutorialRun:
-	var run := TutorialRun.new()
-	if not run.start(71, "hardcore") or not enter_room(run, GUARD, 1):
-		return null
-	for turn in 3:
-		run.finish_roll(run.roll_id)
-		if turn == 0 and not run.command("keep", [], run.revision):
-			return null
-		if not run.command("end", null, run.revision):
-			return null
-	return run if run.command("tutorial_next", null, run.revision) else null
-
-func verify_reverse_route() -> void:
-	var run := at_fork()
-	if not check.call(run != null and enter_room(run, WHISPER, 3), "Від розвилки можна одразу до Шепоту"):
-		return
-	run.finish_roll(run.roll_id)
-	check.call(GUIDE.hand_step(run)[0] == "tutorial.wave" and "corruption" not in run.battle.deck.hand,
-		"Без Струмка підказка відповідає чистій руці")
-	check.call(prepare(run, "defend") and run.command("end", null, run.revision)
-		and run.showing_blight_hand() and run.command("tutorial_next", null, run.revision)
-		and run.command("tutorial_next", null, run.revision), "Шепіт першим дає урок Скверни")
-	check.call(enter_room(run, TEMPLE, 5) and run.command("event", "pray", run.revision)
-		and "corruption" not in run.cards, "Храм очищує Скверну Шепоту")
-	check.call(enter_room(run, STREAM) and run.command("event", "drink", run.revision)
-		and run.cards.count("corruption") == 1 and guard_marker(run).get("revisit_due", false)
-		and enter_room(run, GUARD, 2) and enter_room(run, ENTRANCE) and run.is_complete(),
-		"Зворотний обхід дає 3/3, повторний кидок та фінал")
-
-func verify_early_return() -> void:
-	var run := at_fork()
-	if not check.call(run != null and enter_room(run, STREAM) and run.command("event", "drink", run.revision),
-		"Початок перевірки раннього повернення"):
-		return
-	var cards := run.cards.duplicate()
-	var hp := run.hero.hp
-	var token := run.roll_id
-	check.call(enter_room(run, GUARD) and enter_room(run, ENTRANCE) and not run.is_complete()
-		and run.get_visible_map().lesson_progress.left == 2 and enter_room(run, GUARD)
-		and enter_room(run, STREAM) and run.roll_id == token and run.hero.hp == hp and run.cards == cards,
-		"Повернення за 1/3 не дублює лікування, Скверну, кидок чи карти")
-	check.call(enter_room(run, TEMPLE, 5) and run.command("event", "pray", run.revision)
-		and enter_room(run, WHISPER, 3), "Після повернення можна очиститися до Хвилі")
-	run.finish_roll(run.roll_id)
-	check.call(GUIDE.hand_step(run)[0] == "tutorial.wave" and run.command("end", null, run.revision)
-		and run.command("tutorial_next", null, run.revision) and run.command("tutorial_next", null, run.revision)
-		and not guard_marker(run).has("revisit_due") and enter_room(run, GUARD)
-		and enter_room(run, ENTRANCE) and run.is_complete(), "Завершення за 3/3 без штучної перевірки")
-
-# Для кожного стану відтворюємо шлях командами гри, потім ідемо за фокусом до виходу.
-func verify_all_paths() -> void:
-	var paths := [[]]
-	var seen := {}
-	while not paths.is_empty() and seen.size() <= 51:
-		var path: Array = paths.pop_front()
-		var run := at_fork()
-		for id: String in path:
-			if not advance(run, id):
-				check.call(false, "Перехід не відтворено · " + str(path))
-				return
-		var guard: Dictionary = run.maze.level.rooms[GUARD]
-		var state := [run.maze.current_id, run.maze.resolved_count - int(guard.last_visit_resolved),
-			not guard.revisit.is_empty()]
-		for id in [STREAM, TEMPLE, WHISPER]:
-			state.append(run.maze.level.rooms[id].resolution)
-		if seen.has(state):
-			continue
-		seen[state] = true
-		if run.is_complete():
-			continue
-		for node: Dictionary in run.get_visible_map().nodes:
-			if node.accessible != (node.id in run.maze.links[run.maze.current_id]):
-				check.call(false, "Мапа закрила реальний прохід · " + str(path))
-				return
-			if node.accessible:
-				paths.append(path + [node.id])
-		for step in 10:
-			if run.is_complete() or not advance(run, run.get_visible_map().lesson_focus):
-				break
-		check.call(run.is_complete(), "Фокус веде до фіналу · " + str(state))
-	check.call(seen.size() == 51 and paths.is_empty(), "Перевірено 51 досяжний стан карти")
-
-func advance(run: TutorialRun, id: String) -> bool:
-	if not run.command("move", id, run.revision):
-		return false
-	if run.phase == Phase.ROOM_REVEAL and not run.finish_room_roll(run.roll_id):
-		return false
-	if run.phase == Phase.EVENT:
-		return run.command("event", "leave" if id == TEMPLE else "detour", run.revision)
-	if run.phase == Phase.ROLL_INTENT:
-		run.finish_roll(run.roll_id)
-		return run.command("end", null, run.revision) and run.command("tutorial_next", null, run.revision) \
-			and run.command("tutorial_next", null, run.revision)
-	return run.phase == Phase.EXPLORATION or run.is_complete()

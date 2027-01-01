@@ -48,11 +48,15 @@ static func strike(intent: Dictionary, player: PlayerState) -> Dictionary:
 	var injury_delta := 0
 	var preparation_hp := 0
 	var deltas: Array = intent.get("hit_outgoing_delta", [])
-	for index in int(intent.hits):
+	var impacts: Array[Dictionary] = []
+	var hit_count := int(intent.hits)
+	for index in hit_count:
+		var broken_before := 0
 		if index == 1 and intent.get("break_block", false):
 			breach = true
 			var remaining := player.block >> 1
 			broken = player.block - remaining
+			broken_before = broken
 			player.block = remaining
 		var before := player.block
 		var before_hp := player.hp
@@ -63,11 +67,14 @@ static func strike(intent: Dictionary, player: PlayerState) -> Dictionary:
 		if index == 0 and intent.has("first_hit_without_preparation"):
 			var without := mini(before_hp, maxi(0, int(intent.first_hit_without_preparation) - before))
 			preparation_hp = actual - without
-		blocked += before - player.block
+		var absorbed := before - player.block
+		blocked += absorbed
+		if hit_count > 1:
+			impacts.append({"blocked": absorbed, "hp_lost": actual, "broken_before": broken_before})
 		if player.hp == 0:
 			break
 	return {"blocked":blocked, "broken":broken, "lost":lost, "breach":breach,
-		"injury_delta": injury_delta, "preparation_hp": preparation_hp}
+		"injury_delta": injury_delta, "preparation_hp": preparation_hp, "impacts": impacts}
 
 static func total_damage(intent: Dictionary) -> int:
 	var damage := 0

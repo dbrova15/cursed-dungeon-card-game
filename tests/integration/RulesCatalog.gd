@@ -91,7 +91,8 @@ func verify_card_marks(rules: ScrollContainer) -> void:
 		var enemy_icon := "Мідна піктограма" if ukrainian else "copper icon"
 		check(body.bbcode_enabled and "[color=#a6ceff]" + hero_icon in body.text
 			and "[color=#f2a28b]" + enemy_icon in body.text
-			and "●" not in visible_text and "◆" not in visible_text and "◷?" in visible_text and "▣" in visible_text,
+			and "●" not in visible_text and "◆" not in visible_text and "→?" in visible_text
+			and "◷" in visible_text and "▣" in visible_text,
 			"Довідка пояснює кольори піктограм і значки часу, умови та печатки (%s)" % locale)
 		check(("при пробитті" if ukrainian else "on hp loss") in visible_text.to_lower()
 			and "+25%" in visible_text and "−20%" in visible_text and "1 HP" in visible_text,

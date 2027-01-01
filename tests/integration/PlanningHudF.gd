@@ -6,6 +6,10 @@ const Phase := DungeonRun.Phase
 const Status := DungeonBattle.Statuses
 const HP_LOSS_ATTACK_IDS := ["lab_deep_cut", "lab_piercing_strike", "lab_injuring_strike"]
 
+class GuardEffectRun extends TutorialRun:
+	func is_guard_lesson() -> bool:
+		return true
+
 var screen: RunScreen
 var run: DungeonRun
 var checks := 0
@@ -48,6 +52,7 @@ func verify() -> void:
 	await verify_vow_attack_bonus()
 	await verify_conditional_attack_forecasts()
 	await verify_prepared_bonuses()
+	verify_guard_effect_links()
 	await verify_vow_display()
 	await verify_bonus_cards()
 	await verify_periodic_marker()
@@ -72,6 +77,29 @@ func verify() -> void:
 	await verify_corner_conditions()
 	verify_reward_cleansing_notice()
 	await finish(shell)
+
+func verify_guard_effect_links() -> void:
+	var fixture := GuardEffectRun.new()
+	if not check(fixture.start(71) and fixture.command("move", "r_1_0", fixture.revision)
+		and fixture.finish_room_roll(fixture.roll_id), "Окремий сценарій ефектів Сторожа завантажено"):
+		return
+	var battle := fixture.battle
+	battle.begin_turn(3)
+	battle.end_turn()
+	battle.begin_turn(0)
+	battle.deck.hand.assign(["lunge", "lab_interrupting_strike", "defend"])
+	for card in 3:
+		battle.prepare(0)
+	var forecast := BattlePreview.calculate(battle, [], true)
+	var effects = hud.tutorial_effects
+	effects.clear()
+	effects.preview(fixture, forecast.result)
+	check(effects.lunge_bonus == 0 and effects.disruption == 1
+		and forecast.result.card_effects[0].attack.vs_block == 3
+		and forecast.result.card_effects[1].disrupted
+		and EnemyIntent.total_damage(forecast.result.response) == 7,
+		"Ефекти розрізняють Випад і Зрив за фактичним прогнозом без залежності від навчальної руки")
+	effects.clear()
 
 func verify_attack_card_marks() -> void:
 	var ids: Array[String] = [
@@ -169,18 +197,16 @@ func card_price_fits(card: Control, expected_cost: int, lowered := true) -> bool
 	var heading: Label = card.get_node("Name")
 	var badge: Panel = card.get_node("Badge")
 	var cost: Label = badge.get_node("Cost")
-	var diamond: Polygon2D = badge.get_node("Diamond")
+	var diamond: TextureRect = badge.get_node("Diamond")
 	if not (badge.visible and diamond.visible and cost.visible and cost.text == str(expected_cost)
+			and diamond.texture is AtlasTexture and diamond.texture.region == Rect2(40, 0, 20, 20)
 			and heading.get_line_count() == heading.get_visible_line_count()):
 		return false
 	if not badge.get_theme_stylebox("panel") is StyleBoxEmpty:
 		return false
 	var cost_bounds := cost.get_character_bounds(0)
 	cost_bounds.position += badge.position + cost.position
-	var diamond_bounds := Rect2(diamond.polygon[0], Vector2.ZERO)
-	for point: Vector2 in diamond.polygon:
-		diamond_bounds = diamond_bounds.expand(point)
-	diamond_bounds.position += badge.position + diamond.position
+	var diamond_bounds := Rect2(badge.position + diamond.position, diamond.size)
 	for index in heading.text.length():
 		var bounds := heading.get_character_bounds(index)
 		bounds.position += heading.position
@@ -276,7 +302,7 @@ func verify_corner_conditions() -> void:
 		await frames()
 		var footer: Control = card.get_node("Footer")
 		check(guarded_step_labels_fit(footer.get_node("Effects").get_child(-1), footer),
-			"Вартовий Крок показує годинник біля +1 і знак питання біля умови (%s)" % locale)
+			"Вартовий Крок показує стрілку біля +1 і знак питання біля умови (%s)" % locale)
 	card.free()
 	Localization.apply_locale("uk")
 
@@ -290,7 +316,7 @@ func guarded_step_labels_fit(cell: Control, footer: Control) -> bool:
 	var bounds := footer.get_global_rect().grow(0.05)
 	var clock_bounds := clock.get_global_rect()
 	var question_bounds := question.get_global_rect()
-	return value.text == "+1" and clock.is_visible_in_tree() and clock.text == "◷" \
+	return value.text == "+1" and clock.is_visible_in_tree() and clock.text == "→" \
 		and clock_bounds.position.x >= value.get_global_rect().end.x and bounds.encloses(clock_bounds) \
 		and question.is_visible_in_tree() and question.text == "?" and condition.text == Localization.text("effect.no_attacks") \
 		and question_bounds.end.x <= condition.get_global_rect().position.x \
@@ -655,6 +681,8 @@ func verify_vow_attack_bonus() -> void:
 		var strike: Control = hud.arena.staged[1]
 		var gold: Control = strike.get_node("Forecast/Metrics/Empower")
 		var bonus: Label = gold.get_node("Value")
+		check(not hud.tutorial_effects.visible and hud.tutorial_effects.exchange == null,
+			"У звичайному бою зі Сторожем ефекти навчання вимкнено · " + locale)
 		check(strike.get_node("Forecast/Metrics/Damage").text == "→ 9 HP"
 			and gold.is_visible_in_tree() and bonus.text == "+3"
 			and bonus.get_theme_color("font_color").is_equal_approx(Color("#e9cb7e"))

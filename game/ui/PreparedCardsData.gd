@@ -77,7 +77,7 @@ static func bonuses(result: DungeonBattle.TurnResult, next: Dictionary, drawers:
 	if draw > 0:
 		extra.append(Metrics.metric("draw", "+%d" % draw, "status.bonus_draw",
 			{"count": draw, "card_ids": drawers}, Effects.CLOCK, "planning.draw"))
-	if result.continues and result.step_energy > 0:
+	if not next.is_empty() and result.step_energy > 0:
 		extra.append(Metrics.metric("energy", "+%d" % result.step_energy, "status.step",
 			{"count": result.step_energy}, Effects.CLOCK, "planning.energy_next"))
 	if result.unused_empower > 0:

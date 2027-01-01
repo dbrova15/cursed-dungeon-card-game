@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/BattleConclusionEffects.gd" id="conclusion"]
+
+[node name="BattleConclusionEffects" type="Control"]
+visible = false
+z_index = 2
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("conclusion")

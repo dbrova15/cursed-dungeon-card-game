@@ -3,6 +3,8 @@ extends "res://game/run/maze/MazeProgress.gd"
 var _rooms: Dictionary
 var _revisit: Dictionary
 var _goals: Array[String] = []
+var _regular_event_room := ""
+var _risky_event_room := ""
 
 func _init(scenario: Dictionary, rules: Dictionary, seed_value: int, risky: bool) -> void:
 	super(scenario, rules, seed_value, risky)
@@ -10,6 +12,33 @@ func _init(scenario: Dictionary, rules: Dictionary, seed_value: int, risky: bool
 	_revisit = scenario.revisit
 	_goals.assign(_rooms.keys())
 	_goals.erase(_revisit.room)
+
+	for id: String in _rooms:
+		match level.rooms[id].kind:
+			Level.EVENT:
+				_regular_event_room = id
+			Level.RISKY_EVENT:
+				_risky_event_room = id
+
+func enter(target: String) -> void:
+	if target == _risky_event_room and level.rooms[_regular_event_room].visibility != Level.Visibility.VISITED:
+		swap_unvisited_events()
+	super(target)
+
+func swap_unvisited_events() -> void:
+	# Спочатку пояснюємо звичайну подію, незалежно від обраного проходу.
+	var regular: Dictionary = level.rooms[_regular_event_room]
+	var risky: Dictionary = level.rooms[_risky_event_room]
+	for property in ["kind", "roll"]:
+		var previous: Variant = regular[property]
+		regular[property] = risky[property]
+		risky[property] = previous
+	var regular_encounter: String = _rooms[_regular_event_room].encounter
+	_rooms[_regular_event_room].encounter = _rooms[_risky_event_room].encounter
+	_rooms[_risky_event_room].encounter = regular_encounter
+	var previous_room := _regular_event_room
+	_regular_event_room = _risky_event_room
+	_risky_event_room = previous_room
 
 func assign_encounter(record: Dictionary, kind: String) -> void:
 	var encounter: String = _rooms[current_id].encounter

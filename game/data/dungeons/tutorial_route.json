@@ -2,24 +2,35 @@
   {
     "kind": "battle",
     "id": "enemy_rotting_guard",
-    "hp": 40,
-    "extra_cards": ["lab_interrupting_strike"],
-    "opening_replacements": ["strike", "defend", "guarded_step", "lunge", "vow"],
+    "start_hp": 18,
+    "guided_turns": 2,
     "turns": [
-      {"face": 1, "hand": ["defend", "strike", "defend", "lunge", "guarded_step"]},
-      {"face": 4, "hand": ["vow", "strike", "defend", "strike", "guarded_step"]},
-      {"face": 1, "hand": ["lunge", "lab_interrupting_strike", "defend", "strike", "guarded_step"]}
-    ]
+      {"face": 1, "hand": ["defend", "strike", "defend", "strike", "defend"]},
+      {"face": 4, "hand": ["vow", "strike", "defend", "strike", "defend"]},
+      {"face": 1, "hand": ["defend", "strike", "defend", "strike", "defend"]},
+      {"face": 1, "hand": ["defend", "strike", "defend", "strike", "defend"]}
+    ],
+    "rewards": ["lab_interrupting_strike", "blade", "empowered_defend"]
   },
-  {"kind": "event", "id": "dim_stream", "risky": false},
+  {"kind": "event", "id": "bone_altar_offering"},
+  {
+    "kind": "event",
+    "id": "forgotten_diary",
+    "rewards": ["blade", "empowered_defend", "rest"]
+  },
   {
     "kind": "battle",
     "id": "enemy_catacomb_whisper",
-    "min_hero_hp": 10,
+    "start_hp": 19,
+    "guided_turns": 1,
     "show_corruption": true,
-    "blight_preview_hand": ["defend", "strike", "lunge", "vow", "corruption"],
+    "opening_replacements": ["strike", "lunge", "strike", "vow", "defend"],
     "turns": [
-      {"face": 3, "hand": ["defend", "strike", "lunge", "strike", "lunge"]}
-    ]
+      {"face": 3, "hand": ["defend", "strike", "lunge", "vow", "strike"]},
+      {"face": 4, "hand": ["strike", "defend", "strike", "lunge", "defend"]},
+      {"face": 2, "hand": ["defend", "strike", "defend", "strike", "lunge"]},
+      {"face": 2, "hand": ["defend", "strike", "defend", "strike", "lunge"]}
+    ],
+    "rewards": ["rest", "oath_strike", "step_back"]
   }
 ]

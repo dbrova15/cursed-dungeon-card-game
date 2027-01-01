@@ -13,8 +13,9 @@ static func rows(battle: DungeonBattle, forecast: Dictionary) -> Array[Dictionar
 	if battle == null:
 		return effects
 	var result := forecast.get("result") as DungeonBattle.TurnResult
-	if result != null and result.hero_block_carried > 0:
-		var block := Metrics.metric("block", result.hero_block_carried, "forecast.hero_block", {}, "", "planning.carry")
+	var carried := int(forecast.get("next_turn", {}).get("hero_block", 0))
+	if carried > 0:
+		var block := Metrics.metric("block", carried, "forecast.hero_block", {}, "", "planning.carry")
 		block.details = [Metrics.metric("carry", battle.carry, "status.oath", {"count": battle.carry})]
 		effects.append(block)
 	var ritual := ritual_warning(battle, forecast, result)
