@@ -20,6 +20,7 @@ const RECOIL_SECONDS := 0.12
 @export_range(0.1, 1.0) var impact_hold_seconds := 0.24
 @export_range(0.1, 3.0) var discard_seconds := 1.0
 @export_range(0.0, 1.0, 0.01, "suffix:s") var sword_swing_lead := 0.30
+@export_range(0.0, 0.6, 0.01, "radians_as_degrees") var finishing_tilt := 0.26
 @export var discard_target: Control
 @export var card_play: AudioStreamPlayer
 @export var sword_swing: AudioStreamPlayer
@@ -29,6 +30,9 @@ var revision := 0
 var staged: Array[Button] = []
 var arrivals: Dictionary[Button, Tween] = {}
 var arrival_columns: Dictionary[Button, Tween] = {}
+var _finishing_intent := false
+var _card_recoil: Array[Vector2] = []
+var _enemy_recoil := Vector2.ZERO
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN:
@@ -172,6 +176,9 @@ func resolve(art_id: String, title: String, intent: String, origin: Vector2, eff
 func resolve_localized(art_id: String, title: Callable, intent: Callable, origin: Vector2,
 		effects: Dictionary, play_swing := false, approach_cues: Dictionary[Callable, float] = {}) -> void:
 	enabled = false
+	_finishing_intent = false
+	_card_recoil.clear()
+	_enemy_recoil = Vector2.ZERO
 	var enemy := make_card(art_id, title, intent, effects)
 	enemy.name = "ClashIntent"
 	enemy.position = origin
@@ -192,7 +199,7 @@ func resolve_localized(art_id: String, title: Callable, intent: Callable, origin
 	await approach_contact(cards, play_swing, approach_cues).finished
 	contact.emit()
 	await recoil_from_contact(cards, enemy).finished
-	await discard_cards(cards).finished
+	await discard_cards(cards, enemy if _finishing_intent else null).finished
 	enemy.queue_free()
 	settled.emit()
 
@@ -218,17 +225,30 @@ func approach_contact(cards: Array[Button], play_swing: bool, approach_cues: Dic
 		approach.tween_property(cards[i], "scale", Vector2.ONE * clash_scale, travel)
 	return approach
 
+func accent_recoil(card_offsets: Array[Vector2], enemy_offset: Vector2) -> void:
+	_card_recoil.assign(card_offsets)
+	_enemy_recoil = enemy_offset
+
+func accent_finishing_intent() -> void:
+	_finishing_intent = true
+
 func recoil_from_contact(cards: Array[Button], enemy: Button) -> Tween:
 	var recoil := create_tween().set_parallel()
 	recoil.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	for card in cards:
+	for index in cards.size():
+		var card := cards[index]
 		var direction := 1.0 if card == enemy else -1.0
-		var destination := card.position + Vector2(direction * RECOIL_DISTANCE, 0.0)
+		var offset := _enemy_recoil if card == enemy else _card_recoil[index] if index < _card_recoil.size() else Vector2.ZERO
+		var destination := card.position + Vector2(direction * RECOIL_DISTANCE, 0.0) + offset
+		if card == enemy and _finishing_intent:
+			card.pivot_offset = card.size * Vector2(0.5, 0.85)
+			destination += Vector2(7.0, 10.0)
+			recoil.tween_property(card, "rotation", finishing_tilt, RECOIL_SECONDS)
 		recoil.tween_property(card, "position", destination, RECOIL_SECONDS)
 	recoil.chain().tween_interval(impact_hold_seconds)
 	return recoil
 
-func discard_cards(cards: Array[Button]) -> Tween:
+func discard_cards(cards: Array[Button], falling: Button = null) -> Tween:
 	var discard := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var target := discard_target.get_global_rect()
 	var disposal := get_global_transform().affine_inverse() * target.position
@@ -236,4 +256,6 @@ func discard_cards(cards: Array[Button]) -> Tween:
 		discard.tween_property(card, "position", disposal, discard_seconds)
 		discard.tween_property(card, "scale", target.size / card.size, discard_seconds)
 		discard.tween_property(card, "modulate:a", 0.0, discard_seconds / 3.0).set_delay(discard_seconds * 2.0 / 3.0)
+		if card == falling:
+			discard.tween_property(card, "rotation", finishing_tilt * 2.6, discard_seconds * 0.43)
 	return discard

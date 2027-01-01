@@ -11,7 +11,7 @@ const STRIKE_SPACING := 0.80
 enum Stage { IDLE, PREVIEW, APPROACH, CONTACT }
 
 @export var enabled := true
-@export var shield_texture: Texture2D
+@export var shield_style: Impacts.ShieldStyle
 @export_range(0.15, 0.6, 0.01, "suffix:s") var brace_seconds := 0.32
 @export_range(0.3, 1.2, 0.05, "suffix:s") var glint_seconds := 0.65
 @export_range(0, 20) var spark_count := 10
@@ -21,8 +21,10 @@ enum Stage { IDLE, PREVIEW, APPROACH, CONTACT }
 @export var next_turn_values: Label
 
 @onready var arena: Arena = get_parent()
-@onready var strokes := Impacts.new(self)
+@onready var strokes := Impacts.new(self, shield_style)
 
+var draw_vow := true
+var draw_contact := true
 var stage := Stage.IDLE
 var elapsed := 0.0
 var exchange: DungeonBattle.TurnResult
@@ -161,8 +163,10 @@ func _draw() -> void:
 	if stage == Stage.APPROACH:
 		var progress := clampf(elapsed / brace_seconds, 0.0, 1.0)
 		_draw_links(progress)
-		if exchange.hero_block_used > 0 or exchange.hero_block_after_response > 0:
-			strokes.shield(shield_texture, seam, picture.size.y, progress, 0.0, false, brass)
+		if draw_contact and (exchange.hero_block_used > 0 or exchange.hero_block_after_response > 0):
+			strokes.shield(seam, picture.size.y, progress, 0.0, false, brass)
+		return
+	if not draw_contact:
 		return
 	var time := elapsed / _contact_seconds()
 	_draw_footfalls(time)
@@ -178,7 +182,7 @@ func _local_rect(control: Control) -> Rect2:
 	return get_global_transform().affine_inverse() * control.get_global_rect()
 
 func _draw_links(progress: float) -> void:
-	if vow_source >= 0 and _highlight(empowered_card):
+	if draw_vow and vow_source >= 0 and _highlight(empowered_card):
 		strokes.medallion(_picture(arena.staged[vow_source]), progress * 1.6, brass)
 		strokes.edge(_card_rect(vow_source), progress * 1.6, brass, true)
 		strokes.edge(_card_rect(empowered_card), progress * 1.6 - 0.6, brass, false)
@@ -210,7 +214,7 @@ func _draw_defense(seam: Vector2, height: float, time: float) -> void:
 	var blocked := exchange.hero_block_used > 0
 	var wounded := exchange.hero_hp_lost > exchange.periodic_hero_hp
 	if blocked or exchange.hero_block_after_response > 0:
-		strokes.shield(shield_texture, seam, height, 1.0, time, wounded, brass, blocked)
+		strokes.shield(seam, height, 1.0, time, wounded, brass, blocked)
 	if blocked:
 		strokes.sparks(seam + Vector2(0.16, -0.12) * height, time, spark_count, brass)
 	if wounded:

@@ -11,7 +11,7 @@ enum Outcome { DIRECT_HIT, PARTIAL_BLOCK, FULL_BLOCK }
 
 @export var enabled := true
 @export var blight_metrics: Control
-@export var shield_texture: Texture2D
+@export var shield_style: Impacts.ShieldStyle
 @export_range(0.20, 0.80, 0.01, "suffix:s") var approach_lead := 0.47
 @export_range(0.28, 0.85, 0.01, "suffix:s") var contact_seconds := 0.58
 @export var shield_rim := Color("c4ad7e")
@@ -20,7 +20,7 @@ enum Outcome { DIRECT_HIT, PARTIAL_BLOCK, FULL_BLOCK }
 @onready var arena := get_parent() as Arena
 @onready var mist: ColorRect = $Mist
 @onready var fog := mist.material as ShaderMaterial
-@onready var strokes := Impacts.new(self)
+@onready var strokes := Impacts.new(self, shield_style)
 
 var stage := Stage.IDLE
 var outcome := Outcome.DIRECT_HIT
@@ -38,9 +38,12 @@ var _height := 0.0
 func _ready() -> void:
 	clear()
 
-func prepare_contact(run: DungeonRun, art_id: String, cues: Dictionary[Callable, float]) -> void:
+static func handles(enemy_id: String, slot: int) -> bool:
+	return enemy_id == WHISPER and slot == 2
+
+func prepare_contact(run: DungeonRun, cues: Dictionary[Callable, float]) -> void:
 	clear()
-	if not enabled or art_id != WAVE or run.battle.enemy.id != WHISPER:
+	if not enabled or not handles(run.battle.enemy.id, run.battle.intent_slot):
 		return
 	_battle = run.battle
 	_round = _battle.round_number
@@ -118,7 +121,7 @@ func _draw() -> void:
 		return
 	var t := clampf(elapsed / contact_seconds, 0.0, 1.0)
 	if block_used > 0 and _guardian_shield:
-		strokes.shield(shield_texture, _seam, _height, 1.0, minf(t * 1.28, 1.0),
+		strokes.shield(_seam, _height, 1.0, minf(t * 1.28, 1.0),
 			outcome == Outcome.PARTIAL_BLOCK, shield_rim, true)
 	_draw_blight(t)
 

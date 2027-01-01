@@ -3,18 +3,21 @@ extends RefCounted
 const SHADOW := Color("140e0b")
 const BLOOD := Color("952e24")
 const HIGHLIGHT := Color("fff3d4")
-# Центр і радіус обода на ілюстрації «Захист», у пікселях оригіналу.
-const SHIELD_CENTER := Vector2(196.5, 150.0)
-const SHIELD_RADIUS := 133.0
-const RIM_SEGMENTS := 48
+const ShieldStyle := preload("res://game/ui/combat_vfx/GuardianShieldStyle.gd")
+const ShieldStrokes := preload("res://game/ui/GuardianReferenceStrokes.gd")
 const CUT_SEGMENTS := 14
 const STEP_CONTACT_UV := Vector2(0.60, 0.77)
 const STEP_DUST_COUNT := 7
 
 var canvas: CanvasItem
+var shield_style: ShieldStyle
+var _shield_strokes: ShieldStrokes
 
-func _init(surface: CanvasItem) -> void:
+func _init(surface: CanvasItem, shield_visual: ShieldStyle = null) -> void:
 	canvas = surface
+	shield_style = shield_visual
+	_shield_strokes = ShieldStrokes.new(surface)
+
 
 func edge(rect: Rect2, time: float, metal: Color, right: bool) -> void:
 	if time <= 0.0 or time >= 1.0:
@@ -49,6 +52,24 @@ func rim(rect: Rect2, time: float, metal: Color) -> void:
 	canvas.draw_arc(center, radius, angle - 0.62, angle + 0.62, 14, Color(SHADOW, shine * 0.76), 4.6, true)
 	canvas.draw_arc(center, radius, angle - 0.59, angle + 0.59, 14, Color(metal, shine), 2.5, true)
 	canvas.draw_arc(center, radius - 0.75, angle - 0.24, angle + 0.24, 9, Color(HIGHLIGHT, shine), 1.2, true)
+
+func transfer(source: Rect2, target: Rect2, progress: float, metal: Color, arc_height: float) -> void:
+	if progress <= 0.0 or progress >= 0.84:
+		return
+	var start := Vector2(source.end.x - 6.0, source.position.y + 3.0)
+	var end := target.position + Vector2(5.0, 3.0)
+	var crest := (start + end) * 0.5 - Vector2(0.0, arc_height * 2.0)
+	var head := smoothstep(0.02, 0.65, progress)
+	var tail := smoothstep(0.21, 0.83, progress)
+	var opacity := smoothstep(0.02, 0.19, progress) * (1.0 - smoothstep(0.54, 0.84, progress))
+	var shape := PackedVector2Array()
+	for i in 12:
+		var time := lerpf(tail, head, float(i) / 11.0)
+		shape.append(start.lerp(crest, time).lerp(crest.lerp(end, time), time))
+	canvas.draw_polyline(shape, Color(metal, opacity * 0.35), 5.2, true)
+	canvas.draw_polyline(shape, Color(metal.lightened(0.38), opacity), 1.5, true)
+	canvas.draw_circle(shape[-1], 6.1, Color(metal, opacity * 0.27), true, -1.0, true)
+	canvas.draw_circle(shape[-1], 3.3, Color("fff0ce", opacity), true, -1.0, true)
 
 func energy_glint(rect: Rect2, time: float, metal: Color) -> void:
 	if time <= 0.0 or time >= 1.0:
@@ -87,36 +108,12 @@ func footfall(rect: Rect2, time: float, dust: Color) -> void:
 		canvas.draw_line(point, point + Vector2(side * (1.8 + float(index % 2)), 0.8) * scale,
 			Color(dust, opacity * 0.86), 1.0, true)
 
-func shield(texture: Texture2D, seam: Vector2, height: float, ready: float,
-		time: float, slipped: bool, metal: Color, struck := false, rim_flash := 0.0) -> void:
-	if texture == null or ready <= 0.0:
-		return
-	var brace := 1.0 - pow(1.0 - ready, 3.0)
-	var recoil := sin(minf(time * 1.9, 1.0) * PI) if struck else 0.0
-	var slip := smoothstep(0.16, 0.75, time) if slipped else 0.0
-	var opacity := brace * (1.0 - smoothstep(0.60, 1.0, time))
-	var offset := Vector2(-0.22 * (1.0 - brace) - 0.12 * recoil - 0.09 * slip, 0.2 * (1.0 - brace) + 0.16 * slip)
-	var center := seam + offset * height
-	var radius := height * (0.35 + 0.11 * brace)
-	var tilt := 0.13 - 0.25 * recoil - 0.46 * slip
-	var scale := Vector2(0.46 + 0.24 * brace - 0.1 * recoil, 1.0)
-	canvas.draw_set_transform(center, tilt, scale)
-	canvas.draw_circle(Vector2(-3, 3), radius + 3.0, Color(SHADOW, 0.65 * opacity), true, -1.0, true)
-	var points := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	for i in RIM_SEGMENTS:
-		var normal := Vector2.from_angle(i * TAU / RIM_SEGMENTS)
-		points.append(normal * radius)
-		uvs.append((SHIELD_CENTER + normal * SHIELD_RADIUS) / texture.get_size())
-	canvas.draw_polygon(points, PackedColorArray([Color(Color.WHITE, opacity)]), uvs, texture)
-	canvas.draw_arc(Vector2.ZERO, radius, -1.42, 0.54, 22, Color(metal, opacity * 0.84), 1.8, true)
-	if rim_flash > 0.0:
-		var flash := opacity * rim_flash
-		canvas.draw_arc(Vector2.ZERO, radius, -1.45, 1.10, 24, Color(SHADOW, flash * 0.80), 5.8, true)
-		canvas.draw_arc(Vector2.ZERO, radius, -1.39, 1.04, 24, Color(HIGHLIGHT, flash), 3.2, true)
-	var glint := -1.32 + 0.78 * brace + 0.9 * time
-	canvas.draw_arc(Vector2.ZERO, radius - 1.5, glint - 0.28, glint + 0.28, 10, Color(HIGHLIGHT, opacity), 2.2, true)
-	canvas.draw_set_transform(Vector2.ZERO)
+func shield(seam: Vector2, height: float, ready: float, time: float, slipped: bool,
+		metal: Color, struck := false, rim_flash := 0.0) -> Vector2:
+	if shield_style == null or shield_style.texture == null:
+		return seam
+	return _shield_strokes.shield(shield_style.texture, seam, height * shield_style.height_scale,
+		ready, time, shield_style.pivot_uv, shield_style.rim_uv, struck, slipped, metal, rim_flash)
 
 func cut(rect: Rect2, direction: Vector2, time: float, heavy: bool, hit: bool, metal: Color) -> void:
 	var axis := direction.normalized()

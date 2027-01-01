@@ -1,0 +1,428 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/ui/combat_vfx/BattleMotionCatalog.gd" id="catalog"]
+[ext_resource type="Script" path="res://game/ui/combat_vfx/BattleMotion.gd" id="motion"]
+
+[sub_resource type="Resource" id="strike"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(1, 0.74)
+force = 1
+recoil = Vector2(-1, 0)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="empowered_strike"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(0.82, -1.05)
+force = 1.55
+recoil = Vector2(-3, 3)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="lunge"]
+script = ExtResource("motion")
+form = 1
+axis = Vector2(1, -0.13)
+force = 1.1
+recoil = Vector2(4, -1)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="lab_piercing_strike"]
+script = ExtResource("motion")
+form = 1
+axis = Vector2(1, -0.39)
+force = 0.77
+recoil = Vector2(5, 1)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="lab_interrupting_strike"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(1, -0.8)
+force = 0.95
+recoil = Vector2(-3, -4)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="lab_break_stance"]
+script = ExtResource("motion")
+form = 2
+axis = Vector2(1, 0.07)
+force = 1.22
+recoil = Vector2(4, 3)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="lab_deep_cut"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(1, 0.34)
+force = 0.81
+recoil = Vector2(-3, -1)
+tint = Color(0.82745, 0.6902, 0.61569, 1)
+
+[sub_resource type="Resource" id="lab_injuring_strike"]
+script = ExtResource("motion")
+form = 2
+axis = Vector2(0.39, 0.92)
+force = 1.06
+recoil = Vector2(-2, 6)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="lab_counterstrike"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(0.84, -1.24)
+force = 1.02
+recoil = Vector2(1, -3)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="lab_decisive_charge"]
+script = ExtResource("motion")
+form = 2
+axis = Vector2(1, 0.3)
+force = 1.39
+recoil = Vector2(6, 3)
+tint = Color(0.93333, 0.71373, 0.42745, 1)
+
+[sub_resource type="Resource" id="oath_strike"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(0.74, -1.1)
+force = 1.45
+recoil = Vector2(2, 4)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="forbidden_technique"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(0.58, 1.0)
+force = 1.68
+recoil = Vector2(4, 6)
+tint = Color(0.68235, 0.4902, 0.41961, 1)
+
+[sub_resource type="Resource" id="defend"]
+script = ExtResource("motion")
+form = 3
+axis = Vector2(0.1, -1.0)
+force = 0.8
+recoil = Vector2(-1, -4)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="empowered_defend"]
+script = ExtResource("motion")
+form = 3
+axis = Vector2(-0.23, 0.81)
+force = 1.34
+recoil = Vector2(-3, 5)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="guarded_step"]
+script = ExtResource("motion")
+form = 4
+axis = Vector2(0.83, 0.54)
+force = 1.0
+recoil = Vector2(2, 4)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="restrained_step"]
+script = ExtResource("motion")
+form = 4
+axis = Vector2(-0.91, 0.41)
+force = 0.8
+recoil = Vector2(-3, 1)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="step_back"]
+script = ExtResource("motion")
+form = 4
+axis = Vector2(-0.97, -0.21)
+force = 1.18
+recoil = Vector2(-7, -3)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="vow"]
+script = ExtResource("motion")
+form = 3
+axis = Vector2(0.24, -0.85)
+force = 0.61
+recoil = Vector2(-2, -2)
+tint = Color(0.93333, 0.71373, 0.42745, 1)
+
+[sub_resource type="Resource" id="dark_resolve"]
+script = ExtResource("motion")
+form = 9
+axis = Vector2(-0.76, -0.48)
+force = 0.8
+recoil = Vector2(-2, 1)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[sub_resource type="Resource" id="enemy_rotting_guard_0"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(-0.9, 0.72)
+force = 0.93
+recoil = Vector2(1, 0)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="enemy_rotting_guard_1"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(-0.84, -0.62)
+force = 0.77
+recoil = Vector2(1, -3)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="enemy_rotting_guard_2"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(-0.58, 1)
+force = 1.48
+recoil = Vector2(5, 4)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="enemy_rotting_guard_3"]
+script = ExtResource("motion")
+form = 3
+axis = Vector2(-0.31, 0.78)
+force = 1.25
+recoil = Vector2(2, 4)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="enemy_rotting_guard_4"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(-1, -0.84)
+force = 1.02
+recoil = Vector2(4, -2)
+tint = Color(0.89804, 0.87451, 0.81961, 1)
+
+[sub_resource type="Resource" id="enemy_bone_hound_0"]
+script = ExtResource("motion")
+form = 6
+axis = Vector2(-1, 0.11)
+force = 0.97
+recoil = Vector2(-3, 2)
+tint = Color(0.85098, 0.78431, 0.64706, 1)
+
+[sub_resource type="Resource" id="enemy_bone_hound_1"]
+script = ExtResource("motion")
+form = 1
+axis = Vector2(-1, 0.12)
+force = 1.19
+recoil = Vector2(-5, 0)
+tint = Color(0.85098, 0.78431, 0.64706, 1)
+
+[sub_resource type="Resource" id="enemy_bone_hound_2"]
+script = ExtResource("motion")
+form = 6
+axis = Vector2(-0.47, 0.87)
+force = 1.37
+recoil = Vector2(-3, 5)
+tint = Color(0.85098, 0.78431, 0.64706, 1)
+
+[sub_resource type="Resource" id="enemy_bone_hound_3"]
+script = ExtResource("motion")
+form = 4
+axis = Vector2(0.88, -0.5)
+force = 0.77
+recoil = Vector2(7, -3)
+tint = Color(0.85098, 0.78431, 0.64706, 1)
+
+[sub_resource type="Resource" id="enemy_bone_hound_4"]
+script = ExtResource("motion")
+form = 6
+axis = Vector2(-0.82, -0.55)
+force = 0.87
+recoil = Vector2(-2, -4)
+tint = Color(0.85098, 0.78431, 0.64706, 1)
+
+[sub_resource type="Resource" id="enemy_forgotten_slave_0"]
+script = ExtResource("motion")
+form = 5
+axis = Vector2(-1, -0.22)
+force = 0.91
+recoil = Vector2(-4, -1)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="enemy_forgotten_slave_1"]
+script = ExtResource("motion")
+form = 5
+axis = Vector2(-0.85, 0.73)
+force = 1.15
+recoil = Vector2(-2, 2)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="enemy_forgotten_slave_2"]
+script = ExtResource("motion")
+form = 5
+axis = Vector2(-0.96, 0.36)
+force = 1.39
+recoil = Vector2(-4, 3)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="enemy_forgotten_slave_3"]
+script = ExtResource("motion")
+form = 5
+axis = Vector2(-0.15, 0.82)
+force = 0.72
+recoil = Vector2(1, 3)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="enemy_forgotten_slave_4"]
+script = ExtResource("motion")
+form = 5
+axis = Vector2(-0.48, 1)
+force = 1.49
+recoil = Vector2(-2, 6)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="enemy_catacomb_whisper_0"]
+script = ExtResource("motion")
+form = 7
+axis = Vector2(-1, -0.29)
+force = 0.63
+recoil = Vector2(-1, -2)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[sub_resource type="Resource" id="enemy_catacomb_whisper_1"]
+script = ExtResource("motion")
+form = 7
+axis = Vector2(-0.92, -0.08)
+force = 1.08
+recoil = Vector2(-4, 0)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[sub_resource type="Resource" id="enemy_catacomb_whisper_2"]
+script = ExtResource("motion")
+form = 7
+axis = Vector2(-1, 0.16)
+force = 1.42
+recoil = Vector2(-3, 3)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[sub_resource type="Resource" id="enemy_catacomb_whisper_3"]
+script = ExtResource("motion")
+form = 7
+axis = Vector2(-0.38, -0.56)
+force = 1.19
+recoil = Vector2(3, -3)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[sub_resource type="Resource" id="enemy_catacomb_whisper_4"]
+script = ExtResource("motion")
+form = 7
+axis = Vector2(-0.6, 0.56)
+force = 0.82
+recoil = Vector2(-2, 3)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[sub_resource type="Resource" id="enemy_fallen_acolyte_0"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(-0.8, -0.71)
+force = 1.04
+recoil = Vector2(-2, 0)
+tint = Color(0.93333, 0.71373, 0.42745, 1)
+
+[sub_resource type="Resource" id="enemy_fallen_acolyte_1"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(-0.84, 0.46)
+force = 0.87
+recoil = Vector2(2, 2)
+tint = Color(0.77647, 0.64314, 0.48235, 1)
+
+[sub_resource type="Resource" id="enemy_fallen_acolyte_2"]
+script = ExtResource("motion")
+form = 0
+axis = Vector2(-0.29, 1.0)
+force = 1.57
+recoil = Vector2(-2, 6)
+tint = Color(0.93333, 0.71373, 0.42745, 1)
+
+[sub_resource type="Resource" id="enemy_fallen_acolyte_3"]
+script = ExtResource("motion")
+form = 3
+axis = Vector2(0.19, 0.85)
+force = 1.31
+recoil = Vector2(3, 5)
+tint = Color(0.93333, 0.71373, 0.42745, 1)
+
+[sub_resource type="Resource" id="enemy_fallen_acolyte_4"]
+script = ExtResource("motion")
+form = 9
+axis = Vector2(-0.69, -0.52)
+force = 1.09
+recoil = Vector2(-1, -3)
+tint = Color(0.7098, 0.63137, 0.68235, 1)
+
+[sub_resource type="Resource" id="enemy_bone_priest_0"]
+script = ExtResource("motion")
+form = 7
+axis = Vector2(-0.95, 0.08)
+force = 1.28
+recoil = Vector2(-3, 1)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[sub_resource type="Resource" id="enemy_bone_priest_1"]
+script = ExtResource("motion")
+form = 8
+axis = Vector2(-0.81, 0.59)
+force = 1.05
+recoil = Vector2(2, 4)
+tint = Color(0.85098, 0.78431, 0.64706, 1)
+
+[sub_resource type="Resource" id="enemy_bone_priest_2"]
+script = ExtResource("motion")
+form = 9
+axis = Vector2(-0.62, 0.69)
+force = 1.48
+recoil = Vector2(-3, 5)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[sub_resource type="Resource" id="enemy_bone_priest_3"]
+script = ExtResource("motion")
+form = 9
+axis = Vector2(-0.24, -0.84)
+force = 0.9
+recoil = Vector2(2, -4)
+tint = Color(0.7098, 0.63137, 0.68235, 1)
+
+[sub_resource type="Resource" id="enemy_bone_priest_4"]
+script = ExtResource("motion")
+form = 7
+axis = Vector2(-0.95, -0.41)
+force = 1.21
+recoil = Vector2(-3, -2)
+tint = Color(0.62353, 0.65098, 0.4549, 1)
+
+[resource]
+script = ExtResource("catalog")
+cards = {
+"strike": SubResource("strike"),
+"empowered_strike": SubResource("empowered_strike"),
+"lunge": SubResource("lunge"),
+"lab_piercing_strike": SubResource("lab_piercing_strike"),
+"lab_interrupting_strike": SubResource("lab_interrupting_strike"),
+"lab_break_stance": SubResource("lab_break_stance"),
+"lab_deep_cut": SubResource("lab_deep_cut"),
+"lab_injuring_strike": SubResource("lab_injuring_strike"),
+"lab_counterstrike": SubResource("lab_counterstrike"),
+"lab_decisive_charge": SubResource("lab_decisive_charge"),
+"oath_strike": SubResource("oath_strike"),
+"forbidden_technique": SubResource("forbidden_technique"),
+"defend": SubResource("defend"),
+"empowered_defend": SubResource("empowered_defend"),
+"guarded_step": SubResource("guarded_step"),
+"restrained_step": SubResource("restrained_step"),
+"step_back": SubResource("step_back"),
+"vow": SubResource("vow"),
+"dark_resolve": SubResource("dark_resolve")
+}
+enemies = {
+"enemy_rotting_guard": [SubResource("enemy_rotting_guard_0"), SubResource("enemy_rotting_guard_1"), SubResource("enemy_rotting_guard_2"), SubResource("enemy_rotting_guard_3"), SubResource("enemy_rotting_guard_4")],
+"enemy_bone_hound": [SubResource("enemy_bone_hound_0"), SubResource("enemy_bone_hound_1"), SubResource("enemy_bone_hound_2"), SubResource("enemy_bone_hound_3"), SubResource("enemy_bone_hound_4")],
+"enemy_forgotten_slave": [SubResource("enemy_forgotten_slave_0"), SubResource("enemy_forgotten_slave_1"), SubResource("enemy_forgotten_slave_2"), SubResource("enemy_forgotten_slave_3"), SubResource("enemy_forgotten_slave_4")],
+"enemy_catacomb_whisper": [SubResource("enemy_catacomb_whisper_0"), SubResource("enemy_catacomb_whisper_1"), SubResource("enemy_catacomb_whisper_2"), SubResource("enemy_catacomb_whisper_3"), SubResource("enemy_catacomb_whisper_4")],
+"enemy_fallen_acolyte": [SubResource("enemy_fallen_acolyte_0"), SubResource("enemy_fallen_acolyte_1"), SubResource("enemy_fallen_acolyte_2"), SubResource("enemy_fallen_acolyte_3"), SubResource("enemy_fallen_acolyte_4")],
+"enemy_bone_priest": [SubResource("enemy_bone_priest_0"), SubResource("enemy_bone_priest_1"), SubResource("enemy_bone_priest_2"), SubResource("enemy_bone_priest_3"), SubResource("enemy_bone_priest_4")]
+}

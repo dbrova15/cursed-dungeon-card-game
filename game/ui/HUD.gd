@@ -3,6 +3,8 @@ extends Control
 signal action(key: String, value: Variant, version: int)
 const PreparedCards := preload("res://game/ui/PreparedCardsData.gd")
 const HeroEffects := preload("res://game/ui/HeroEffectsData.gd")
+const RotWave := preload("res://game/ui/RotWaveEffects.gd")
+const EnemySequence := preload("res://game/ui/EnemySequenceEffects.gd")
 const TutorialGuide := preload("res://game/ui/TutorialGuide.gd")
 const Card := preload("res://game/ui/CardView.tscn")
 const INFECTED_WHISPER_ID := "enemy_catacomb_whisper_infected_whisper"
@@ -53,6 +55,7 @@ const PHASE_LABELS := [
 @onready var discard_cards: Array[TextureRect] = [$DiscardIcon, $DiscardMiddle, $DiscardBottom]
 @onready var arena := $ArenaPlay
 @onready var tutorial_effects := $ArenaPlay/TutorialCombatEffects
+@onready var guardian_reference := $ArenaPlay/GuardianReferenceEffects
 @onready var rot_wave_effects := $ArenaPlay/RotWaveEffects
 @onready var enemy_sequence_effects := $ArenaPlay/EnemySequenceEffects
 @onready var battle_conclusion_effects := $BattleConclusionEffects
@@ -136,6 +139,8 @@ func render(run: DungeonRun, retain_prepared_row: bool = false) -> void:
 	hand.sync_slots(hand_count, staged.size(), run.phase in [Phase.PLAY, Phase.ESCAPE])
 	arena.render(staged, run.revision, run.phase == Phase.PLAY, retain_prepared_row)
 	arena.visible = run.phase == Phase.PLAY
+	if not arena.visible:
+		guardian_reference.clear()
 	render_decisions(run)
 	battle_actions.render(run)
 	mulligan_action.visible = run.phase == Phase.MULLIGAN
@@ -308,9 +313,11 @@ func display_battle(run: DungeonRun) -> void:
 	var planning: bool = run.phase == Phase.PLAY and arena.enabled
 	var forecast := BattlePreview.calculate(b, [], true) if planning else {}
 	if planning:
+		tutorial_effects.draw_vow = not guardian_reference.enabled
 		tutorial_effects.preview(run, forecast.result)
-	if not forecast.is_empty() and run is TutorialRun and run.is_last_exchange():
-		forecast.next_turn = {}
+		if run is TutorialRun and run.is_last_exchange():
+			forecast.next_turn = {}
+		guardian_reference.present(run, forecast)
 	if b.hp > 0 and run.hero.hp > 0 and (active_turn or run.phase == Phase.ROLL_INTENT):
 		show_battle_information(run, active_turn, forecast)
 	else:
@@ -586,10 +593,15 @@ func show_exchange(run: DungeonRun, sword_swing := false, approach_cues: Diction
 	var battle := run.battle
 	var art_id := intent_art_id(battle)
 	show_battle_information(run, true, {})
+	tutorial_effects.draw_contact = not guardian_reference.enabled
+	guardian_oath_effects.draw_contact = not guardian_reference.enabled
 	tutorial_effects.prepare_contact(approach_cues)
 	guardian_oath_effects.prepare_contact(approach_cues)
-	rot_wave_effects.prepare_contact(run, art_id, approach_cues)
-	enemy_sequence_effects.prepare_contact(run, art_id, approach_cues)
+	var wave: bool = rot_wave_effects.enabled and RotWave.handles(battle.enemy.id, battle.intent_slot)
+	var sequence: bool = enemy_sequence_effects.enabled and EnemySequence.handles(battle.enemy.id, battle.intent_slot)
+	guardian_reference.prepare_contact(run, approach_cues, wave or sequence, wave)
+	rot_wave_effects.prepare_contact(run, approach_cues)
+	enemy_sequence_effects.prepare_contact(run, approach_cues)
 	arena.resolve_localized(art_id, ContentText.intent.bind(battle.enemy.id, battle.intent_slot),
 		RunText.intent.bind(battle.intent.duplicate(true)), origin, battle.intent, sword_swing, approach_cues)
 
@@ -601,6 +613,7 @@ func show_turn_result(run: DungeonRun, finished_battle: DungeonBattle) -> void:
 		outcome = "lost"
 	journal.announce(finished_battle, outcome, run.hero.hp)
 	tutorial_effects.play_contact(journal.active_summary)
+	guardian_reference.play_contact(run, finished_battle, journal.active_summary)
 	guardian_oath_effects.play_contact(run, finished_battle, journal.active_summary)
 	rot_wave_effects.play_contact(finished_battle, journal.active_summary)
 	enemy_sequence_effects.play_contact(finished_battle, journal.active_summary)
