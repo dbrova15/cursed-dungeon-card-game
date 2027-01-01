@@ -2,7 +2,11 @@
 
 ## Pending
 
-- 2026-12-31 | Навчальний лабіринт | Сценарні тести перевіряють бойові ефекти й підказки нового навчання. Перенесення блоку перевірено з двома Захистами у штатній руці Сторожа | файли — `tests/GuardianOathMvp.gd`, `tests/TutorialMvp.gd` | перевірка — Mobile на NVIDIA NVK 956 при 1280×720 із бойовими ефектами та 952 при 1920×1080 без них. Headless 829 і 828, GuardianOathMvp 51, RotWaveMvp 27, RemainingBattleVfxMvp 97, PlanningHudF 477, PauseMvp 66, GamepadMvp 81, EnemyIntroMvp 78.
+- 2026-12-31 | Навчальні бойові підказки | У бою з Шепотом доступні карти можна підготувати після заміни захисту або одразу завершити хід. Підказки цього вибору й завершення ходу не затемнюють арену | файли — `game/ui/TutorialGuide.gd`, `game/localization/{uk,en}.po`, `tests/TutorialMvp.gd` | перевірка — TutorialMvp 851 і 850 headless з ефектами й без них, по 980 у Mobile при 1280×720 і 1920×1080, LocalizationMvp 961.
+
+- 2026-12-31 | Навчальні бойові підказки | Піктограму пісочного годинника поставлено одразу після назви «Кінець ходу» в трьох підказках і уточнено, що кнопка розігрує карти | файли — `game/ui/TutorialHintPanel.gd`, `game/ui/TutorialHintPanel.tscn`, `game/localization/{uk,en}.po`, `tests/TutorialMvp.gd` | перевірка — TutorialMvp 829 headless і по 956 у Mobile при 1280×720 та 1920×1080, обидві мови.
+
+- 2026-12-31 | Навчальний лабіринт | Сценарні тести перевіряють бойові ефекти й підказки нового навчання. Перенесення блоку перевірено з двома Захистами у штатній руці Сторожа | файли — `tests/GuardianOathMvp.gd`, `tests/TutorialMvp.gd` | перевірка — Mobile на NVIDIA NVK 956 при 1280×720 із бойовими ефектами та 952 при 1848×1040 без них. Headless 829 і 828, GuardianOathMvp 51, RotWaveMvp 27, RemainingBattleVfxMvp 97, PlanningHudF 477, PauseMvp 66, GamepadMvp 81, EnemyIntroMvp 78.
 
 - 2026-12-29 | Бойові ефекти | Напис пролому прив’язано до нижнього краю ряду карт. Другий повністю заблокований удар «Подвійного прокляття» підкреслено відблиском обода щита. | файли — `game/ui/EnemySequenceEffects.gd`, `game/ui/GuardianImpacts.gd`, `tests/RemainingBattleVfxMvp.gd` | перевірка — 1 052 headless-перевірки, кадри Forward+ при 1280×720 та 1920×1080 в обох локалях, однаковий час усіх 20 обмінів у парному прогоні.
 

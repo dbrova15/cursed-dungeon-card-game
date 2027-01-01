@@ -9,6 +9,10 @@ static func hand_step(run: TutorialRun) -> PackedStringArray:
 			return PackedStringArray(["tutorial.wave_defend", "defend"])
 		if can_prepare(battle, "vow") and BattlePreview.calculate(battle).result.hero_hp_lost >= battle.player.hp:
 			return PackedStringArray(["tutorial.wave_vow", "vow"])
+		if battle.deck.hand.any(func(id: String) -> bool:
+			var card := Registry.get_card(id)
+			return card.card_type != DungeonBattle.CORRUPTION and battle.player.can_pay_energy(card.cost)):
+			return PackedStringArray(["tutorial.wave_play"])
 		return PackedStringArray(["tutorial.wave_end"])
 	if battle.round_number == 1 and not has_card(battle, "defend") and can_prepare(battle, "defend"):
 		return PackedStringArray(["tutorial.guard", "defend"])
@@ -42,7 +46,7 @@ static func loss_text(result: DungeonBattle.TurnResult, enemy_id: String) -> Str
 	return Localization.text("tutorial.loss_hit", {"action": action, "hp": result.hero_hp_lost})
 
 static func is_end_turn_hint(hint: StringName) -> bool:
-	return hint in [&"tutorial.resolve", &"tutorial.resolve_vow", &"tutorial.wave_end"]
+	return hint in [&"tutorial.resolve", &"tutorial.resolve_vow", &"tutorial.wave_play", &"tutorial.wave_end"]
 
 static func spotlight(hud, run: TutorialRun, hint: StringName, card: Control) -> void:
 	var overlay: TutorialSpotlight = hud.tutorial_spotlight
@@ -61,7 +65,7 @@ static func spotlight(hud, run: TutorialRun, hint: StringName, card: Control) ->
 					targets.append_array([hud.intent_card, hud.hand, hud.mulligan_action])
 				&"tutorial.guard", &"tutorial.wave_defend", &"tutorial.wave_vow":
 					targets.append(hud.intent_card)
-			if is_end_turn_hint(hint):
+			if hint in [&"tutorial.resolve", &"tutorial.resolve_vow"]:
 				targets.append(hud.battle_actions.end_turn_button)
 				if hint == &"tutorial.resolve_vow":
 					for card_view: Button in hud.arena.staged:

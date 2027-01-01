@@ -1,14 +1,21 @@
 class_name TutorialHintPanel
 extends Panel
 
+const INLINE_ICON := "{hourglass}"
+
 @export var combat_bounds: Control
 @export var expanded_bounds: Control
 @export_range(0, 9) var reading_order := 0
+@export_range(12, 28, 1, "suffix:px") var inline_icon_size := 20
 
-@onready var content: BoxContainer = $Content
-@onready var info: Label = $Content/Info
-@onready var icon: TextureRect = $Content/Icon
+@onready var info: RichTextLabel = $Content/Info
 @onready var order_badge: Label = $ReadingOrder
+
+var inline_icon: Texture2D
+var message: String:
+	set(value):
+		message = value
+		display_message()
 
 var _use_expanded_bounds := false
 
@@ -22,15 +29,22 @@ func _ready() -> void:
 
 func present(source: Callable, illustration: Texture2D = null, use_expanded_bounds := false) -> void:
 	_use_expanded_bounds = use_expanded_bounds and expanded_bounds != null
-	content.vertical = _use_expanded_bounds
 	visible = source.is_valid()
-	icon.texture = illustration
-	icon.visible = visible and illustration != null
+	inline_icon = illustration
 	if visible:
 		sync_bounds()
-		BattleText.bind(info, &"text", source)
+		BattleText.bind(self, &"message", source)
 	else:
-		BattleText.clear(info)
+		BattleText.clear(self, &"message")
+
+func display_message() -> void:
+	info.clear()
+	var segments := message.split(INLINE_ICON, true, 1)
+	info.add_text(segments[0])
+	if segments.size() > 1:
+		if inline_icon != null:
+			info.add_image(inline_icon, inline_icon_size, inline_icon_size, Color.WHITE, INLINE_ALIGNMENT_CENTER)
+		info.add_text(segments[1])
 
 func sync_bounds() -> void:
 	var anchor := expanded_bounds if _use_expanded_bounds else combat_bounds

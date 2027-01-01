@@ -2137,7 +2137,7 @@ msgid "tutorial.attack"
 msgstr "Prepare Strike."
 
 msgid "tutorial.resolve"
-msgstr "Check the forecast. End Turn plays your cards."
+msgstr "Check the forecast.\n“End Turn” {hourglass} plays your cards."
 
 msgid "tutorial.vow"
 msgstr "Prepare Vow before an attack to add 3 damage."
@@ -2424,8 +2424,11 @@ msgstr "Prepare Guard against Rot Wave."
 msgid "tutorial.wave_vow"
 msgstr "Prepare Vow for 3 more Block."
 
+msgid "tutorial.wave_play"
+msgstr "Prepare up to three cards or press “End Turn” {hourglass} right away."
+
 msgid "tutorial.wave_end"
-msgstr "Check the Rot Wave forecast. Select End Turn."
+msgstr "Check the Rot Wave forecast. Select “End Turn” {hourglass}."
 
 msgid "tutorial.attack_after_vow"
 msgstr "Prepare Strike. If Vow comes first, Strike gains 3 damage."
@@ -2434,7 +2437,7 @@ msgid "tutorial.attack_after_vow_again"
 msgstr "A second Strike adds damage without the Vow bonus."
 
 msgid "tutorial.resolve_vow"
-msgstr "Check card order. Vow adds 3 damage when played before an attack.\nIf the order is right, select End Turn."
+msgstr "Check card order. Vow adds 3 damage when played before an attack.\nIf the order is right, select “End Turn” {hourglass}."
 
 msgid "dungeon_map.center_hint"
 msgstr "Center the map on the room you are in."

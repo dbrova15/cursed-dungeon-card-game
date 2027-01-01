@@ -61,6 +61,7 @@ func verify_ui() -> void:
 					retry.hud.ending_menu.pressed.emit()
 					check(shell.battle == null and shell.menu.visible, "Головне меню на фіналі повертає до меню")
 		await verify_loss_screen(shell)
+		await verify_whisper_without_defense(shell)
 	if shell.battle != null:
 		shell.return_to_menu()
 	shell.menu_music.stop()
@@ -166,7 +167,13 @@ func verify_playthrough(shell: Node, screen: RunScreen) -> void:
 	hud.mulligan_confirm.pressed.emit()
 	await wait_until(func(): return not screen.resolving)
 	await capture_localized(screen, "whisper")
-	await play_ui_turn(screen, ["defend", "strike", "lunge"], &"tutorial.wave_end")
+	var defense_index := run.battle.deck.hand.find("defend")
+	if not check(defense_index >= 0, "Після заміни залишився Захист"):
+		return
+	hud.hand.get_child(defense_index).pressed.emit()
+	check(hud.tutorial_hint == &"tutorial.wave_play" and not hud.tutorial_spotlight.visible,
+		"Після Захисту підказка пропонує підготувати решту карт")
+	await play_ui_turn(screen, ["strike", "lunge"], &"tutorial.wave_end")
 	check(run.battle.turn_history.back().enemy_action_corruption_gained == 1,
 		"Частковий блок пропускає одну Скверну від Шепоту")
 	await land(screen)
@@ -202,6 +209,52 @@ func verify_loss_screen(shell: Node) -> void:
 	check(run.phase == Phase.ROLL_INTENT and run.hero.hp == 2 and run.battle.hp == 18,
 		"Кнопка повтору відновлює початковий стан")
 
+func verify_whisper_without_defense(shell: Node) -> void:
+	if not check(shell.launch_tutorial(), "Навчання відкривається для заміни захисних карт"):
+		return
+	var screen: RunScreen = shell.battle
+	var hud = screen.hud
+	hud.rot_wave_effects.enabled = effects_enabled
+	var model := Routes.new(check)
+	var run := model.at_fork(screen.run)
+	if not check(run != null and model.enter_room(run, WHISPER, 3), "Шепіт доступний після Сторожа"):
+		return
+	screen.refresh()
+	await land(screen, false)
+	if not check(run.phase == Phase.MULLIGAN, "Шепіт дозволяє замінити початкові карти"):
+		return
+	for id: String in ["defend", "vow"]:
+		var index := run.battle.deck.hand.find(id)
+		if not check(index >= 0, "Можна замінити карту з блоком · " + id):
+			return
+		var card: Button = hud.hand.get_child(index)
+		click_at(card.get_global_rect().get_center())
+	hud.mulligan_confirm.pressed.emit()
+	await wait_until(func(): return not screen.resolving)
+	var button: Button = hud.battle_actions.end_turn_button
+	var hint: TutorialHintPanel = hud.tutorial_end_turn_hint
+	var first_card: Button = hud.hand.get_child(0)
+	if not check(run.phase == Phase.PLAY and "defend" not in run.battle.deck.hand and "vow" not in run.battle.deck.hand
+		and hud.tutorial_hint == &"tutorial.wave_play" and hint.is_visible_in_tree()
+		and not hud.tutorial_spotlight.visible and hud.tutorial_card == null
+		and not first_card.disabled and not button.disabled and hint.inline_icon == button.icon,
+		"Рука без блоку отримує підказку без затемнення і з двома доступними діями"):
+		return
+	for locale in ["uk", "en"]:
+		Localization.apply_locale(locale)
+		hud.relocalize_battle()
+		await get_tree().process_frame
+		check(hint.info.get_parsed_text() == Localization.text("tutorial.wave_play").replace(TutorialHintPanel.INLINE_ICON, " ")
+			and hint.info.get_content_height() <= hint.info.size.y,
+			"Уся підказка з вибором повністю видима · " + locale)
+	Localization.apply_locale("uk")
+	hud.relocalize_battle()
+	await capture_localized(screen, "whisper-no-defense")
+	click_at(button.get_global_rect().get_center())
+	check(await wait_until(func() -> bool: return not screen.resolving) and not hint.visible
+		and run.phase == Phase.ROLL_INTENT and run.battle.turn_history.back().attacks.is_empty(),
+		"Кінець ходу доступний без підготовлених карт")
+
 func play_ui_turn(screen: RunScreen, ids: Array, end_hint := &"") -> void:
 	for id: String in ids:
 		var index := screen.run.battle.deck.hand.find(id)
@@ -235,11 +288,11 @@ func verify_guard_hints(screen: RunScreen) -> void:
 		Localization.apply_locale(locale)
 		hud.relocalize_battle()
 		await get_tree().process_frame
-		check(intent_hint.info.text == Localization.text("tutorial.guard_intent")
-			and hand_hint.info.text == Localization.text("tutorial.guard"),
+		check(intent_hint.info.get_parsed_text() == Localization.text("tutorial.guard_intent")
+			and hand_hint.info.get_parsed_text() == Localization.text("tutorial.guard"),
 			"Обидві підказки відповідають поточній мові · " + locale)
-		for label: Label in [intent_hint.info, hand_hint.info]:
-			check(label.get_line_count() * label.get_line_height() <= label.size.y,
+		for label: RichTextLabel in [intent_hint.info, hand_hint.info]:
+			check(label.get_content_height() <= label.size.y,
 				"Текст повністю вміщується в підказці · " + locale)
 
 func verify_end_turn_hint(screen: RunScreen, expected: StringName) -> void:
@@ -252,12 +305,13 @@ func verify_end_turn_hint(screen: RunScreen, expected: StringName) -> void:
 		and (not expanded or bounds.size.y > hint.combat_bounds.size.y),
 		"Розмір підказки відповідає її вмісту · " + expected)
 	check(hud.tutorial_hint == expected and hint.is_visible_in_tree() and not hud.tutorial_message.visible
-		and hint.icon.is_visible_in_tree() and hint.icon.texture == button.icon,
+		and hint.info.is_visible_in_tree() and hint.inline_icon == button.icon,
 		"Підказка біля кнопки містить її пісочний годинник · " + expected)
 	check(bounds.end.x < button.get_global_rect().position.x
 		and not bounds.intersects(hud.turn_forecast.get_global_rect())
 		and get_viewport().get_visible_rect().encloses(bounds)
-		and button in hud.tutorial_spotlight.targets, "Підказка біля кнопки не перекриває прогноз · %s · %s / %s"
+		and (button in hud.tutorial_spotlight.targets) == (expected != &"tutorial.wave_end"),
+		"Підказка біля кнопки не перекриває прогноз · %s · %s / %s"
 		% [expected, bounds, hud.turn_forecast.get_global_rect()])
 	if expected == &"tutorial.resolve_vow":
 		check(hud.turn_forecast not in hud.tutorial_spotlight.targets, "Підказка порядку підсвічує карти")
@@ -268,6 +322,9 @@ func verify_end_turn_hint(screen: RunScreen, expected: StringName) -> void:
 		for card: Button in hud.arena.staged:
 			check(card in hud.tutorial_spotlight.targets and card.get_node("PreparedOrder") in hud.tutorial_spotlight.targets,
 				"Підсвічені підготовлена карта та її порядковий номер")
+	elif expected == &"tutorial.wave_end":
+		check(not hud.tutorial_spotlight.visible and hud.tutorial_spotlight.targets.is_empty(),
+			"Хвиля гниття не затемнює арену після підготовки карт")
 	else:
 		check(hud.turn_forecast in hud.tutorial_spotlight.targets, "Підказка прогнозу підсвічує прогноз")
 	var previous := TranslationServer.get_locale()
@@ -275,10 +332,16 @@ func verify_end_turn_hint(screen: RunScreen, expected: StringName) -> void:
 		Localization.apply_locale(locale)
 		hud.relocalize_battle()
 		await get_tree().process_frame
-		check(hint.info.text == Localization.text(expected)
-			and bounds.encloses(hint.info.get_global_rect())
-			and hint.info.get_line_count() * hint.info.get_line_height() <= hint.info.size.y,
-			"Локалізована підказка повністю вміщується · " + locale)
+		var text := Localization.text(expected)
+		var marker := TutorialHintPanel.INLINE_ICON
+		var closing_quote := "»" if locale == "uk" else "”"
+		var icon_index := text.find(marker)
+		var title_start := text.rfind("«" if locale == "uk" else "“", icon_index)
+		check(text.count(marker) == 1 and title_start >= 0 and text.contains(closing_quote + " " + marker)
+			and hint.info.get_parsed_text() == text.replace(marker, " ")
+			and hint.info.get_character_line(title_start) == hint.info.get_character_line(icon_index)
+			and bounds.encloses(hint.info.get_global_rect()) and hint.info.get_content_height() <= hint.info.size.y,
+			"Годинник стоїть після назви кнопки й підказку видно повністю · " + locale)
 	Localization.apply_locale(previous)
 	hud.relocalize_battle()
 	if expected == &"tutorial.resolve_vow":

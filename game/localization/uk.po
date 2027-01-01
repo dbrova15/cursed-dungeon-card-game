@@ -2145,7 +2145,7 @@ msgid "tutorial.attack"
 msgstr "Підготуй «Удар»."
 
 msgid "tutorial.resolve"
-msgstr "Звір прогноз. «Кінець ходу» розіграє карти."
+msgstr "Звір прогноз.\n«Кінець ходу» {hourglass} розіграє карти."
 
 msgid "tutorial.vow"
 msgstr "Підготуй «Обітницю» перед атакою, щоб додати 3 шкоди."
@@ -2432,8 +2432,11 @@ msgstr "Підготуй «Захист» проти Хвилі гниття."
 msgid "tutorial.wave_vow"
 msgstr "Підготуй «Обітницю», щоб отримати ще 3 блоку."
 
+msgid "tutorial.wave_play"
+msgstr "Підготуй до трьох карт або одразу натисни «Кінець ходу» {hourglass}."
+
 msgid "tutorial.wave_end"
-msgstr "Звір прогноз Хвилі гниття. Натисни «Кінець ходу»."
+msgstr "Звір прогноз Хвилі гниття. Натисни «Кінець ходу» {hourglass}."
 
 msgid "tutorial.attack_after_vow"
 msgstr "Підготуй «Удар». Якщо перед ним є «Обітниця», він отримає +3 шкоди."
@@ -2442,7 +2445,7 @@ msgid "tutorial.attack_after_vow_again"
 msgstr "Другий «Удар» додасть шкоди без бонусу «Обітниці»."
 
 msgid "tutorial.resolve_vow"
-msgstr "Звір порядок карт. «Обітниця» перед атакою додає їй 3 шкоди.\nЯкщо все правильно, натисни «Кінець ходу»."
+msgstr "Звір порядок карт. «Обітниця» перед атакою додає їй 3 шкоди.\nЯкщо все правильно, натисни «Кінець ходу» {hourglass}."
 
 msgid "dungeon_map.center_hint"
 msgstr "Центрує карту на кімнаті, де ти зараз."
