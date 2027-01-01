@@ -1,0 +1,8 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/ui/combat_vfx/GuardianShieldStyle.gd" id="style"]
+[ext_resource type="Texture2D" path="res://game/assets/art/catacombs/combat_vfx/guardian_shield.png" id="texture"]
+
+[resource]
+script = ExtResource("style")
+texture = ExtResource("texture")

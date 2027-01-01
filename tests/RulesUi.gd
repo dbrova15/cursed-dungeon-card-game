@@ -264,8 +264,9 @@ func verify_status_forecast(main: Node, hud: Control, bounds: Rect2) -> void:
 	run.command("end", null, run.revision)
 	main.refresh()
 	hud.show_turn_result(run, battle)
-	check.call(hud.journal.get_node("Floats/EnemyBlockGained").visible and not hud.enemy_statuses.visible,
-		"Фактично отриманий блок видно в анімації, статуси завершеного бою приховані")
+	check.call(hud.journal.active_summary.enemy_block_gained > 0
+		and not hud.journal.get_node("Floats/EnemyBlockGained").visible and not hud.enemy_statuses.visible,
+		"Збережено отриманий блок, після добивання напис і статуси ворога приховано")
 	hud.journal.update_history()
 	var final_details: Label = hud.journal.panel.rows.get_child(-1).get_node("Detail/Body")
 	check.call("Бонус енергії від події «Зал Присяг» завершився" in final_details.text

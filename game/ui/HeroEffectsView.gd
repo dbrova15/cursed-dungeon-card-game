@@ -30,6 +30,7 @@ func render(metrics: Array[Dictionary]) -> void:
 
 func add_effect(row: BoxContainer, metric: Dictionary) -> void:
 	var cell: Control = row.add_metric(metric.icon, "", "", false, metric.marker)
+	cell.set_meta(&"status_detail", metric.detail)
 	var label: Label = cell.get_node("Content/Metric/Value")
 	label.add_theme_font_size_override("font_size", effect_font_size)
 	label.visible = true

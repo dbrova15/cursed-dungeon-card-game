@@ -14,14 +14,15 @@ enum Stage { IDLE, PREVIEW, APPROACH, CONTACT, RECEIVED }
 @export var arena: Arena
 @export var hero_metrics: Control
 @export var carry_metrics: Control
-@export var shield_texture: Texture2D
+@export var shield_style: Impacts.ShieldStyle
 @export var bronze := Color("d5a970")
 @export var steel := Color("e7edf0")
 @export_range(0.25, 0.9, 0.01, "suffix:s") var glint_seconds := 0.56
 @export_range(0.15, 0.5, 0.01, "suffix:s") var approach_lead := 0.32
 
-@onready var strokes := Impacts.new(self)
+@onready var strokes := Impacts.new(self, shield_style)
 
+var draw_contact := true
 var stage := Stage.IDLE
 var elapsed := 0.0
 var forecast_carry := 0
@@ -163,13 +164,16 @@ func _draw_links(time: float) -> void:
 			sources[pair.x] = true
 			var rect := _metric_rect(hero_metrics, -1) if pair.x == HERO_BLOCK else _card_art(pair.x)
 			strokes.rim(rect, time * 1.65, bronze)
-		var target := _card_art(pair.y)
-		strokes.rim(target, time * 1.65 - 0.60, bronze)
+		var source := _metric_rect(hero_metrics, -1) if pair.x == HERO_BLOCK else _card_border(pair.x)
+		var target := _card_border(pair.y)
+		if source.has_area() and target.has_area():
+			strokes.transfer(source, target, time, bronze, 19.0)
+			strokes.edge(target, time * 1.9 - 0.86, bronze, false)
 
 func _draw_contact(time: float) -> void:
 	if _receipt != null:
 		strokes.rim(_metric_rect(hero_metrics, -1), (time - 0.28) / 0.72, bronze)
-	if not is_instance_valid(_intent):
+	if not draw_contact or not is_instance_valid(_intent):
 		return
 	var picture := _local_rect(_intent.get_node("Picture"))
 	var attacks := _result.attacks
@@ -191,10 +195,13 @@ func _draw_strike(attack: Dictionary, picture: Rect2, time: float) -> void:
 	if charge and _result.card_effects[attack.index].get("block", 0) > 0 and time >= 0.32:
 		var brace := (time - 0.32) / 0.68
 		var anchor := Vector2(source.end.x + 5.0, source.get_center().y + source.size.y * 0.18)
-		strokes.shield(shield_texture, anchor, source.size.y * 0.78,
+		strokes.shield(anchor, source.size.y * 0.78,
 			smoothstep(0.0, 0.32, brace), brace, false, bronze)
 	elif braced:
 		strokes.rim(source, time, bronze)
+
+func _card_border(index: int) -> Rect2:
+	return _local_rect(arena.staged[index]) if index >= 0 and index < arena.staged.size() else Rect2()
 
 func _card_art(index: int) -> Rect2:
 	if index < 0 or index >= arena.staged.size():

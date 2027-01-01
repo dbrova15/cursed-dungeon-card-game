@@ -2,15 +2,14 @@ extends Control
 
 const Arena := preload("res://game/ui/ArenaPlay.gd")
 const Impacts := preload("res://game/ui/GuardianImpacts.gd")
-const SLAVE := "enemy_forgotten_slave_frenzied_assault"
-const CURSE := "enemy_bone_priest.intent.e"
 const HANDS := [Vector2(0.35, 0.65), Vector2(0.83, 0.49)]
 const CHAIN_LINKS := 7
 
 enum Stage { IDLE, APPROACH, CONTACT }
+enum Kind { NONE, CHAIN, CURSE }
 
 @export var enabled := true
-@export var shield_texture: Texture2D
+@export var shield_style: Impacts.ShieldStyle
 @export_range(0.15, 0.65, 0.01, "suffix:s") var approach_lead := 0.32
 @export_range(0.14, 0.32, 0.01, "suffix:s") var hit_interval := 0.22
 @export_range(0.22, 0.38, 0.01, "suffix:s") var beat_seconds := 0.30
@@ -20,7 +19,7 @@ enum Stage { IDLE, APPROACH, CONTACT }
 @export_range(0.0, 1.0, 0.05) var blocked_curse_flash := 0.90
 
 @onready var arena := get_parent() as Arena
-@onready var strokes := Impacts.new(self)
+@onready var strokes := Impacts.new(self, shield_style)
 @onready var clouds: Array[ColorRect] = [$FirstCloud, $SecondCloud]
 @onready var breach_label: Label = $Breach
 
@@ -29,7 +28,7 @@ var elapsed := 0.0
 var current_impact := -1
 var impacts: Array[Dictionary] = []
 var _battle: DungeonBattle
-var _art_id := ""
+var _kind := Kind.NONE
 var _intent: Control
 var _round := 0
 var _guardian := false
@@ -41,13 +40,16 @@ var _height := 0.0
 func _ready() -> void:
 	clear()
 
-func prepare_contact(run: DungeonRun, art_id: String, cues: Dictionary[Callable, float]) -> void:
+static func handles(enemy_id: String, slot: int) -> bool:
+	return (enemy_id == "enemy_forgotten_slave" and slot == 2) or (enemy_id == "enemy_bone_priest" and slot == 4)
+
+func prepare_contact(run: DungeonRun, cues: Dictionary[Callable, float]) -> void:
 	clear()
-	if not enabled or art_id not in [SLAVE, CURSE]:
+	if not enabled or not handles(run.battle.enemy.id, run.battle.intent_slot):
 		return
 	_battle = run.battle
 	_round = _battle.round_number
-	_art_id = art_id
+	_kind = Kind.CHAIN if _battle.enemy.id == "enemy_forgotten_slave" else Kind.CURSE
 	_guardian = run.archetype_id == "oathbearer"
 	cues[_approach] = approach_lead
 
@@ -65,7 +67,7 @@ func play_contact(battle: DungeonBattle, result: DungeonBattle.TurnResult) -> vo
 		return
 	_place()
 	impacts = result.incoming_impacts
-	if _art_id == SLAVE:
+	if _kind == Kind.CHAIN:
 		var row := _intent.get_global_rect()
 		for card in arena.staged:
 			row = row.merge(card.get_global_rect())
@@ -79,7 +81,7 @@ func clear() -> void:
 	impacts = []
 	_battle = null
 	_intent = null
-	_art_id = ""
+	_kind = Kind.NONE
 	for cloud in clouds:
 		cloud.hide()
 	breach_label.hide()
@@ -131,7 +133,7 @@ func _update_impact() -> void:
 		breach_label.modulate.a = 1.0 - smoothstep(0.66, 1.0, time)
 
 func _update_clouds() -> void:
-	if _art_id != CURSE:
+	if _kind != Kind.CURSE:
 		return
 	if stage == Stage.APPROACH:
 		_cloud(0, clampf(elapsed / approach_lead, 0.0, 1.0), false, 0)
@@ -166,7 +168,7 @@ func _beat_time(index: int) -> float:
 	return (elapsed - index * hit_interval) / beat_seconds
 
 func _draw() -> void:
-	if stage == Stage.APPROACH and _art_id == SLAVE:
+	if stage == Stage.APPROACH and _kind == Kind.CHAIN:
 		var t := clampf(elapsed / approach_lead, 0.0, 1.0)
 		_chain(_sources[0], _sources[0].lerp(_seam, t), 0.56 * t)
 	elif stage == Stage.CONTACT and current_impact >= 0:
@@ -177,16 +179,16 @@ func _draw_contact(index: int, time: float) -> void:
 	var breached: bool = hit.broken_before > 0
 	var wounded: bool = hit.hp_lost > 0
 	var anchor := _seam + Vector2(-_height * 0.31, _height * 0.19) * smoothstep(0.05, 0.65, time) if breached else _seam
-	if _art_id == SLAVE:
+	if _kind == Kind.CHAIN:
 		var reach := _seam.lerp(_sources[index], smoothstep(0.24, 1.0, time))
 		_chain(_sources[index], reach, 1.0 - smoothstep(0.50, 1.0, time))
 		if breached:
 			strokes.sparks(_seam + Vector2(4, 9), time, 10, impact_rim)
 	if _guardian and (hit.blocked > 0 or breached):
 		var flash := 0.0
-		if _art_id == CURSE and index == 1 and not wounded:
+		if _kind == Kind.CURSE and index == 1 and not wounded:
 			flash = blocked_curse_flash * smoothstep(0.0, 0.09, time) * (1.0 - smoothstep(0.20, 0.86, time))
-		strokes.shield(shield_texture, anchor, _height, 1.0, time, breached or wounded, impact_rim, true, flash)
+		strokes.shield(anchor, _height, 1.0, time, breached or wounded, impact_rim, true, flash)
 	if wounded:
 		strokes.wound(_seam - Vector2(_height * 0.62, 0.0), _height, (time - 0.14) / 0.86)
 

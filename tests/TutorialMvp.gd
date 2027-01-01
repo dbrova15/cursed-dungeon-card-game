@@ -73,8 +73,8 @@ func verify_ui() -> void:
 func verify_playthrough(shell: Node, screen: RunScreen) -> void:
 	var run := screen.run
 	var hud = screen.hud
-	for effect in [hud.tutorial_effects, hud.guardian_oath_effects, hud.rot_wave_effects,
-		hud.enemy_sequence_effects, hud.battle_conclusion_effects]:
+	for effect in [hud.tutorial_effects, hud.guardian_reference, hud.guardian_oath_effects,
+		hud.rot_wave_effects, hud.enemy_sequence_effects, hud.battle_conclusion_effects]:
 		effect.enabled = effects_enabled
 	var map = screen.maze_map
 	check(map.visible and not hud.is_visible_in_tree() and map.progress.text.contains("0/3")
@@ -323,6 +323,9 @@ func verify_end_turn_hint(screen: RunScreen, expected: StringName) -> void:
 		check(effect.vow_source == (0 if effects_enabled else -1)
 			and effect.empowered_card == (1 if effects_enabled else -1),
 			"Підказка порядку збігається з ефектом Обітниці")
+		var links: Array[Vector2i] = hud.guardian_reference.vow.links
+		check(links == [Vector2i(0, 1)] if effects_enabled else links.is_empty(),
+			"Іскра в навчанні з’єднує Обітницю з Ударом")
 		for card: Button in hud.arena.staged:
 			check(card in hud.tutorial_spotlight.targets and card.get_node("PreparedOrder") in hud.tutorial_spotlight.targets,
 				"Підсвічені підготовлена карта та її порядковий номер")
@@ -363,6 +366,9 @@ func verify_tutorial_contact(screen: RunScreen, hint_key: StringName) -> void:
 	if not check(await wait_until(func() -> bool: return hud.journal.active_summary != null),
 		"Обмін доходить до контакту · " + hint_key):
 		return
+	var reference = hud.guardian_reference
+	check(reference.stage == (reference.Stage.CONTACT if effects_enabled else reference.Stage.IDLE),
+		"Стан бойової анімації Вартового під час контакту · " + hint_key)
 	var effect: Control
 	var at_contact: bool
 	match hint_key:
